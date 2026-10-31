@@ -1,0 +1,68 @@
+# ATF Speech — cerințe și limite verificate
+
+## Pe scurt
+
+J3 servește două fluxuri distincte: transcriere operațională și acceptanță cu
+referință independentă. Domeniul rămâne **EN → EN, local**, cu opt module.
+Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
+
+| ID | Cerință | Owner / criteriu observabil |
+|---|---|---|
+| FILE-01 | WAV canonic, MP3 și MP4 către text UTF-8 | Speech validează/convertește; comanda salvează implicit lângă sursă |
+| FILE-02 | intrarea și rezultatele existente nu sunt suprascrise | preflight înainte de inferență; publicare fără replace, probată negativ |
+| MEDIA-01 | conversie explicită, locală și auditabilă | FFmpeg pin SHA/version; primul track audio; original și normalizat au hash-uri distincte |
+| MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; document/tipuri strict conform CONFIG-02; pregătire explicită, fără download din Maven/teste |
+| SILENCE-01 | fără cuvinte ori timestamps inventate | VAD real; tăcere/zgomot fără segmente; vocea slabă și pauzele păstrează referința |
+| QUALITY-01 | expected independent și evaluare integrală | WER conservator S/D/I calculat o singură dată; pragurile nu se relaxează după rulare |
+| AUDIT-01 | metadate neutre și assertions colapsabile | API J7 livrat; auditul conversiei fără ASR rămâne parțial conform MEDIA-AUDIT-03; previews 240 |
+| OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
+| OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
+| LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
+| LIVE-01 | pregătirea microfonului fără captură implicită | port PCM, indexare, replay și buffer bounded; device real ulterior explicit |
+| STRUCTURE-01 | responsabilități și build izolat | opt module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
+
+## Fluxuri și coordonate
+
+```mermaid
+%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
+flowchart LR
+    Source["WAV / MP3 / MP4"] -->|păstrează| Original["Original + hash"]
+    Original -->|normalizează explicit| PCM["PCM16 · mono · 16 kHz"]
+    PCM -->|VAD + ASR| Text["Text complet"]
+    Text -->|operațional| Files["TXT + JSON / Extent"]
+    Text -->|acceptanță| Oracle["Referință independentă"]
+    Oracle -->|verdict auditat| Tests["JUnit + Extent"]
+```
+
+<details>
+<summary><strong>Legendă — procesare și verdicturi</strong></summary>
+
+- Conversia păstrează durata, fără `-t` ori clipping ascuns; formatele/limitele neacceptate sunt refuzate.
+- Se selectează explicit primul track audio; video fără audio și media coruptă nu produc un TXT valid.
+- Segmentele ASR sunt în timeline-ul WAV-ului normalizat. PTS-ul, întârzierea track-ului și edit lists din video nu sunt mapate înapoi; chunking-ul viitor cere și el mapping propriu.
+- Observația operațională este INFO; nu are WER și nu inventează un verdict de test.
+- Bufferul de captură refuză overflow/gap/duplicate; nu este încă un recognizer streaming sau o captură de device.
+
+</details>
+
+## Limite deschise
+
+Cerințele MODEL-01 și AUDIT-01 sunt parțiale pe ramurile descrise în
+[feedback engine](feedback/ATF_Speech_Engine_Feedback.md) și
+[feedback audit](feedback/ATF_Speech_Reporting_Feedback.md). Un build verde
+nu închide parserul de configurație sau metadata unui alt tip de componentă.
+
+Corpusul smoke nu certifică generalizarea, accentele, muzica, diarizarea sau
+toate vocile slabe. Comanda are bugetele profilului local; nu fragmentează
+fișierele lungi și nu ascunde refuzul prin trunchiere. LONGFILE-01 este o cerință
+de produs deschisă: durata nu justifică singură un refuz. Profilul generat implicit are 120 s audio, 8.000.000 bytes și timeout 120 s. Guard-urile actuale
+(WhisperSettings: maximum 1800 s / 64.000.000 bytes pentru o intrare și timeout
+de proces de cel mult 3600 s) sunt limite ale implementării actuale, nu ținta
+produsului. [SPEECH-LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
+cere procesare în ferestre adaptate resurselor și verificarea performanței.
+Limba nu se autodetectează.
+Output-ul de agent/build rămâne în TMP; TXT-ul cerut explicit de utilizator și
+sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă sursă.
+
+[Folosire](../tools/speech/README.md) · [teste](ATF_Speech_Testing.md) ·
+[feedback activ](feedback/README.md) · [jurnal](ATF_Speech_Implementation_Journal.md).

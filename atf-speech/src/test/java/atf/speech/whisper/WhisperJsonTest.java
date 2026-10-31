@@ -72,6 +72,26 @@ class WhisperJsonTest {
         var root = valid(); ((ObjectNode) root.path("transcription").get(0).path("offsets")).put("from",0.5);
         assertThrows(SpeechFailure.class, () -> read(root.toString()));
     }
+    @Test void timestampQuantumIsStrictWithoutClampingTheNativeResult() throws Exception {
+        var root = valid();
+        var offsets = (ObjectNode)root.path("transcription").get(0).path("offsets");
+        offsets.put("to", 2000);
+        assertEquals(2000, read(root.toString()).segments().getFirst().toMilliseconds());
+        offsets.put("to", 2010);
+        assertThrows(SpeechFailure.class, () -> read(root.toString()));
+        var file = Files.writeString(temporary.resolve("quantized.json"), root.toString());
+        assertEquals(2010, WhisperJson.read(file, WhisperTestSettings.create(temporary),
+                Duration.ofSeconds(2).plusNanos(62500)).segments().getFirst().toMilliseconds());
+        offsets.put("to", 2020); Files.writeString(file, root.toString());
+        assertThrows(SpeechFailure.class, () -> WhisperJson.read(file, WhisperTestSettings.create(temporary), Duration.ofSeconds(2).plusNanos(62500)));
+        offsets.put("to", 1001);
+        assertThrows(SpeechFailure.class, () -> read(root.toString()));
+    }
+    @Test void hallucinatedSilenceMarkerAndInvalidTenSecondOffsetAreNotSilentlyErased() {
+        var root=valid(); ((ObjectNode)root.path("transcription").get(0)).put("text", "[BLANK_AUDIO]");
+        ((ObjectNode)root.path("transcription").get(0).path("offsets")).put("to", 10000);
+        assertThrows(SpeechFailure.class, () -> read(root.toString()));
+    }
     @Test void oversizeOutputIsRejectedBeforeParsing() throws Exception {
         assertThrows(SpeechFailure.class, () -> read(" ".repeat(70000)));
     }

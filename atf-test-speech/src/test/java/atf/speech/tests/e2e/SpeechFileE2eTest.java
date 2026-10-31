@@ -44,6 +44,7 @@ public class SpeechFileE2eTest {
         checks.equals("Engine version", settings.engineVersion(), actual.engine().version());
         checks.equals("Model identity", settings.modelName(), actual.engine().model());
         checks.equals("Model SHA-256", settings.modelSha256(), evidence.modelSha256());
+        checks.equals("Pinned native VAD identity", settings.vad().evidence(), evidence.voiceActivity());
         checks.equals("Audio SHA-256 actually captured", sample.sha256(), evidence.audio().sha256());
         checks.equals("Reference PCM frames", sample.frames(), evidence.audio().frames());
         atf.testkit.assertions.AuditedAssertions.assertNotEquals(java.time.Duration.ZERO, evidence.process());
@@ -55,6 +56,10 @@ public class SpeechFileE2eTest {
             checks.equals("Silence must not invent speech; observed: " + actual.text(), 0, quality.insertions());
         } else {
             checks.isFalse("Voiced audio must produce text", actual.text().isBlank());
+            if (sample.id().equals("synthetic-padded-en")) {
+                checks.isTrue("VAD offsets retain the original two-second prefix", evidence.segments().getFirst().fromMilliseconds() >= 1900);
+                checks.isTrue("Final segment remains inside the original input", evidence.segments().getLast().toMilliseconds() <= evidence.audio().duration().toMillis());
+            }
             checks.isTrue("Complete transcript satisfies the predeclared WER threshold", assessment.accepted());
         }
     }

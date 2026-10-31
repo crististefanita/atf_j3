@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-`atf-speech` deține fișierul PCM, adaptorul whisper.cpp și evaluarea pură.
+`atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
 JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are opt module.
 
@@ -11,7 +11,8 @@ JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are opt mod
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    File["WAV + limite"] -->|capturează| Snapshot["Input + SHA"]
+    File["WAV / MP3 / MP4"] -->|normalizează explicit| Media["PCM canonic"]
+    Media -->|capturează| Snapshot["Input + SHA"]
     Pin["Runtime + model"] -->|verifică hash| Engine["Proces local"]
     Snapshot -->|argumente separate| Engine
     Engine -->|validează JSON| Result["Transcript + evidence"]
@@ -33,12 +34,16 @@ flowchart LR
 
 | Owner | Contract implementat | Limită rămasă |
 |---|---|---|
-| `atf-speech` | PCM, configurație strictă, proces, JSON, evidence și WER | alte formate, VAD, load/inference separat și worker persistent |
-| `atf-test-speech/src/main` | compoziție report și observații speech | publicare/flush și scenarii de cleanup simultan |
+| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | validare strictă a profilului, load/inference separat și worker persistent |
+| `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | audit media fără ASR, publicare/flush și scenarii de cleanup simultan |
 | `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | corpus reprezentativ, holdout și microphone |
 | `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
-| `atf-tests` | catalog, boundaries, integritate J6, corpus și linkuri | guvernanța semantică a documentației |
+| `atf-tests` | catalog, boundaries, integritate J7, corpus și linkuri | guvernanța semantică a documentației |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
+
+Contractul țintă rămâne strict; [CONFIG-02](feedback/ATF_Speech_Engine_Feedback.md#speech-config-02--un-document-o-schemă-fără-coerciții-tăcute)
+documentează diferența loaderului actual. [Performanța](ATF_Speech_Performance.md)
+separă costurile existente de planificarea adaptivă propusă.
 
 ## Lifecycle și timp
 
@@ -55,14 +60,18 @@ Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.
 Faza JUnit nu este confidence sau timp pur de inferență.
 
-J6 afișează comparația transcrierii prin assertion-step. Observațiile complete
-și intervalele sunt păstrate în JSON extern; `Phase.detail` este context intern,
-nu publicare vizibilă. Canalul public non-transport este feedback la ownerul J0.
+J7 separă assertion-step de observația neutră typed: câmpuri, corpuri și
+referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
+intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
+Comanda operațională publică INFO și nu pretinde WER fără referință.
 
 ## Starea acceptanței
 
-Cele două mostre cu vorbire au WER 0 pe profilul smoke. Pentru tăcere,
-output-ul nativ are `[BLANK_AUDIO]` și segment 0–10000 ms într-un WAV de 2000 ms;
-parserul îl refuză. [Feedback-ul](feedback/ATF_Speech_Engine_Feedback.md)
-ține această problemă deschisă; [jurnalul](ATF_Speech_Implementation_Journal.md)
-păstrează proba și selecțiile reproductibile.
+Șase fișiere smoke trec pe profilul CPU pin-uit, inclusiv tăcerea/zgomotul.
+VAD-ul poate schimba punctuația; JFK are S/D/I 2/0/0, nu WER zero.
+Pragurile originale nu au fost relaxate. Parserul păstrează intervalele în
+timeline-ul intrării și cuantizarea nativă de 10 ms, fără clamp ori regex.
+
+[Cerințele](ATF_Speech_Requirements.md) separă fluxurile operațional și de
+acceptanță. [Feedback-ul](feedback/README.md) păstrează corpusul reprezentativ,
+containment-ul, fișierele lungi și capturarea fizică drept limite deschise.

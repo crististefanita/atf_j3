@@ -1,51 +1,51 @@
-# ATF Speech — evidence acustic și raport auditabil
+# ATF Speech — audit și matricea rămasă
 
 ## Pe scurt
 
-Adaptorul consumerului publică source, audio/model hashes și comparația
-reference/transcript cu S/D/I și denominator. Intervalele și observațiile complete
-sunt în JSON extern. Componentele și E2E-ul au selecții individual/suite,
-cu Extent și fallback. Contractul stabil este în
-[README-ul acceptanței](../../atf-test-speech/README.md).
+J7 publică observații typed pentru câmpuri, corpuri și referințe, în Extent și
+fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
+nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
+și [ghidul operațional](../ATF_Speech_Usage.md).
 
-FAIL-ul unei referințe greșite și ERROR/FAIL-ul tăcerii sunt păstrate; nu mai
-cerem din nou existența unui artifact negativ sau a adaptorului real.
-
-## SPEECH-AUDIT-01 — matricea și timing-ul rămase
+## SPEECH-AUDIT-01 — robustețe și măsurare dincolo de smoke
 
 **Prioritate:** 85/100 = impact 37 + lacună 22 + lucrabil 19 + documentare 7.
-**Owner:** compoziția în `atf-test-speech/src/main`, probele în test.
-Rendererul și regresiile generice rămân în J0.
+**Owner:** compoziție în main-ul consumerului; renderer/regresii generice la J0.
 
-- [ ] Adăugați comparațiile câmpurilor critice și proiecția empty-reference pentru un rezultat acustic valid; acum tăcerea este refuzată înaintea evaluării.
-- [ ] Separați load, inferență/decodare, artifact publication și report flush. Timpul nativ actual include încărcarea rece și nu reprezintă confidence.
-- [ ] Arătați TEARDOWN numai când cleanup-ul este executat și măsurat; nu fabricați o fază goală pentru simetrie vizuală.
-- [ ] Extindeți controlul simplu de abort la setup incomplet, crash și cleanup eșuat simultan; cauza primară și cele secundare trebuie să rămână inspectabile. Abortul simplu are deja probe individuale și diagnosticul EXECUTION_ABORTED.
-- [ ] Completați toate combinațiile lipsă din matricea lansare/renderer pe stările FAIL/SKIP și eroare de publicare; matricea actuală este în ghidul de testare.
-- [ ] Probați transcript nativ lung și accesul la artifactul complet; fixture-ul textual demonstrează limita 240, dar nu acoperă un rezultat acustic lung.
-- [ ] Versionați observațiile JSON existente și extindeți-le la toate eșecurile, inclusiv timeout/output limit, cu intervale numerice și proveniență; acum succesul și guard-ul explicit au observații, iar alte erori păstrează diagnostic/artifact brut.
-- [ ] Probați retenția și redactarea transcripturilor operaționale; raw complet și preview redactat au scopuri și politici diferite.
-- [ ] La orice modificare de compoziție, refaceți auditul TAB pe output nou: expand/collapse, tastatură, scroll, ultimul rând și corelare Fails → test.
-- [ ] Păstrați un ID scurt și o referință completă de artifact în erori: preview-ul diagnostic de 240 poate ascunde finalul căii absolute. Nu măriți limita pentru a substitui un canal typed de referințe.
+- [ ] Măsurați publicarea artifactelor și flush-ul fără a le aduna peste intervale care deja le conțin. Load/decoder sunt deținute de [SPEECH-PERFORMANCE-02](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile).
+- [ ] Extindeți receipt-ul versionat 2 la intervale numerice și stdout/stderr parțiale pentru timeout/output limit; succesul și refuzurile terminale sunt auditabile, dar nu toate întreruperile au loguri complete.
+- [ ] Probați setup incomplet/container failure, crash și cleanup eșuat simultan. Abortul simplu și receipt persistence failure păstrează acum metadatele/cauza originală; acestea nu certifică toate combinațiile.
+- [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
+- [ ] Probați un transcript nativ lung, cu acces la final și raw complet; regresia textuală de 240/scroll nu substituie un clip acustic lung.
+- [ ] Definiți retenția/redacția operațională și accesul portabil la referințe. Un browser HTTP poate bloca file links; URI-ul complet rămâne inspectabil.
+- [ ] Extindeți probele la metadatele transformărilor temporale; PTS-ul original al unui video nu este mapat din WAV.
 
 **Închidere:** fiecare verdict și măsurătoare se urmăresc până la input,
-configurație și expected independent, pe matricea declarată; existența unui
-HTML nu substituie proba de randare sau de execuție.
+configurație și expected independent, pe ramurile declarate. Un HTML existent
+nu certifică singur randarea ori execuția.
 
-## SPEECH-EVIDENCE-02 — observații vizibile fără transport
+[Matrice observată](../ATF_Speech_Testing.md#matricea-observată) ·
+[jurnal](../ATF_Speech_Implementation_Journal.md).
 
-**Prioritate:** 90/100 = impact 36 + lacună 27 + lucrabil 19 + documentare 8.
-**Owner:** API/renderer și regresii generice în J0; J3 rămâne consumer.
+## SPEECH-MEDIA-AUDIT-03 — conversie reușită cu dovezi complete
 
-Auditul TAB a demonstrat că `Phase.detail` nu afișează metadatele speech.
-Contractul J6 îl declară context intern. Comparația transcrierii este publicată
-prin assertion-step, fără reevaluare; restul observațiilor sunt în JSON extern.
+**Prioritate:** 92/100 = impact 38 + lacună 26 + lucrabil 20 + documentare 8.
+**Owner:** compoziția observației în `atf-test-speech/src/main`; teste în test.
 
-- [ ] Adăugați la owner un canal public typed pentru câmpuri/corp/artifact fără transport, cu capabilitate declarată și proiecție Extent/fallback.
-- [ ] Nu transformați contextul intern în log public și nu inventați HTTP requests ori assertions tautologice pentru simple observații.
-- [ ] Probați două invocări parametrizate cu date diferite, text lung, redactare, tastatură și accesul până la ultimul rând.
-- [ ] Livrați și verificați JAR/POM nou numai după regresiile J0 și acceptanțele distincte J1/J2/J3.
+La `MediaFileComponentTest`, cele trei conversii reușite au assertions cu
+hash-uri, dar observația publică doar categoria/sursa și „not recorded by
+this invocation”. `recordPreparation` cere un rezultat ASR anterior, deci
+nu poate exprima pregătirea independentă. Verificarea duratei publică
+`true/true`, fără frame-uri, delta sau toleranța numerică 2048. Receipt-ul
+există pe disc, dar nu este corelat din observația acestor scenarii.
 
-Feedback-ul este înregistrat și în `atf_j0/docs/feedback/ATF_Reporting_Feedback.md`,
-sub REPORT-PUBLIC-API-43. `acceptance-observation.json` rămâne dovadă completă
-externă; existența sa nu certifică afișarea tuturor metadatelor în HTML.
+- [ ] Permiteți o observație typed de pregătire fără ASR: source/canonical,
+  SHA-uri, format, frame-uri, durată, FFmpeg pin, timpi și URI receipt.
+- [ ] Publicați valorile numerice ale frame-urilor și toleranței, plus verdictul
+  deja calculat. Nu fabricați un Transcript ori PASS pentru a afișa metadate.
+- [ ] Probați individual/suită, două invocări distincte, Extent/fallback și
+  eșec de receipt; păstrați preview 240, colapsarea standard și cauza originală.
+
+**Închidere:** raportul permite urmărirea conversiei reușite până la sursă,
+politică și output complet. API-ul J7 este suficient; nu cereți un JAR nou
+sau mutarea logicii speech în renderer pentru această corecție de adaptor.

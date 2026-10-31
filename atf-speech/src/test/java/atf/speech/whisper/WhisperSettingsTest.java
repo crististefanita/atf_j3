@@ -36,6 +36,17 @@ class WhisperSettingsTest {
         Files.writeString(file, tree.toString());
         assertThrows(SpeechFailure.class, () -> WhisperSettings.load(file));
     }
+    @Test void vadCannotBeAbsentOrSilentlyDisabled() throws Exception {
+        Path file=config("");
+        var tree=(com.fasterxml.jackson.databind.node.ObjectNode)new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile());
+        tree.remove("vad"); Files.writeString(file,tree.toString());
+        assertThrows(SpeechFailure.class,()->WhisperSettings.load(file));
+    }
+    @Test void unsupportedSchemaIsRejectedRatherThanAssumingAVadPolicy() throws Exception {
+        Path file=config("");
+        Files.writeString(file,Files.readString(file).replace("schemaVersion\":2", "schemaVersion\":1"));
+        assertThrows(SpeechFailure.class,()->WhisperSettings.load(file));
+    }
     @Test void invalidHashIsRejected() throws Exception {
         Path file = config("");
         Files.writeString(file, Files.readString(file).replace("b".repeat(64), "bad-hash"));

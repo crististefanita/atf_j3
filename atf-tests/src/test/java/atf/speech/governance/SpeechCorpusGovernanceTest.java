@@ -20,7 +20,7 @@ class SpeechCorpusGovernanceTest {
         Path audio=root().resolve("atf-test-speech/src/test/resources/audio");
         var manifest=new ObjectMapper().readTree(audio.resolve("manifest.json").toFile());
         assertEquals(1,manifest.path("schemaVersion").intValue());
-        assertEquals(3,manifest.path("samples").size());
+        assertEquals(6,manifest.path("samples").size());
         var names=new HashSet<String>();
         for(var item:manifest.path("samples")) {
             String name=item.path("file").asText();

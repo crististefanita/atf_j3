@@ -13,14 +13,16 @@ import java.util.Objects;
 /** Explicit local configuration. Loading never downloads or starts a runtime. */
 public record WhisperSettings(int schemaVersion, String task, String language, String engineVersion,
                               Path runtimeDirectory, String executable, Map<String, String> runtimeSha256,
-                              Path model, String modelName, String modelSha256, Path workDirectory,
+                              Path model, String modelName, String modelSha256, WhisperVadSettings vad, Path workDirectory,
                               int timeoutSeconds, int threads, long maxAudioBytes, int maxAudioSeconds, int maxOutputBytes) {
     public WhisperSettings {
-        if (schemaVersion != 1 || !"transcribe".equals(task) || !"en".equals(language)) throw new IllegalArgumentException("Only schema 1 / transcribe / en is supported");
+        if (schemaVersion != 2 || !"transcribe".equals(task) || !"en".equals(language)) throw new IllegalArgumentException("Only schema 2 / transcribe / en with pinned VAD is supported");
         if (!Objects.requireNonNull(engineVersion).matches("[0-9]+\\.[0-9]+\\.[0-9]+")) throw new IllegalArgumentException("Pin an engine version");
         runtimeDirectory = absolute(runtimeDirectory);
         model = absolute(model);
         workDirectory = absolute(workDirectory);
+        Objects.requireNonNull(vad, "vad");
+        if (workDirectory.startsWith(vad.model())) throw new IllegalArgumentException("Work output must be separate from VAD model");
         if (workDirectory.startsWith(runtimeDirectory) || workDirectory.startsWith(model)) throw new IllegalArgumentException("Work output must be separate from runtime and model");
         if (!Objects.requireNonNull(executable).matches("[A-Za-z0-9._-]+")) throw new IllegalArgumentException("Executable must be a runtime basename");
         if (!Objects.requireNonNull(modelName).matches("(tiny|base|small|medium)\\.en")) throw new IllegalArgumentException("Pin a supported English model family");

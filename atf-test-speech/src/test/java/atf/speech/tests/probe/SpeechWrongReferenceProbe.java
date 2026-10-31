@@ -10,11 +10,13 @@ import java.nio.file.Path;
 /** Explicit negative acceptance probe. A red JUnit result and red report are expected. */
 @SpeechNativeTest
 public class SpeechWrongReferenceProbe {
-    @Test void wrongReferenceMustRemainFail(RecordedAssertions checks) throws Exception {
+    @Test void wrongReferenceMustRemainFail(RecordedAssertions checks, atf.speech.acceptance.reporting.SpeechObservation observation) throws Exception {
         var sample = SpeechAudioCorpus.samples().stream().filter(value -> value.id().equals("synthetic-en")).findFirst().orElseThrow();
         var settings = WhisperSettings.load(Path.of(System.getProperty("atf.speech.config")));
         var actual = new WhisperCppTranscriber(settings).transcribe(new AudioFile(sample.path()));
-        checks.equals("Negative probe / independent wrong reference", "This sentence is deliberately wrong.", actual.text());
+        var assessment=atf.speech.quality.TranscriptAssessment.evaluate("This sentence is deliberately wrong.",actual,0);
+        observation.record("wrong-reference",assessment);
+        checks.isTrue("Negative probe / deliberately wrong independent reference must fail",assessment.accepted());
     }
 }
 

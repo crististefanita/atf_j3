@@ -2,8 +2,10 @@
 
 ## Pe scurt
 
-Microfonul nu este implementat. Etapa începe după criteriile motorului pe
-fișiere, reutilizând același port și același oracle de calitate.
+Captura de device nu este implementată. Există acum port PCM, frame-uri
+imuabile, replay determinist și buffer bounded cu overflow/gap/duplicate
+explicite, fără activarea microfonului. Inferența pe ferestre și reconcilierea
+textului rămân distincte de aceste contracte.
 
 ## SPEECH-MICROPHONE-01 — captură și transcript final fără pierderi ascunse
 
@@ -41,10 +43,10 @@ flowchart LR
 
 - [ ] Selectați explicit device-ul și formatul negociat; refuzați device lipsă, format incompatibil și permisiune refuzată cu diagnostic typed.
 - [ ] Implementați start/stop/cancel și close idempotent; microfonul nu pornește din import, constructor sau test implicit.
-- [ ] Separați captura de inferență prin buffer bounded și politică explicită pentru overload; nu pierdeți eșantioane în tăcere.
+- [ ] Conectați bufferul bounded verificat la captura și inferența reale; overflow-ul invalidează stream-ul și numără pierderea, iar politica nu poate fi transformată în drop tăcut.
 - [ ] Versionați VAD, chunk, overlap și reconcilierea textului; probați cuvinte tăiate la graniță, duplicări și omisiuni.
 - [ ] Păstrați timestamps în coordonatele audio originale și diferențiați parțial/revizuit/final.
-- [ ] Replay-ul aceluiași fișier prin sursa simulată verifică aceeași frază, indexarea și lipsa duplicării, independent de viteza wall-clock.
+- [ ] Extindeți replay-ul PCM verificat (continuitate, ultim fragment, imutabilitate) la același fișier prin VAD/chunks/ASR; probați fraza finală și lipsa duplicării independent de wall-clock.
 - [ ] Probați pauze lungi, tăcere, zgomot, deconectare, CPU lent, overflow și final de înregistrare cu fragment incomplet.
 - [ ] După probele controlate, rulați smoke explicit pe microfonul real; retenția audio și transcriptului este configurată, fără upload cloud.
 - [ ] Loopback-ul Windows și transcrierea mai multor vorbitori primesc cerințe și probe separate dacă sunt solicitate ulterior.

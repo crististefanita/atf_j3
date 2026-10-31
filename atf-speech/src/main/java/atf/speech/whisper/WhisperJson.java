@@ -32,12 +32,14 @@ final class WhisperJson {
                 || !root.path("transcription").isArray()) throw invalid("Wrong language, task, model or transcript shape");
         var segments = new ArrayList<Segment>();
         long previousEnd = 0;
+        // Pinned CLI serializes native centiseconds as milliseconds (10 ms quantum).
+        long lastTick = Math.floorDiv(Math.addExact(duration.toNanos(), 9_999_999L), 10_000_000L) * 10;
         var text = new StringBuilder();
         for (JsonNode item : root.path("transcription")) {
             JsonNode from = item.path("offsets").path("from"), to = item.path("offsets").path("to"), words = item.path("text");
             if (!from.isIntegralNumber() || !to.isIntegralNumber() || !from.canConvertToLong() || !to.canConvertToLong() || !words.isTextual()) throw invalid("Malformed segment");
             long start = from.longValue(), end = to.longValue();
-            if (start < previousEnd || end < start || end > duration.toMillis() + 20) {
+            if (start < previousEnd || end < start || start % 10 != 0 || end % 10 != 0 || end > lastTick) {
                 throw invalid("Segment outside original audio or non-monotone: from=" + start + ", to=" + end + ", audioMs=" + duration.toMillis());
             }
             segments.add(new Segment(start, end, words.textValue()));

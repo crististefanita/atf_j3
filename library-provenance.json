@@ -1,87 +1,26 @@
 {
-  "coordinate": "atf.api:atf-reporting:1.0.0-j6",
-  "producerDirectory": "C:/work/1/demo2",
-  "producerHead": "4f6bd353bf23f499a1268e811116b5627522306c",
-  "producerHasUncommittedChanges": true,
+  "coordinate": "atf.api:atf-reporting:1.0.0-j7",
+  "producerDirectory": "C:/work/1/atf_j0",
+  "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\atf-j3-vad-evidence-6884be5629984187bd11bdd73d390213\\reporting-j7-build",
   "javaRelease": 21,
-  "verifiedToolchain": "Temurin 21.0.12.1+1",
-  "binarySha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
   "sourceIncluded": false,
-  "nativeTests": 49,
+  "binarySha256": "569D2BABE6B9EC091CB1DF6E1207110C611327EA15F1521955E847C837D9EB2A",
+  "publishedPomSha256": "A11E697CC2FA8A2C10790FF697B8D2AF16C797EFFA448CFCCE5914681B31D569",
+  "nativeTests": 52,
   "nativeTestFailures": 0,
   "nativeTestSkips": 0,
-  "publishedPomSha256": "D41BD2BF144E93527592247F6451E67B0E10083AE86365E469E36BE35D98D0C7",
   "versionTransformation": {
     "producer": "1.0.0-SNAPSHOT",
-    "published": "1.0.0-j6",
+    "published": "1.0.0-j7",
     "otherPomChanges": false
   },
   "reproducibility": {
     "forcedCleanBuilds": 2,
     "identicalBytes": true
   },
-  "binaryApiComparison": {
-    "reference": "atf.api:atf-reporting:1.0.0-j5",
-    "previousPublicProtectedEntries": 3837,
-    "removed": 0,
-    "added": 2
-  },
-  "consumerDistribution": {
-    "layout": "flat-lib-jar-pom",
-    "jar": "lib/atf-reporting-1.0.0-j6.jar",
-    "pom": "lib/atf-reporting-1.0.0-j6.pom",
-    "bootstrap": "root validate; maven-install-plugin:3.2.0:install-file",
-    "sourceModules": 8,
-    "reportingTests": "producer-owned; full binary acceptance in temporary consumer"
-  },
-  "binaryAcceptance": {
-    "producerOwnedTests": "C:/work/1/demo2/atf-reporting-tests",
-    "classes": 275,
-    "methodDefinitions": 881,
-    "testInvocations": 1437,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "producerGovernance": 138,
-    "consumerGovernance": 138,
-    "harnessInputFiles": 508,
-    "harnessSourceSha256": "1F88BEB5BF151804BA5790D5A6595A6F2636AFBECBE5F12EEA94578BB20FC8E8",
-    "harnessDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
-    "temporaryPomAdaptation": "Reporting dependency only: project.version -> atf.reporting.version",
-    "applicationAcceptance": {
-      "modules": [
-        "practice-shop",
-        "auto-ex"
-      ],
-      "modes": [
-        "individual",
-        "representative-suite"
-      ],
-      "testInvocations": 4,
-      "htmlReports": 4,
-      "failures": 0,
-      "skipped": 0,
-      "liveAutoExSync": {
-        "testClass": "atf.autoex.tests.e2e.AutoExPurchaseUiFinalScreenshotE2eTest",
-        "tests": 1,
-        "succeeded": 1,
-        "failed": 0,
-        "skipped": 0,
-        "reports": 1,
-        "binarySha256": "caebfbe51da5f00241f0c092281cbb19fd3fc887ebe0a0a57cdca71f3d591c1c"
-      }
-    },
-    "postGateImportNormalization": {
-      "invocations": 10,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "functionalChange": false
-    }
-  },
   "producerInputs": {
-    "files": 393,
-    "sha256": "7067D8C8E09960892E2F096985A160316F539CE660A0F451CC7AF0F8B87A0912",
+    "files": 396,
+    "sha256": "A719BFFE6DC2BFD7C377F763FF24D64AFE11D348D2B06135A42B9897C522316F",
     "nativeTests": [
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneContractTest.java",
@@ -89,7 +28,7 @@
       },
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneDependencyTest.java",
-        "sha256": "76695CF3BBB28E82931A15C7A1D5512EB3471C190BC7126B2381CEBE80504887"
+        "sha256": "29D357B8B6A6705E65F845ACC290146A24EDA5D94EC69AD70ECF58C714A247BA"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEnvironmentSnapshotTest.java",
@@ -100,28 +39,32 @@
         "sha256": "CCE0286F5C72B7594B6EA93470D13B1A2D70A89AC4E8B3369350BC0FE9AE6D87"
       },
       {
+        "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneObservationTest.java",
+        "sha256": "0F18DD7CE941B16E37B2AFDFA17CA4E93BB2F872AE7AD72A7243D8CE98F8BFE1"
+      },
+      {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneVerdictComponentTest.java",
-        "sha256": "FBA1263E4F39890319D76B78788B275F5DF79210C4145DB2D40EC59B4B655B53"
+        "sha256": "4BC5E57541808DCF007F8E05AFC7D4504C212AFF670D07A9362DBC7CA4BB4FD1"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRules.java",
-        "sha256": "382C5496E55BE015E0284D89A633D7046E237670428A24E4C471D95008577A95"
+        "sha256": "5896EF9D48823375F27CA7949106EC787F60409158DCEA8513DC4E173B1AFEF2"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRulesTest.java",
-        "sha256": "48E857FBB19442F46AE1BE5A32287FB6CC309656353062E5820030E947B3C036"
+        "sha256": "ED01C4CD0F0BE551D5B8BD5889A1D56BFBA58D6A4D7BDE9C9804119F8C55BD89"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/source/ReportingModuleSource.java",
-        "sha256": "D5ADEEBACE1090C9EFB321BA6AED2BB3F52564188C65A55DD1265F66EAE7FEF8"
+        "sha256": "00FD26CAB91F72FFBE291CE635647A5F664B22B086A9A6C444CC792D9506D20A"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/source/ReportingSourceArchitectureTest.java",
-        "sha256": "AADF8F4B6AC4AF8B2B910A540814853989802A912FC3A303AEBF64B032D1255A"
+        "sha256": "109D8B6E26D72600B07A26EE9E15CA0EF17923D9FC0FC1F28DF65BAD2E5EE074"
       }
     ]
   },
-  "producerInputsSha256": "759E12E68E091F3E3C7A7C69BF8566B6DFF0E5296E91E82BBE10EBCF5924275C",
+  "producerInputsSha256": "8B066783C1B1FC2F7055949F4F0B6ACD43C8ACDF21CC465D21A6DC554352707E",
   "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
   "maintenanceReference": {
     "producerDirectory": "C:/work/1/atf_j0",
@@ -129,63 +72,284 @@
     "testModule": "atf-reporting-tests",
     "consumerDirectories": [
       "C:/work/1/atf_j1",
-      "C:/work/1/atf_j2"
-    ],
-    "note": "Current maintenance reference. producerDirectory and binaryAcceptance retain the original J6 build and validation origin."
+      "C:/work/1/atf_j2",
+      "C:/work/1/atf_j3"
+    ]
   },
-  "consumerInitialization": {
-    "workspace": "atf_j2",
-    "existingHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
-    "profile": "foundation",
-    "excludedApplicationModules": [
-      "atf-test-practice-shop",
-      "atf-test-auto-ex"
-    ],
-    "existingGitAndLocalChangesPreserved": true,
-    "reportingBinaryCopiedUnchanged": true
-  },
-  "consumerAcceptance": {
-    "workspace": "atf_j2",
-    "profile": "foundation",
+  "consumerDistribution": {
     "sourceModules": 8,
-    "gitHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
-    "reportingSha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
-    "coreInvocations": 42,
-    "governanceInvocations": 145,
-    "reportingBoundaryInvocations": 12,
-    "realShopAutoExInvocations": 0,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "reportingHarness": "temporary producer-owned gate only; absent from live consumer",
-    "mavenRepository": "isolated per consumer in owned TMP"
+    "layout": "flat-lib-jar-pom",
+    "jar": "lib/atf-reporting-1.0.0-j7.jar",
+    "pom": "lib/atf-reporting-1.0.0-j7.pom",
+    "reportingTests": "producer-owned; focused binary acceptance recorded separately"
   },
-  "currentConsumerScope": {
-    "workspace": "atf_j2",
-    "profile": "eventuate",
-    "sourceModules": 8,
-    "excludedModules": [
-      "atf-ui",
-      "atf-debug-ui",
-      "atf-test-practice-shop",
-      "atf-test-auto-ex"
-    ],
-    "reportingBinaryCopiedUnchanged": true
+  "history": [
+    {
+      "coordinate": "atf.api:atf-reporting:1.0.0-j6",
+      "producerDirectory": "C:/work/1/demo2",
+      "producerHead": "4f6bd353bf23f499a1268e811116b5627522306c",
+      "producerHasUncommittedChanges": true,
+      "javaRelease": 21,
+      "verifiedToolchain": "Temurin 21.0.12.1+1",
+      "binarySha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
+      "sourceIncluded": false,
+      "nativeTests": 49,
+      "nativeTestFailures": 0,
+      "nativeTestSkips": 0,
+      "publishedPomSha256": "D41BD2BF144E93527592247F6451E67B0E10083AE86365E469E36BE35D98D0C7",
+      "versionTransformation": {
+        "producer": "1.0.0-SNAPSHOT",
+        "published": "1.0.0-j6",
+        "otherPomChanges": false
+      },
+      "reproducibility": {
+        "forcedCleanBuilds": 2,
+        "identicalBytes": true
+      },
+      "binaryApiComparison": {
+        "reference": "atf.api:atf-reporting:1.0.0-j5",
+        "previousPublicProtectedEntries": 3837,
+        "removed": 0,
+        "added": 2
+      },
+      "consumerDistribution": {
+        "layout": "flat-lib-jar-pom",
+        "jar": "lib/atf-reporting-1.0.0-j6.jar",
+        "pom": "lib/atf-reporting-1.0.0-j6.pom",
+        "bootstrap": "root validate; maven-install-plugin:3.2.0:install-file",
+        "sourceModules": 8,
+        "reportingTests": "producer-owned; full binary acceptance in temporary consumer"
+      },
+      "binaryAcceptance": {
+        "producerOwnedTests": "C:/work/1/demo2/atf-reporting-tests",
+        "classes": 275,
+        "methodDefinitions": 881,
+        "testInvocations": 1437,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "producerGovernance": 138,
+        "consumerGovernance": 138,
+        "harnessInputFiles": 508,
+        "harnessSourceSha256": "1F88BEB5BF151804BA5790D5A6595A6F2636AFBECBE5F12EEA94578BB20FC8E8",
+        "harnessDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+        "temporaryPomAdaptation": "Reporting dependency only: project.version -> atf.reporting.version",
+        "applicationAcceptance": {
+          "modules": [
+            "practice-shop",
+            "auto-ex"
+          ],
+          "modes": [
+            "individual",
+            "representative-suite"
+          ],
+          "testInvocations": 4,
+          "htmlReports": 4,
+          "failures": 0,
+          "skipped": 0,
+          "liveAutoExSync": {
+            "testClass": "atf.autoex.tests.e2e.AutoExPurchaseUiFinalScreenshotE2eTest",
+            "tests": 1,
+            "succeeded": 1,
+            "failed": 0,
+            "skipped": 0,
+            "reports": 1,
+            "binarySha256": "caebfbe51da5f00241f0c092281cbb19fd3fc887ebe0a0a57cdca71f3d591c1c"
+          }
+        },
+        "postGateImportNormalization": {
+          "invocations": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "functionalChange": false
+        }
+      },
+      "producerInputs": {
+        "files": 393,
+        "sha256": "7067D8C8E09960892E2F096985A160316F539CE660A0F451CC7AF0F8B87A0912",
+        "nativeTests": [
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneContractTest.java",
+            "sha256": "A8C07D18F5DD9A54F0060CACC4A2CEBB56BD5DF2CCC36E629020F0CA4604FB72"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneDependencyTest.java",
+            "sha256": "76695CF3BBB28E82931A15C7A1D5512EB3471C190BC7126B2381CEBE80504887"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEnvironmentSnapshotTest.java",
+            "sha256": "301C6B3F7488E6B5CAC47CF14FBF979819B1CE885B1894752251BD9093DCA8CA"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEvidenceLayoutTest.java",
+            "sha256": "CCE0286F5C72B7594B6EA93470D13B1A2D70A89AC4E8B3369350BC0FE9AE6D87"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneVerdictComponentTest.java",
+            "sha256": "FBA1263E4F39890319D76B78788B275F5DF79210C4145DB2D40EC59B4B655B53"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRules.java",
+            "sha256": "382C5496E55BE015E0284D89A633D7046E237670428A24E4C471D95008577A95"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRulesTest.java",
+            "sha256": "48E857FBB19442F46AE1BE5A32287FB6CC309656353062E5820030E947B3C036"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingModuleSource.java",
+            "sha256": "D5ADEEBACE1090C9EFB321BA6AED2BB3F52564188C65A55DD1265F66EAE7FEF8"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingSourceArchitectureTest.java",
+            "sha256": "AADF8F4B6AC4AF8B2B910A540814853989802A912FC3A303AEBF64B032D1255A"
+          }
+        ]
+      },
+      "producerInputsSha256": "759E12E68E091F3E3C7A7C69BF8566B6DFF0E5296E91E82BBE10EBCF5924275C",
+      "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+      "maintenanceReference": {
+        "producerDirectory": "C:/work/1/atf_j0",
+        "reportingModule": "atf-reporting",
+        "testModule": "atf-reporting-tests",
+        "consumerDirectories": [
+          "C:/work/1/atf_j1",
+          "C:/work/1/atf_j2"
+        ],
+        "note": "Current maintenance reference. producerDirectory and binaryAcceptance retain the original J6 build and validation origin."
+      },
+      "consumerInitialization": {
+        "workspace": "atf_j2",
+        "existingHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
+        "profile": "foundation",
+        "excludedApplicationModules": [
+          "atf-test-practice-shop",
+          "atf-test-auto-ex"
+        ],
+        "existingGitAndLocalChangesPreserved": true,
+        "reportingBinaryCopiedUnchanged": true
+      },
+      "consumerAcceptance": {
+        "workspace": "atf_j2",
+        "profile": "foundation",
+        "sourceModules": 8,
+        "gitHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
+        "reportingSha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
+        "coreInvocations": 42,
+        "governanceInvocations": 145,
+        "reportingBoundaryInvocations": 12,
+        "realShopAutoExInvocations": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "reportingHarness": "temporary producer-owned gate only; absent from live consumer",
+        "mavenRepository": "isolated per consumer in owned TMP"
+      },
+      "currentConsumerScope": {
+        "workspace": "atf_j2",
+        "profile": "eventuate",
+        "sourceModules": 8,
+        "excludedModules": [
+          "atf-ui",
+          "atf-debug-ui",
+          "atf-test-practice-shop",
+          "atf-test-auto-ex"
+        ],
+        "reportingBinaryCopiedUnchanged": true
+      },
+      "headlessConsumerAcceptance": {
+        "date": "2026-10-31",
+        "gitHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
+        "coreInvocations": 42,
+        "componentInvocations": 3,
+        "governanceInvocations": 156,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "reportMatrixInvocations": 16,
+        "expectedAssertionFailures": 4,
+        "reportArtifacts": 12,
+        "browserDependencies": [],
+        "reportingSha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
+        "note": "Owned TMP; focused TAB audit, not all platform tests. Earlier consumerInitialization/consumerAcceptance describe the prior foundation snapshot. Recorded/publication timing remains open in feedback."
+      }
+    }
+  ],
+  "producerHead": "dfce0ac2162bfe13ba654d97ccaa765cb25aa7f0",
+  "producerHasUncommittedChanges": true,
+  "binaryApiComparison": {
+    "reference": "atf.api:atf-reporting:1.0.0-j6",
+    "referenceEntries": 4193,
+    "candidateEntries": 4267,
+    "removed": 0,
+    "added": 74,
+    "scope": "public/protected symbol inventory; exhaustive sealed switches require source review"
   },
-  "headlessConsumerAcceptance": {
+  "manualDisclosureRegression": "individual scenario/phase/node expansion and local evidence visibility; permanent browser regression",
+  "currentAcceptance": {
     "date": "2026-10-31",
-    "gitHead": "66546500c7f5baef5223c45dd72652bdcbe026e0",
-    "coreInvocations": 42,
-    "componentInvocations": 3,
-    "governanceInvocations": 156,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "reportMatrixInvocations": 16,
-    "expectedAssertionFailures": 4,
-    "reportArtifacts": 12,
-    "browserDependencies": [],
-    "reportingSha256": "CAEBFBE51DA5F00241F0C092281CBB19FD3FC887EBE0A0A57CDCA71F3D591C1C",
-    "note": "Owned TMP; focused TAB audit, not all platform tests. Earlier consumerInitialization/consumerAcceptance describe the prior foundation snapshot. Recorded/publication timing remains open in feedback."
+    "reportingSha256": "569D2BABE6B9EC091CB1DF6E1207110C611327EA15F1521955E847C837D9EB2A",
+    "scope": "focused owned TMP acceptance; not full platform/application regression",
+    "nativeProducerTests": 52,
+    "compositionAndBrowserInvocations": 11,
+    "physicalJarGate": {
+      "sourceProducerRebuilt": false,
+      "runtimeJars": 12,
+      "renderers": [
+        "EXTENT",
+        "FALLBACK"
+      ],
+      "statuses": [
+        "PASS",
+        "FAIL",
+        "PASS"
+      ],
+      "missingAssetRefusal": true
+    },
+    "evidenceRoot": "C:/Users/Cristi/AppData/Local/Temp/atf-j3-vad-evidence-6884be5629984187bd11bdd73d390213",
+    "physicalJarLog": "binary-gate-final-proof.log",
+    "browserRegressionLog": "manual-disclosure-proof.log",
+    "nominalPerRenderer": 25,
+    "renderers": [
+      "EXTENT",
+      "FALLBACK"
+    ],
+    "expectedNegativePerRenderer": {
+      "fail": 1,
+      "skip": 1,
+      "unexpectedError": 0
+    },
+    "reportOwnersPerRenderer": 5,
+    "nominalLogs": [
+      "review-extent.log",
+      "review-fallback.log"
+    ],
+    "negativeLogs": [
+      "review-negative-extent.log",
+      "review-negative-fallback.log"
+    ],
+    "operationalLog": "operation-delivery-proof.log",
+    "overwriteRefusalLog": "operation-overwrite-proof.log",
+    "operationalInput": "MP4 derived from pinned synthetic corpus; not the user tes1.mp4",
+    "operationalStatus": "INFO / no independent quality oracle",
+    "manualAudit": [
+      "individual nested disclosure",
+      "silence zero segments and VAD metadata",
+      "metadata table End reaches bottom",
+      "component expected/actual each 240 characters",
+      "final assertion row",
+      "Unicode operation metadata"
+    ],
+    "screenshots": [
+      "final-extent-audit.png",
+      "final-fallback-audit.png",
+      "final-component-extent-audit.png",
+      "final-operation-audit.png"
+    ],
+    "defaultTestLog": "j3-verification-default.log",
+    "utf8CommandRegressionLog": "unicode-console-proof.log",
+    "note": "Explicit native/media profiles executed separately; default run skips unavailable opt-in native/media cases; no microphone capture or long-file chunking claimed",
+    "finalDocumentationGovernanceLog": "j3-final-documentation-governance.log"
   }
 }

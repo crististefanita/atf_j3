@@ -43,10 +43,15 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
         Path prefix = run.resolve("transcript");
         List<String> command = List.of(executable.toString(), "-m", settings.model().toString(), "-f", snapshot.toString(),
                 "-l", "en", "-ng", "-nf", "-t", Integer.toString(settings.threads()), "-bs", "1", "-bo", "1",
-                "-tp", "0", "-tpi", "0", "-oj", "-of", prefix.toString());
+                "-tp", "0", "-tpi", "0", "--vad", "-vm", settings.vad().model().toString(),
+                "-vt", Double.toString(settings.vad().threshold()),
+                "-vspd", Integer.toString(settings.vad().minimumSpeechMilliseconds()),
+                "-vsd", Integer.toString(settings.vad().minimumSilenceMilliseconds()),
+                "-vp", Integer.toString(settings.vad().speechPaddingMilliseconds()),
+                "-oj", "-of", prefix.toString());
         Files.writeString(run.resolve("request.json"), new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(
-                java.util.Map.of("schemaVersion", 1, "task", "transcribe", "language", "en", "audioSha256", original.sha256(),
-                        "modelSha256", settings.modelSha256(), "runtimeSha256", settings.runtimeSha256(), "arguments", command)));
+                java.util.Map.of("schemaVersion", 2, "task", "transcribe", "language", "en", "audioSha256", original.sha256(),
+                        "modelSha256", settings.modelSha256(), "runtimeSha256", settings.runtimeSha256(), "vad", settings.vad(), "arguments", command)));
         var result = runner.run(command, settings.runtimeDirectory(), remaining(deadline), settings.maxOutputBytes(), Path.of(prefix + ".json"));
         logs(run, "process", result);
         if (result.exit() != 0) throw new SpeechFailure(SpeechFailure.Kind.PROCESS_EXIT, "whisper.cpp exited with code " + result.exit());
@@ -55,7 +60,7 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
         Files.writeString(run.resolve("transcript.txt"), parsed.text());
         Duration parsing = elapsed(parseStart);
         remaining(deadline);
-        var evidence = new TranscriptionEvidence(original, settings.modelSha256(), settings.runtimeSha256(), parsed.segments(), run,
+        var evidence = new TranscriptionEvidence(original, settings.modelSha256(), settings.runtimeSha256(), settings.vad().evidence(), parsed.segments(), run,
                 settings.threads(), validation, version.elapsed(), result.elapsed(), parsing, elapsed(started));
         return new Transcript(parsed.text(), new EngineIdentity("whisper.cpp", settings.engineVersion(), settings.modelName(),
                 EngineIdentity.Origin.LOCAL_INFERENCE), Optional.of(evidence));

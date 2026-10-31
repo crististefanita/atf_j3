@@ -1,39 +1,37 @@
 package atf.speech.tests.component;
 
 import atf.speech.*;
-import atf.speech.audio.PcmWaveFile;
+import atf.speech.quality.TranscriptAssessment;
 import atf.speech.acceptance.reporting.SpeechObservation;
 import atf.speech.tests.support.*;
 import atf.speech.whisper.*;
 import atf.testkit.assertions.RecordedAssertions;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
-import static atf.testkit.assertions.AuditedAssertions.assertThrows;
+import java.util.stream.Stream;
 
-/** A passing rejection guard is not a passing acoustic silence test. */
-@SpeechComponentTest(source = "LOCAL_INFERENCE / negative guard; acoustic silence acceptance remains open")
+/** Acoustic no-speech acceptance, using an independently empty reference. */
+@SpeechComponentTest(source = "LOCAL_INFERENCE / pinned VAD; silence and non-speech acceptance")
 @Tag("speech-native")
 @EnabledIfSystemProperty(named = "atf.speech.native", matches = "true")
 public class SpeechSilenceGuardComponentTest {
-    @Test void invalidNativeSilenceCannotBecomeASuccessfulTranscript(RecordedAssertions checks, SpeechObservation observation) throws Exception {
-        var sample = SpeechAudioCorpus.samples().stream().filter(value -> value.id().equals("silence")).findFirst().orElseThrow();
-        var settings = WhisperSettings.load(Path.of(System.getProperty("atf.speech.config")));
-        var failure = assertThrows(SpeechFailure.class, () -> new WhisperCppTranscriber(settings).transcribe(new AudioFile(sample.path())));
-        observation.recordRejected(failure);
-        checks.equals("Invalid output is rejected", SpeechFailure.Kind.INVALID_OUTPUT, failure.kind());
-        Path artifacts = failure.artifactDirectory().orElseThrow();
-        checks.isTrue("Complete rejected JSON is retained", Files.isRegularFile(artifacts.resolve("transcript.json")));
-        var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(artifacts.resolve("transcript.json").toFile());
-        long nativeEnd = root.path("transcription").get(0).path("offsets").path("to").longValue();
-        long audioEnd = PcmWaveFile.inspect(sample.path(),1_000_000,Duration.ofSeconds(20)).duration().toMillis();
-        checks.isTrue("Observed invalid end " + nativeEnd + "ms exceeds original " + audioEnd + "ms", nativeEnd > audioEnd);
-        checks.isTrue("Raw native content remains observable", root.path("transcription").get(0).path("text").isTextual());
-        checks.isTrue("Original parsing cause is retained", failure.getCause() instanceof SpeechFailure);
-        checks.isTrue("Failure artifact is retained", Files.isRegularFile(artifacts.resolve("failure.txt")));
+    static Stream<SpeechAudioCorpus.Sample> samples() throws Exception {
+        return SpeechAudioCorpus.samples().stream().filter(sample -> sample.reference().isEmpty());
+    }
+    @ParameterizedTest(name="{0}") @MethodSource("samples")
+    void noSpeechProducesNoInventedWordsOrSegments(SpeechAudioCorpus.Sample sample, RecordedAssertions checks, SpeechObservation observation) throws Exception {
+        var settings=WhisperSettings.load(Path.of(System.getProperty("atf.speech.config")));
+        var actual=new WhisperCppTranscriber(settings).transcribe(new AudioFile(sample.path()));
+        var result=TranscriptAssessment.evaluate(sample.reference(),actual,sample.maximumWer());
+        observation.record(sample.id(),result);
+        checks.isTrue("Independent empty reference accepts zero insertions",result.accepted());
+        checks.equals("No invented transcript", "", actual.text());
+        checks.equals("No out-of-audio placeholder segment",0,actual.evidence().orElseThrow().segments().size());
+        checks.equals("Pinned VAD identity",settings.vad().evidence(),actual.evidence().orElseThrow().voiceActivity());
+        checks.isTrue("Raw native JSON retained",Files.isRegularFile(actual.evidence().orElseThrow().artifactDirectory().resolve("transcript.json")));
     }
 }
-

@@ -4,19 +4,19 @@
 
 J3 implementează și testează local **audio EN → text EN**, fără UI de produs.
 Java 21 controlează whisper.cpp; nu există Python la execuție.
-Fișierele reproductibile preced microfonul, care rămâne neimplementat.
+Fișierele reproductibile preced microfonul; portul, replay-ul și bufferul sunt pregătite, fără captură de device.
 
-- **Implementat:** WAV PCM16 mono 16 kHz, adaptor nativ, configurație typed, pinning SHA-256, WER și audit Extent/fallback.
-- **Verificat:** două clipuri cu vorbire, unul uman și unul sintetic, transcrise exact pe profilul CPU `base.en`.
-- **Lacună deschisă:** tăcerea produce output nativ invalid; suita E2E completă rămâne roșie. Nu există certificare generală ASR.
+- **Implementat:** WAV/MP3/MP4 către PCM canonic, whisper.cpp + Silero VAD, pinning SHA-256, WER și audit Extent/fallback.
+- **Verificat:** șase fișiere smoke, cu vorbire, tăcere, zgomot, voce atenuată și pauze; pragurile inițiale rămân neschimbate.
+- **Folosire:** [o comandă PowerShell](tools/speech/README.md) salvează TXT lângă sursă, opțional JSON/Extent. Nu există certificare generală ASR.
 
 ## Fluxul implementat
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Audio["WAV EN"] -->|validează| Snapshot["Copie + hash"]
-    Snapshot -->|procesează| Engine["whisper.cpp"]
+    Audio["WAV / MP3 / MP4 EN"] -->|normalizează| Snapshot["PCM + hash-uri"]
+    Snapshot -->|procesează| Engine["Silero + whisper.cpp"]
     Engine -->|verifică JSON| Text["Transcript"]
     Text -->|compară| Quality["Referință + WER"]
     Quality -->|publică| Audit["Extent / fallback"]
@@ -41,10 +41,14 @@ flowchart LR
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J6 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J7 în `lib`; implementarea și regresiile generice rămân în J0 |
 
 Catalogul rămâne la **opt module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
+
+Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).
+Segmentarea adaptată resurselor rămâne deschisă; limitele curente sunt vizibile
+în [feedback-ul prioritar](docs/feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar).
 
 ## Cum verifici
 
@@ -56,6 +60,10 @@ descarcă și verifică dependențele numai la lansarea manuală a scriptului.
 de calitate deschisă. `base.en` este profilul smoke, iar `small.en`, Distil și
 ceilalți candidați necesită benchmark comparabil.
 
+Configurația și auditul conversiilor fără ASR au lacune concrete în
+[feedback-ul actual](docs/feedback/README.md). [Politica de performanță](docs/ATF_Speech_Performance.md)
+separă costul comenzii de ASR și alocările de memoria rezidentă.
+
 ## Documentație și continuitate
 
 [Index](docs/README.md) · [arhitectură](docs/ATF_Speech_Architecture.md) ·
@@ -63,4 +71,5 @@ ceilalți candidați necesită benchmark comparabil.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` păstrează byte-for-byte istoricul J6.
+curent ASR. `library-provenance.json` descrie J7 și păstrează obiectul istoric J6.
+[Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.

@@ -7,7 +7,7 @@ Nu importă acceptanța produsului sau infrastructura J0/J2.
 
 | Guard | Protejează |
 |---|---|
-| `SpeechWorkspaceGovernanceTest` | exact opt module, independența production/JUnit/Reporting, hash-urile J6 și linkurile locale |
+| `SpeechWorkspaceGovernanceTest` | exact opt module, independența production/JUnit/Reporting, hash-urile J7 și linkurile locale |
 | `SpeechCorpusGovernanceTest` | inventarul WAV, hash-uri, dimensiuni, proveniență, split smoke, lansarea nativă explicită și assertion-uri auditate în component/E2E/probe |
 
 Modelele și executabilele native nu sunt livrabile source. Singurele WAV-uri

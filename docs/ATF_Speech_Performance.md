@@ -1,0 +1,81 @@
+# ATF Speech — costuri, resurse și criterii de performanță
+
+## Pe scurt
+
+Performanța se măsoară împreună cu fidelitatea textului și auditul rezultatului.
+Opt module, EN/local și preview 240 sunt constrângeri păstrate; Python și
+captura fizică sunt decizii separate. Nici durata audio, nici un smoke rapid
+nu justifică pierderea conținutului sau o promisiune de latență generală.
+
+## Traseul actual
+
+| Etapă / owner | Cost existent | Limită a măsurătorii |
+|---|---|---|
+| launcher PowerShell | copiere source, repository Maven nou, build și classpath la fiecare comandă | nu intră în timpul ASR din raport; nu există launcher preconstruit |
+| media / Speech | snapshot, SHA, probe FFmpeg, conversie și verificare PCM | primul track audio; fără mapping PTS video |
+| recognizer / Speech | inspectare/hash, verificare runtime/ASR/VAD, snapshot, version probe și proces proaspăt | modelul se încarcă per apel; cache-ul OS nu este controlat |
+| evaluator / Speech | tokenizare și două rânduri de aliniere WER | O(R × H) lucru, O(H) stare; obiectele intermediare produc churn de alocare |
+| audit / consumer | receipt, hash-uri de artifact, proiecții și închiderea HTML | nu sunt timp pur de inferență; intervalele suprapuse nu se adună |
+
+Profilul generat are 120 s audio, 8.000.000 bytes și timeout 120 s. Constructorul
+Whisper permite cel mult 1800 s / 64.000.000 bytes și timeout 3600 s. Acestea
+sunt limite curente ale implementării, nu un plafon acceptat pentru produs.
+WER acceptă cel mult 10.000 cuvinte pe text și 4.000.000 celule; chiar două
+texte identice de 2001 cuvinte depășesc bugetul actual.
+
+SHA-urile protejează proveniența; optimizarea nu le înlocuiește cu nume,
+mtime ori un cache neverificat. Copiile PCM/replay sunt mărginite, dar replay-ul
+în byte array nu reprezintă streaming pentru fișiere arbitrar de lungi.
+
+## Benchmark comparabil
+
+Un benchmark fixează înaintea rulării corpusul, referințele, modelul,
+cuantizarea, VAD, decoding, threads/concurența și hostul. Raportează separat:
+
+- timp end-to-end al comenzii, bootstrap/build, pregătire, load, inference,
+  evaluare, publicare și flush; numai intervalele disjuncte sunt aditive;
+- proces proaspăt, worker persistent și starea cache-ului OS, fără a numi
+  automat fiecare proces nou un host cold;
+- WER integral, S/D/I, erori critice, inserții pe non-speech și omisiuni la
+  frontiere, înainte de a compara viteza;
+- RTF = timp de procesare / durată audio; RTFx este inversa etichetată explicit;
+- throughput, latența primului/finalului de text, număr de cazuri/repetări și
+  p50/p95 când setul permite interpretarea lor;
+- peak RSS al arborelui de procese, heap, alocări cumulative, disc și VRAM
+  dacă există; allocated bytes nu reprezintă peak RSS;
+- timeout, cancel, lipsă de progres, concurență și limitele efective ale
+  operatorului, cu rezultat parțial distinct de unul complet.
+
+Nu există încă un SLA sau un câștigător demonstrat batch/worker/alt motor.
+Rezultatele unui run rămân în TMP și jurnal; acest document deține metodologia.
+
+## Ținta pentru fișiere lungi
+
+Următorul traseu este propus, nu implementat:
+
+```mermaid
+%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
+flowchart LR
+    Probe["Media + resurse"] -->|planifică| Plan["Plan typed"]
+    Plan -->|dimensionează| Windows["Ferestre bounded"]
+    Windows -->|reconciliază| Merge["Text + timeline"]
+    Merge -->|publică| Output["Rezultat auditat"]
+```
+
+<details>
+<summary><strong>Legendă — limită de fereastră și continuitate</strong></summary>
+
+- Durata totală nu este un motiv arbitrar de refuz; fereastra și concurența se
+  adaptează resurselor, motorului și bugetelor explicite ale operatorului.
+- Citirea incrementală evită încărcarea întregului clip în heap. Overlap-ul,
+  VAD-ul și îmbinarea păstrează cuvintele și indexul eșantioanelor originale.
+- Modelul persistent se justifică prin benchmark; o clasă worker nouă nu
+  demonstrează singură un beneficiu și nu impune Python.
+- Un plan imposibil, cancel sau lipsa de progres produc diagnostic și stare
+  parțială explicită; nu se publică un prefix drept transcript complet.
+
+</details>
+
+[Fișiere lungi](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) ·
+[cost repetat](feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) ·
+[WER](feedback/ATF_Speech_Quality_Feedback.md#speech-wer-02--aliniere-integrală-cu-cost-controlat).

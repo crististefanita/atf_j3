@@ -22,6 +22,7 @@ final class RuntimeIntegrity {
         }
         for (var entry : settings.runtimeSha256().entrySet()) verifyHash(settings.runtimeDirectory().resolve(entry.getKey()), entry.getValue());
         verifyHash(settings.model(), settings.modelSha256());
+        verifyHash(settings.vad().model(), settings.vad().modelSha256());
     }
     static void verifyHash(Path file, String hash) throws IOException {
         if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) || !PcmWaveFile.sha256(file).equalsIgnoreCase(hash)) throw invalid("Missing file or SHA-256 mismatch: " + file.getFileName());

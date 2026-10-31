@@ -9,11 +9,12 @@ import java.util.Objects;
 
 /** Measured wall intervals and immutable identities, not a confidence or pure decoder timer. */
 public record TranscriptionEvidence(PcmWaveFile.Metadata audio, String modelSha256, Map<String, String> runtimeSha256,
-                                    List<Segment> segments, Path artifactDirectory, int threads,
+                                    VoiceActivityEvidence voiceActivity, List<Segment> segments, Path artifactDirectory, int threads,
                                     Duration validation, Duration versionProbe, Duration process, Duration parsing, Duration total) {
     public TranscriptionEvidence {
         Objects.requireNonNull(audio);
         Objects.requireNonNull(modelSha256);
+        Objects.requireNonNull(voiceActivity);
         runtimeSha256 = Map.copyOf(runtimeSha256);
         segments = List.copyOf(segments);
         Objects.requireNonNull(artifactDirectory);

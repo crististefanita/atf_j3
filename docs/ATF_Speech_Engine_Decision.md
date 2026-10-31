@@ -5,7 +5,7 @@
 **Alegerea inițială: ATF Java 21 + whisper.cpp, local, fără Python la execuție.**
 Este o recomandare de integrare și distribuție pentru EN, nu o certificare a
 celei mai bune acurateți. Adaptorul whisper.cpp rulează acum fișiere reale;
-profilul smoke base.en trece două clipuri cu vorbire, dar refuză output-ul invalid pe tăcere.
+profilul smoke base.en + Silero VAD trece șase fișiere, inclusiv tăcere/zgomot și două derivate.
 
 - Primul candidat: `small.en` pe CPU; `base.en` este alternativa dacă latența este prea mare.
 - Model de calitate/comparație: `distil-large-v3`, după măsurarea RAM și latenței.
@@ -38,7 +38,7 @@ Candidatul upstream observat este [v1.9.5](https://github.com/ggml-org/whisper.c
 J3 verifică acum pachetul Windows x64 CPU b5454, versiunea 1.9.5, cu hash-uri
 pentru executabil, DLL-uri și model. [Pregătirea explicită](../tools/speech/README.md)
 nu certifică toate cazurile ASR; [jurnalul](ATF_Speech_Implementation_Journal.md)
-păstrează limita smoke și problema de tăcere.
+păstrează limita smoke și probele de robustețe VAD rămase.
 
 ### faster-whisper
 

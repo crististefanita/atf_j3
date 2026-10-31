@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Destination)
+param([Parameter(Mandatory=$true)][string]$Destination,[switch]$WithMedia)
 $ErrorActionPreference='Stop'
 $target=[IO.Path]::GetFullPath($Destination)
 $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -18,12 +18,32 @@ $model=Join-Path $target 'ggml-base.en.bin'
 $modelSha='a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002'
 $modelUrl='https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin'
 Get-Verified $modelUrl $model $modelSha
+$vad=Join-Path $target 'ggml-silero-v6.2.0.bin'
+$vadSha='2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987'
+$vadUrl='https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin'
+Get-Verified $vadUrl $vad $vadSha
+$vadSettings=[ordered]@{model=$vad;modelName='silero-v6.2.0';modelSha256=$vadSha;threshold=0.5;minimumSpeechMilliseconds=250;minimumSilenceMilliseconds=100;speechPaddingMilliseconds=30}
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $runtime -File | Where-Object {$_.Extension -eq '.dll' -or $_.Name -eq 'whisper-cli.exe'} | Sort-Object Name | ForEach-Object {$hashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
-$settings=[ordered]@{schemaVersion=1;task='transcribe';language='en';engineVersion='1.9.5';runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;workDirectory=(Join-Path $target 'runs');timeoutSeconds=120;threads=4;maxAudioBytes=8000000;maxAudioSeconds=120;maxOutputBytes=1048576}
+$settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion='1.9.5';runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=120;threads=4;maxAudioBytes=8000000;maxAudioSeconds=120;maxOutputBytes=1048576}
 $json=$settings | ConvertTo-Json -Depth 6
 [IO.File]::WriteAllText((Join-Path $target 'runtime.yaml'),$json,[Text.UTF8Encoding]::new($false))
-$provenance=[ordered]@{release='b5454 / whisper.cpp 1.9.5';archiveUrl=$release;archiveSha256='6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb';modelUrl=$modelUrl;modelSha256=$modelSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
+$provenance=[ordered]@{release='b5454 / whisper.cpp 1.9.5';archiveUrl=$release;archiveSha256='6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb';modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
 [IO.File]::WriteAllText((Join-Path $target 'prefetch-provenance.json'),($provenance | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 Write-Output ('SPEECH_CONFIG=' + (Join-Path $target 'runtime.yaml'))
+if($WithMedia) {
+ $mediaArchive=Join-Path $target 'ffmpeg-8.1.2-essentials_build.zip'
+ $mediaUrl='https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-essentials_build.zip'
+ $mediaArchiveSha='db580001caa24ac104c8cb856cd113a87b0a443f7bdf47d8c12b1d740584a2ec'
+ Get-Verified $mediaUrl $mediaArchive $mediaArchiveSha
+ Expand-Archive -LiteralPath $mediaArchive -DestinationPath (Join-Path $target 'media')
+ $ffmpeg=Join-Path $target 'media/ffmpeg-8.1.2-essentials_build/bin/ffmpeg.exe'
+ $ffmpegSha='1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e'
+ if((Get-FileHash -LiteralPath $ffmpeg).Hash.ToLowerInvariant() -ne $ffmpegSha){throw 'FFmpeg executable hash mismatch'}
+ $mediaSettings=[ordered]@{schemaVersion=1;executable=$ffmpeg;sha256=$ffmpegSha;version='8.1.2';maximumInputBytes=512000000;timeoutSeconds=120}
+ [IO.File]::WriteAllText((Join-Path $target 'media.yaml'),($mediaSettings|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+ $mediaProvenance=[ordered]@{archiveUrl=$mediaUrl;archiveSha256=$mediaArchiveSha;executableSha256=$ffmpegSha;version='8.1.2';preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
+ [IO.File]::WriteAllText((Join-Path $target 'media-provenance.json'),($mediaProvenance|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+ Write-Output ('SPEECH_MEDIA_CONFIG='+(Join-Path $target 'media.yaml'))
+}
 
