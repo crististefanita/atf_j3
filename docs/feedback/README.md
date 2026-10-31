@@ -52,3 +52,15 @@ J0 nu cere copierea surselor ori a documentației sale în deployment-ul J3.
 [Jurnal](../ATF_Speech_Implementation_Journal.md) ·
 [testare](../ATF_Speech_Testing.md) · [folosire](../ATF_Speech_Usage.md) ·
 [performanță](../ATF_Speech_Performance.md).
+
+## Note și riscuri moștenite
+
+[Evaluarea curentă](../ATF_Speech_Assessment.md) acordă 86/100 implementării
+pe fișiere, cu scoruri distincte pe opt module și axe. Fiecare creștere
+propusă spre 93 cere dovezi; prioritățile din tabel nu sunt note de calitate.
+
+[Platforma comună](ATF_Speech_Engineering_Feedback.md#platforma-comună--limite-confirmate-în-j3)
+păstrează limitele Core/Mock la owner J0. MIME semantic și proba Core de
+deadline sunt închise separat; nu rezolvă parserul JSON comun. Niciun README
+de feedback nu este șters cât timp deține criterii deschise, iar istoricul
+jurnalului nu este rescris ca și cum toate limitele vechi ar fi încă active.

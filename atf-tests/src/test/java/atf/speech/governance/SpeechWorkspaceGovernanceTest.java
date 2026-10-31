@@ -42,8 +42,14 @@ class SpeechWorkspaceGovernanceTest {
     @Test void deliveredReportingMatchesCurrentProvenance() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         var provenance = mapper.readTree(root().resolve("library-provenance.json").toFile());
+        var version = Pattern.compile("<atf.reporting.version>([A-Za-z0-9][A-Za-z0-9._-]*)</atf.reporting.version>")
+                .matcher(Files.readString(root().resolve("pom.xml")));
+        assertTrue(version.find(), "Root POM declares the Reporting version");
+        String coordinateVersion = version.group(1);
+        assertFalse(version.find(), "Reporting version has one owner");
+        assertEquals("atf.api:atf-reporting:" + coordinateVersion, provenance.path("coordinate").asText());
         for (String extension : List.of("jar", "pom")) {
-            Path file = root().resolve("lib/atf-reporting-1.0.0-j7." + extension);
+            Path file = root().resolve("lib/atf-reporting-" + coordinateVersion + "." + extension);
             String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
             String field = extension.equals("jar") ? "binarySha256" : "publishedPomSha256";
             assertEquals(provenance.path(field).asText().toLowerCase(Locale.ROOT), actual);

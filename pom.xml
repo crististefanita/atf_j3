@@ -28,7 +28,7 @@
         <junit.version>5.11.0</junit.version>
         <jackson.version>2.17.2</jackson.version>
         <atf.consumer.profile>speech</atf.consumer.profile>
-        <atf.reporting.version>1.0.0-j7</atf.reporting.version>
+        <atf.reporting.version>1.0.0-j8</atf.reporting.version>
         <atf.test.heap.max>2g</atf.test.heap.max>
     </properties>
 

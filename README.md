@@ -46,7 +46,7 @@ flowchart LR
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J7 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J8 în `lib`; implementarea și regresiile generice rămân în J0 |
 
 Catalogul rămâne la **opt module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
@@ -65,8 +65,9 @@ descarcă și verifică dependențele numai la lansarea manuală a scriptului.
 de calitate deschisă. `base.en` este profilul smoke, iar `small.en`, Distil și
 ceilalți candidați necesită benchmark comparabil.
 
-Configurația și auditul conversiilor fără ASR au lacune concrete în
-[feedback-ul actual](docs/feedback/README.md). [Politica de performanță](docs/ATF_Speech_Performance.md)
+Configurația strictă și auditul pregătirii fără ASR sunt livrate și probate.
+[Evaluarea curentă](docs/ATF_Speech_Assessment.md) separă notele de calitate de
+[feedback-ul rămas](docs/feedback/README.md). [Politica de performanță](docs/ATF_Speech_Performance.md)
 separă costul comenzii de ASR și alocările de memoria rezidentă.
 
 ## Documentație și continuitate
@@ -78,3 +79,5 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
 curent ASR. `library-provenance.json` descrie J7 și păstrează obiectul istoric J6.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
+
+[Acceptanța Reporting J8](docs/ATF_Reporting_J8_Verification.md) păstrează dovada și limitele incrementului.

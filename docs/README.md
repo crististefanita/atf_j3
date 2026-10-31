@@ -2,6 +2,8 @@
 
 ## Pe scurt
 
+[Reporting J8 — validare API colapsabilă](ATF_Reporting_J8_Verification.md) păstrează dovada livrării și limitele ei.
+
 Documentele separă starea implementată, recomandarea de motor și criteriile
 care încă necesită dovadă. Audio și textul sunt în engleză; procesarea este locală.
 
@@ -14,6 +16,7 @@ care încă necesită dovadă. Audio și textul sunt în engleză; procesarea es
 | [Arhitectură](ATF_Speech_Architecture.md) | cine deține captura, inferența, evaluarea și raportul? |
 | [Performanță](ATF_Speech_Performance.md) | ce costuri există și ce trebuie măsurat pentru fișiere lungi? |
 | [Testare](ATF_Speech_Testing.md) | ce probează bootstrap-ul și cum certificăm audio real? |
+| [Evaluare 1–100](ATF_Speech_Assessment.md) | ce calitate este demonstrată și ce dovezi o pot crește? |
 | [Jurnal](ATF_Speech_Implementation_Journal.md) | ce s-a implementat, măsurat și ce rămâne nedemonstrat? |
 | [Controale verificate](ATF_Test_Changes_Baseline.md) | ce bază și perimetru au modificările de teste demonstrate? |
 | [Feedback](feedback/README.md) | ce rămâne, în ce ordine și cu ce închidere? |

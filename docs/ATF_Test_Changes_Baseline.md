@@ -37,3 +37,42 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Control verificat — MIME-CORE-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: MIME-CORE-J3
+    status: VERIFIED
+    base: cc70d0729a8544a7c143d59c16f22786cfafd94b
+    expires: 2026-11-30
+    reason: Adoptă clasificarea MIME prin Core la owner și consumeri; păstrează contains literal. Probele Core disting înainte/după dispatch la 10 ms, cu clock controlat, snapshot, anulare și cauza diagnosticului originale; fără schimbarea implementării Core, a Reporting, a modulelor ori a preview-ului 240.
+    proof: 'mvn -B -ntp -pl atf-core,atf-validation -am "-Dtest=ApiDiagnosticIsolationTest,ApiTerminalExecutionEvidenceTest,JsonMediaTypeContractTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
+    paths:
+      - atf-validation/src/test/java/atf/validation/media/JsonMediaTypeContractTest.java
+      - atf-core/src/test/java/atf/core/http/diagnostics/ApiDiagnosticIsolationTest.java
+      - atf-core/src/test/java/atf/core/http/execution/ApiTerminalExecutionEvidenceTest.java
+```
+
+</details>
+
+
+<details>
+<summary><strong>Control verificat — MIME-LIVE-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: MIME-LIVE-J3
+    status: VERIFIED
+    base: ce860d15695b0cf7635b09abbf45442ce086ff3b
+    expires: 2026-11-30
+    reason: Revalidează aceleași schimbări MIME și probe Core după commit-ul live concurent; sursele verificate sunt neschimbate. Păstrează controalele istorice la bazele originale, fără Reporting source sau teste generice noi.
+    proof: 'mvn -B -ntp -pl atf-core,atf-validation,atf-tests -am "-Dtest=ApiDiagnosticIsolationTest,ApiTerminalExecutionEvidenceTest,JsonMediaTypeContractTest,SpeechWorkspaceGovernanceTest,SpeechCorpusGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
+    paths:
+      - atf-validation/src/test/java/atf/validation/media/JsonMediaTypeContractTest.java
+      - atf-core/src/test/java/atf/core/http/diagnostics/ApiDiagnosticIsolationTest.java
+      - atf-core/src/test/java/atf/core/http/execution/ApiTerminalExecutionEvidenceTest.java
+```
+
+</details>

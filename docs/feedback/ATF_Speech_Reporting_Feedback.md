@@ -13,7 +13,7 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
 **Owner:** compoziție în main-ul consumerului; renderer/regresii generice la J0.
 
 - [ ] Măsurați publicarea artifactelor și flush-ul fără a le aduna peste intervale care deja le conțin. Load/decoder sunt deținute de [SPEECH-PERFORMANCE-02](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile).
-- [ ] Extindeți receipt-ul versionat 2 la intervale numerice și stdout/stderr parțiale pentru timeout/output limit; succesul și refuzurile terminale sunt auditabile, dar nu toate întreruperile au loguri complete.
+- [ ] Extindeți receipt-ul operațional schema 2 și cel de acceptanță schema 3 la intervale numerice și stdout/stderr parțiale pentru timeout/output limit; succesul și refuzurile terminale sunt auditabile, dar nu toate întreruperile au loguri complete.
 - [ ] Probați setup incomplet/container failure, crash și cleanup eșuat simultan. Abortul simplu și receipt persistence failure păstrează acum metadatele/cauza originală; acestea nu certifică toate combinațiile.
 - [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
 - [ ] Probați un transcript nativ lung, cu acces la final și raw complet; regresia textuală de 240/scroll nu substituie un clip acustic lung.

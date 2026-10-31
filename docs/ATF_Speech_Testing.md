@@ -9,7 +9,7 @@ preview-ul. Reporting are regresiile sale la J0, ca bibliotecă distinctă.
 | Nivel | Selecție | Dovadă și limită |
 |---|---|---|
 | unit | WER, PCM, config, pinning, proces, JSON, replay, output plan și UTF-8 | fără ASR/device; procesele Java auxiliare probează lifecycle/CLI |
-| component fără model | `SpeechFileComponentSuite` | 10 cazuri, 2 clase, 6 WAV-uri și refuzuri; un singur HTML |
+| component fără model | `SpeechFileComponentSuite` | 11 cazuri, 3 clase, 6 WAV-uri și refuzuri; un singur HTML |
 | component nativ | `SpeechSilenceGuardComponentTest` | 2 cazuri: tăcere/zgomot, zero inserții și zero segmente |
 | component media | `MediaFileComponentTest` | 6 cazuri: MP4, MP3, WAV stereo, no-audio, corupție și profil lipsă; fără ASR |
 | E2E audio | `SpeechFileE2eTest` / `SpeechFileE2eSuite` | 6 fișiere reale; include voce atenuată și pauze, cu pragurile originale |

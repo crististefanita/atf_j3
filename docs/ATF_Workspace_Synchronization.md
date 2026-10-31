@@ -10,7 +10,7 @@ J3 are domeniu speech și propriul catalog; Eventuate și Setup nu sunt copiate.
 |---|---|---|
 | J0 | surse și teste Kit/Core/Mock/Validation/Console | source Reporting, harness-ul său și consumerii web |
 | J2 | structură de consumer binar și modelul de compoziție a auditului | broker, Kafka, Eventuate, Docker și acceptanța lor |
-| JAR Reporting | perechea J7 din `lib`, cu istoricul J6 păstrat | acceptanța J3 și orice viitoare versiune |
+| JAR Reporting | perechea J8 din `lib`, cu istoricul J6/J7 păstrat | acceptanța J3 și orice viitoare versiune |
 | J3 | port speech, evaluator, acceptanță și feedback | corpus, modele și output-uri runtime |
 
 Corpusul operațional rămâne extern; fixture-urile mici de component/E2E sunt
@@ -23,7 +23,7 @@ Jurnalul este în [ATF_Speech_Implementation_Journal.md](ATF_Speech_Implementati
 ale surselor comune copiate, inclusiv starea dirty. README-urile locale sunt
 adaptate domeniului; nu reproduc contractele Shop/AutoEx sau backlog-ul J2.
 
-`library-provenance.json` descrie J7 curent și păstrează obiectul original J6 în `history`, fără rescrierea datelor istorice.
+`library-provenance.json` descrie J8 curent și păstrează obiectele originale J6/J7 în `history`, fără rescrierea datelor istorice.
 Câmpurile sale de build și acceptanță nu sunt redenumite ca și cum J6 ar fi
 fost construit acum în J0 ori verificat deja în J3.
 

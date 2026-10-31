@@ -41,7 +41,7 @@ flowchart LR
 | `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | publicare/flush și scenarii de cleanup simultan |
 | `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | corpus reprezentativ, holdout și microphone |
 | `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
-| `atf-tests` | catalog, boundaries, integritate J7, corpus și linkuri | guvernanța semantică a documentației |
+| `atf-tests` | catalog, boundaries, integritate JAR, corpus și linkuri | guvernanța semantică a documentației |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
 
 `StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor

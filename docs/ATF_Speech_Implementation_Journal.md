@@ -351,6 +351,61 @@ Dovezile și backup-urile sunt în
 promovare, logurile *reconciled-final*, native-extent/fallback și validation-final
 delimitează exact scope-ul executat. Rapoartele/build-urile nu sunt livrate în live.
 
+## Increment 2026-10-31 — MIME semantic și proba Core la owner
+
+J3 păstrează opt module, preview 240 și binarele existente. Reporting rămâne
+la agentul J0; acest increment nu modifică implementarea, regresiile generice
+ori distribuția rendererului.
+
+| Owner | Livrare și dovadă |
+|---|---|
+| Validation / J0 | candidatul MIME J2 este reconciliat la owner și J1/J3; cele cinci contracte folosesc tipul/subtipul Core, fără parser duplicat |
+| Native Validation | 31 cazuri semantice pe fiecare deployment, JSON valid cu header fals, sufix JSON, missing/wildcard/listă, strict/warning, identitate distinctă și 240 după evaluare |
+| Native Core / J0 | clock-ul existent forțează expirare înainte/după dispatch la 10 ms; diagnosticul verifică calls/cancel/history/cauza în 20 repetări |
+| Probe negative | trei mutații externe refuzate de assertion; 50 execuții directe pozitive per probă, separat de numărul testelor JUnit |
+| J3 Speech | un component fără ASR și un E2E MP4 cu inferență reală per renderer; fixture-uri existente și output proaspăt în TMP |
+| Audit API | fixture-uri sintetice prin portul public și JAR-ul fizic; nu sunt inferență speech sau transport HTTP real |
+
+Implementarea Core nu s-a schimbat și nu cere un Core nou. Failsafe-ul JUnit
+de 5 s protejează o probă blocată; bugetul executorului rămâne 10 ms, fără
+relaxarea anulării ori a cauzei. Future-ul nepreluat rămâne al callerului.
+
+VALIDATION-MEDIA-92 și CORE-DEADLINE-PROBE-01 au contractele stabile la owner.
+Guvernanța Reporting, disclosure-ul API fallback și contrastul rămân la J0,
+pentru agentul care va construi JAR-ul actualizat. Nu sunt declarate rezolvate aici.
+
+Dovezi, manifest, backup și loguri:
+`C:/Users/Cristi/AppData/Local/Temp/atf-j3-mime-core-0c7dcea2be1c4d5e9c2b9d097ced8554`.
+Snapshot-ul și sync-urile live includ documentația; promovarea este selectivă,
+cu verificare de hash, fără output de build copiat în checkout.
+
+## Revizie 2026-11-01 — note, documentație și backlog actual
+
+[Evaluarea](ATF_Speech_Assessment.md) fixează 86/100 pentru fluxul implementat
+pe fișiere: 85,85 ponderat. Opt module și Java fără Python nu scad nota;
+streaming-ul și microfonul au readiness separat, fără certificare implicită.
+
+- Rularea implicită J3: 759 cazuri, 753 PASS și 6 SKIP opt-in; zero FAIL/ERROR.
+- Owner J0: Core 239 și Validation 217; J1/J2: 165 acceptanțe Validation fiecare, pe C1/J7 fizice.
+- 160 HTML-uri API sintetice: 40 per deployment, două renderere, oracles de artifact și mutații; separat de testele JUnit.
+- Speech: 1 component fără ASR + 1 E2E MP4 per renderer, 4 PASS în 4 HTML-uri; WER MP4 0,10 cu prag 0,15 neschimbat.
+- Browser: evidence imbricat, Enter/Space, comparații și ultimul rând; PT0S la conversia canonică și origine locală numai la ASR real.
+
+README-ul principal nu mai declară configurația și auditul pregătirii drept
+lacune. Matricea suitei este reconciliată la 11 cazuri / 3 clase, iar schema
+operațională 2 este distinctă de receipt-ul de acceptanță 3. Contractele deja
+livrate au fost retrase din checklist-ul OOP; criteriile reale rămân deschise.
+
+Probele externe Core/Mock și cele două bypass-uri ale guvernanței sunt în
+[feedback-ul engineering](feedback/ATF_Speech_Engineering_Feedback.md). Scorul
+nu declară întregul ATF verde: feedback-urile concurente J0 Core/Mock și
+Reporting sunt păstrate. Nu există modificare nouă de renderer ori JAR.
+
+Commit-uri concurente au avansat HEAD-urile după primele rulări, fără drift
+suplimentar al fișierelor. Bazele istorice sunt păstrate; controalele MIME-LIVE
+și guvernanța pe HEAD-ul reconciliat au dovadă separată în git-reconciliation.json
+și logurile live-reconciled. Nu s-a rescris Git-ul workspace-urilor live.
+
 ## Regula de actualizare
 
 La fiecare increment: recitește codul live, capturează baseline-ul, fixează
