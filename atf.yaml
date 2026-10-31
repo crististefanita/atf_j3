@@ -1,0 +1,11 @@
+modules: [reporting]
+reporting:
+  assertionMaxDisplayCharacters: 240
+  bodyMaxDisplayCharacters: 12000
+  extent:
+    enabled: true
+    outputDirectory: artifacts/reports
+    fileName: speech-report.html
+    timestampEnabled: true
+    timestampPattern: yyyy-MM-dd_HH-mm-ss-SSS
+    timestampZone: system
