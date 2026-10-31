@@ -3,8 +3,8 @@
 ## Pe scurt
 
 Catalogul și ownership-ul sunt sănătoase; nu propunem module suplimentare.
-Acest feedback deține lipsurile de guvernanță și compoziție. Bug-urile de
-configurație, WER și metadate au ownerii lor, nu sunt duplicate aici.
+Acest feedback deține lipsurile de guvernanță și compoziție. Contractele de
+configurație, WER și metadate sunt în README-urile ownerilor.
 
 ## SPEECH-GOVERNANCE-02 — un guard verde trebuie să aibă un scope precis
 
@@ -17,6 +17,13 @@ tabel media despărțit printr-o linie goală a trecut. Guard-ul de assertions
 caută importul JUnit, fără să dovedească existența unor comparații auditabile
 pentru fiecare metodă. Cele șapte verificări actuale rămân valabile în scope-ul lor.
 
+O probă negativă suplimentară a reprodus un bypass al inventarului: același
+`foreign.bin` este refuzat sub `src/main/resources/diagnostic-audio`, dar
+acceptat sub `src/main/resources/diagnostic-target-audio`. Filtrul verifică
+substring-ul `target` pe calea absolută, nu directorul generat al modulului.
+Un checkout cu `target` în nume poate ocoli întregul control. Probele au folosit
+numai bytes inofensivi în TMP, retrași după rulare; nu a fost livrat un binar.
+
 - [ ] Adăugați probe negative pentru ancoră inexistentă, tabel desprins,
   `<details>` neînchis și metadate declarate disponibile dar nepublicate.
 - [ ] Protejați auditul metodelor component/E2E prin cazuri executate și API-uri
@@ -25,6 +32,10 @@ pentru fiecare metodă. Cele șapte verificări actuale rămân valabile în sco
   comportament. Nu transformați fiecare propoziție în regex care o copiază.
 - [ ] Documentați domeniul fiecărui guard și refuzați falsul PASS; păstrați
   unit-urile obișnuite și cele opt module. Nu importați harness-ul Reporting în J3.
+- [ ] Excludeți output-ul după segmente relative și rădăcini generate declarate,
+  nu substring-uri ale căii absolute. Probați un model sub `target-audio` și
+  un checkout cu `target` în nume; ambele trebuie controlate, iar output-ul
+  Maven legitim rămâne exclus. Aplicați aceeași regulă inventarului de README-uri.
 
 **Închidere:** probele negative eșuează din cauza regulii vizate, documentele
 corecte trec, iar contractele de audit sunt protejate prin comportament.
@@ -35,14 +46,11 @@ corecte trec, iar contractele de audit sunt protejate prin comportament.
 **Owner:** pipeline/receipt în `atf-speech/src/main`; proiecție în main-ul consumerului.
 
 `SpeechTranscriptionCommand.execute` compune parsing, configurare, media,
-recognizer, receipt, publicare și consolă. `SpeechObservation` compune starea,
-serializarea receipt-ului, hashing-ul și modelul Reporting. Ordinea este încă
-vizibilă, dar adăugarea segmentării în aceleași metode ar reuni motive distincte
-de schimbare. `recordPreparation` cere acum un rezultat ASR, deși conversia
-fără ASR este un boundary legitim.
+recognizer, receipt, publicare și consolă. Proiecția și persistența sunt acum separate de starea `SpeechObservation`.
+Pregătirea typed se observă fără ASR. Orchestrarea comenzii rămâne boundary-ul
+de refactorizat înainte de segmentare, fără un context universal.
 
-- [ ] Introduceți un rezultat/receipt typed pentru pregătire și unul pentru
-  recunoaștere, plus proiecții independente; evitați o clasă universală de context.
+- [ ] Păstrați rezultatul/receipt-ul typed și proiecțiile separate la integrarea chunking-ului; probați dependențele injectabile pentru orchestrare.
 - [ ] Extrageți execuția și publicarea numai pe responsabilități demonstrate,
   cu dependențe injectabile la test. Main rămâne compoziție; JUnit rămâne în test.
 - [ ] Reevaluați muchia compile Core din POM-ul consumerului: source-ul său nu
@@ -51,9 +59,9 @@ fără ASR este un boundary legitim.
 - [ ] Păstrați evaluarea unică, cauza primară, preview 240, refuzul overwrite
   și INFO operațional. Folosiți aceleași rezultate pentru comandă și audit.
 
-**Închidere:** pregătirea se auditează independent, etapa poate fi testată la
-boundary-ul ei, iar extensia pentru fișiere lungi nu adaugă stare de renderer
-în produs. Nu extrageți clase doar pentru a crește numărul lor.
+**Închidere:** orchestrarea poate fi testată prin dependențe injectabile,
+muchia compile este justificată sau retrasă prin probă, iar extensia pentru
+fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clase doar pentru a crește numărul lor.
 
-[Audit media](ATF_Speech_Reporting_Feedback.md#speech-media-audit-03--conversie-reușită-cu-dovezi-complete) ·
+[Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
 [performanță](../ATF_Speech_Performance.md) · [index](README.md).

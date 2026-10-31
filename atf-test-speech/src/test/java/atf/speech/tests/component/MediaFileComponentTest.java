@@ -13,21 +13,23 @@ import java.nio.file.*;
 import java.util.Optional;
 import static atf.testkit.assertions.AuditedAssertions.assertThrows;
 
-@SpeechComponentTest(source="CONTRACT / pinned FFmpeg conversion; no ASR model executed")
+@SpeechComponentTest(source="CONTRACT / local media preparation; tool pin when converted; no ASR executed")
 @EnabledIfSystemProperty(named="atf.speech.media",matches="true")
 public class MediaFileComponentTest {
     private static WhisperSettings speech() throws Exception {return WhisperSettings.load(Path.of(System.getProperty("atf.speech.config")));}
     private static FfmpegSettings media() throws Exception {return FfmpegSettings.load(Path.of(System.getProperty("atf.speech.media.config")));}
     private static Path input(String name){return Path.of(System.getProperty("atf.speech.media.inputs")).resolve(name);}
     @ParameterizedTest @ValueSource(strings={"synthetic.mp4","synthetic.mp3","stereo.wav"})
-    void normalizesWithoutReplacingTheOriginalOrLosingItsIdentity(String name,RecordedAssertions checks) throws Exception {
+    void normalizesWithoutReplacingTheOriginalOrLosingItsIdentity(String name,RecordedAssertions checks,SpeechObservation observation) throws Exception {
         Path input=input(name);String before=atf.speech.audio.PcmWaveFile.sha256(input);
         var prepared=new LocalMediaPreparation(speech(),Optional.of(media())).prepare(input);
+        observation.recordPreparation(prepared);
         var pcm=atf.speech.audio.PcmWaveFile.inspect(prepared.canonical(),1_000_000,java.time.Duration.ofSeconds(20));
         checks.equals("Original identity retained",before,prepared.originalSha256());
         checks.equals("Original bytes unchanged",before,atf.speech.audio.PcmWaveFile.sha256(input));
         checks.equals("Canonical hash independently inspected",pcm.sha256(),prepared.canonicalSha256());
-        checks.isTrue("No whole-file clipping: declared codec padding tolerance only",Math.abs(pcm.frames()-71520)<=2048);
+        atf.testkit.assertions.AuditedAssertions.assertEquals(71520.0, pcm.frames(), 2048.0,
+                "Canonical frames / codec padding tolerance; no clipping");
         checks.isFalse("Normalization does not replace source",input.equals(prepared.canonical()));
         checks.isTrue("Conversion receipt exists",Files.isRegularFile(Path.of(prepared.conversion().get("artifacts")).resolve("conversion.json")));
     }

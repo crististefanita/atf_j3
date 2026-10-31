@@ -14,14 +14,18 @@ nu justifică pierderea conținutului sau o promisiune de latență generală.
 | launcher PowerShell | copiere source, repository Maven nou, build și classpath la fiecare comandă | nu intră în timpul ASR din raport; nu există launcher preconstruit |
 | media / Speech | snapshot, SHA, probe FFmpeg, conversie și verificare PCM | primul track audio; fără mapping PTS video |
 | recognizer / Speech | inspectare/hash, verificare runtime/ASR/VAD, snapshot, version probe și proces proaspăt | modelul se încarcă per apel; cache-ul OS nu este controlat |
-| evaluator / Speech | tokenizare și două rânduri de aliniere WER | O(R × H) lucru, O(H) stare; obiectele intermediare produc churn de alocare |
+| evaluator / Speech | tokenizare și două rânduri de aliniere WER | fast paths exacte; O(R × H) lucru netrivial, O(H) stare primitivă; fără obiecte per celulă |
 | audit / consumer | receipt, hash-uri de artifact, proiecții și închiderea HTML | nu sunt timp pur de inferență; intervalele suprapuse nu se adună |
 
 Profilul generat are 120 s audio, 8.000.000 bytes și timeout 120 s. Constructorul
 Whisper permite cel mult 1800 s / 64.000.000 bytes și timeout 3600 s. Acestea
 sunt limite curente ale implementării, nu un plafon acceptat pentru produs.
-WER acceptă cel mult 10.000 cuvinte pe text și 4.000.000 celule; chiar două
-texte identice de 2001 cuvinte depășesc bugetul actual.
+WER are implicit 10.000 cuvinte pe text și 4.000.000 celule netriviale.
+Tokenurile identice și laturile goale nu consumă aliniere carteziană; limita
+de cuvinte rămâne activă. `AlignmentBudget` explicit permite un buget mai
+mare fără schimbarea normalizării, tie-break-ului sau pragului de calitate.
+Două rânduri reutilizează șase array-uri primitive; alocările tokenizării
+rămân reale. Probează separat cazurile egale și cele modificate.
 
 SHA-urile protejează proveniența; optimizarea nu le înlocuiește cu nume,
 mtime ori un cache neverificat. Copiile PCM/replay sunt mărginite, dar replay-ul
@@ -78,4 +82,4 @@ flowchart LR
 
 [Fișiere lungi](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) ·
 [cost repetat](feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) ·
-[WER](feedback/ATF_Speech_Quality_Feedback.md#speech-wer-02--aliniere-integrală-cu-cost-controlat).
+[contract WER](../atf-speech/README.md#refuzuri-și-evidence).

@@ -5,8 +5,6 @@ import atf.speech.audio.PcmWaveFile;
 import atf.speech.media.*;
 import atf.speech.whisper.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
@@ -34,13 +32,12 @@ public final class SpeechTranscriptionCommand {
         var actual=new WhisperCppTranscriber(settings).transcribe(new AudioFile(prepared.canonical()));
         if(!actual.evidence().orElseThrow().audio().sha256().equals(prepared.canonicalSha256()))throw new SpeechFailure(SpeechFailure.Kind.AUDIO,"Canonical audio changed before recognition");
         Duration execution=Duration.ofNanos(System.nanoTime()-executionStarted);
-        var mapper=new ObjectMapper().registerModule(new SimpleModule().addSerializer(Duration.class,ToStringSerializer.instance));
         var receipt=new LinkedHashMap<String,Object>();
-        receipt.put("schemaVersion",1);receipt.put("createdAtUtc",Instant.now().toString());receipt.put("runKind","operational / no quality oracle");
+        receipt.put("schemaVersion",2);receipt.put("createdAtUtc",Instant.now().toString());receipt.put("runKind","operational / no quality oracle");
         receipt.put("input",prepared);receipt.put("engine",actual.engine());receipt.put("language","en");receipt.put("task","transcribe");
         receipt.put("transcript",actual.text());receipt.put("evidence",actual.evidence().orElseThrow());
         receipt.put("preparationAndRecognitionWall",execution.toString());
-        String json=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(receipt);
+        String json=atf.speech.json.SpeechJsonWriter.write(receipt);
         // Artifacts are published only after successful conversion and native protocol validation.
         SpeechOutputPlan.publish(plan.transcript(),actual.text());
         if(plan.metadata().isPresent())SpeechOutputPlan.publish(plan.metadata().orElseThrow(),json);

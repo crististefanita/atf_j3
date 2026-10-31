@@ -9,19 +9,25 @@ public final class TranscriptAssessment {
     private final Transcript actual;
     private final WordErrorRate.Result edits;
     private final double maximumWer;
+    private final AlignmentBudget alignmentBudget;
     private final boolean accepted;
 
-    private TranscriptAssessment(String reference, Transcript actual, double maximumWer) {
+    private TranscriptAssessment(String reference, Transcript actual, double maximumWer, AlignmentBudget budget) {
         if (!Double.isFinite(maximumWer) || maximumWer < 0) throw new IllegalArgumentException("WER threshold must be finite and non-negative");
         this.reference = Objects.requireNonNull(reference);
         this.actual = Objects.requireNonNull(actual);
         this.maximumWer = maximumWer;
-        edits = WordErrorRate.evaluate(reference, actual.text());
+        alignmentBudget = Objects.requireNonNull(budget, "budget");
+        edits = WordErrorRate.evaluate(reference, actual.text(), alignmentBudget);
         accepted = edits.rate().isPresent() ? edits.rate().orElseThrow() <= maximumWer : edits.insertions() == 0;
     }
     public static TranscriptAssessment evaluate(String reference, Transcript actual, double maximumWer) {
-        return new TranscriptAssessment(reference, actual, maximumWer);
+        return evaluate(reference, actual, maximumWer, WordErrorRate.DEFAULT_BUDGET);
     }
+    public static TranscriptAssessment evaluate(String reference, Transcript actual, double maximumWer, AlignmentBudget budget) {
+        return new TranscriptAssessment(reference, actual, maximumWer, budget);
+    }
+    public AlignmentBudget alignmentBudget() { return alignmentBudget; }
     public String reference() { return reference; }
     public Transcript actual() { return actual; }
     public WordErrorRate.Result edits() { return edits; }

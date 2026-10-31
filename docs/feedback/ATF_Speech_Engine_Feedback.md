@@ -50,6 +50,12 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
 
+Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#rezultatul-diagnostic-și-condiția-de-adoptare)
+separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI. Candidatele
+nu închid pragurile smoke de formatare; STREAM-02 deține sesiunea și acceptanța
+ei, fără a dubla aici implementarea. Un profil cu mai puține erori lexicale
+poate avea latență mai mare sau un protocol neacceptabil.
+
 ## SPEECH-PYTHON-01 — opțiune condiționată de benchmark
 
 **Stare:** opțiune de arhitectură; fără prioritate de defect până la avantaj demonstrat.
@@ -62,28 +68,6 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 
 [Decizia de motor](../ATF_Speech_Engine_Decision.md) și
 [jurnalul](../ATF_Speech_Implementation_Journal.md) păstrează recomandarea și proba actuală.
-
-## SPEECH-CONFIG-02 — un document, o schemă, fără coerciții tăcute
-
-**Prioritate:** 94/100 = impact 38 + lacună 28 + lucrabil 20 + documentare 8.
-**Owner:** loaderele profilurilor din `atf-speech`; probe deterministe fără runtime.
-
-Loaderele Whisper și FFmpeg acceptă un al doilea document YAML după profilul
-valid. `schemaVersion: 2.75` devine 2 în Whisper, iar 1.75 devine 1 în FFmpeg;
-`threads: "2"` este și el acceptat. Constructorii verifică valoarea deja
-coerciționată, deci nu pot certifica tipul declarat în fișier. Câmpurile
-necunoscute și duplicate sunt deja refuzate și trebuie păstrate astfel.
-
-- [ ] Cereți consumarea întregului document și dezactivați coercițiile
-  float/string → int pentru schema și bugetele typed; validați forma înainte
-  de binding, cu diagnostic de configurație, fără pornirea vreunui proces.
-- [ ] Probați ambele profiluri: document suplimentar, schemă fracționară,
-  string numeric, null obligatoriu, trailing data, unknown și duplicate.
-- [ ] Mențineți compatibilitatea profilurilor canonice generate și refuzul
-  schemelor vechi; nu migrați tacit un profil ambiguu.
-
-**Închidere:** toate intrările ambigue sunt refuzate determinist, profilele
-canonice trec și formularea „strict” este din nou susținută de probe.
 
 ## SPEECH-PERFORMANCE-02 — cost repetat și măsurători comparabile
 

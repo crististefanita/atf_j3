@@ -17,3 +17,10 @@ pentru a evita ownerul Speech.
 [Arhitectura J3](../docs/ATF_Speech_Architecture.md) delimitează consumerul.
 [Sync-ul selectiv](../docs/ATF_Workspace_Synchronization.md) păstrează
 diferențele locale și interzice mirror-ul altui deployment.
+
+### Toleranță numerică auditată
+
+`AuditedAssertions.assertEquals(expected, actual, delta, message)` pentru
+`double` execută JUnit o singură dată și publică expected ± delta, actual
+și mesajul în assertion-step-ul standard. Nu reduce comparația la true/true;
+preview-ul rămâne 240, iar verdictul și cauza JUnit sunt păstrate.

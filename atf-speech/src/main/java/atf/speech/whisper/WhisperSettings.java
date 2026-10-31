@@ -1,11 +1,6 @@
 package atf.speech.whisper;
 
-import atf.speech.SpeechFailure;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.fasterxml.jackson.core.JsonParser;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
@@ -38,13 +33,7 @@ public record WhisperSettings(int schemaVersion, String task, String language, S
                 || maxOutputBytes < 128 || maxOutputBytes > 8_000_000) throw new IllegalArgumentException("Invalid speech resource limits");
     }
     public static WhisperSettings load(Path yaml) throws IOException {
-        if (!Files.isRegularFile(yaml) || Files.size(yaml) > 65536) throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION, "Missing or oversized speech configuration");
-        try {
-            return new ObjectMapper(new YAMLFactory().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION))
-                    .readValue(yaml.toFile(), WhisperSettings.class);
-        } catch (IOException | IllegalArgumentException failure) {
-            throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION, "Invalid speech configuration", failure);
-        }
+        return atf.speech.configuration.StrictProfileReader.read(yaml, WhisperSettings.class, "speech");
     }
     private static Path absolute(Path path) {
         if (!Objects.requireNonNull(path).isAbsolute()) throw new IllegalArgumentException("Runtime paths must be absolute");

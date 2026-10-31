@@ -33,7 +33,7 @@ class WordErrorRateTest {
     }
     @Test void rejectsInvalidInputAndUnboundedWork() {
         assertThrows(NullPointerException.class, () -> WordErrorRate.evaluate(null, "word"));
-        assertThrows(IllegalArgumentException.class, () -> WordErrorRate.evaluate("word ".repeat(2001), "word ".repeat(2001)));
+        assertThrows(IllegalArgumentException.class, () -> WordErrorRate.evaluate("word ".repeat(2001), "different ".repeat(2001)));
         assertThrows(IllegalArgumentException.class, () -> WordErrorRate.evaluate("", "word ".repeat(WordErrorRate.MAX_WORDS + 1)));
     }
 }

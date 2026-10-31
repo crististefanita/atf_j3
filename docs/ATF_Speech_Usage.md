@@ -71,7 +71,10 @@ Consola separă `RESULT_TEXT`, `OBSERVED_PROBLEMS`, `UX_TECHNICAL` și `PRIORITY
 `TRANSCRIPT_PATH`, `METADATA_PATH` și `ATF_REPORT_PATH` sunt căi absolute;
 ultima apare numai după închiderea reușită a raportului.
 
-JSON-ul păstrează originalul, conversia, motorul, VAD-ul, segmentele și timpii.
+JSON-ul operațional schema 2 păstrează originalul, pregătirea typed, conversia,
+motorul, VAD-ul, segmentele și timpii. `conversion.json` schema 2 păstrează
+frame-uri și bytes numerice; timpul pregătirii este etichetat înaintea
+receipt-ului. Acceptanța JUnit are separat receipt schema 3.
 Procesul ASR include încărcarea rece a modelului. Timpul de pregătire/inferență
 exclude publicarea TXT/JSON și flush-ul raportului; nu reprezintă confidence.
 TXT/JSON sunt publicate fără replace, per fișier. Un eșec ulterior de raport

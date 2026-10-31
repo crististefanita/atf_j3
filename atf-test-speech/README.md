@@ -6,11 +6,17 @@ Main deține compoziția Reporting, observațiile speech și adaptorul opțional
 Test deține JUnit, colecția mică de WAV-uri, referințele și scenariile.
 Execuția motorului este explicită; testele implicite nu descarcă modele și nu deschid microfonul.
 
+[Comparația streaming](../docs/ATF_Speech_Streaming_Decision.md) definește
+replay-ul accelerat/ritmat, referințele și metricile de emitere. Harness-urile
+de explorare rămân externe până la alegerea adaptorului; nu sunt numărate ca
+teste JUnit sau acceptanță de device. Viitoarele scenarii păstrează aici JUnit,
+corpusul și oracolele; compoziția auditului rămâne în main.
+
 | Selecție | Dovadă |
 |---|---|
 | `SpeechBootstrapComponentTest` | fixture, WER, halucinații controlate și diferență după preview |
 | `PcmFileComponentTest` | cele șase WAV-uri corespund manifestului; refuzuri missing/corrupt |
-| `SpeechFileComponentSuite` | zece cazuri deterministe, un owner de raport |
+| `SpeechFileComponentSuite` | 11 cazuri deterministe în trei clase, un owner de raport |
 | `SpeechFileE2eTest` / `SpeechFileE2eSuite` | șase fișiere ajung la motorul real; VAD, tăcere, zgomot, voce slabă și pauze |
 | `SpeechSilenceGuardComponentTest` | opt-in: tăcere și zgomot fără inserții ori segmente inventate |
 | `SpeechWrongReferenceProbe` | selecție negativă explicită: JUnit și raportul trebuie să fie FAIL |
@@ -40,10 +46,19 @@ TXT lângă sursă, JSON/Extent opționale și stare INFO fără oracle de calit
 - `Transcript quality` afișează reference și actual cu verdictul evaluării unice; `acceptance-observation.json` păstrează toate observațiile și intervalele. J7 publică metadatele neutre prin `Phase.observation`; `Phase.detail` rămâne context intern.
 - Calea absolută `ATF_REPORT_PATH=` apare după închiderea reușită a raportului.
 
-Conversiile media reușite au assertions colapsabile, însă observația lor
-nu publică încă receipt-ul, căile, frame-urile și toleranța numerică.
-[SPEECH-MEDIA-AUDIT-03](../docs/feedback/ATF_Speech_Reporting_Feedback.md#speech-media-audit-03--conversie-reușită-cu-dovezi-complete)
-ține această lacună la adaptor, fără să redeschidă API-ul J7 livrat.
+Pregătirea se observă independent de rezultatul ASR, înainte sau după el.
+`MediaObservationProjection` deține câmpurile/corpul, iar
+`ObservationReceiptStore` deține persistența și referințele SHA/URI;
+`SpeechObservation` păstrează starea. Fără recognizer, raportul spune
+`not executed / preparation only`, fără Transcript ori quality PASS fictiv.
+Receipt-ul `acceptance-observation.json` este schema 3, cu preparation typed
+și valori numerice. Receipt persistence failure păstrează cauza primară.
+
+Comparația frame-urilor arată numeric expected ± 2048 și actual, cu mesaj
+descriptiv și verdictul JUnit original. Fișierele componentei canonice rămân
+sub directorul extern al raportului, după închiderea testului; linkurile nu
+depind de un `@TempDir` șters. [Regresia adaptorului](src/test/java/atf/speech/acceptance/reporting/PreparationReportTest.java)
+verifică două invocări în ambele renderere, separat de inferența nativă.
 
 [Feedback-ul Reporting](../docs/feedback/ATF_Speech_Reporting_Feedback.md)
 păstrează matricea de erori simultane/teardown și timing-ul de load/inference

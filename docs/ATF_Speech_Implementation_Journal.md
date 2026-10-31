@@ -165,6 +165,192 @@ măsurătorile acestei revizii rămân artifacte externe. Dovezi: `default-tests
 `common-owner-comparison.json` și `media-observation-gap.png` în
 `C:/Users/Cristi/AppData/Local/Temp/atf-j3-reassessment-e7807149a301410383bd44f6fdb03a5c`.
 
+## Revizie 2026-10-31 — comparație externă pentru audio în timp real
+
+Snapshot-ul nou este `cc70d07`; concluziile din prima secțiune despre tăcerea
+roșie nu au fost redeschise. Profilul VAD actual a fost rerulat. Schimbările
+livrate de această revizie sunt numai documentație și feedback; harness-urile
+de explorare, modelele, binarele, corpusul extern și output-urile rămân în TMP.
+
+### Dovezi și numărătoare
+
+- Selecția deterministă finală: 59 unit, 10 componente și 7 verificări de
+  guvernanță, toate PASS. Prima execuție izolată găsise dependența linkului
+  de un fișier J0 alăturat; indexul păstrează acum calea/ID-ul ownerului ca
+  referință de context, fără dependență fizică pentru build J3.
+- Native J3 actual: 6 E2E audio și 2 componente non-speech în fiecare renderer,
+  toate PASS; 16 execuții, fără relaxarea pragurilor.
+- Controale native explicite în fiecare renderer: 1 FAIL de referință
+  deliberat greșită, 1 SKIP controlat, zero ERROR și exit Maven 1. Selecția
+  inițială fără flag-ul native a produs două SKIP, exit 0; nu a fost numărată
+  ca probă negativă ASR. Comanda completă este acum în ghidul de testare.
+- LibriSpeech: 12 înregistrări, patru vorbitori, 85,125 s, 210 cuvinte;
+  câte trei rânduri de la offset 0 și 500 din test clean/other. Manifestul,
+  referințele și hash-urile au fost fixate înaintea ASR. Este development
+  diagnostic, nu holdout de antrenare sau corpus reprezentativ.
+- Baza J3: 12 inferențe reale, 38 erori sub politica originală și 13 sub
+  politica lexicală diagnostică separată. JiWER 4.0.0 a confirmat distanța
+  integrală J3; nicio politică de producție nu a fost modificată.
+- Nemotron: 54 sesiuni accelerate (18 intrări × 3 repetări) și 7 replay-uri
+  ritmate, prin server local persistent. Cele 12 clipuri externe au 8 erori
+  lexicale în fiecare repetare; textul greșit `Concord → common cord` rămâne vizibil.
+- sherpa: 54 decodări CLI în batch, apoi 54 sesiuni Java/JNI seriale și 7
+  replay-uri ritmate. Cele 12 clipuri externe au 10 erori lexicale în fiecare
+  repetare; `today → to day` rămâne eroare în probele sintetice.
+
+Rezultatele de calitate nu sunt numărate drept PASS JUnit ori acceptanță ASR
+generală. Timpii CLI sherpa se suprapun din cauza batch-ului; nu au fost
+însumați ca timpi seriali. Controlul NeMo `batching=false` a eșuat fără final,
+prin timeout keepalive; cauza runtime/protocol nu este izolată. Două încercări
+de harness au avut erori proprii de cale, păstrate separat, fără a fi numărate
+ca defecte ale motorului sau execuții finalizate.
+
+### Compromisul observat
+
+Modelul sherpa încărcat o dată a avut RTF agregat 0,102–0,118 pentru cele
+85,125 s externe. În cele șapte replay-uri ritmate, finalul a venit la
+0,082–0,150 s după momentul disponibilității ultimului sample; primul partial
+non-empty pentru clipurile publice a apărut la 1,040–1,395 s de la început.
+Aceste intervale includ politicile declarate de padding; nu sunt un SLA/p95.
+
+La NeMo, finalul a întârziat 1,12–6,50 s față de audio în aceleași șapte
+tipuri de replay. Numai timpul după commit, 0,719–4,578 s, ar fi subestimat
+întârzierea deja acumulată la trimitere. RSS-ul arborelui serverului a avut
+un maxim eșantionat de 994.648.064 bytes; intervalul de sampling a fost 20 ms,
+deci nu este un peak garantat sau memoria JVM a comparatorului.
+
+Host: Windows VM, patru procesoare logice vizibile, aproximativ 8 GiB RAM;
+CPU/patru fire, o sesiune serială. Activitatea hostului nu a fost izolată.
+Referințele sunt aceleași, dar modelele, cuantizarea, VAD-ul, protocolul,
+padding-ul și costul load/integritate diferă și sunt declarate. Nu este o
+comparație izolată între două runtime-uri ale aceluiași checkpoint.
+
+### Proveniență și continuitate
+
+| Artifact candidat | Pin verificat |
+|---|---|
+| NeMo-Speech.cpp Windows CPU | 0.2.0; arhivă SHA-256 `82c80451086e86194aba9af19f800da77cd66d1c28d993d0efceffd6cdb49bb8` |
+| Nemotron EN Q8_0 | revision `ebe59e5a817142986528bbbee5dba8db7b38ed50`; SHA-256 `d9a01898d2a611c8764e23a1c2f45e70bbd5a425dc4de93692ac951dd603812d` |
+| sherpa Windows Release | 1.13.5; arhivă SHA-256 `4687600d9c5fbedd400db31a61424e0c2821a949f424e4a3b1a0d847daae8e7c` |
+| Zipformer EN INT8 left-64 | revision `672fbf1b30579d6585301139bb363f42a0ad4a24`; SHA-uri distincte pentru encoder/decoder/joiner și tokens |
+| LibriSpeech ASR mirror | revision `71cacbfb7e2354c4226d01e70d77d5fca3d04ba1`; CC BY 4.0; original FLAC și PCM au SHA-uri distincte |
+
+Java/JNI sherpa a folosit perechea oficială JVM/native 1.13.5, cu ambele
+hash-uri verificate înainte de lansare. Python a fost folosit numai în
+harness-uri externe și pentru JiWER/WebSocket/măsurare, cu pachete într-un
+director TMP propriu; nu a fost adăugat runtime Python în J3.
+
+Root-ul dovezilor este
+`C:/Users/Cristi/AppData/Local/Temp/j3-realtime-5645ac678046`.
+`corpus/manifest.json`, `audit/*acquisition.json`, comenzile, versiunile și
+hash-urile pachetelor păstrează intrările. `whisper-development.json`,
+`nemotron-development.json`, `sherpa-jni-development.json`, rezumatele și
+evenimentele brute păstrează fiecare rezultat; lipsa unui artifact nu se
+interpretează ca succes. `nemo-no-batch-control-v2.log` păstrează refuzul.
+
+Browserul a deschis manual scenariu → TEST BODY → evidence → disclosure
+interior în Extent, fără Expand all, apoi comparația WER. În fallback,
+Enter a expandat tabelul cu expected/actual/verdict; preview 240 este vizibil
+în Overview/System. A fost observat contrastul slab al linkurilor PASS,
+înregistrat la ownerul J0 prin STYLE-04, fără modificarea JAR-ului J7.
+Componenta PCM are TEST BODY și assertions inițial colapsate; expandarea
+manuală arată și ultimul rând de proveniență. Controlul nativ negativ fallback
+afișează 0 PASS / 1 FAIL în Overview și ambele cauze în Fails, cu transcriptul real.
+
+Guvernanța a refuzat un `foreign.bin` inofensiv sub `diagnostic-audio`, dar
+l-a acceptat sub `diagnostic-target-audio`: aceeași probă, exit 1 versus 0.
+Fișierele de probă au fost eliminate numai din stage-ul propriu. Defectul
+filtrului substring rămâne explicit în GOVERNANCE-02; testul nominal verde
+nu îl închide. Nu a fost activat microfonul și nu a fost transcris un video YouTube.
+
+[Decizia pentru timp real](ATF_Speech_Streaming_Decision.md) recomandă sherpa
+ca următorul prototip CPU, condiționat de sesiune, formatare și acceptanță.
+Niciun default, expected sau prag nu a fost schimbat. STREAM-02, corpusul
+reprezentativ și device-ul fizic rămân deschise, cu responsabilități distincte.
+
+## Increment 2026-10-31 — Validation, profiluri stricte, audit media și WER
+
+Corecțiile au fost implementate în TMP și reconciliate cu modificările live.
+Catalogul J3 rămâne de opt module; Core C1 și Reporting J7 ale consumerilor
+binari păstrează exact bytes existenți. Nu a fost activat microfonul.
+
+| Owner | Comportament livrat și probă |
+|---|---|
+| Validation / J0 | document JSON complet, duplicate refuzate, missing/null/invalid distincte; preflight de schemă în toate ramurile; const nesuportat produce refuz explicit |
+| Scalar comun / J0 | corecția concurentă J2 a fost adoptată cu helper comun pentru ambele reguli; containerele nu devin șir gol, iar JSON-ul lor rămâne diagnostic vizibil |
+| Configurație / Speech | un singur snapshot bounded 65.536 bytes, fără document suplimentar, coerciții, duplicate, unknown ori null/missing obligatoriu; ambele profiluri probate fără runtime |
+| Media / Speech | PreparationEvidence și conversion.json schema 2, inclusiv WAV canonic fără tool/ASR; frame-uri/bytes numerice, hash-uri și timing înaintea receipt-ului |
+| Audit / consumer main | observație independentă de ASR, proiecție și store separate, receipt schema 3, fără Transcript/quality PASS fictiv; referințele persistă după închiderea testului |
+| Kit / J0 | toleranța double cu mesaj păstrează expected ± delta și actual numeric; JUnit se execută o dată, cu verdictul/cauza originală și preview 240 |
+| WER / Speech | fast paths exacte, două rânduri primitive, AlignmentBudget explicit; 3969 perechi comparate cu matrice/backtracking independent, fără schimbarea normalizării ori tie-break-ului |
+
+Subsetul comun final are **134 cazuri per deployment** J0/J1/J2/J3:
+18 de prezență, 73 de schemă și 43 de egalitate scalară. Acceptanța publică
+produce **28 HTML-uri per deployment**, Extent/fallback, cu verificarea
+rândurilor/verdicturilor și mutații de artifact; total 112 HTML-uri API sintetice.
+
+Matricea Speech are **26 PASS per renderer**, în cinci HTML-uri: componentă
+deterministă în trei clase, media reală fără ASR, două controale silence,
+șase E2E audio și un E2E media. Separat, fiecare renderer păstrează exact
+**1 FAIL + 1 SKIP, zero ERROR**, cu exit Maven non-zero deliberat.
+
+Rularea implicită dinaintea ultimei reconcilieri scalare are 666 cazuri,
+660 PASS și șase SKIP opt-in. După reconciliere au fost reexecutate contractele
+Validation în toate deployment-urile și guvernanța aferentă; matricea Speech
+nu este confundată cu aceste probe sintetice API.
+
+Browserul a verificat scenariu → TEST BODY → evidence → disclosure interior,
+assertions numerice, Space/Enter și End până la ultimul rând. WAV-ul canonic
+arată PT0S pentru conversie și preparation only, cu aceeași identitate;
+MP4 arată 71680 frame-uri față de 71520 ± 2048; cele 231 de referințe raw
+distincte ale matricei nominale există după close, inclusiv fixture-ul persistent.
+
+Comanda MP4 cu spații/diacritice/CJK a produs TXT lângă input, JSON schema 2
+și Extent INFO, fără WER inventat. Cererea UTF-8 folosește protocolul real al
+launcherului; lansarea directă cu argumente Unicode prin code page Windows
+a fost refuzată și este păstrată ca diagnostic separat, fără a modifica inputul.
+
+La 2000 × 2000 cuvinte modificate, proba cu trei repetări a măsurat
+333048–333104 bytes alocați pe thread, față de aproximativ 112,4 MB în proba
+anterioară. Acestea sunt alocări cumulative, nu peak RSS sau p95/SLA;
+nu extrapolăm latența ASR din această optimizare a evaluatorului.
+
+Sincronizarea a păstrat documentația streaming, contrastul fallback și defectul
+inventarului bazat pe substring target. J2 păstrează controalele istorice la
+baza lor; reconcilierea HEAD-ului actual are control separat, fără rebazare
+automată. Patru pin-uri curente de source J2 sunt actualizate cu SHA-urile
+anterioare păstrate într-o nouă înregistrare de reconciliere.
+
+Prima rulare generală a observat un FAIL la anularea future-ului în proba
+Core cu deadline 10 ms; întreaga rulare Core a trecut apoi fără schimbare.
+CORE-DEADLINE-PROBE-01 rămâne la J0, cu cerința separării deterministe a
+expirării înainte/după dispatch. Nu atribuim acest rezultat codului Speech.
+
+Validation strictă, CONFIG-02, MEDIA-AUDIT-03 și WER-02 nu mai sunt backlog
+activ; contractele și controalele verificate sunt în documentația ownerilor.
+LONGFILE-01, STREAM-02, holdout/micro-WER, containment/loguri parțiale,
+publicare/flush, contrastul fallback și disclosure-ul API fallback rămân deschise.
+
+Guvernanța completă a identificat și defecte Reporting existente în baseline.
+Inventarul finit J7 este reconciliat în J0/J1; rămân patru eșecuri J0 de
+coeziune/lizibilitate, urmărite prin REPORT-J7-GOVERNANCE-100. Cele 30 de fișiere verificate, inclusiv
+subpachetele, sunt byte-identice cu baseline-ul inițial; nu declarăm
+întregul framework verde numai din acceptanța celor patru corecții.
+
+Un increment concurent J2 a adăugat și candidatul MIME semantic. El este
+păstrat în acel deployment și are proba sa distinctă; VALIDATION-MEDIA-92
+rămâne la owner J0, fără propagare implicită spre J0/J1/J3. Afirmația de
+sincronizare a acestui increment privește subsetul JSON/scalar livrat,
+nu identitatea tuturor fișierelor unui consumer care are un candidat suplimentar.
+Ultima acceptanță J2 are 165 cazuri Validation (134 comune + 31 MIME) și
+nouă verificări de integrare, zero FAIL/ERROR/SKIP.
+
+Dovezile și backup-urile sunt în
+`C:/Users/Cristi/AppData/Local/Temp/atf-j3-contracts-a0345d2a7f9640438b6d0c988ff8bfa1`.
+`verified-deliverables.json`, `live-reconciliation.json`, manifestele de
+promovare, logurile *reconciled-final*, native-extent/fallback și validation-final
+delimitează exact scope-ul executat. Rapoartele/build-urile nu sunt livrate în live.
+
 ## Regula de actualizare
 
 La fiecare increment: recitește codul live, capturează baseline-ul, fixează

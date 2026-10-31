@@ -50,7 +50,7 @@ public final class SpeechComponentExtension implements ComponentAuditAdapter {
             @Override public AssertionValueDisplay display() { return new AssertionValueDisplay(owner.report.previewLimit(), owner.report::display); }
             @Override public void close() { /* The class/suite owner closes the shared report. */ }
             @Override public void publish(ComponentAssertionAudit.Result result) {
-                if (result.failure() instanceof atf.speech.SpeechFailure failure && observation(context).fields().isEmpty()) {
+                if (result.failure() instanceof atf.speech.SpeechFailure failure && !observation(context).hasOutcome()) {
                     observation(context).recordRejectedPreservingFailure(failure);
                 }
                 var phases = result.phases().stream().map(phase -> new PhaseEvidence(

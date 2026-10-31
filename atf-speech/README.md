@@ -30,10 +30,14 @@ CPU, whisper.cpp 1.9.5 / b5454 și modelul `base.en`.
 Adaptorul inițial acceptă familiile monolingve `tiny/base/small/medium.en`;
 Distil și modelele multilingve cer profil/protocol verificat înainte de extindere.
 
-Configurația refuză câmpuri necunoscute și duplicate. Validarea strictă completă
-al documentului și al tipurilor rămâne deschis în
-[SPEECH-CONFIG-02](../docs/feedback/ATF_Speech_Engine_Feedback.md#speech-config-02--un-document-o-schemă-fără-coerciții-tăcute):
-loaderul curent acceptă documente YAML suplimentare și coerciții numerice.
+`StrictProfileReader` este boundary-ul comun Whisper/FFmpeg: un singur document,
+fără chei duplicate, câmpuri necunoscute, null/missing obligatoriu sau coerciții
+scalar/int/float/string. Citește un snapshot de maximum 65.536 bytes, cu un
+byte suplimentar numai pentru detectarea overflow-ului; configurația invalidă
+produce diagnostic CONFIGURATION înaintea pornirii vreunui runtime.
+Profilele canonice și schema lor rămân compatibile; nu există migrare tacită.
+[Regresia strictă](src/test/java/atf/speech/configuration/StrictProfileReaderTest.java)
+verifică ambele profiluri fără a porni FFmpeg, ASR ori VAD.
 
 ## Refuzuri și evidence
 
@@ -56,8 +60,13 @@ Politica WER V1 păstrează punctuația, normalizează NFC și case cu Locale.RO
 apoi folosește whitespace ASCII pentru separare. NBSP nu este echivalent cu
 un spațiu; la egalitate de cost, algoritmul preferă diagonală, apoi ștergere,
 apoi inserție. Acest contract nu se relaxează după inferență. Bugetele sunt
-10.000 cuvinte pe text și 4.000.000 celule; două texte de 2001 cuvinte sunt
-refuzate chiar dacă sunt identice. [Performanța](../docs/ATF_Speech_Performance.md)
+implicit 10.000 cuvinte pe text și 4.000.000 celule pentru aliniere netrivială.
+Tokenurile identice și laturile goale au fast path exact înaintea limitei de
+celule; limita de cuvinte rămâne aplicată. `AlignmentBudget` permite resurse
+explicite pe apel, fără text trunchiat sau prag relaxat. DP-ul folosește două
+rânduri cu șase array-uri primitive reutilizate, fără obiecte per celulă.
+[Oracle-ul independent](src/test/java/atf/speech/quality/WordErrorRateOracleTest.java)
+compară distanța și S/D/I prin matrice completă și backtracking. [Performanța](../docs/ATF_Speech_Performance.md)
 separă memoria rezidentă de churn-ul de alocare și benchmark de smoke.
 
 [Unitățile](src/test/java/atf/speech) probează refuzurile și lifecycle-ul;
@@ -65,3 +74,27 @@ separă memoria rezidentă de churn-ul de alocare și benchmark de smoke.
 [Feedback-ul activ](../docs/feedback/ATF_Speech_Engine_Feedback.md) păstrează
 extinderile de corpus, timing și hardening. `capture` oferă frame-uri imuabile,
 replay și buffer bounded cu overflow explicit; nu pornește un device. Niciun fallback cloud nu este implementat.
+
+Pentru [text în timp real](../docs/ATF_Speech_Streaming_Decision.md), sesiunea
+incrementală este un boundary viitor distinct de `SpeechTranscriber` pe fișiere.
+Modelul persistent, partial/final, EOF/cancel și coordonatele originale aparțin
+Speech. Un experiment JNI sau WebSocket extern nu este încă un adaptor livrat;
+rendererul și JUnit nu intră în lifecycle-ul de producție.
+
+## Pregătire media auditată
+
+`PreparedAudio` conține obligatoriu `PreparationEvidence`: mod, format sursă,
+bytes, metadata PCM inspectată, primul track și tool pin-uit când există
+conversie. `MediaPreparationReceipt` persistă `conversion.json` schema 2,
+cu frame-uri/bytes numerice și argumentele procesului. Proiecția map legacy
+rămâne disponibilă; rezultatul typed este autoritatea auditului.
+
+WAV-ul deja canonic păstrează identitatea și primește receipt fără a porni
+FFmpeg/ASR/VAD. Conversia are timp zero exact în această ramură. Intervalul
+`preparationBeforeReceiptWall` exclude scrierea receipt-ului și conține deja
+conversia; aceste intervale nu se adună. Serializarea comună aparține
+`SpeechJsonWriter`, fără dependență de renderer.
+
+Receipt-ul comenzii operaționale este schema 2; succesul tehnic rămâne INFO,
+fără WER inventat. Limitele native ale profilului și LONGFILE-01 rămân deschise
+în [cerințe](../docs/ATF_Speech_Requirements.md#limite-deschise).

@@ -5,7 +5,6 @@ import atf.speech.quality.TranscriptAssessment;
 import atf.speech.quality.WordErrorRate;
 import atf.reporting.contract.AtfAssertion;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,13 +12,18 @@ import java.util.Map;
 /** Invocation-owned observations; public comparisons reuse the domain assessment's existing verdict. */
 public final class SpeechObservation {
     private final Map<String, String> fields = new LinkedHashMap<>();
+    private enum Outcome { NOT_RECORDED, RESULT, REJECTED }
+    private Outcome outcome = Outcome.NOT_RECORDED;
+    private final ObservationReceiptStore receipts = new ObservationReceiptStore();
+    private atf.speech.media.PreparedAudio preparation;
     private java.nio.file.Path observedRun;
     private List<AtfAssertion> comparisons = List.of();
     private final java.util.List<atf.reporting.model.ReportObservation.Artifact> artifacts = new java.util.ArrayList<>();
     private final java.util.List<atf.reporting.model.ReportObservation.Body> bodies = new java.util.ArrayList<>();
 
     public void record(String caseId, TranscriptAssessment assessment) throws IOException {
-        if (!fields.isEmpty()) throw new IllegalStateException("One speech result per invocation");
+        if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
+        outcome = Outcome.RESULT;
         var actual = assessment.actual();
         var quality = assessment.edits();
         fields.put("Corpus case", caseId);
@@ -32,6 +36,8 @@ public final class SpeechObservation {
         fields.put("WER reference words", Integer.toString(quality.referenceWords()));
         fields.put("WER edits S / D / I", quality.substitutions() + " / " + quality.deletions() + " / " + quality.insertions());
         fields.put("WER maximum", Double.toString(assessment.maximumWer()));
+        fields.put("WER maximum words", Integer.toString(assessment.alignmentBudget().maximumWords()));
+        fields.put("WER maximum cells", Long.toString(assessment.alignmentBudget().maximumCells()));
         fields.put("WER rate", quality.rate().isPresent() ? Double.toString(quality.rate().orElseThrow()) : "undefined / empty reference");
         comparisons = List.of(new AtfAssertion("Transcript / WER <= " + assessment.maximumWer()
                 + "; S/D/I=" + quality.substitutions() + "/" + quality.deletions() + "/" + quality.insertions()
@@ -61,25 +67,20 @@ public final class SpeechObservation {
             fields.put("Adapter total wall", evidence.total().toString());
             fields.put("Full artifacts / external", evidence.artifactDirectory().toString());
             save(evidence.artifactDirectory());
-        }
+        } else if (observedRun != null) save(observedRun);
     }
     public void recordPreparation(atf.speech.media.PreparedAudio prepared) throws IOException {
-        if (observedRun == null) throw new IllegalStateException("Record recognition before media preparation");
-        fields.put("Original media SHA-256", prepared.originalSha256());
-        fields.put("Canonical media SHA-256", prepared.canonicalSha256());
-        fields.put("Original media", prepared.original().toString());
-        bodies.add(jsonBody("Media preparation / complete", prepared));
-        save(observedRun);
-        if (prepared.conversion().containsKey("artifacts")) {
-            var file=java.nio.file.Path.of(prepared.conversion().get("artifacts")).resolve("conversion.json");
-            artifacts.add(new atf.reporting.model.ReportObservation.Artifact("conversion.json",file.toUri(),atf.speech.audio.PcmWaveFile.sha256(file)));
-        }
+        if (preparation != null) throw new IllegalStateException("One preparation per invocation");
+        preparation = java.util.Objects.requireNonNull(prepared);
+        MediaObservationProjection.append(prepared, fields, bodies);
+        save(observedRun != null ? observedRun : prepared.evidence().artifactDirectory());
     }
+    public boolean hasOutcome() { return outcome != Outcome.NOT_RECORDED; }
     public atf.reporting.model.ReportObservation reportEvidence(String category, String recognitionSource) {
         var rows = new java.util.ArrayList<atf.reporting.model.ReportField>();
         rows.add(new atf.reporting.model.ReportField("Test category", category));
         rows.add(new atf.reporting.model.ReportField("Recognition source", recognitionSource));
-        rows.add(new atf.reporting.model.ReportField("Speech result", fields.isEmpty() ? "not recorded by this invocation" : "recorded below"));
+        rows.add(new atf.reporting.model.ReportField("Speech result", hasOutcome() ? "recorded below" : preparation == null ? "not recorded by this invocation" : "not executed / preparation only"));
         fields.forEach((name, value) -> {
             if (!name.endsWith(" / complete")) rows.add(new atf.reporting.model.ReportField(name, value));
         });
@@ -92,20 +93,21 @@ public final class SpeechObservation {
     }
     private static atf.reporting.model.ReportObservation.Body jsonBody(String label, Object value) throws IOException {
         return new atf.reporting.model.ReportObservation.Body(label,
-                new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(value),
+                atf.speech.json.SpeechJsonWriter.write(value),
                 atf.reporting.model.ReportObservation.Format.JSON);
     }
     public List<AtfAssertion> comparisons() { return comparisons; }
     public Map<String, String> fields() { return java.util.Collections.unmodifiableMap(new LinkedHashMap<>(fields)); }
     public void recordRejected(SpeechFailure failure) throws IOException {
-        if (!fields.isEmpty()) throw new IllegalStateException("One speech result per invocation");
+        if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
+        outcome = Outcome.REJECTED;
         fields.put("Rejected native result / category", failure.kind().name());
         fields.put("Rejected native result / diagnostic", failure.getMessage());
         if (failure.artifactDirectory().isPresent()) {
             var path = failure.artifactDirectory().orElseThrow();
             fields.put("Rejected result / full raw artifacts", path.toString());
             save(path);
-        }
+        } else if (observedRun != null) save(observedRun);
     }
     /** A secondary receipt error cannot replace the decoder failure already owned by JUnit. */
     public void recordRejectedPreservingFailure(SpeechFailure failure) {
@@ -122,15 +124,6 @@ public final class SpeechObservation {
     private void save(java.nio.file.Path directory) throws IOException {
         observedRun = directory;
         artifacts.clear();
-        Files.writeString(directory.resolve("acceptance-observation.json"),
-                new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(
-                        Map.of("schemaVersion", 2, "fields", fields, "bodies", bodies)));
-        for (String name : List.of("acceptance-observation.json", "request.json", "transcript.txt", "transcript.json",
-                "process.stdout.log", "process.stderr.log", "version.stdout.log", "version.stderr.log", "failure.txt", "input.wav")) {
-            var file = directory.resolve(name);
-            if (Files.isRegularFile(file)) artifacts.add(new atf.reporting.model.ReportObservation.Artifact(name, file.toUri(),
-                    atf.speech.audio.PcmWaveFile.sha256(file)));
-        }
+        artifacts.addAll(receipts.persist(directory, fields, bodies, preparation));
     }
 }
-

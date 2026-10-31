@@ -11,14 +11,15 @@ Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 | FILE-01 | WAV canonic, MP3 și MP4 către text UTF-8 | Speech validează/convertește; comanda salvează implicit lângă sursă |
 | FILE-02 | intrarea și rezultatele existente nu sunt suprascrise | preflight înainte de inferență; publicare fără replace, probată negativ |
 | MEDIA-01 | conversie explicită, locală și auditabilă | FFmpeg pin SHA/version; primul track audio; original și normalizat au hash-uri distincte |
-| MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; document/tipuri strict conform CONFIG-02; pregătire explicită, fără download din Maven/teste |
+| MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; profiluri strict typed, un singur document fără coerciții; pregătire explicită, fără download din Maven/teste |
 | SILENCE-01 | fără cuvinte ori timestamps inventate | VAD real; tăcere/zgomot fără segmente; vocea slabă și pauzele păstrează referința |
 | QUALITY-01 | expected independent și evaluare integrală | WER conservator S/D/I calculat o singură dată; pragurile nu se relaxează după rulare |
-| AUDIT-01 | metadate neutre și assertions colapsabile | API J7 livrat; auditul conversiei fără ASR rămâne parțial conform MEDIA-AUDIT-03; previews 240 |
+| AUDIT-01 | metadate neutre și assertions colapsabile | API J7, pregătire independentă de ASR, receipt numeric și toleranțe auditate; previews 240 |
 | OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
 | OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
 | LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
 | LIVE-01 | pregătirea microfonului fără captură implicită | port PCM, indexare, replay și buffer bounded; device real ulterior explicit |
+| STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
 | STRUCTURE-01 | responsabilități și build izolat | opt module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
 
 ## Fluxuri și coordonate
@@ -47,10 +48,12 @@ flowchart LR
 
 ## Limite deschise
 
-Cerințele MODEL-01 și AUDIT-01 sunt parțiale pe ramurile descrise în
-[feedback engine](feedback/ATF_Speech_Engine_Feedback.md) și
-[feedback audit](feedback/ATF_Speech_Reporting_Feedback.md). Un build verde
-nu închide parserul de configurație sau metadata unui alt tip de componentă.
+MODEL-01 și auditul pregătirii independente din AUDIT-01 au contracte și
+regresii la owner. Validarea strictă nu pornește runtime-uri. Matricea media
+acoperă conversii reale și WAV canonic fără ASR în Extent/fallback.
+[Feedback engine](feedback/ATF_Speech_Engine_Feedback.md) și
+[feedback audit](feedback/ATF_Speech_Reporting_Feedback.md) păstrează
+containment, loguri parțiale, timing și erori simultane încă nedemonstrate.
 
 Corpusul smoke nu certifică generalizarea, accentele, muzica, diarizarea sau
 toate vocile slabe. Comanda are bugetele profilului local; nu fragmentează
@@ -61,6 +64,10 @@ de proces de cel mult 3600 s) sunt limite ale implementării actuale, nu ținta
 produsului. [SPEECH-LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
 cere procesare în ferestre adaptate resurselor și verificarea performanței.
 Limba nu se autodetectează.
+STREAM-01 nu este implementată de portul pe fișiere sau de bufferul PCM.
+[Decizia streaming](ATF_Speech_Streaming_Decision.md) fixează metoda de comparație,
+iar [STREAM-02](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
+deține adaptorul, auditul și criteriile de închidere. Microfonul nu pornește implicit.
 Output-ul de agent/build rămâne în TMP; TXT-ul cerut explicit de utilizator și
 sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă sursă.
 

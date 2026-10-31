@@ -27,25 +27,23 @@ nu certifică singur randarea ori execuția.
 [Matrice observată](../ATF_Speech_Testing.md#matricea-observată) ·
 [jurnal](../ATF_Speech_Implementation_Journal.md).
 
-## SPEECH-MEDIA-AUDIT-03 — conversie reușită cu dovezi complete
+## SPEECH-REPORT-STYLE-04 — contrastul navigării fallback
 
-**Prioritate:** 92/100 = impact 38 + lacună 26 + lucrabil 20 + documentare 8.
-**Owner:** compoziția observației în `atf-test-speech/src/main`; teste în test.
+**Prioritate:** 81/100 = impact 30 + lacună 24 + lucrabil 20 + documentare 7.
+**Owner:** stil și regresie generică la J0 Reporting; J3 păstrează dovada consumerului.
 
-La `MediaFileComponentTest`, cele trei conversii reușite au assertions cu
-hash-uri, dar observația publică doar categoria/sursa și „not recorded by
-this invocation”. `recordPreparation` cere un rezultat ASR anterior, deci
-nu poate exprima pregătirea independentă. Verificarea duratei publică
-`true/true`, fără frame-uri, delta sau toleranța numerică 2048. Receipt-ul
-există pe disc, dar nu este corelat din observația acestor scenarii.
+Raportul fallback nativ nou are linkuri PASS cu fundal `rgb(156, 204, 101)`,
+text alb și subtitlu `rgb(145, 163, 191)`. Browserul confirmă contrastul vizual
+slab al navigării, deși valorile, verdictul și expandarea tabelului sunt corecte.
+Nu este un defect ASR și nu se repară printr-un override speech peste renderer.
 
-- [ ] Permiteți o observație typed de pregătire fără ASR: source/canonical,
-  SHA-uri, format, frame-uri, durată, FFmpeg pin, timpi și URI receipt.
-- [ ] Publicați valorile numerice ale frame-urilor și toleranței, plus verdictul
-  deja calculat. Nu fabricați un Transcript ori PASS pentru a afișa metadate.
-- [ ] Probați individual/suită, două invocări distincte, Extent/fallback și
-  eșec de receipt; păstrați preview 240, colapsarea standard și cauza originală.
+- [ ] Separați starea PASS de fundalul întregului link; verificați contrastul
+  pentru nume, clasă, durată, selecție și focus, în ambele teme disponibile.
+- [ ] Păstrați statusul identificabil și fără culoare; proba permanentă și
+  corecția CSS aparțin J0, fără copierea harness-ului în J3.
+- [ ] Revalidați perechea binară la consumer după livrare, pe raport nou,
+  inclusiv tastatura și assertions colapsabile. Nu declarați toate rapoartele
+  validate numai din existența HTML-ului.
 
-**Închidere:** raportul permite urmărirea conversiei reușite până la sursă,
-politică și output complet. API-ul J7 este suficient; nu cereți un JAR nou
-sau mutarea logicii speech în renderer pentru această corecție de adaptor.
+**Închidere:** textul navigării este lizibil în stările declarate, cu dovadă
+vizuală și regresie la owner; J3 nu cere o versiune nouă doar pentru acest feedback.

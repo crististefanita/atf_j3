@@ -1,10 +1,6 @@
 package atf.speech.media;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import atf.speech.SpeechFailure;
-import java.nio.file.*;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -20,9 +16,6 @@ public record FfmpegSettings(int schemaVersion, Path executable, String sha256, 
         executable=executable.normalize();
     }
     public static FfmpegSettings load(Path file) throws IOException {
-        if(!Files.isRegularFile(file)||Files.size(file)>65536) throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION,"Missing or oversized media profile");
-        try { return new ObjectMapper(new YAMLFactory().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION))
-                .readValue(file.toFile(),FfmpegSettings.class); }
-        catch(IOException|IllegalArgumentException failure) {throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION,"Invalid media profile",failure);}
+        return atf.speech.configuration.StrictProfileReader.read(file, FfmpegSettings.class, "media");
     }
 }

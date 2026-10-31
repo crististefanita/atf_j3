@@ -6,6 +6,11 @@ J3 implementează și testează local **audio EN → text EN**, fără UI de pro
 Java 21 controlează whisper.cpp; nu există Python la execuție.
 Fișierele reproductibile preced microfonul; portul, replay-ul și bufferul sunt pregătite, fără captură de device.
 
+Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
+Sesiunea ASR incrementală rămâne de implementat; bufferul PCM nu certifică
+singur streaming-ul. Criteriile și prioritățile sunt în feedback, fără un
+model declarat câștigător numai din rezultatele publice.
+
 - **Implementat:** WAV/MP3/MP4 către PCM canonic, whisper.cpp + Silero VAD, pinning SHA-256, WER și audit Extent/fallback.
 - **Verificat:** șase fișiere smoke, cu vorbire, tăcere, zgomot, voce atenuată și pauze; pragurile inițiale rămân neschimbate.
 - **Folosire:** [o comandă PowerShell](tools/speech/README.md) salvează TXT lângă sursă, opțional JSON/Extent. Nu există certificare generală ASR.

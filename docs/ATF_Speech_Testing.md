@@ -27,8 +27,8 @@ Dintr-un staging TMP cu JDK 21 și Maven:
 mvn -B "-Dtest=SpeechFileComponentSuite" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.report.directory=C:/TEMP/j3-component" test
 ```
 
-Pentru clasă individuală selectează `PcmFileComponentTest` sau
-`SpeechBootstrapComponentTest`; pentru un singur caz adaugă `#numeleMetodei`.
+Pentru clasă individuală selectează `PcmFileComponentTest`,
+`SpeechBootstrapComponentTest` sau `CanonicalPreparationComponentTest`; pentru un singur caz adaugă `#numeleMetodei`.
 Suitele folosesc `atf.test.run.scope=suite` și execuție serială. Ownerul este
 partajat între clase, iar observația rămâne izolată per invocare parametrizată.
 
@@ -51,11 +51,23 @@ trebuie păstrate. Niciun test implicit nu pregătește modele ori microfonul.
 
 ## Matricea observată
 
-Incrementul VAD/observations J7 a verificat separat Extent și fallback:
+Pentru controlul FAIL, selecția clasei nu este suficientă. Din TMP, cu profilul
+extern pregătit, activați explicit execuția nativă:
+
+```powershell
+mvn -B "-Dtest=SpeechWrongReferenceProbe,SpeechAbortProbe" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.native=true" "-Datf.speech.config=C:/ATF-runtime/runtime.yaml" "-Datf.speech.report.directory=C:/TEMP/j3-controls" test
+```
+
+Rezultatul cerut este **1 FAIL, 1 SKIP, zero ERROR și exit Maven non-zero**.
+Fără `atf.speech.native=true`, proba de referință este SKIP, iar build-ul poate
+fi verde fără să fi verificat conservarea FAIL. Pentru fallback adăugați
+`-Datf.speech.report.renderer=FALLBACK`. Nu numărați skip-ul opt-in ca probă ASR.
+
+Matricea Validation/profiluri/media/WER pe J7 a verificat separat Extent și fallback:
 
 | Lansare | Cazuri / renderer | Rezultat |
 |---|---:|---|
-| component determinist, suită cu 2 clase | 10 | PASS; 1 HTML agregat |
+| component determinist, suită cu 3 clase | 11 | PASS; 1 HTML agregat |
 | component nativ individual | 2 | PASS |
 | component media individual | 6 | PASS |
 | E2E audio, suită | 6 | PASS |
@@ -63,7 +75,7 @@ Incrementul VAD/observations J7 a verificat separat Extent și fallback:
 | referință deliberat greșită | 1 | FAIL; cauza și transcrierea rămân vizibile |
 | abort controlat | 1 | SKIP; fără ASR inventat |
 
-Nominal: **25 PASS per renderer**. Cele două controale negative sunt raportate
+Nominal: **26 PASS per renderer**, în cinci HTML-uri. Cele două controale negative sunt raportate
 separat; nu sunt transformate în PASS pentru un build verde. Numele reportului
 este nou la fiecare owner; `ATF_REPORT_PATH=` se tipărește după close reușit.
 
@@ -86,6 +98,19 @@ rămân 240. Referințele complete și raw-ul nu sunt trunchiate la evaluare.
 Smoke-ul nu certifică acuratețe generală, stabilitate pe multe repetări,
 muzică, voci independente slabe, fișiere lungi sau microfon. Timpii cold
 nu devin timp pur de inferență. PTS-ul video nu este mapat înapoi din WAV.
+
+## Comparații pentru timp real
+
+[Protocolul streaming](ATF_Speech_Streaming_Decision.md#protocol-de-comparație-reutilizabil)
+separă replay-ul accelerat de cel ritmat. Corpusul și referințele se fixează
+înaintea inferenței; primirea unui rezultat final după trimiterea întregului
+fișier nu certifică latența live. Măsurăm emiterea, backlog-ul și flush-ul,
+fără mostre din viitor sau oprirea ceasului în timpul inferenței.
+
+Harness-urile externe de comparație rămân în TMP până când motorul și portul
+sunt selectate. Ele nu sunt teste JUnit/Extent integrate în produs și nu
+închid STREAM-02. [Jurnalul](ATF_Speech_Implementation_Journal.md) păstrează
+numărul de clipuri, repetițiile, rezultatele negative și calea dovezilor.
 
 [Corpus](../atf-test-speech/src/test/resources/audio/README.md) ·
 [jurnal](ATF_Speech_Implementation_Journal.md) · [feedback](feedback/README.md).

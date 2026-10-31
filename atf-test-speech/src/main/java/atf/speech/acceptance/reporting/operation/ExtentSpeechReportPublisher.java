@@ -25,7 +25,7 @@ public final class ExtentSpeechReportPublisher implements atf.speech.operation.S
         artifacts.add(artifact(text));if(metadata.isPresent())artifacts.add(artifact(metadata.orElseThrow()));
         var raw=result.evidence().orElseThrow().artifactDirectory();
         for(String name:List.of("request.json","transcript.json","process.stderr.log","input.wav"))artifacts.add(artifact(raw.resolve(name)));
-        if(input.conversion().containsKey("artifacts"))artifacts.add(artifact(Path.of(input.conversion().get("artifacts")).resolve("conversion.json")));
+        artifacts.add(artifact(input.evidence().receipt()));
         try(var session=new ExtentReportSession(file,new ReportingSettings(240,12000));
             var scenario=session.startScenario("Speech transcription",input.original().getFileName().toString(),List.of("operation","local_inference","speech"));
             var phase=scenario.startPhase("TRANSCRIPTION")) {

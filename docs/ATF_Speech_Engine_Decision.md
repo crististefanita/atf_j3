@@ -11,6 +11,11 @@ profilul smoke base.en + Silero VAD trece șase fișiere, inclusiv tăcere/zgomo
 - Model de calitate/comparație: `distil-large-v3`, după măsurarea RAM și latenței.
 - Python intră numai dacă avantajul măsurat al faster-whisper justifică un runtime suplimentar.
 
+Aceasta este alegerea inițială **pe fișiere**. Pentru cererea nouă de text în
+timp real, [decizia streaming](ATF_Speech_Streaming_Decision.md) evaluează separat
+Nemotron/NeMo-Speech.cpp, sherpa-onnx și alternativele. Modelul încărcat per
+apel nu este o sesiune continuă, iar benchmark-urile publice nu sunt SLA J3.
+
 ## Ce înseamnă „Java”
 
 | Variantă | Runtime efectiv | Evaluare |

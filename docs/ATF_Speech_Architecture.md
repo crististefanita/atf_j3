@@ -12,6 +12,8 @@ JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are opt mod
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
     File["WAV / MP3 / MP4"] -->|normalizează explicit| Media["PCM canonic"]
+    Media -->|auditează fără ASR| Preparation["Pregătire typed"]
+    Preparation -->|publică observație| Report
     Media -->|capturează| Snapshot["Input + SHA"]
     Pin["Runtime + model"] -->|verifică hash| Engine["Proces local"]
     Snapshot -->|argumente separate| Engine
@@ -29,20 +31,23 @@ flowchart LR
 - Referința nu este produsă de recognizer; rendererul primește verdicturi deja evaluate.
 - `TranscriptAssessment` calculează o singură dată WER și acceptanța; JUnit și assertion-step reutilizează rezultatul.
 - Proveniența fixture și inferența locală rămân distincte.
+- Ramura pregătirii independente publică INFO și receipt; assertions de componentă rămân comparații separate.
 
 </details>
 
 | Owner | Contract implementat | Limită rămasă |
 |---|---|---|
-| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | validare strictă a profilului, load/inference separat și worker persistent |
-| `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | audit media fără ASR, publicare/flush și scenarii de cleanup simultan |
+| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | load/inference separat și worker persistent |
+| `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | publicare/flush și scenarii de cleanup simultan |
 | `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | corpus reprezentativ, holdout și microphone |
 | `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
 | `atf-tests` | catalog, boundaries, integritate J7, corpus și linkuri | guvernanța semantică a documentației |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
 
-Contractul țintă rămâne strict; [CONFIG-02](feedback/ATF_Speech_Engine_Feedback.md#speech-config-02--un-document-o-schemă-fără-coerciții-tăcute)
-documentează diferența loaderului actual. [Performanța](ATF_Speech_Performance.md)
+`StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor
+profiluri. `PreparationEvidence` și `MediaPreparationReceipt` aparțin Speech;
+proiecția Reporting și persistența observației aparțin main-ului consumerului.
+Pregătirea nu depinde de un rezultat ASR. [Performanța](ATF_Speech_Performance.md)
 separă costurile existente de planificarea adaptivă propusă.
 
 ## Lifecycle și timp
@@ -75,3 +80,8 @@ timeline-ul intrării și cuantizarea nativă de 10 ms, fără clamp ori regex.
 [Cerințele](ATF_Speech_Requirements.md) separă fluxurile operațional și de
 acceptanță. [Feedback-ul](feedback/README.md) păstrează corpusul reprezentativ,
 containment-ul, fișierele lungi și capturarea fizică drept limite deschise.
+
+Pentru cererea de timp real, [harta sesiunii](ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul)
+separă sursa PCM, lifecycle-ul ASR și proiecția Reporting. Este arhitectură
+propusă: `capture` nu este încă legat de un recognizer incremental, iar
+`Transcript` rămâne rezultatul complet. Nu se adaugă stare de sesiune în renderer.
