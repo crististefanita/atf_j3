@@ -69,7 +69,7 @@ final class SherpaStreamSession implements SpeechStreamSession {
             var evidence = new StreamEvidence(directory.getParent().getFileName().toString(), id, profileSha256, processed,
                     atf.speech.audio.PcmWaveFile.sha256(directory.resolve("stream-input.pcm")), settings.prefixSamples(), settings.flushSamples(), frames,
                     channel.readyWall(), elapsed(), Duration.ofNanos(System.nanoTime() - flushStarted), Duration.ofNanos(reply.formattingNanos()),
-                    Optional.ofNullable(firstPartial), hashes, directory, settings.finalTextMode().name());
+                    Optional.ofNullable(firstPartial), hashes, directory, settings.finalTextMode().name(), settings.modelType().name());
             receipt("FINAL", null, evidence);
             state = State.FINAL; engine.complete(this);
             var transcript = new Transcript(text, new EngineIdentity("sherpa-onnx", settings.engineVersion(), settings.modelName(), EngineIdentity.Origin.LOCAL_INFERENCE));
@@ -105,6 +105,7 @@ final class SherpaStreamSession implements SpeechStreamSession {
         value.put("prefixSamples", settings.prefixSamples()); value.put("flushSamples", settings.flushSamples()); value.put("sessionWallNanos", elapsed().toNanos());
         value.put("workerDirectory", directory.getParent().toString()); value.put("diagnostic", diagnostic);
         value.put("finalTextMode", settings.finalTextMode().name());
+        value.put("modelType", settings.modelType().name());
         if (evidence != null) {
             value.put("pcmSha256", evidence.pcmSha256()); value.put("artifactSha256", evidence.artifactSha256());
             value.put("readyWallNanos", evidence.readyWall().toNanos()); value.put("finalFlushNanos", evidence.finalFlushWall().toNanos());

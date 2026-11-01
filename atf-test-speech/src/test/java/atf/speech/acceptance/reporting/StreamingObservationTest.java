@@ -37,6 +37,7 @@ class StreamingObservationTest {
         observation.recordStreamContract(result);
         assertTrue(observation.hasOutcome()); assertTrue(observation.comparisons().isEmpty());
         assertTrue(observation.fields().get("Quality assessment").startsWith("Not assessed"));
+        assertEquals("UNSPECIFIED / legacy evidence", observation.fields().get("Native transducer model type"));
         String receipt = Files.readString(result.evidence().directory().resolve("acceptance-observation.json"));
         assertTrue(receipt.contains("OPEN TO DAY")); assertTrue(receipt.contains("ASR vocabulary"));
         assertThrows(IllegalStateException.class, () -> observation.recordStreamContract(result));

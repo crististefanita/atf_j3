@@ -23,7 +23,7 @@ to the default Whisper file command.
 | Strict profile | `StrictProfileReader` / `SherpaSettings` | one bounded typed document; every runtime/model file pinned |
 | File replay | `StreamingFileTranscriber` | verified bounded snapshot, exact final fragment; accelerated or paced |
 | Complete-text assessment | `TranscriptAssessment` | existing WER policy and independent corpus thresholds |
-| Audit composition | [consumer reporting package](../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observations and existing verdicts projected through J8 |
+| Audit composition | [consumer reporting package](../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observations and existing verdicts projected through J10 |
 | Native tests | `SherpaSessionComponentTest`, `SherpaFileE2eSuite` | lifecycle/latency and acoustic quality are separate claims |
 
 ```mermaid
@@ -123,11 +123,12 @@ The raw recognizer text is retained in `transcript.raw.txt`.
 
 | Profile / mode | Finalization and required artifacts |
 |---|---|
-| schema 2 / RECOGNIZER_NATIVE | preserve native casing and punctuation; add a terminal mark only if absent; exactly six runtime/acoustic pins |
-| schema 2 / RESTORE_PUNCTUATION | use a separate pinned EN model; exactly eight pins including punctuation/vocabulary |
+| schema 2 or 3 / RECOGNIZER_NATIVE | preserve native casing and punctuation; add a terminal mark only if absent; exactly six runtime/acoustic pins |
+| schema 2 or 3 / RESTORE_PUNCTUATION | use a separate pinned EN model; exactly eight pins including punctuation/vocabulary |
 | legacy schema 1 | preserve its original restoration policy and eight pins; missing mode migrates explicitly before strict binding |
 
-Schema 2 requires the exact enum name. Null, ordinal numbers, whitespace-altered
+Schemas 2/3 require the exact final-text enum name. Schema 3 additionally
+requires an explicit native model family; schemas 1/2 keep AUTO compatibility. Null, ordinal numbers, whitespace-altered
 values, unknown properties and mixed/missing artifact sets are rejected before
 starting a worker. Root null/array/scalar cannot become an absent profile.
 Existing Java constructors and schema-1 profiles remain compatible.
@@ -141,7 +142,7 @@ Silence remains empty and does not call a formatting model.
 The old 2023 profile still reports WER 0.30 on the five correlated variants.
 The new profile reports WER **0.00** on those same cases; JFK is **1/22**
 (0.04545) and silence/noise remain empty. Thresholds stay 0.15 / 0.20 / 0.00.
-The new profile passes 23 native component/E2E cases per renderer, including
+The earlier native-text checkpoint passes 23 component/E2E cases per renderer, including
 the original codec tolerance and paced/cancel controls. No tuning of the WER
 policy or expected-dependent rewriting was introduced.
 
@@ -149,7 +150,8 @@ policy or expected-dependent rewriting was introduced.
 
 Each engine owns profile/command/diagnostic files. Each session retains
 original PCM, revisions, raw/formatted text and schema-1 terminal receipt.
-Receipts and Extent/fallback expose the actual final-text mode.
+Receipts and Extent/fallback expose the actual final-text mode and declared
+native model selection, without inferring a family for legacy AUTO evidence.
 Original sample counts exclude the explicit 8000-sample prefix and
 12800-sample EOF padding in the prepared profile. PCM, profile and artifact
 hashes identify actual inputs and policy. Cancellation/failure receipts
@@ -214,3 +216,38 @@ or call a controlled HLS fixture YouTube Live acceptance.
 The [FFmpeg protocol contract](https://ffmpeg.org/ffmpeg-protocols.html) and
 [format contract](https://ffmpeg.org/ffmpeg-formats.html) describe the decoder
 capabilities; they do not certify source acquisition or ASR quality.
+
+## Guest startup investigation
+
+The requested target is the current VirtualBox Windows guest. The preparation
+manifest now emits schema 3 with modelType ZIPFORMER2 and the already exercised
+two-thread guest policy. This aligns the generated profile with the effective
+two-thread verification profile; it is not a measured claim that two threads
+outperform every other setting. All six artifact pins, references, decoding,
+prefix/flush, frame/resource limits, startup/request deadlines and the 1000 ms
+final-tail smoke gate remain unchanged.
+
+[Sherpa 1.13.5 initialization](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/csrc/online-transducer-model.cc)
+constructs an extra ONNX session to discover an omitted model family. Its
+[Java configuration](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/java-api/src/main/java/com/k2fsa/sherpa/onnx/OnlineModelConfig.java)
+supports explicit selection. A diagnostic ABBA comparison used the same six
+artifacts, CPU threads and 30000 ms deadline: AUTO 13066.6 / 18526.1 ms;
+ZIPFORMER2 8629.0 / 7852.2 ms. These four fresh model-construction probes are
+not a p95, quality or continuous-capture benchmark. They accept no audio and
+cannot replay a prefix.
+
+The first explicit-family matrix still records one real cold startup TIMEOUT:
+operator-profile YAML parsing reached about 11 s and native loading another
+7 s before recognizer construction. That failure remains recorded. The final
+worker consumes parent-written canonical JSON, keeps strict bounded binding,
+verifies every pin again and omits YAML dependencies. No validation, model
+hash or native construction work is relabeled READY or moved after readiness.
+Per-request reader preparation belongs before READY, not first OPEN.
+
+A startup marker records process entry, profile read, each artifact verification,
+native load, recognizer/formatter creation and READY publication. The parent
+retains the last complete observed marker together with the original typed
+failure and external stderr. READY_PUBLISHED alone is not acceptance if parent
+observation misses the deadline. Native capture retains its own independent
+loss/deadline gates. Current result scopes belong to the implementation journal;
+model initialization progress cannot close the guest audio-continuity criterion.

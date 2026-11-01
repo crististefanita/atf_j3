@@ -131,7 +131,7 @@ continuity or permission to ignore a reported glitch.
 
 ## Independent native comparison
 
-A task-local NAudio 2.2.1 probe, downloaded from the official NuGet registry
+A task-local managed .NET/NAudio 2.2.1 probe, downloaded from the official NuGet registry
 with package/assembly SHA-256 receipts, exercised the same selected endpoint.
 Its STA/MMCSS capture had no JNA, ASR, Java queue or transcript oracle. It
 observed **five later discontinuities in 2012 ms at native IEEE float
@@ -146,8 +146,9 @@ and [capture API source](https://github.com/naudio/NAudio/blob/v2.2.1/NAudio.Was
 
 The current capture policy rejects these flags. A mature binding that returns
 buffers despite warnings does not justify claiming complete auditable audio.
-The next acceptance step needs a stable declared endpoint/host and independent
-speech, with the same loss, quality and latency gates.
+The next acceptance step remains the requested VirtualBox guest, with correlated
+guest/host evidence and independent speech under the same loss, quality and
+latency gates. An alternative physical endpoint does not close that criterion.
 
 ## C2/J9 checkpoint before J10 reconciliation
 
@@ -189,3 +190,97 @@ or composite FINAL. J10 browser checks preserve the system body's visibility
 and final assertion while the microphone scenario is toggled by mouse,
 Enter and Space. Fallback keeps native disclosure/keyboard behavior. Both
 effective previews remain 240; the six-versus-one System gap persists at J0.
+
+## VirtualBox capture investigation
+
+The target is explicitly the current Windows guest: innotek/VirtualBox,
+four logical processors, 8 GiB guest memory and the emulated High Definition
+Audio controller (VEN_8384/DEV_7680). Windows API execution in that guest is
+an actual endpoint probe, not certification of a physical host microphone.
+The host audio backend and host scheduling remain unmeasured; virtualization
+alone is not established as the sole cause.
+
+The producer previously published READY synchronously after native Start.
+A blocked stdout could therefore prevent all native packet reads. Publication
+now belongs to a separate `CapturePipe`; its gate opens only after native
+Start succeeds. Regression tests block READY, observe native production and
+require terminal OVERFLOW, and verify failed Start emits no READY or PCM.
+No queue eviction, source restart or retry is introduced.
+
+The native subprocess now uses a bounded JDK-only wire for request, READY
+and terminal receipt. JSON remains the parent-owned audit projection. Native
+interfaces bind only the calls used, and terminal CPU measurement avoids cold
+management-bean setup. Startup diagnostics retain the last observed phase;
+parent receipt, explicit STOP, native cleanup, count/hash and all existing
+loss, startup, stop and ASR quality gates still apply.
+
+Exploratory two-second diagnostic probes counted later discontinuities rather
+than authorizing capture. The original worker showed microphone/system waits
+of about 301/284 ms and 19/5 later flags. A 2 ms poll, Pro Audio scheduling,
+a fixed initial heap and a timer-resolution lease did not establish continuity.
+Those variants are not delivered. The timer experiment overlapped a build
+and cannot isolate a causal comparison. A dispatcher-cache experiment also
+failed to establish a startup advantage and is not delivered. No timer, OS,
+VM, driver, volume or privacy setting was changed by the delivered solution.
+
+The unchanged 10000 ms source startup deadline includes child launch and
+readiness; parent profile/audit preparation is outside that existing metric.
+No end-to-end CLI-start SLA is claimed. Later discontinuity remains fatal even
+when published PCM is a valid prefix. A timeout without a terminal receipt is
+not reclassified as measured sample loss. See the fresh run matrix in the
+[implementation journal](ATF_Speech_Implementation_Journal.md).
+
+## Guest continuity evidence beyond Java scheduling
+
+Guest Additions and the host-reported VirtualBox version are both 7.2.22;
+controller identity and selected endpoint/mix remain those recorded above.
+The first explicit-family matrix rejects all twelve source attempts across
+both renderers. Eight receipts show a maximum observed Java ingress gap below
+the effective 100 ms buffer, including loopback gaps about 19 ms and microphone
+gaps about 30 ms. Four show larger gaps. This does not identify a sole cause:
+start-to-first-packet delay, driver/audio-engine service and host scheduling
+are not measured by that statistic. It does show that increasing the Java
+queue or polling faster is not a demonstrated explanation for every flag.
+
+A separate bounded diagnostic kept Java Sound's output clock active with real
+zero render samples and a one-second initial preroll, kept active across the
+two independent strict source runs.
+Both microphone and loopback still reject a later native discontinuity.
+No capture silence was invented; no valid delivery or speech quality was
+certified. The duplex workaround is not added to production.
+
+The next experiment requires a host/guest-correlated trace on this same VM:
+record the host audio backend and Audio/HDA/TM/HM-or-NEM portions of VBox.log,
+then correlate the bounded source attempt, native flags/positions/QPC and
+guest audio/DPC/ISR timing. Keep startup failures separate. Host endpoint formats/latencies and
+first-packet delay remain unmeasured; version identity alone is not causation.
+No unrelated workload is stopped, no VM/driver/privacy/volume setting is
+changed, and no blind timer/power-management workaround is prescribed.
+[Oracle's troubleshooting reference](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Troubleshooting.html)
+and [Microsoft's audio stack/timing reference](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio)
+provide investigation context, not proof that this guest meets continuity.
+
+## Confirmed host and guest scope
+
+The operator confirms host Windows 11 Home 10.0.26300, Default resolving to
+HostAudioWas/WASAPI, output Speakers (Realtek(R) Audio), default input Intel
+Smart Sound microphone array, and virtual Intel HDA/STAC9221. Host and Guest
+Additions version 7.2.22 are also observed from the guest property/driver.
+Host endpoint rates, backend buffer state and DPC/ISR timing are not yet
+independently measured. The VM remains running; no setting was changed.
+
+Guest loopback observes the selected guest render mix. It does not acquire
+all audio from applications running on the Windows host, and does not prove
+that every sample reached the physical Realtek output. Guest microphone
+observes the emulated endpoint fed by the selected host input; a matching
+source/ASR hash proves that observed guest boundary, not the complete upstream
+physical acoustic path. The one finite microphone E2E pass remains technical
+delivery without an independent quality claim.
+
+The [upstream WASAPI backend reference](https://github.com/VirtualBox/virtualbox/blob/main/src/VBox/Devices/Audio/DrvHostAudioWasApi.cpp)
+reads host flags/positions/QPC while its capture interface delivers PCM bytes.
+ATF has no host-side flag/clock evidence in the current guest receipt. This
+main-branch architecture comparison is not verification of the deployed
+175245 source or proof of the cause of the observed guest flags. The next
+correlated trace must distinguish host WASAPI/Intel/Realtek behavior from
+HDA emulation and guest scheduling, with the same audit gates.

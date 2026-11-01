@@ -27,14 +27,7 @@ public final class FakeCaptureWorker {
         if (mode.equals("invalid-utf8")) for (int index = 0; index < readiness.length - 3; index++) {
             if (readiness[index] == 'F' && readiness[index + 1] == 'a') { readiness[index] = (byte)0xff; break; }
         }
-        System.out.write(readiness); System.out.flush();
-        if (mode.equals("invalid-utf8") || mode.equals("foreign-source")) return;
-        System.err.println("fixture-diagnostic-before-PCM");
-        if (mode.equals("stall") || mode.equals("cancel")) { control(); if (mode.equals("stall")) Thread.sleep(10000); return; }
         byte[] bytes = new byte[mode.equals("empty") ? 0 : mode.equals("odd") ? 323 : 322]; for (int index = 0; index < bytes.length; index++) bytes[index] = (byte)index;
-        System.out.write(bytes); System.out.flush();
-        if (!mode.equals("unsolicited") && !mode.equals("async-failed")) control();
-        if (mode.equals("zero-no-receipt")) return;
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         boolean empty = mode.equals("empty"), failed = mode.equals("failed") || mode.equals("async-failed");
         String statistics = """
@@ -49,6 +42,14 @@ public final class FakeCaptureWorker {
                 "captureNanos":1000000,"stopDrainNanos":10000,"workerCpuNanos":1000}
                 """.formatted(failed ? "FAILED" : "STOPPED", failed ? "\"DISCONTINUITY\"" : "null", device,
                 statistics, empty ? 0 : mode.equals("wrong-count") ? 162 : 161, mode.equals("wrong-hash") ? "0".repeat(64) : hash);
+        // All deterministic reply preparation belongs to readiness; STOP measures transport/drain, not first-use formatting.
+        System.out.write(readiness); System.out.flush();
+        if (mode.equals("invalid-utf8") || mode.equals("foreign-source")) return;
+        System.err.println("fixture-diagnostic-before-PCM");
+        if (mode.equals("stall") || mode.equals("cancel")) { control(); if (mode.equals("stall")) Thread.sleep(10000); return; }
+        System.out.write(bytes); System.out.flush();
+        if (!mode.equals("unsolicited") && !mode.equals("async-failed")) control();
+        if (mode.equals("zero-no-receipt")) return;
         Path pending = directory.resolve("capture-worker-receipt.json.part"); Files.writeString(pending, receipt);
         Files.move(pending, directory.resolve("capture-worker-receipt.json"), StandardCopyOption.ATOMIC_MOVE);
         if (failed) System.exit(2);

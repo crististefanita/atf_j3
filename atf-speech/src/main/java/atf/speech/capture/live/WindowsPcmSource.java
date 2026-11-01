@@ -1,11 +1,9 @@
 package atf.speech.capture.live;
 
 import atf.speech.capture.PcmFrame;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import atf.speech.process.WorkerStartupTrace;
 import com.sun.jna.Native;
-import com.sun.jna.platform.win32.Ole32;
+import com.sun.jna.platform.win32.Guid;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -36,29 +34,35 @@ public final class WindowsPcmSource implements DevicePcmSource {
         Objects.requireNonNull(settings);
         if (!System.getProperty("os.name").startsWith("Windows")) throw new CaptureFailure(CaptureFailure.Kind.PLATFORM, "Windows WASAPI capture requested on another platform");
         Files.createDirectories(settings.workDirectory()); Path directory = Files.createTempDirectory(settings.workDirectory(), "device-capture-");
-        Path request = directory.resolve("capture-request.json"); CaptureProtocol.write(request, settings);
-        Path nativeDirectory = Files.createDirectory(directory.resolve("native"));
-        var paths = new LinkedHashSet<String>();
-        for (Class<?> type : List.of(WindowsCaptureWorkerMain.class, Native.class, Ole32.class, ObjectMapper.class, JsonFactory.class, JsonProperty.class)) {
-            try { paths.add(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toString()); }
-            catch (java.net.URISyntaxException failure) { throw new IOException("Invalid capture worker classpath", failure); }
+        try {
+            CaptureProtocol.write(directory.resolve("capture-request.json"), settings);
+            Path request = directory.resolve("capture-request.wire"); CaptureWire.writeRequest(request, settings);
+            Path nativeDirectory = Files.createDirectory(directory.resolve("native"));
+            var paths = new LinkedHashSet<String>();
+            for (Class<?> type : List.of(WindowsCaptureWorkerMain.class, Native.class, Guid.GUID.class)) {
+                try { paths.add(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toString()); }
+                catch (java.net.URISyntaxException failure) { throw new IOException("Invalid capture worker classpath", failure); }
+            }
+            var command = List.of(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "-Xmx96m", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1",
+                    "-Dfile.encoding=UTF-8", "-Djna.tmpdir=" + nativeDirectory, "-Djava.io.tmpdir=" + nativeDirectory,
+                    "-cp", String.join(File.pathSeparator, paths), WindowsCaptureWorkerMain.class.getName(), request.toString());
+            CaptureProtocol.write(directory.resolve("capture-command.json"), command);
+            return new WindowsPcmSource(settings, directory, command);
+        } catch (IOException failure) {
+            try { Files.writeString(directory.resolve("capture-failure.txt"), failure.toString()); } catch (IOException detail) { if (detail != failure) failure.addSuppressed(detail); }
+            throw CaptureFailure.at(failure, directory);
         }
-        var command = List.of(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "-Xmx96m", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1",
-                "-Dfile.encoding=UTF-8", "-Djna.tmpdir=" + nativeDirectory, "-Djava.io.tmpdir=" + nativeDirectory,
-                "-cp", String.join(File.pathSeparator, paths), WindowsCaptureWorkerMain.class.getName(), request.toString());
-        CaptureProtocol.write(directory.resolve("capture-command.json"), command);
-        return new WindowsPcmSource(settings, directory, command);
     }
     // Package seam for real-process protocol regressions; production start always uses the owned worker above.
     WindowsPcmSource(CaptureSettings settings, Path directory, List<String> command) throws IOException {
+        long start = System.nanoTime();
         this.settings = settings; this.directory = directory;
         try { digest = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
-        long start = System.nanoTime();
         try { process = new ProcessBuilder(command).directory(directory.toFile()).start(); }
         catch (IOException failure) { io.shutdownNow(); retain(failure); throw CaptureFailure.at(failure, directory); }
         diagnostics = Thread.ofPlatform().daemon().name("capture-stderr").start(this::drainDiagnostics);
         try {
-            var ready = await(io.submit(() -> CaptureProtocol.mapper().readValue(CaptureProtocol.line(process.getInputStream(), 32768), CaptureProtocol.Ready.class)), start, settings.startupTimeoutMillis());
+            var ready = await(io.submit(this::readReady), start, settings.startupTimeoutMillis());
             if (ready.version() != 1 || ready.device() == null || ready.device().endpoint() == null || ready.device().endpoint().source() != settings.source()
                     || (!settings.endpointId().isEmpty() && !settings.endpointId().equals(ready.device().endpoint().id()))
                     || !"PCM_S16LE / 16000 Hz / mono".equals(ready.device().requestedFormat()))
@@ -94,9 +98,7 @@ public final class WindowsPcmSource implements DevicePcmSource {
             if (!process.waitFor(settings.stopTimeoutMillis(), TimeUnit.MILLISECONDS)) throw new CaptureFailure(CaptureFailure.Kind.TIMEOUT, "Capture worker did not terminate after EOF");
             diagnostics.join(settings.stopTimeoutMillis());
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new CaptureFailure(CaptureFailure.Kind.INTERRUPTED, "Capture completion interrupted", failure); }
-        Path path = directory.resolve("capture-worker-receipt.json");
-        if (!Files.isRegularFile(path) || Files.size(path) > 65536) throw new CaptureFailure(CaptureFailure.Kind.PROTOCOL, "Missing or oversized capture completion receipt; exit=" + process.exitValue());
-        var receipt = CaptureProtocol.mapper().readValue(path.toFile(), CaptureProtocol.Receipt.class);
+        var receipt = readReceipt();
         if (!"STOPPED".equals(receipt.status())) throw new CaptureFailure(receipt.failureKind() == null ? CaptureFailure.Kind.PROTOCOL : receipt.failureKind(), "Capture rejected / " + receipt.diagnostic());
         if (samples == 0) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Capture ended without PCM; an empty transport cannot certify an audio source");
         String sha256 = HexFormat.of().formatHex(digest.digest());
@@ -134,15 +136,34 @@ public final class WindowsPcmSource implements DevicePcmSource {
     private void retain(IOException failure) {
         try { Files.writeString(directory.resolve("capture-failure.txt"), failure.toString()); } catch (IOException detail) { if (detail != failure) failure.addSuppressed(detail); }
     }
+    private CaptureWorkerMessages.Ready readReady() throws IOException {
+        var input = new PushbackInputStream(process.getInputStream(), 1); int first = input.read();
+        if (first < 0) throw new EOFException("Capture ended before readiness"); input.unread(first);
+        // The package-private controlled-process seam retains its strict legacy JSON adversary.
+        return first == '{' ? CaptureProtocol.mapper().readValue(CaptureProtocol.line(input, 32768), CaptureWorkerMessages.Ready.class) : CaptureWire.readReady(input);
+    }
+    private CaptureWorkerMessages.Receipt readReceipt() throws IOException {
+        Path wire = directory.resolve("capture-worker-receipt.wire"), json = directory.resolve("capture-worker-receipt.json");
+        if (Files.exists(wire)) {
+            var receipt = CaptureWire.readReceipt(wire); CaptureProtocol.write(json, receipt); return receipt;
+        }
+        if (!Files.isRegularFile(json) || Files.size(json) > 65536) throw new CaptureFailure(CaptureFailure.Kind.PROTOCOL, "Missing or oversized capture completion receipt");
+        return CaptureProtocol.mapper().readValue(json.toFile(), CaptureWorkerMessages.Receipt.class);
+    }
     private IOException startupFailure(IOException original) {
-        Path receipt = directory.resolve("capture-worker-receipt.json");
         try {
-            if (Files.isRegularFile(receipt) && Files.size(receipt) <= 65536) {
-                var rejected = CaptureProtocol.mapper().readValue(receipt.toFile(), CaptureProtocol.Receipt.class);
+            if (Files.exists(directory.resolve("capture-worker-receipt.wire")) || Files.exists(directory.resolve("capture-worker-receipt.json"))) {
+                var rejected = readReceipt();
                 if (rejected.version() == 1 && "FAILED".equals(rejected.status()) && rejected.failureKind() != null)
                     return new CaptureFailure(rejected.failureKind(), "Capture startup rejected / " + rejected.diagnostic(), original);
             }
         } catch (IOException diagnostic) { if (diagnostic != original) original.addSuppressed(diagnostic); }
+        if (original instanceof CaptureFailure typed && typed.kind() == CaptureFailure.Kind.TIMEOUT) {
+            String phase = "not observed";
+            try { phase = WorkerStartupTrace.describe(WorkerStartupTrace.Boundary.CAPTURE, directory.resolve("capture.stderr.log"), 65536); }
+            catch (IOException detail) { if (detail != original) original.addSuppressed(detail); }
+            return new CaptureFailure(CaptureFailure.Kind.TIMEOUT, "Capture startup deadline expired / last observed phase=" + phase + "; no replay", original);
+        }
         return original;
     }
     private void attachDiagnostic(IOException primary) { var detail = diagnosticFailure.get(); if (detail != null && detail != primary) primary.addSuppressed(detail); }

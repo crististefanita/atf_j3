@@ -101,3 +101,7 @@ child. STOP requires exit/receipt/count/hash proof; loss/cancel cannot finish
 or replay a prefix. The selected shared output includes audible browser
 playback, without a YouTube URL resolver. Current native continuity and quality
 limitations remain explicit in [active feedback](docs/feedback/ATF_Speech_Live_Audio_Feedback.md).
+
+## Audit EN după V1
+
+[Auditul referințelor și study-ul disjunct](docs/ATF_Speech_Reference_Study.md) păstrează cele 94 de eșecuri V1, verifică sursele/PCM și separă development-ul de V2 încă orb. Experimentul EOF nu justifică un profil nou. Controlul JFK și oracolele corpus au scope separat; testele structurale verzi nu certifică engleza conversațională.

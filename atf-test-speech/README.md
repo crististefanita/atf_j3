@@ -131,3 +131,34 @@ formats, request budgets, clocks, queue loss and native scheduling. Rejection
 keeps its typed category and external diagnostics; none becomes default PASS.
 [Native setup and limits](../docs/ATF_Speech_Device_Capture.md) ·
 [production device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md).
+
+## Guest capture verification
+
+`DeviceCaptureComponentTest` measures canonical source delivery after verified
+STOP; `LiveCaptureE2eTest` composes that source with the persistent ASR owner.
+Both source types remain separate and opt-in. On the requested VirtualBox
+guest, retain startup TIMEOUT separately from later native DISCONTINUITY;
+neither is an acoustic-quality PASS. The [device investigation](../docs/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation)
+records the native comparison, rejected tuning and producer/writer correction.
+Default runs never open an endpoint. Fresh Extent/fallback probes and their
+limits belong to the implementation journal, without Reporting source changes.
+
+## Audit de referințe și partiții independente
+
+[Atlasul study](../docs/ATF_Speech_Reference_Study.md) separă auditul celor 96 de receipt-uri V1, development-ul disjunct și V2 încă orb. Oracolele, selecția și gate-ul blind sunt în test; pachetele de review nu afișează ipoteze ASR și nu emit aprobări.
+
+SpeechCorpusCoverage din main proiectează expected/evaluated/missing și COMPLETE/INCOMPLETE/UNKNOWN, independent de calitate. Un sumar parțial nu devine o acceptanță completă. Preview-ul rămâne 240. SpeechStudyAuditSuite are cinci scenarii fără ASR; SpeechReferenceControlComponentTest folosește separat JFK pin-uit la prag 0,15, numai cu opt-in.
+
+Auditul atașează inventarul arhivat integral și autoritățile V1 prin URI/SHA.
+`recordSupportingArtifact` păstrează proveniența fără verdict ASR; testul citește
+aceeași copie care apare în raport. Nu extindem preview-ul sau rendererul J0.
+
+## Explicit-family native verification
+
+SherpaSessionComponentTest, SherpaFileE2eSuite and LiveCaptureSuite verify the
+schema-3 profile with independent lifecycle/timing, six original file-quality
+cases and explicit device probes. Effective model selection is an auditable
+comparison and observation field. Legacy evidence stays explicitly unknown;
+no fixture verdict certifies native audio. Preparation uses a fresh external
+destination and the same pinned cache; default tests do not prepare/download
+or record. [Startup measurements and compatibility](../docs/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).

@@ -204,3 +204,9 @@ separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`
 Default runs never touch devices. Unit tests use an injected worker boundary or
 controlled child only; their PASS is not native capture. Component/E2E keeps
 the standard collapsed Kit assertions and original outcome in both renderers.
+
+## Audit sursă și control independent
+
+[Atlasul study](ATF_Speech_Reference_Study.md) deține opt-in-urile și limitele. SpeechStudyAuditSuite agregă trei audituri V1 și două contracte de partiție, fără inferență. SpeechReferenceControlComponentTest execută separat trei variante EOF pe JFK, cu prag 0,15; nu înlocuiește cele 94 de FAIL-uri V1.
+
+SpeechStudyE2eTest păstrează referințele și pragurile originale. V2 cere release-ul candidatului și referințelor înaintea engine-ului. Binding-ul unui DTO fixture nu atestă ascultare reală. Eșecul înainte de engine și corpusul incomplet nu autorizează verdict PASS; summary-ul publică expected/evaluated/missing.

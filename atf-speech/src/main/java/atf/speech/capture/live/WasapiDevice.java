@@ -49,9 +49,9 @@ final class WasapiDevice implements CaptureDevice {
     }
     private void initializeCom() throws IOException {
         if (!System.getProperty("os.name").startsWith("Windows")) throw new CaptureFailure(CaptureFailure.Kind.PLATFORM, "WASAPI requires Windows");
-        check(Ole32.INSTANCE.CoInitializeEx(null, Ole32.COINIT_APARTMENTTHREADED).intValue(), "CoInitializeEx"); initialized = true;
+        check(Ole.INSTANCE.CoInitializeEx(null, 2), "CoInitializeEx"); initialized = true;
         var output = new PointerByReference();
-        check(Ole32.INSTANCE.CoCreateInstance(guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), null, 23, ENUMERATOR, output).intValue(), "CoCreateInstance");
+        check(Ole.INSTANCE.CoCreateInstance(guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), null, 23, ENUMERATOR, output), "CoCreateInstance");
         enumerator = new Com(output.getValue());
     }
     private void openEndpoint(CaptureSettings settings) throws IOException {
@@ -68,14 +68,14 @@ final class WasapiDevice implements CaptureDevice {
         device.checked(3, "Activate IAudioClient", CLIENT, 23, null, output); client = new Com(output.getValue());
         var mix = new PointerByReference(); client.checked(8, "GetMixFormat", mix);
         String mixFormat;
-        try { mixFormat = describe(mix.getValue()); } finally { Ole32.INSTANCE.CoTaskMemFree(mix.getValue()); }
+        try { mixFormat = describe(mix.getValue()); } finally { Ole.INSTANCE.CoTaskMemFree(mix.getValue()); }
         try (var format = canonicalFormat()) {
             int flags = 0x80000000 | 0x08000000 | 0x00040000;
             if (settings.source() == CaptureSettings.Source.SYSTEM_LOOPBACK) flags |= 0x00020000;
             client.checked(3, "Initialize shared PCM16/16k/mono", 0, flags, settings.nativeBufferMillis() * 10000L, 0L, format, null);
         }
         var count = new IntByReference(); client.checked(4, "GetBufferSize", count);
-        event = Kernel32.INSTANCE.CreateEvent(null, false, false, null);
+        event = Kernel.INSTANCE.CreateEventW(null, false, false, null);
         if (event == null) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "CreateEvent failed: " + Native.getLastError());
         client.checked(13, "SetEventHandle", event); client.checked(14, "GetService IAudioCaptureClient", CAPTURE, output); capture = new Com(output.getValue());
         capture.function(3); capture.function(4); capture.function(5);
@@ -95,7 +95,7 @@ final class WasapiDevice implements CaptureDevice {
         if (failure != null) throw failure;
     }
     @Override public void awaitPacket() throws IOException {
-        own(); int result = Kernel32.INSTANCE.WaitForSingleObject(event, 50);
+        own(); int result = Kernel.INSTANCE.WaitForSingleObject(event, 50);
         if (result != 0 && result != 258) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Audio event wait failed: " + Integer.toHexString(result));
         if (renderClock != null) renderClock.fill();
     }
@@ -116,7 +116,7 @@ final class WasapiDevice implements CaptureDevice {
     private static CaptureEndpoint endpoint(Com device, CaptureSettings.Source source) throws IOException {
         var output = new PointerByReference(); device.checked(5, "GetId", output);
         String id;
-        try { id = output.getValue().getWideString(0); } finally { Ole32.INSTANCE.CoTaskMemFree(output.getValue()); }
+        try { id = output.getValue().getWideString(0); } finally { Ole.INSTANCE.CoTaskMemFree(output.getValue()); }
         device.checked(4, "OpenPropertyStore", 0, output);
         try (var store = new Com(output.getValue()); var key = new Memory(20); var variant = new Memory(24)) {
             key.clear(); variant.clear(); var guid = guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"); guid.write(); key.write(0, guid.getPointer().getByteArray(0, 16), 0, 16); key.setInt(16, 14);
@@ -124,7 +124,7 @@ final class WasapiDevice implements CaptureDevice {
             try {
                 if (variant.getShort(0) != 31) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Friendly name has unexpected property type");
                 return new CaptureEndpoint(id, variant.getPointer(8).getWideString(0), source);
-            } finally { check(NativeLibrary.getInstance("Ole32").getFunction("PropVariantClear", Function.ALT_CONVENTION).invokeInt(new Object[]{variant}), "PropVariantClear"); }
+            } finally { check(Ole.INSTANCE.PropVariantClear(variant), "PropVariantClear"); }
         }
     }
     private static String describe(Pointer format) {
@@ -150,11 +150,26 @@ final class WasapiDevice implements CaptureDevice {
         try { stop(); } catch (IOException detail) { failure = detail; }
         if (renderClock != null) { renderClock.close(); renderClock = null; }
         if (capture != null) { capture.close(); capture = null; } if (client != null) { client.close(); client = null; }
-        if (event != null) { if (!Kernel32.INSTANCE.CloseHandle(event) && failure == null) failure = new IOException("Audio event cleanup failed"); event = null; }
+        if (event != null) { if (!Kernel.INSTANCE.CloseHandle(event) && failure == null) failure = new IOException("Audio event cleanup failed"); event = null; }
         if (device != null) { device.close(); device = null; } if (enumerator != null) { enumerator.close(); enumerator = null; }
         if (multimediaTask != null) { if (!Avrt.INSTANCE.AvRevertMmThreadCharacteristics(multimediaTask) && failure == null) failure = new IOException("MMCSS cleanup failed: " + Native.getLastError()); multimediaTask = null; }
-        if (initialized) { Ole32.INSTANCE.CoUninitialize(); initialized = false; }
+        if (initialized) { Ole.INSTANCE.CoUninitialize(); initialized = false; }
         if (failure != null) throw failure;
+    }
+    // Bind only the native calls used by this owner; avoid constructing the broad JNA Platform proxies.
+    private interface Kernel extends com.sun.jna.win32.StdCallLibrary {
+        Kernel INSTANCE = Native.load("kernel32", Kernel.class);
+        WinNT.HANDLE CreateEventW(Pointer attributes, boolean manualReset, boolean initialState, WString name);
+        int WaitForSingleObject(WinNT.HANDLE handle, int milliseconds);
+        boolean CloseHandle(WinNT.HANDLE handle);
+    }
+    private interface Ole extends com.sun.jna.win32.StdCallLibrary {
+        Ole INSTANCE = Native.load("ole32", Ole.class);
+        int CoInitializeEx(Pointer reserved, int apartment);
+        int CoCreateInstance(Guid.GUID clsid, Pointer outer, int context, Guid.GUID iid, PointerByReference result);
+        void CoTaskMemFree(Pointer memory);
+        int PropVariantClear(Pointer variant);
+        void CoUninitialize();
     }
     private interface Avrt extends com.sun.jna.win32.StdCallLibrary {
         Avrt INSTANCE = Native.load("avrt", Avrt.class);
@@ -174,7 +189,7 @@ final class WasapiDevice implements CaptureDevice {
                     String subFormat = tag == 0xfffe && Short.toUnsignedInt(mix.getShort(16)) >= 22 ? new Guid.GUID(mix.share(24)).toGuidString() : "";
                     RenderSilenceFormat.validate(tag, Short.toUnsignedInt(mix.getShort(14)), Short.toUnsignedInt(mix.getShort(2)), blockAlign, subFormat);
                     client.checked(3, "Initialize native silent render clock", 0, 0, Math.max(100, bufferMillis) * 10000L, 0L, format.getValue(), null);
-                } finally { Ole32.INSTANCE.CoTaskMemFree(format.getValue()); }
+                } finally { Ole.INSTANCE.CoTaskMemFree(format.getValue()); }
                 var count = new IntByReference(); client.checked(4, "GetBufferSize silent clock", count); size = count.getValue();
                 client.checked(14, "GetService IAudioRenderClient", guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2"), output); render = new Com(output.getValue());
                 if (size < 1 || size > 384000) throw new IOException("Invalid silent render clock buffer");

@@ -65,3 +65,48 @@ certify native recognition.
 
 [Public session port](../streaming/README.md) ·
 [profile, preparation and native tests](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+
+## Explicit model family and owned startup
+
+| Profile | Native family selection |
+|---|---|
+| schema 1 / 2 | original AUTO behavior; an omitted modelType migrates to AUTO before strict operator binding |
+| schema 3 | required exact modelType; AUTO, null, ordinal numbers, unknown or whitespace-altered names are rejected |
+
+The prepared Kroko profile declares ZIPFORMER2. No family is guessed from
+modelName, a filename, a transcript or a test reference. Both parent and child
+still verify every pinned file. Existing Java constructors retain AUTO;
+existing evidence constructors explicitly report an unspecified legacy value.
+The metadata records the declared selection: AUTO does not claim that a
+particular native family was independently detected by the ATF.
+
+```mermaid
+%%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
+flowchart LR
+    Profile["Operator YAML / JSON"] -->|strict migration + pins| Parent["Owned canonical JSON"]
+    Parent -->|bounded JSON; no YAML in child| Child["Native worker"]
+    Child -->|pins + explicit family| Native["Recognizer + formatter"]
+    Native -->|READY within unchanged budget| Session["Serial sessions"]
+    Child -->|failure / deadline| Reject["Typed cause + last observed phase"]
+```
+
+The child accepts a complete bounded canonical JSON profile through
+WorkerProtocol. It does not repeat operator YAML parsing or migrations, and
+its runtime classpath excludes YAML/SnakeYAML. Strict duplicates, unknown
+properties, scalar coercion, missing/null fields, truncation, trailing tokens
+and the 65536-byte profile bound remain enforced. Request readers and reply
+writers are prepared before readiness; no disposable warmup or audio replay
+is used. Test adversaries prepare their real control patterns before READY.
+
+WorkerStartupTrace in the Speech process package is shared with capture.
+Markers contain bounded phase names and worker-relative nanoseconds, without
+PCM or transcript text. Only complete records are read. A last observed phase
+is diagnostic context, never proof of timely parent readiness. Startup failure
+retains that phase through the engine and consumer observation.
+
+Startup uses one monotonic budget from channel preparation/launch through
+observed readiness. Exchanges share one deadline across JSON encoding, pipe
+write and reply parsing; receiving a late reply cannot restart that budget.
+Parent profile verification/preparation is a separate interval. CLOSE retains
+late diagnostic overflow and unconfirmed cleanup instead of returning success.
+[Measured guest investigation](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).

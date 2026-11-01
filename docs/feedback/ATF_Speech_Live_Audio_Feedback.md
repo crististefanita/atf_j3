@@ -26,9 +26,27 @@ pragurile, politica WER și integritatea granițelor rămân neschimbate.
 Contractele și reproducerea vechi/nou sunt în [atlas](../ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
 Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
 
-- [ ] Izolați instabilitatea existentă a SherpaWorkerConnectionTest: trei rulări au produs timeout-uri în request/startup cu pragurile originale. Încălzirea suplimentară a fixture-ului nu a rezolvat startup-ul și nu este livrată. Separați handshake-ul/process startup de probele deterministe de protocol, fără acceptarea TIMEOUT ca răspuns malformed valid.
-- [ ] Includeți și startup-ul nativ în aceeași probă: pe J10, aceeași selecție E2E JFK a trecut în Extent, dar fallback a avut TIMEOUT înainte de READY/audio; cauza typed și stderr sunt păstrate. Nu atribuiți incidentul rendererului fără probă cauzală și nu ascundeți prima rulare prin retry automat.
-- [ ] Închideți deadline/cleanup pe o probă de presiune reproductibilă: revalidarea Extent a pierdut 21 de cazuri după un exchange TIMEOUT, iar fallback a evaluat toate intrările, dar close a produs PROCESS_EXIT. Păstrați stderr, cauza primară, health-ul workerului și refuzul replay-ului; nu declarați aceste rulări acceptanță completă și nu creșteți bugetele fără măsurare.
+The [startup atlas](../ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation)
+owns the implemented schema-3 model family, canonical child JSON, absolute
+exchange deadline and shared bounded phase trace. Functional adversaries
+prepare their real control codec before READY; no disposable warmup or retry
+is delivered. Fourteen connection regressions cover typed startup/requests,
+no replay and late diagnostic overflow during CLOSE. Those code gaps are no
+longer separate implementation ToDos.
+
+- [ ] Establish cold startup and request/cleanup behavior under declared guest
+  pressure. ABBA model-construction measurements show an explicit-family cost
+  reduction, not a universal SLA. The first explicit/YAML matrix still records
+  one 30000 ms TIMEOUT at CREATING_RECOGNIZER; it is retained. The final canonical-JSON matrix has 12/12 worker READY, six quality and four
+  session/timing PASS per renderer. Retain those finite results with phase,
+  stderr, CPU policy and per-case outcomes together. Do not attribute a source
+  or worker startup failure to Extent/fallback without causal evidence.
+- [ ] Close the earlier pressure-run lifecycle gap: one exchange failure left
+  later cases on an invalid owner; another completed comparisons but failed
+  CLOSE. The adapter now preserves late diagnostic overflow/termination
+  uncertainty, but that deterministic regression is not the full pressure
+  experiment. Keep the primary error, owner health and missing acceptance
+  visible. No uncertain AUDIO/FINISH is resent and no budget is increased.
 - [ ] Repetați calitatea și latența împreună pe corpus extins: cuvinte tăiate
   la frontiere, numere/nume/negații, vorbire continuă și pauze lungi. Nu
   extrapolați cele trei replay-uri ritmate la p95/SLA sau microphone.
@@ -58,24 +76,35 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
 
 ### Remaining criteria
 
-- [ ] Close the reproduced loopback continuity failure. Selected output
-  reports later DATA_DISCONTINUITY; it still occurs with 100/250/1000 ms
-  native buffers, MMCSS and a native-mix zero render clock. Java ingress gaps
-  reached about 192–289 ms in diagnostic probes. Independent NAudio 2.2.1
-  reproduced five later flags at native 44.1 kHz/stereo float and six at
-  canonical PCM in two-second runs, without JNA/ASR. Loss is not specific to
-  Java or conversion alone; isolate driver/engine/shared-host conditions on a
-  stable declared endpoint. Do not assign hardware as the sole cause. Preserve
-  delivered prefixes and native diagnostic counts/hash; unacknowledged native
-  PCM is not separately retained. No flag suppression, retry or replay.
-  The reconciled C2/J9 matrix also rejects later microphone discontinuities:
-  all six physical cases fail in each renderer, including both controlled
-  speech probes. Twelve rejected directories have no delivery/composite FINAL.
-  Earlier finite microphone PASS is historical, not repeatable acceptance.
-  After J10 reconciliation, both physical Extent components still reject later
-  discontinuity; both fallback components exceed source startup before a
-  native receipt. Sixteen rejected directories across J9/J10 contain neither
-  complete delivery nor composite FINAL. Do not relabel startup as PCM loss.
+- [ ] Close microphone and loopback continuity in this VirtualBox 7.2.22 guest.
+  The first current matrix rejects twelve source attempts; eight have observed
+  Java ingress gaps below the native 100 ms buffer and four exceed it. A bounded
+  Java Sound zero-render/preroll experiment still rejects both sources and is
+  not delivered. Initial packet delay and host/backend timing remain unknown.
+  The [guest atlas](../ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
+  defines the next host/guest-correlated Audio/HDA/timing trace. The operator
+  confirms host Windows 11 Home 10.0.26300, WASAPI/HostAudioWas, Realtek output,
+  Intel Smart Sound input and HDA/STAC9221. Rates/buffers and correlated host
+  timing remain unmeasured; guest loopback is not the entire host mix. Do not claim a
+  sole driver cause, add an unproven duplex policy, suppress flags, enlarge
+  deadlines, stop unrelated workloads or replay a prefix. The final matrix is
+  recorded separately in the journal; isolated finite delivery is not steady
+  continuity acceptance.
+- [ ] Measure parent preparation, cold child launch/native open and first
+  observed packet separately. Sherpa now has phase context and explicit-family
+  startup; source READY and count/hash/STOP proof retain their own gates.
+  READY_PUBLISHED alone does not prove timely parent receipt. Earlier polling,
+  scheduling, timer and dispatcher-cache experiments established no general
+  fix. A startup timeout is not measured PCM loss or a renderer defect.
+- [ ] Correlate a source failure with its ASR owner/session before the first
+  partial. Current source rejection retains live-speech-failure.txt and raw
+  source files, while the cancelled ASR session is retained separately without
+  a shared receipt link. The stream port exposes no OPEN diagnostic identity
+  before its first update. Add a renderer-neutral identity/reference contract,
+  then project both boundaries without parsing filenames or guessing by time.
+  Verify failure before first PCM and after a partial: exact references,
+  no FINISH/replay and both renderers auditable. This is an audit-chain gap,
+  not evidence that the already retained PCM or native error was lost.
 - [ ] Prove microphone acoustic quality with independent, attested speech,
   pauses/noise and complete-text comparison. Finite physical microphone
   delivery smoke has passed, but does not certify intelligibility. Controlled

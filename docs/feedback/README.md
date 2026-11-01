@@ -9,15 +9,15 @@ Contractele livrate sunt în README-urile ownerilor și în
 
 | Ordine | Criteriu / owner | Prioritate /100 | Dovada rămasă |
 |---:|---|---:|---|
-| 1 | [Corpus/oracle](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 97 | EdAcc V1 executat, 94/96 clipuri FAIL; audit audio–referință, development disjunct și V2 orb |
-| 2 | [Fișiere lungi / resurse](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | plan adaptiv și îmbinare fără pierderi; fără plafon arbitrar |
-| 3 | [Sesiune audio în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | smoke Kroko și cele cinci eșecuri remediate; rămân holdout, endpointing și acceptanță continuă calitate/latență |
-| 4 | [Explicit device continuity](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) | 94 | controls implemented; native-mix/canonical loopback glitches independently reproduced; joint acceptance open |
-| 5 | [Distribuție și publicare](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | launcher preconstruit, eșec parțial, PTS și retenție |
-| 6 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | muzică, zgomote și false negative pe voci distincte |
-| 7 | [Performanță repetabilă](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | separarea costurilor și comparație sesiune/worker/proces |
-| 8 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | containment, egress blocat, loguri parțiale și concurență |
-| 9 | [Model/engine benchmark](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 86 | comparație controlată pe același holdout și host |
+| 1 | [Model/engine benchmark](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 98 | candidat calificat pe development; fără WER parțial sau tuning pe V2 |
+| 2 | [Corpus/oracle](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 97 | audit structural 32/96 livrat; review semantic, candidat și acceptanță V2 rămase |
+| 3 | [Fișiere lungi / resurse](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | plan adaptiv și îmbinare fără pierderi; fără plafon arbitrar |
+| 4 | [Sesiune audio în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | smoke Kroko și cele cinci eșecuri remediate; rămân holdout, endpointing și acceptanță continuă calitate/latență |
+| 5 | [Explicit device continuity](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) | 94 | controls implemented; native-mix/canonical loopback glitches independently reproduced; joint acceptance open |
+| 6 | [Distribuție și publicare](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | launcher preconstruit, eșec parțial, PTS și retenție |
+| 7 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | muzică, zgomote și false negative pe voci distincte |
+| 8 | [Performanță repetabilă](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | separarea costurilor și comparație sesiune/worker/proces |
+| 9 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | startup/phase diagnostics, proces izolat versus reactor, containment și concurență |
 | 10 | [Audit erori/timing](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | publicare/flush și erori simultane |
 | 11 | [System metadata — J0](ATF_Speech_Reporting_Feedback.md#speech-report-metadata-05--common-system-metadata-across-renderers) | 83 | same eight-case J9 suite: six Extent System fields versus one fallback field; establish common defaults |
 | 12 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |

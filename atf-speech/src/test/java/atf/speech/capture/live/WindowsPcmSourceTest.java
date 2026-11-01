@@ -20,7 +20,7 @@ class WindowsPcmSourceTest {
         var settings = new CaptureSettings(CaptureSettings.Source.MICROPHONE, "", CaptureSettings.Role.CONSOLE, temporary, 160, 320, 100, 10000, startup, stop);
         return new WindowsPcmSource(settings, run, List.of(Path.of(System.getProperty("java.home"), "bin", System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString(),
                 "-Xmx48m", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1", "-cp", Path.of(FakeCaptureWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(),
-                FakeCaptureWorker.class.getName(), mode, run.toString()));
+                (mode.startsWith("binary-") ? FakeBinaryCaptureWorker.class : FakeCaptureWorker.class).getName(), mode, run.toString()));
     }
     @Test void verifiedStopDrainsTheExactLastFragmentAndCanBeRepeated() throws Exception {
         try (var source = source("normal", READY_MILLIS, 2000)) {
@@ -39,6 +39,24 @@ class WindowsPcmSourceTest {
             assertTrue(Files.readString(source.directory().resolve("capture.stderr.log")).contains("fixture-diagnostic-before-PCM"));
         }
     }
+    @Test void independentBinaryReplyDrainsTheExactTailAndProjectsTheAuditJson() throws Exception {
+        try (var source = source("binary-normal", READY_MILLIS, 2000)) {
+            source.stop(); assertEquals(160, source.read().orElseThrow().sampleCount());
+            assertEquals(1, source.read().orElseThrow().sampleCount()); assertTrue(source.read().isEmpty());
+            assertEquals(161, source.evidence().deliveredSamples());
+            assertTrue(Files.isRegularFile(source.directory().resolve("capture-worker-receipt.wire")));
+            assertTrue(Files.readString(source.directory().resolve("capture-worker-receipt.json")).contains(source.evidence().pcmSha256()));
+        }
+    }
+    @ParameterizedTest @ValueSource(strings = {"binary-wrong-hash", "binary-truncated", "binary-trailing"})
+    void invalidBinaryCompletionCannotFallBackToAnotherReceiptOrCertifyAPrefix(String mode) throws Exception {
+        try (var source = source(mode, READY_MILLIS, 2000)) {
+            source.stop();
+            var failure = assertThrows(CaptureFailure.class, () -> { while (source.read().isPresent()) { } });
+            assertEquals(CaptureFailure.Kind.PROTOCOL, failure.kind()); assertThrows(IllegalStateException.class, source::evidence);
+            assertFalse(Files.exists(source.directory().resolve("capture-delivery.json")));
+        }
+    }
     @Test void startupPermissionRefusalRetainsItsTypedNativeDiagnostic() throws Exception {
         var failure = assertThrows(CaptureFailure.class, () -> source("startup-denied", READY_MILLIS, 1000));
         assertEquals(CaptureFailure.Kind.PERMISSION, failure.kind()); assertTrue(failure.getMessage().contains("0x80070005"));
@@ -46,6 +64,14 @@ class WindowsPcmSourceTest {
     @ParameterizedTest @ValueSource(strings = {"invalid-utf8", "foreign-source"})
     void malformedOrForeignReadinessCannotOpenACaptureOwner(String mode) {
         assertEquals(CaptureFailure.Kind.PROTOCOL, assertThrows(CaptureFailure.class, () -> source(mode, READY_MILLIS, 1000)).kind());
+    }
+    @Test void repeatedArtifactAnnotationKeepsTheOriginalTypedFailureAndCause() {
+        var nativeFailure = new IOException("HRESULT=0x80070005");
+        var primary = new CaptureFailure(CaptureFailure.Kind.PERMISSION, "Permission denied", nativeFailure);
+        var annotated = CaptureFailure.at(primary, temporary);
+        assertSame(annotated, CaptureFailure.at(annotated, temporary));
+        assertEquals(temporary, annotated.artifactDirectory().orElseThrow()); assertSame(primary, annotated.getCause());
+        assertEquals(CaptureFailure.Kind.PERMISSION, annotated.kind()); assertSame(nativeFailure, annotated.getCause().getCause());
     }
     @Test void processStartFailureRetainsTheOwnedArtifactDirectoryWithoutStartingIoThreads() throws Exception {
         Path run = Files.createDirectory(temporary.resolve("missing-runtime"));

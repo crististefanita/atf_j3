@@ -31,6 +31,7 @@ class SherpaSessionTest {
                 assertThrows(IllegalStateException.class, session::finish); assertThrows(IllegalStateException.class, () -> session.accept(new PcmFrame(2, new byte[2])));
                 var receipt = WorkerProtocol.mapper().readTree(result.evidence().directory().resolve("stream-receipt.json").toFile());
                 assertEquals("FINAL", receipt.path("status").asText()); assertEquals(2, receipt.path("processedSamples").asLong());
+                assertEquals("AUTO", receipt.path("modelType").asText()); assertEquals("AUTO", result.evidence().modelType());
                 assertEquals(4, Files.size(result.evidence().directory().resolve("stream-input.pcm")));
             }
             try (var second = engine.open()) {

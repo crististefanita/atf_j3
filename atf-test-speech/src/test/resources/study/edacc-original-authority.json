@@ -1,0 +1,9 @@
+{
+  "source": "https://datashare.ed.ac.uk/server/api/core/bitstreams/819f726e-1a65-4b3c-88d2-efdf0a7021ce/content",
+  "boundedArchiveSha256": "6f493e252aa05b362f23acecd53fd07315e0b49e99c3969842103ecca6226963",
+  "files": {
+    "stm": "37837a026790384243389697f5e7eea3935b666ea6cef08102d18b91a8c4ca2a",
+    "segments": "357639399925270509eae544a34fad33ff7b04853159c62e08520740f16e838c",
+    "utt2spk": "882eca9cf6529eab7627dd88cbf2f7bfb8dca565b31e45ae90518a38c96940a3"
+  }
+}

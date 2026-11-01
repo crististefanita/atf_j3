@@ -18,7 +18,8 @@ public class LiveCaptureContractComponentTest {
         Path temporary = Files.createTempDirectory(reports, "capture-fixture-");
         var request = CaptureSettings.defaults(source, temporary);
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(new byte[322]));
-        var device = new CaptureEvidence.Device(new CaptureEndpoint("fixture-" + source, "Fixture / no physical device", source), "fixture mix", "PCM_S16LE / 16000 Hz / mono", "fixture / no conversion", 160, "fixture clock", "fixture scheduling");
+        var device = new CaptureEvidence.Device(new CaptureEndpoint("fixture-" + source, "Fixture / no physical device", source),
+                "fixture mix", "PCM_S16LE / 16000 Hz / mono", "fixture / no conversion", 160, "fixture clock", "fixture scheduling");
         var statistics = new CaptureEvidence.Statistics(2, 161, 161, true, 0, 160, 100, 200, 161, 0, 0, 0, 0);
         var evidence = new CaptureEvidence(temporary, request, device, statistics, 161, hash, 1, 2, 1, 1);
         Files.writeString(temporary.resolve("capture-request.json"), atf.speech.json.SpeechJsonWriter.write(request));

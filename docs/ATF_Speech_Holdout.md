@@ -90,3 +90,7 @@ Runnerul listează căile absolute la corpus, loguri, HTML și summary; încearc
 ## Regula incrementului următor
 
 V1 a fost văzut. Pentru alegerea modelului/parametrilor folosim speakeri de development separați; apoi fixăm V2 orb înainte de inferență, după audit audio–referință independent. V1 devine regresie. Fără filtrare retrospectivă, reference repair prin ASR sau relaxarea pragurilor. [CORPUS-01](feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) păstrează criteriile rămase.
+
+## Audit ulterior fără rescriere V1
+
+[Auditul STM/PCM și study-ul disjunct](ATF_Speech_Reference_Study.md) păstrează întregul V1. Cazul 06607 este semantic neconfirmat, cu intervalul original upstream; nu este utilizat pentru alegerea parametrilor. Controlul JFK are referință separată și nu înlocuiește retrospectiv cazul. Development și V2 au alte conversații.

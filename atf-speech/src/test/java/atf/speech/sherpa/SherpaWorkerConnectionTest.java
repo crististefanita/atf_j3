@@ -33,9 +33,11 @@ class SherpaWorkerConnectionTest {
     @Test void requestTimeoutPreservesPartialDiagnosticsAndDoesNotReplay() throws Exception {
         var settings = SherpaTestProfiles.settings(temporary); Path run = Files.createDirectory(temporary.resolve("worker"));
         try (var connection = new SherpaWorkerConnection(settings, run, command("stall"))) {
-            assertEquals(SpeechFailure.Kind.TIMEOUT, assertThrows(SpeechFailure.class, () -> connection.exchange("OPEN", "session-a", 0, "")).kind());
+            var failure = assertThrows(SpeechFailure.class, () -> connection.exchange("OPEN", "session-a", 0, ""));
+            assertEquals(SpeechFailure.Kind.TIMEOUT, failure.kind()); assertTrue(failure.getMessage().contains("OPEN #1"));
+            assertThrows(SpeechFailure.class, () -> connection.exchange("OPEN", "session-a", 0, ""));
         }
-        assertTrue(Files.readString(run.resolve("worker.stderr.log")).contains("diagnostic-before-OPEN"));
+        assertEquals(1, Files.readString(run.resolve("worker.stderr.log")).lines().filter(line -> line.equals("diagnostic-before-OPEN")).count());
     }
     @Test void startupTimeoutCannotReturnAnOwner() throws Exception {
         var settings = SherpaTestProfiles.change(SherpaTestProfiles.settings(temporary), "startupTimeoutMillis", 150);
@@ -58,5 +60,29 @@ class SherpaWorkerConnectionTest {
         var connection = new SherpaWorkerConnection(SherpaTestProfiles.settings(temporary), run, command("normal"));
         connection.exchange("OPEN", "a", 0, ""); connection.exchange("CANCEL", "a", 0, ""); connection.close(); connection.close();
         assertTrue(Files.readString(run.resolve("worker.stderr.log")).contains("diagnostic-before-CLOSE"));
+    }
+    @Test void startupExitRetainsTheLastObservedPhaseAndItsCause() throws Exception {
+        Path run = Files.createDirectory(temporary.resolve("worker"));
+        var failure = assertThrows(SpeechFailure.class, () -> new SherpaWorkerConnection(SherpaTestProfiles.settings(temporary), run, command("startup-phase-exit")));
+        assertEquals(SpeechFailure.Kind.PROCESS_EXIT, failure.kind()); assertTrue(failure.getMessage().contains("VERIFYING_ENCODER at worker elapsed ns 123"));
+        assertNotNull(failure.getCause()); Files.move(run, run.resolveSibling("released-startup"));
+    }
+    @Test void missingRuntimeCannotReturnAnOwnerOrLeaveAnIoExecutorActive() throws Exception {
+        Path run = Files.createDirectory(temporary.resolve("worker"));
+        var failure = assertThrows(SpeechFailure.class, () -> new SherpaWorkerConnection(SherpaTestProfiles.settings(temporary), run, List.of(run.resolve("missing.exe").toString())));
+        assertEquals(SpeechFailure.Kind.PROCESS_START, failure.kind()); Files.move(run, run.resolveSibling("released-runtime"));
+    }
+    @Test void lateDiagnosticOverflowCannotBecomeASuccessfulClose() throws Exception {
+        Path run = Files.createDirectory(temporary.resolve("worker"));
+        var connection = new SherpaWorkerConnection(SherpaTestProfiles.settings(temporary), run, command("close-stderr-overflow"));
+        var failure = assertThrows(java.io.IOException.class, connection::close);
+        assertTrue(hasOutputLimit(failure), "The original diagnostic-budget failure must survive close/termination races");
+        connection.close(); Files.move(run, run.resolveSibling("released-close"));
+    }
+    private static boolean hasOutputLimit(Throwable failure) {
+        if (failure instanceof SpeechFailure typed && typed.kind() == SpeechFailure.Kind.OUTPUT_LIMIT) return true;
+        if (failure.getCause() != null && hasOutputLimit(failure.getCause())) return true;
+        for (var suppressed : failure.getSuppressed()) if (hasOutputLimit(suppressed)) return true;
+        return false;
     }
 }

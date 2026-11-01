@@ -41,6 +41,7 @@ public class SherpaFileE2eTest {
         checks.equals("All original samples acknowledged", sample.frames(), result.evidence().inputSamples());
         checks.equals("Explicit final kind", StreamUpdate.Kind.FINAL, result.finalUpdate().kind());
         checks.equals("Native engine version", settings.engineVersion(), result.transcript().engine().version());
+        checks.equals("Effective native transducer model type", settings.modelType().name(), result.evidence().modelType());
         if (sample.reference().isEmpty()) {
             checks.equals("Non-speech has zero inserted words", 0, assessment.edits().insertions());
             checks.equals("Non-speech remains empty before formatting", "", result.rawText());

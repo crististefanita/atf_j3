@@ -18,8 +18,9 @@ if (Test-Path -LiteralPath $target) { throw 'Choose a new destination; existing 
 $cache = if ($ArtifactCache) { (Resolve-Path -LiteralPath $ArtifactCache).Path } else { $null }
 $manifestPath = Join-Path $PSScriptRoot 'sherpa-runtime-manifest.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-if ($manifest.schemaVersion -ne 2 -or $manifest.profileSchemaVersion -ne 2 -or
-    $manifest.finalTextMode -notin @('RECOGNIZER_NATIVE', 'RESTORE_PUNCTUATION')) { throw 'Unsupported preparation manifest/text policy.' }
+if ($manifest.schemaVersion -ne 3 -or $manifest.profileSchemaVersion -ne 3 -or
+    $manifest.finalTextMode -notin @('RECOGNIZER_NATIVE', 'RESTORE_PUNCTUATION') -or
+    $manifest.modelType -notin @('CONFORMER', 'EBRANCHFORMER', 'LSTM', 'ZIPFORMER', 'ZIPFORMER2')) { throw 'Unsupported preparation manifest/model/text policy.' }
 if ($manifest.finalTextMode -eq 'RESTORE_PUNCTUATION') { [void](Get-Command tar -ErrorAction Stop) }
 [void](New-Item -ItemType Directory -Path $target)
 $encoding = [Text.UTF8Encoding]::new($false)
@@ -57,7 +58,7 @@ if ($manifest.finalTextMode -eq 'RESTORE_PUNCTUATION') {
     }
 }
 $profile = [ordered]@{schemaVersion=$manifest.profileSchemaVersion;engineVersion=$manifest.engineVersion;modelName=$manifest.modelName;
-    finalTextMode=$manifest.finalTextMode;artifacts=$artifacts;workDirectory=(Join-Path $target 'runs')}
+    finalTextMode=$manifest.finalTextMode;modelType=$manifest.modelType;artifacts=$artifacts;workDirectory=(Join-Path $target 'runs')}
 foreach ($property in $manifest.limits.PSObject.Properties) { $profile[$property.Name] = $property.Value }
 [IO.File]::WriteAllText((Join-Path $target 'sherpa.yaml'), ($profile | ConvertTo-Json -Depth 8), $encoding)
 $receipt = [ordered]@{schemaVersion=1;preparedAtUtc=[DateTime]::UtcNow.ToString('o');

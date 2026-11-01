@@ -64,10 +64,12 @@ public class SpeechHoldoutE2eTest {
                     item.condition() + " / " + item.source().group())) groups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(edits);
         }
         var totals = new TreeMap<String, CorpusWordErrorRate>(); groups.forEach((key, values) -> totals.put(key, CorpusWordErrorRate.evaluate(values)));
+        totals.putIfAbsent("ALL / correlated variants", CorpusWordErrorRate.empty());
         String configured = System.getProperty("atf.speech.report.directory");
-        Path reports = configured == null ? settings.workDirectory().resolve("corpus-summaries") : Path.of(configured); Files.createDirectories(reports);
+        Path reports = configured == null ? Path.of(System.getProperty("java.io.tmpdir")) : Path.of(configured); Files.createDirectories(reports);
         Path artifacts = Files.createTempDirectory(reports, "holdout-cohort-");
-        observation.recordCorpusSummary(corpus.spec().id(), "DERIVED / actual local Sherpa holdout results; no new inference in this scenario", totals, artifacts);
+        observation.recordCorpusSummary(corpus.spec().id(), "DERIVED / actual local Sherpa holdout results; no new inference in this scenario",
+                totals, new SpeechCorpusCoverage(corpus.cases().size(), RESULTS.size()), artifacts);
         checks.equals("All frozen audio cases were evaluated", corpus.cases().size(), RESULTS.size());
         var all = totals.get("ALL / correlated variants");
         checks.equals("No hidden silence insertions", 0L, all.silenceInsertions());

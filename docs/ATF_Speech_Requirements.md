@@ -84,3 +84,9 @@ sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă surs�
 CORPUS-01 are acum [pilot EN preregistrat](ATF_Speech_Holdout.md), 16 voci și 96 de variante corelate; micro-WER exact este livrat, dar pragul original nu este trecut. Referințele și selecția nu se repară retrospectiv după ASR. Se auditează separat alinierea audio–referință și se fixează un V2 orb după development disjunct.
 
 [Fluxurile YouTube/Teams/Windows](ATF_Speech_Source_Workflows.md) disting fișierul finit, replay-ul incremental și captura live. J3 nu pretinde export sau captură live dintr-o facilitate externă de subtitrare. STRUCTURE-01 înseamnă șapte module Maven plus Core binar, opt componente logice acceptate; Reporting rămâne binar la ownerul J0.
+
+## Independența corpusului și completitudinea evaluării
+
+Development și blind folosesc conversații disjuncte de V1 și între ele, cu surse/referințe înghețate înaintea inferenței. Un caz semantic neconfirmat nu este folosit pentru alegerea parametrilor și nu se rescrie după ASR. Un control independent are criteriu și scope proprii.
+
+Expected/evaluated/missing sunt facts de audit. O rată parțială nu decide un câștigător complet, iar callerii fără expected rămân UNKNOWN. Pragul 0,15, politica WER, preview-ul 240 și structura șapte module + Core binar sunt păstrate. [Criterii și dovezi](ATF_Speech_Reference_Study.md).

@@ -111,3 +111,30 @@ separates COM ownership from queue/control/receipt lifecycle; its factory is
 not a runtime fake-device selector. Parent and child independently hash/count
 delivery, then correlate it with ASR. Rendering projects facts and existing
 verdicts only. Native source loss cancels ASR without final or replay.
+
+## Device startup and publication ownership
+
+The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+separates native STA reads, bounded ingress and the blocking READY/PCM writer.
+Successful native Start releases the writer gate; it does not move packet
+reads onto the pipe or ASR thread. The isolated child uses a strict JDK-only
+wire; parent JSON is an audit projection, never a second completion oracle.
+Native failure, blocked publication or a deadline remains terminal without
+replay. The requested live target is the current VirtualBox guest; its
+continuity and acoustic acceptance require their own evidence.
+
+## Coverage și oracolele study
+
+SpeechCorpusCoverage și proiecția completitudinii aparțin main-ului Test Speech; nu modifică rendererul J0. UNKNOWN păstrează lipsa unui expected la callerii legacy. Comparările și verdicturile rămân independente de observațiile descriptive.
+
+OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy și BlindStudyGate sunt oracole/fixture-uri în test. Pregătirea și review-ul nu sunt noi componente Maven sau un recognizer. [Atlasul](ATF_Speech_Reference_Study.md) separă corespondența structurală de validarea semantică a sunetului.
+
+## Native model selection and startup diagnostics
+
+The [Sherpa atlas](../atf-speech/src/main/java/atf/speech/sherpa/README.md) owns
+schema-3 explicit model selection, canonical child JSON and all runtime pins.
+Schemas 1/2 and old Java constructors retain AUTO; no type is inferred from a
+model name. StreamEvidence carries the selected policy to consumer metadata.
+WorkerStartupTrace belongs to Speech process support and is shared with the
+capture boundary. It observes phases; it never authorizes readiness, replay
+or a complete transcript. CLOSE preserves late diagnostic/termination errors.

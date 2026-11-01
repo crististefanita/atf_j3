@@ -37,6 +37,7 @@ public class SherpaSessionComponentTest {
         long observedTailMillis = replay.eofTail().orElseThrow().toMillis();
         long budgetMillis = Long.getLong("atf.speech.sherpa.final.max.ms", 1000);
         checks.equals("Original sample count", sample.frames(), result.evidence().inputSamples());
+        checks.equals("Effective native transducer model type", settings.modelType().name(), result.evidence().modelType());
         checks.isTrue("Final delay ms / actual=" + observedTailMillis + " / maximum=" + budgetMillis, observedTailMillis >= 0 && observedTailMillis <= budgetMillis);
         checks.isTrue("Raw and formatted transcripts retained", Files.isRegularFile(result.evidence().directory().resolve("transcript.raw.txt")));
         if (!sample.reference().isEmpty()) {

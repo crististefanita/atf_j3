@@ -12,6 +12,19 @@ final class WorkerProtocol {
     private static final ObjectMapper MAPPER = createMapper();
     private WorkerProtocol() { }
     static ObjectMapper mapper() { return MAPPER; }
+    /** The parent writes a complete canonical JSON object; owned workers never parse operator YAML or apply migrations. */
+    static SherpaSettings settings(java.nio.file.Path file) throws IOException {
+        try (var input = java.nio.file.Files.newInputStream(file)) {
+            byte[] snapshot = input.readNBytes(atf.speech.configuration.StrictProfileReader.MAXIMUM_BYTES + 1);
+            if (snapshot.length > atf.speech.configuration.StrictProfileReader.MAXIMUM_BYTES)
+                throw new IOException("Owned worker profile exceeds its byte budget");
+            var profile = MAPPER.readValue(snapshot, SherpaSettings.class);
+            if (profile == null) throw new IllegalArgumentException("Worker profile must be an object");
+            return profile;
+        } catch (IOException | IllegalArgumentException failure) {
+            throw new atf.speech.SpeechFailure(atf.speech.SpeechFailure.Kind.CONFIGURATION, "Invalid canonical worker JSON profile", failure);
+        }
+    }
     private static ObjectMapper createMapper() {
         var mapper = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
                 .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,

@@ -1,6 +1,7 @@
 package atf.speech.sherpa;
 
 import com.k2fsa.sherpa.onnx.*;
+import atf.speech.process.WorkerStartupTrace;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -10,25 +11,34 @@ import java.util.*;
 public final class SherpaWorkerMain {
     private SherpaWorkerMain() { }
     public static void main(String[] args) throws Exception {
+        var progress = new WorkerStartupTrace(WorkerStartupTrace.Boundary.SHERPA, System.err);
+        progress.accept("PROCESS_ENTRY");
         var protocol = new PrintWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8), true);
         System.setOut(new PrintStream(System.err, true, StandardCharsets.UTF_8));
-        var settings = SherpaSettings.load(Path.of(args[0]));
-        settings.verify();
+        progress.accept("READING_PROFILE");
+        var settings = WorkerProtocol.settings(Path.of(args[0]));
+        settings.verify(role -> progress.accept("VERIFYING_" + role.name()));
+        progress.accept("LOADING_NATIVE");
         if (!VersionInfo.getVersion().equals(settings.engineVersion())) throw new IOException("Native sherpa version does not match the profile");
         var model = OnlineTransducerModelConfig.builder().setEncoder(settings.file(SherpaSettings.Artifact.ENCODER))
                 .setDecoder(settings.file(SherpaSettings.Artifact.DECODER)).setJoiner(settings.file(SherpaSettings.Artifact.JOINER)).build();
         var config = OnlineRecognizerConfig.builder().setOnlineModelConfig(OnlineModelConfig.builder().setTransducer(model)
-                .setTokens(settings.file(SherpaSettings.Artifact.TOKENS)).setNumThreads(settings.threads()).setProvider("cpu").build())
+                .setTokens(settings.file(SherpaSettings.Artifact.TOKENS)).setNumThreads(settings.threads()).setProvider("cpu").setModelType(settings.modelType().nativeName()).build())
                 .setEnableEndpoint(false).setDecodingMethod(settings.decodingMethod()).setMaxActivePaths(settings.activePaths()).build();
+        progress.accept("CREATING_RECOGNIZER");
         var recognizer = new OnlineRecognizer(config);
         SherpaTextFormatter formatter = null;
         OnlineStream stream = null;
         try {
+            var requests = WorkerProtocol.mapper().readerFor(WorkerProtocol.Request.class);
+            progress.accept("CREATING_FORMATTER");
             formatter = SherpaTextFormatter.create(settings);
+            progress.accept("PUBLISHING_READY");
             send(protocol, new WorkerProtocol.Reply(1, "READY", 0, "", 0, "", "", 0, 0));
+            progress.accept("READY_PUBLISHED");
             String id = ""; long nextSample = 0, sequence = 0;
             for (;;) {
-                var request = WorkerProtocol.mapper().readValue(WorkerProtocol.line(System.in, settings.maxMessageBytes()), WorkerProtocol.Request.class);
+                WorkerProtocol.Request request = requests.readValue(WorkerProtocol.line(System.in, settings.maxMessageBytes()));
                 if (request.version() != 1 || request.sequence() != ++sequence || request.type() == null || request.sessionId() == null || request.pcm() == null)
                     throw new IOException("Invalid worker request envelope");
                 long began = System.nanoTime(), formatNanos = 0; String raw = "", formatted = "";

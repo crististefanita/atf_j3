@@ -12,7 +12,8 @@ on its independent [decoder path](../../media/streaming/README.md).
 | explicit request | `CaptureSettings`: source, endpoint ID or role, frame/queue/native buffer and wall/start/stop budgets; strict YAML/JSON |
 | Windows boundary | `WasapiDevice`: STA ownership, shared-mode conversion, event-driven capture, packet release and COM/handle cleanup |
 | inactive render clock | owned silent render stream for loopback; Windows supplies the captured timeline, without app-estimated silence |
-| nonblocking hand-off | `CaptureIngress` reuses `BoundedPcmBuffer`; exact final fragment, failed stream on loss or overflow |
+| nonblocking hand-off | `CaptureIngress` reuses `BoundedPcmBuffer`; `CapturePipe` owns READY and PCM publication; no pipe write on the native producer |
+| worker wire | `CaptureWire` bounds a JDK-only versioned request/READY/receipt; `CaptureWorkerMessages` carries facts; parent `CaptureProtocol` projects JSON |
 | process and delivery | `WindowsPcmSource`: child-only JNA, readiness, bounded pipes/diagnostics, explicit STOP plus exit/receipt/count/hash |
 | ASR composition | `LiveSpeechTranscriber`: replaceable partials, source proof before finish, cancellation on failure, no replay |
 | operation | `LiveSpeechCommand`: explicit capture and ASR profiles; Enter stops, stdin EOF/shutdown cancels |
@@ -24,8 +25,10 @@ flowchart LR
     Mic["Selected microphone"] --> Native["Owned WASAPI child"]
     Mix["Selected render mix"] --> Native
     Clock["Owned silent render clock"] -->|loopback only| Mix
-    Native -->|ordered PCM| Queue["Bounded queue + pipe"]
-    Queue --> ASR["Persistent ASR session"]
+    Native -->|drain; no stdout writes| Queue["Bounded ingress"]
+    Queue --> Writer["Owned READY + PCM writer"]
+    Writer -->|ordered PCM| ASR
+    ASR["Persistent ASR session"]
     Stop["Explicit STOP"] --> Proof["Exit + receipt + count + SHA"]
     Queue --> Proof
     Proof -->|authorizes finish| Final["Complete transcript"]
@@ -36,7 +39,10 @@ flowchart LR
 <details>
 <summary><strong>Legend — source completion has its own proof</strong></summary>
 
-- The native producer never waits for inference. Queue overflow invalidates
+- The native producer never waits for inference, READY publication or stdout.
+  The writer waits for successful native start before publishing READY. A
+  blocked header can exhaust the bounded queue and fail; it cannot stop native
+  reads, authorize a false READY or silently discard PCM. Queue overflow invalidates
   the whole stream; it cannot evict old samples and continue with PASS.
 - An empty queue or quiet endpoint waits. It is not EOF. The loopback keepalive
   renders real zero samples at the native mix format; it does not alter volume or privacy settings. Unsigned PCM8/unknown silence formats are rejected.
@@ -106,11 +112,27 @@ queue's peak is not total memory or end-to-end latency. Loopback's silent
 render buffer is at least 100 ms. These defaults are starting policies,
 not measured p95/SLA claims.
 
+The unchanged startup budget begins at child launch (including JVM/native
+initialization and readiness), after parent profile/audit preparation. It is
+not a bound on the entire CLI invocation. Bounded stderr records the last
+observed startup phase and worker-relative elapsed time; a timeout retains
+that context and its typed cause. READY_PUBLISHED in the child alone does not
+prove the parent received it within budget. Terminal facts are encoded without
+cold JSON or management-bean initialization after STOP.
+
 Startup, capture-through-drain, stop/drain, worker CPU and stopped-source-to-ASR
 final are separate clocks. The last begins after source verification and does
 not include source-to-caption delay, acoustic propagation or the full STOP
 tail. First partial retains the existing ASR session clock. CPU includes
 worker startup; peak RSS and simultaneous-source throughput need separate probes.
+
+The capture worker uses only Speech/JDK and the pinned JNA pair; it does not
+load the JSON/YAML/reporting stack. Internal binary messages have magic,
+version/type, fixed fields, strict UTF-8 and bounded lengths. A malformed or
+truncated binary receipt never falls back to a different format. The parent
+retains `capture-request.json` plus `.wire`, projects a verified terminal
+`.wire` receipt to JSON and links both. The controlled adversary retains an
+independent strict JSON seam; it is not the production worker format.
 
 The capture worker retains settings, command, bounded stderr, native facts,
 terminal reason and hashes. It does not save a second raw recording. Existing
@@ -118,6 +140,15 @@ ASR sessions retain input PCM, revisions and raw/formatted text in the explicit
 external work directory for audit. Retention/deletion is operator-owned; do
 not point these directories into the checkout. Test audio and transcripts
 must not be uploaded as a side effect of reporting.
+
+## VirtualBox target and evidence
+
+The requested deployment is the current Windows VirtualBox guest, with its
+emulated High Definition Audio endpoint. Native API probes in this guest are
+real device attempts, but do not attest a physical microphone path through
+the host. Successful file inference is a separate baseline. Neither a mature
+comparison binding nor a fixture pass repairs a reported native glitch.
+[Measured guest results and rejected experiments](../../../../../../../../docs/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation).
 
 ## Limits and failure ownership
 

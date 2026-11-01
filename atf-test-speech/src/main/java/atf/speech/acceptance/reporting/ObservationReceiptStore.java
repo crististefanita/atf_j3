@@ -33,7 +33,7 @@ final class ObservationReceiptStore {
                 "stream-receipt.json", "stream-events.jsonl", "stream-input.pcm", "transcript.raw.txt",
                 "profile.json", "worker-settings.json", "worker-command.json", "worker.stderr.log", "startup-failure.txt",
                 "decoder-receipt.json", "decoder.stderr.log", "media-stream-failure.txt", "media-stream-receipt.json",
-                "capture-request.json", "capture-command.json", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log",
+                "capture-request.json", "capture-request.wire", "capture-command.json", "capture-worker-receipt.wire", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log",
                 "capture-failure.txt", "live-speech-receipt.json", "live-speech-failure.txt")) {
             Path file = directory.resolve(name);
             if (Files.isRegularFile(file)) artifacts.add(artifact(name, file));
@@ -57,7 +57,7 @@ final class ObservationReceiptStore {
             }
         }
         if (capture != null && !capture.directory().equals(directory)) {
-            for (String name : List.of("capture-request.json", "capture-command.json", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log", "live-speech-receipt.json")) {
+            for (String name : List.of("capture-request.json", "capture-request.wire", "capture-command.json", "capture-worker-receipt.wire", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log", "live-speech-receipt.json")) {
                 Path file = capture.directory().resolve(name);
                 if (Files.isRegularFile(file)) artifacts.add(artifact("Device capture / " + name, file));
             }

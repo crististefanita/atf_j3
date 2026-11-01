@@ -2,7 +2,7 @@
 
 ## At a glance
 
-This package composes Speech results with the delivered J8 Reporting library.
+This package composes Speech results with the delivered J10 Reporting library.
 It owns no acoustic decoder, WER policy, JUnit lifecycle or renderer internals.
 
 | Entry point | Responsibility |
@@ -43,3 +43,9 @@ is no node per PCM frame. Renderer fixes/regressions belong to J0.
 
 [Module contract](../../../../../../../README.md) ·
 [prototype and remaining quality gate](../../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+
+Native model selection is projected from StreamEvidence, including AUTO or an
+explicit unspecified legacy value; no family is guessed by the report.
+Startup diagnostics preserve their typed category, last observed phase and
+external raw files. A later diagnostic overflow or cleanup uncertainty cannot
+be rendered as a successfully closed native owner.

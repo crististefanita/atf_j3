@@ -44,18 +44,60 @@ acoustic oracles and acceptance fixtures remain in the consumer test source set.
 - [ ] Probați execuția cu egress extern blocat după prefetch și repetați pe un runtime curat; faptul că JUnit nu face download nu înlocuiește această probă.
 - [ ] Probați concurrent requests bounded, model/runtime modificate în timpul execuției și politica de retenție/cleanup a artifactelor externe.
 
+### Checkpoint proces — rezultat complet și rezultat izolat
+
+Reactorul implicit din auditul de referințe a oprit în Speech: patru FAIL
+și un ERROR în `NativeProcessTest`, cu bugetele existente de cinci secunde.
+Trei repetări ale overflow-ului au primit TIMEOUT în loc de OUTPUT_LIMIT;
+proba stdout/stderr a expirat, iar PID-ul probei de interrupt nu a fost
+observat la timp. Aceeași clasă, nemodificată, a trecut separat 14/14.
+Aceste rezultate nu demonstrează singure o cauză de mediu sau un SLA stabil.
+
+- [ ] Capturați cold/warm, disponibilitatea CPU și fazele de startup/readiness
+  pentru aceleași probe, înainte de clasificarea cauzei. Păstrați logul
+  complet eșuat și rularea izolată; nu acceptați TIMEOUT în loc de overflow
+  și nu măriți bugetul ca să obțineți verde.
+- [ ] Separați acest startup de copil JVM de exchange deadline-ul Sherpa
+  după 22/48 evaluări development. Nu sunt aceeași fază și nu justifică
+  replay automat sau comparația WER a unui corpus incomplet.
+
+Reverificarea controlului JFK pe sursa reconciliată are două PASS și un
+startup TIMEOUT la BASELINE; prima selecție avea 3/3 în fiecare renderer.
+Worker stderr păstrează încărcarea encoder/decoder/joiner, iar adaptorul
+încadrează cauza în startup, cu bugetul existent 30 s. Mesajul interior generic
+„exchange deadline” nu trebuie interpretat automat ca request AUDIO de 5 s.
+Probe permanente pentru delimitarea READY/AUDIO/FINISH și diagnostice cu faza,
+bugetul efectiv și elapsed rămân necesare înainte de o concluzie de stabilitate.
+
 **Închidere:** limitele sunt demonstrate pe formatul și lifecycle-ul declarate,
 iar dovada efectivă înlocuiește afirmațiile generale.
 
 ## SPEECH-ENGINE-CHOICE-02 — default pe holdout
 
-**Prioritate:** 86/100 = impact 33 + lacună 26 + lucrabil 19 + documentare 8.
+**Prioritate:** 98/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 8.
 **Owner:** evaluatorul și manifestul de benchmark.
 
 - [ ] Comparați small.en, Distil și candidatul Sherpa pe development cu speakeri disjuncți de holdout; fixați apoi V2 orb înaintea inferenței. V1 EdAcc este deja văzut și rămâne regresie. Separați schimbarea motorului de model.
 - [ ] Raportați WER și erorile critice înaintea latenței, apoi cold/warm, RTF, RAM totală și repetabilitate pe CPU țintă.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
+
+[Development-ul disjunct](../ATF_Speech_Reference_Study.md) este pregătit și
+executat pentru trei valori EOF. Niciuna nu justifică adoptarea: două au
+48/48 quality FAIL, a treia pierde 26 evaluări după deadline. Păstrați aceste
+rezultate respinse; nu comparați o rată 22/48 cu una 48/48. Nu mai este un
+ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
+
+- [ ] Preregistrați următorul decoder/model și criteriile pe development-ul
+  existent: aceleași audio/referințe, 48/48 rezultate, zero erori tehnice,
+  WER per clip și pe condiție, negații/numere și cost CPU/RSS. Separați o
+  îmbunătățire reală de schimbarea normalizării sau a tokenurilor oracle.
+- [ ] Extindeți diagnosticul EOF numai pe finaluri independente și cazuri
+  development justificate. Controlul JFK trece deja toate cele trei valori
+  la 0,15, inclusiv ultimul token; nu demonstrează remedierea erorilor EdAcc.
+  T=141/chunk=128 rămâne o ipoteză, fără retry sau adoptare după rata parțială.
+- [ ] Abia după review-ul referințelor fixați profilul și evidence-ul ales,
+  apoi deschideți V2 prin gate-ul explicit. Nu folosiți V2 ca development.
 
 Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare)
 separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI. Candidatele

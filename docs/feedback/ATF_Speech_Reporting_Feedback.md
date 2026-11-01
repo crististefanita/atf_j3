@@ -18,6 +18,16 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
 - [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
 - [ ] Definiți retenția/redacția operațională și accesul portabil la referințe. Un browser HTTP poate bloca file links; URI-ul complet rămâne inspectabil.
 - [ ] Extindeți probele la metadatele transformărilor temporale; PTS-ul original al unui video nu este mapat din WAV.
+- [ ] În `SpeechReportRun`, alegeți eticheta assertion-step după categoria
+  scenariului: witness-ul E2E afișează încă „Component assertions”. Este
+  compoziție J3, fără defect de verdict sau renderer J0; păstrați numele și
+  structura standard pentru componentă și probați ambele categorii.
+
+Completitudinea sumarului și inventarul auditului au acum contracte în
+[atlasul de referințe](../ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
+Nu mai sunt ToDo-uri: 48 / 22 / 26 rămâne INCOMPLETE, iar textele integrale
+arhivate au o referință locală URI/SHA, distinctă de preview-ul 240. Accesul
+portabil de mai sus și System metadata la J0 rămân criterii separate.
 
 **Închidere:** fiecare verdict și măsurătoare se urmăresc până la input,
 configurație și expected independent, pe ramurile declarate. Un HTML existent

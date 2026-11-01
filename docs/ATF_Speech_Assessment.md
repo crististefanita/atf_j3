@@ -153,3 +153,15 @@ Pe această sursă combinată, selecția mică are 4/4 PASS per renderer
 FAIL-ul original, exit 1, zero ERROR/SKIP/container failure. Nicio rulare verde
 JFK sau implicită nu închide CORPUS-01. Notele rămân 87/100 ponderat,
 cu readiness fizic separat; nu sunt crescute prin alegerea cazurilor verzi.
+
+## Checkpoint — referințe și study disjunct
+
+Evaluarea tehnică 87/100 rămâne distinctă de acceptanța ASR. Auditul surselor/receipt-urilor și guard-ul partițiilor îmbunătățesc verificabilitatea, fără a transforma WER-ul roșu în calitate acceptată. [Atlasul nou](ATF_Speech_Reference_Study.md) păstrează matricea completă și calificarea exactă a ratelor parțiale.
+
+Existența V2 și trecerea controalelor de binding nu sunt acceptanță V2. Cazul 06607 rămâne semantic neconfirmat, iar controlul JFK are scope separat. Nu penalizăm numărul componentelor sau absența Python și nu creștem readiness-ul recognizerului pe baza testelor structurale.
+
+Gate-ul tehnic nou are 93 PASS; auditul final are cinci PASS per renderer.
+Aceste rezultate nu șterg încercarea implicită oprită de cinci probe de proces
+sau startup-ul Sherpa eșuat la reverificarea unui JFK. Documentația păstrează
+rezultatele complete, cele izolate și WER-ul E2E de 35% cu verdict FAIL.
+Nu ridicăm nota la 93 prin excluderea execuțiilor roșii sau prin tuning pe V2.

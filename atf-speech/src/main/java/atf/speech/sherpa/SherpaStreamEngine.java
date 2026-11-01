@@ -29,7 +29,7 @@ public final class SherpaStreamEngine implements SpeechStreamEngine {
         catch (IOException failure) {
             try { Files.writeString(directory.resolve("startup-failure.txt"), failure.toString()); } catch (IOException diagnostic) { failure.addSuppressed(diagnostic); }
             throw new SpeechFailure(failure instanceof SpeechFailure typed ? typed.kind() : SpeechFailure.Kind.PROCESS_START,
-                    "Sherpa worker startup failed; artifacts: " + directory, failure, directory);
+                    "Sherpa worker startup failed / " + failure.getMessage() + "; artifacts: " + directory, failure, directory);
         }
     }
     @Override public synchronized SpeechStreamSession open() throws IOException {

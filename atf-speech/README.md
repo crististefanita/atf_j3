@@ -138,3 +138,19 @@ and writes composite FINAL only after cleanup. A worker-internal device port
 separates COM from control/queue lifecycle, without a runtime fake-device switch.
 Renderer, JUnit, oracle and cloud fallback remain outside this boundary.
 [Native acceptance](../docs/ATF_Speech_Device_Capture.md) has separate limits.
+
+## Device capture boundary
+
+[The device atlas](src/main/java/atf/speech/capture/live/README.md) records
+producer/writer ownership, the bounded native worker wire, parent JSON audit,
+startup phase diagnostics and unchanged loss/deadline gates. The current
+VirtualBox guest is the declared live target; file quality and controlled
+protocol PASS do not certify continuous microphone/loopback transcription.
+
+## Sherpa startup profile
+
+The [Sherpa atlas](src/main/java/atf/speech/sherpa/README.md) distinguishes
+operator YAML/JSON from canonical child JSON and records the schema-3 explicit
+model family. Preparation emits the validated two-thread guest profile with
+unchanged hashes and limits. Speech owns the shared bounded startup trace,
+absolute exchange deadlines and cleanup diagnostics; Reporting owns rendering.

@@ -16,15 +16,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class CaptureWorkerLifecycleTest {
     @TempDir Path temporary;
     private Path request(int queue, int stop) throws Exception {
-        Path request = temporary.resolve("capture-request.json");
-        CaptureProtocol.write(request, new CaptureSettings(CaptureSettings.Source.MICROPHONE, "", CaptureSettings.Role.CONSOLE, temporary, 160, queue, 100, 1000, 5000, stop)); return request;
+        Path request = temporary.resolve("capture-request.wire");
+        CaptureWire.writeRequest(request, new CaptureSettings(CaptureSettings.Source.MICROPHONE, "", CaptureSettings.Role.CONSOLE, temporary, 160, queue, 100, 1000, 5000, stop)); return request;
     }
-    private CaptureProtocol.Receipt receipt() throws Exception { return CaptureProtocol.mapper().readValue(temporary.resolve("capture-worker-receipt.json").toFile(), CaptureProtocol.Receipt.class); }
+    private CaptureWorkerMessages.Receipt receipt() throws Exception { return CaptureWire.readReceipt(temporary.resolve("capture-worker-receipt.wire")); }
     private static final class Device implements CaptureDevice {
-        final String mode; final OutputStream controls; int produced, stops, closes; boolean available;
+        final String mode; final OutputStream controls; volatile int produced; int stops, closes; boolean available;
         Device(String mode, OutputStream controls) { this.mode = mode; this.controls = controls; }
         @Override public CaptureEvidence.Device metadata() { return new CaptureEvidence.Device(new CaptureEndpoint("fixture", "No device / controlled worker boundary", CaptureSettings.Source.MICROPHONE), "fixture", "PCM_S16LE / 16000 Hz / mono", "fixture", 160, "fixture", "fixture"); }
-        @Override public void start() { }
+        @Override public void start() throws IOException { if (mode.equals("start-fail")) throw new IOException("native start failed"); }
         @Override public void awaitPacket() throws IOException {
             try { Thread.sleep(2); } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException(failure); }
             available = true;
@@ -44,7 +44,7 @@ class CaptureWorkerLifecycleTest {
             var device = new Device("normal", send); var output = new ByteArrayOutputStream();
             assertEquals(0, WindowsCaptureWorkerMain.capture(request(3200, 1000), output, controls, ignored -> device));
             var receipt = receipt(); assertEquals("STOPPED", receipt.status()); assertEquals(1, device.stops); assertEquals(1, device.closes);
-            var input = new ByteArrayInputStream(output.toByteArray()); CaptureProtocol.line(input, 32768); byte[] pcm = input.readAllBytes();
+            var input = new ByteArrayInputStream(output.toByteArray()); CaptureWire.readReady(input); byte[] pcm = input.readAllBytes();
             assertEquals(device.produced * 202, pcm.length); assertEquals(device.produced * 101L, receipt.publishedSamples());
             assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pcm)), receipt.pcmSha256());
         }
@@ -86,6 +86,37 @@ class CaptureWorkerLifecycleTest {
         try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
             assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> new Device("no-pcm", send)));
             assertEquals(CaptureFailure.Kind.DEVICE, receipt().failureKind()); assertEquals(0, receipt().statistics().capturedSamples());
+        }
+    }
+    @Test void blockedReadyCannotPreventNativeDrainingOrTurnQueueLossIntoSuccess() throws Exception {
+        var entered = new java.util.concurrent.CountDownLatch(1); var release = new java.util.concurrent.CountDownLatch(1);
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls);
+             var executor = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var device = new Device("overflow", send);
+            var output = new OutputStream() {
+                @Override public void write(int value) { }
+                @Override public void write(byte[] bytes, int offset, int length) throws IOException {
+                    entered.countDown();
+                    try { if (!release.await(2, java.util.concurrent.TimeUnit.SECONDS)) throw new IOException("Controlled READY block expired"); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new IOException(interrupted); }
+                }
+            };
+            Path input = request(160, 100);
+            var run = executor.submit(() -> WindowsCaptureWorkerMain.capture(input, output, controls, ignored -> device));
+            try {
+                assertTrue(entered.await(2, java.util.concurrent.TimeUnit.SECONDS));
+                assertEquals(2, run.get(1, java.util.concurrent.TimeUnit.SECONDS));
+                assertTrue(device.produced > 0, "Native reads must run while READY is blocked");
+                assertEquals(CaptureFailure.Kind.OVERFLOW, receipt().failureKind()); assertEquals(1, device.closes);
+            } finally { release.countDown(); }
+        }
+    }
+    @Test void failedNativeStartCannotPublishReadyOrPcm() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            var output = new ByteArrayOutputStream(); var device = new Device("start-fail", send);
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), output, controls, ignored -> device));
+            assertEquals(0, output.size()); assertEquals("FAILED", receipt().status());
+            assertTrue(receipt().diagnostic().contains("native start failed")); assertEquals(1, device.closes);
         }
     }
 }

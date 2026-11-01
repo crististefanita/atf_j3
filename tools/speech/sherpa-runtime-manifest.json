@@ -1,10 +1,11 @@
 {
-  "schemaVersion": 2,
-  "profileSchemaVersion": 2,
+  "schemaVersion": 3,
+  "profileSchemaVersion": 3,
   "engineVersion": "1.13.5",
   "modelName": "zipformer-en-kroko-2025-08-06",
   "modelRevision": "572aaf4e2e0c603c3fc2a574d096e755a178faa1",
   "finalTextMode": "RECOGNIZER_NATIVE",
+  "modelType": "ZIPFORMER2",
   "modelSource": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06",
   "modelLicense": {
     "identity": "CC-BY-SA community weights; separate from Apache-2.0 runtime",
@@ -49,7 +50,7 @@
     }
   ],
   "limits": {
-    "threads": 4,
+    "threads": 2,
     "decodingMethod": "greedy_search",
     "activePaths": 1,
     "prefixSamples": 8000,

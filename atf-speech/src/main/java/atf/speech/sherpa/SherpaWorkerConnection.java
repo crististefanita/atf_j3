@@ -1,11 +1,10 @@
 package atf.speech.sherpa;
 
 import atf.speech.SpeechFailure;
+import atf.speech.process.WorkerStartupTrace;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import org.yaml.snakeyaml.LoaderOptions;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -23,6 +22,8 @@ final class SherpaWorkerConnection implements WorkerChannel {
     private final AtomicReference<IOException> drainFailure = new AtomicReference<>();
     private final Thread drain;
     private final Duration readyWall;
+    private final com.fasterxml.jackson.databind.ObjectWriter requests;
+    private final com.fasterxml.jackson.databind.ObjectReader replies;
     private volatile boolean closed;
     private long sequence;
 
@@ -31,7 +32,7 @@ final class SherpaWorkerConnection implements WorkerChannel {
         WorkerProtocol.mapper().writerWithDefaultPrettyPrinter().writeValue(configuration.toFile(), settings);
         Path nativeDirectory = Files.createDirectory(directory.resolve("native"));
         var paths = new LinkedHashSet<String>();
-        for (Class<?> type : List.of(SherpaWorkerMain.class, ObjectMapper.class, JsonFactory.class, JsonProperty.class, YAMLFactory.class, LoaderOptions.class)) {
+        for (Class<?> type : List.of(SherpaWorkerMain.class, ObjectMapper.class, JsonFactory.class, JsonProperty.class)) {
             try { paths.add(Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toString()); }
             catch (java.net.URISyntaxException failure) { throw new IOException("Invalid worker classpath", failure); }
         }
@@ -45,50 +46,66 @@ final class SherpaWorkerConnection implements WorkerChannel {
 
     SherpaWorkerConnection(SherpaSettings settings, Path directory, List<String> command) throws IOException {
         this.settings = settings; long began = System.nanoTime();
-        process = new ProcessBuilder(command).directory(directory.toFile()).start();
+        requests = WorkerProtocol.mapper().writerFor(WorkerProtocol.Request.class);
+        replies = WorkerProtocol.mapper().readerFor(WorkerProtocol.Reply.class);
+        try { process = new ProcessBuilder(command).directory(directory.toFile()).start(); }
+        catch (IOException failure) { reader.shutdownNow(); throw new SpeechFailure(SpeechFailure.Kind.PROCESS_START, "Sherpa worker could not start", failure); }
         drain = Thread.ofPlatform().daemon().name("sherpa-stderr").start(() -> diagnostics(directory.resolve("worker.stderr.log")));
         Duration ready;
         try {
-            var reply = read(settings.startupTimeoutMillis());
+            var reply = await(reader.submit(this::parseLine), began, settings.startupTimeoutMillis(), "startup READY");
             validate(reply, "READY", "", 0);
             ready = Duration.ofNanos(System.nanoTime() - began);
-        } catch (IOException failure) { abortPreserving(failure); throw failure; }
+        } catch (IOException failure) {
+            abortPreserving(failure); String phase = "not observed";
+            try { phase = WorkerStartupTrace.describe(WorkerStartupTrace.Boundary.SHERPA, directory.resolve("worker.stderr.log"), settings.maxDiagnosticBytes()); }
+            catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
+            throw new SpeechFailure(failure instanceof SpeechFailure typed ? typed.kind() : SpeechFailure.Kind.PROCESS_EXIT,
+                    failure.getMessage() + " / last observed startup phase=" + phase, failure);
+        }
         readyWall = ready;
     }
 
     @Override public synchronized WorkerProtocol.Reply exchange(String type, String sessionId, long firstSample, String pcm) throws IOException {
+        long began = System.nanoTime();
         if (closed) throw new SpeechFailure(SpeechFailure.Kind.PROCESS_EXIT, "Worker is closed or invalid; audio cannot be replayed");
         try {
             var request = new WorkerProtocol.Request(1, type, ++sequence, sessionId, firstSample, pcm);
-            byte[] encoded = (WorkerProtocol.mapper().writeValueAsString(request) + "\n").getBytes(StandardCharsets.UTF_8);
+            byte[] encoded = (requests.writeValueAsString(request) + "\n").getBytes(StandardCharsets.UTF_8);
             if (encoded.length > settings.maxMessageBytes()) throw new SpeechFailure(SpeechFailure.Kind.OUTPUT_LIMIT, "Worker request exceeds byte budget");
             // The bounded request and response share one deadline, including a blocked pipe write.
             var operation = reader.submit(() -> {
                 process.getOutputStream().write(encoded); process.getOutputStream().flush();
                 return parseLine();
             });
-            var reply = await(operation, settings.requestTimeoutMillis());
+            var reply = await(operation, began, settings.requestTimeoutMillis(), type + " #" + sequence);
             validate(reply, type, sessionId, sequence);
             return reply;
         } catch (IOException failure) { abortPreserving(failure); throw failure; }
     }
 
-    private WorkerProtocol.Reply read(int timeout) throws IOException { return await(reader.submit(this::parseLine), timeout); }
     private WorkerProtocol.Reply parseLine() throws IOException {
         try {
             String line = WorkerProtocol.line(process.getInputStream(), settings.maxMessageBytes());
-            return WorkerProtocol.mapper().readValue(line, WorkerProtocol.Reply.class);
+            return replies.readValue(line);
         }
         catch (SpeechFailure | EOFException failure) { throw failure; }
         catch (IOException failure) { throw new SpeechFailure(SpeechFailure.Kind.INVALID_OUTPUT, "Invalid worker JSON reply", failure); }
     }
-    private <T> T await(Future<T> operation, int timeout) throws IOException {
-        try { T value = operation.get(timeout, TimeUnit.MILLISECONDS); if (drainFailure.get() != null) throw drainFailure.get(); return value; }
+    private <T> T await(Future<T> operation, long began, int timeout, String context) throws IOException {
+        long deadline = began + TimeUnit.MILLISECONDS.toNanos(timeout);
+        try {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) throw new TimeoutException("Preparation exhausted the exchange budget");
+            T value = operation.get(remaining, TimeUnit.NANOSECONDS);
+            if (System.nanoTime() > deadline) throw new TimeoutException("Reply observed after the exchange budget");
+            if (drainFailure.get() != null) throw drainFailure.get(); return value;
+        }
         catch (InterruptedException failure) {
             operation.cancel(true); Thread.currentThread().interrupt();
             throw new SpeechFailure(SpeechFailure.Kind.INTERRUPTED, "Streaming exchange interrupted; no replay", failure);
         } catch (TimeoutException failure) {
-            operation.cancel(true); throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Streaming exchange deadline expired; no replay", failure);
+            operation.cancel(true); throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Streaming exchange deadline expired / " + context + "; no replay", failure);
         } catch (ExecutionException failure) {
             if (drainFailure.get() != null) throw drainFailure.get();
             if (failure.getCause() instanceof SpeechFailure typed) throw typed;
@@ -134,16 +151,24 @@ final class SherpaWorkerConnection implements WorkerChannel {
                 catch (InterruptedException failure) { interrupted = true; }
                 catch (ExecutionException | TimeoutException failure) { drainFailure.compareAndSet(null, new IOException("Worker termination cleanup failed", failure)); break; }
             }
+            if (!terminated.isDone()) drainFailure.compareAndSet(null, new IOException("Worker termination unconfirmed"));
             try { drain.join(1000); } catch (InterruptedException failure) { interrupted = true; }
+            if (drain.isAlive()) drainFailure.compareAndSet(null, new IOException("Worker diagnostics termination unconfirmed"));
         } finally { reader.shutdownNow(); if (interrupted) Thread.currentThread().interrupt(); }
     }
     @Override public void close() throws IOException {
         if (closed) return;
+        IOException primary = null;
         try {
             exchange("CLOSE", "", 0, "");
             if (!process.waitFor(2, TimeUnit.SECONDS) || process.exitValue() != 0)
                 throw new SpeechFailure(SpeechFailure.Kind.PROCESS_EXIT, "Worker did not close cleanly");
-        } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException("Worker close interrupted", failure); }
-        finally { abort(); }
+        } catch (InterruptedException failure) { Thread.currentThread().interrupt(); primary = new SpeechFailure(SpeechFailure.Kind.INTERRUPTED, "Worker close interrupted", failure); }
+        catch (IOException failure) { primary = failure; }
+        finally {
+            abort(); var diagnostic = drainFailure.get();
+            if (diagnostic != null) { if (primary == null) primary = diagnostic; else if (diagnostic != primary) primary.addSuppressed(diagnostic); }
+        }
+        if (primary != null) throw primary;
     }
 }

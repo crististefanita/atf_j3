@@ -232,3 +232,45 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Control tehnic verificat — REFERENCE-STUDY-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: REFERENCE-STUDY-J3
+    status: VERIFIED
+    base: 9f5cd2f75a46f930d39f8fdaa8e1d765c8f71d48
+    expires: 2026-11-30
+    reason: >
+      Audit original STM/PCM, development/V2 fără conversații comune și control JFK independent; prag 0.15 și WER V1 intacte.
+      Coverage explicit fără false completitudine; pregătire reproductibilă, 7 module plus Core binar, preview 240.
+      Format-only în fixture-ul capture existent; fără schimbarea expected-urilor sau a runtime-ului Reporting.
+    proof: 'mvn -B -ntp -pl atf-speech,atf-test-speech,atf-tests -am "-Dtest=CorpusWordErrorRateTest,CorpusObservationTest,CorpusCoverageTest,SupportingArtifactObservationTest,FrozenStudyTest,BlindStudyGateTest,OriginalReferenceAuthorityTest,PcmPayloadAuditTest,*GovernanceTest,Markdown*Test,SpeechAssertionSourceRulesTest,SpeechWorkspaceInventoryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/CorpusCoverageTest.java
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SupportingArtifactObservationTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/LiveCaptureContractComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechReferenceAuditComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechReferenceControlComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechStudyContractComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/e2e/SpeechHoldoutE2eTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/e2e/SpeechStudyE2eTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/BlindStudyGate.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/BlindStudyGateTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/FrozenStudy.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/FrozenStudyTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/OriginalReferenceAuthority.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/OriginalReferenceAuthorityTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/PcmPayloadAudit.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/PcmPayloadAuditTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/StudyPreparation.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/StudyReviewPackage.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechStudyAuditSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechStudySuite.java
+      - atf-test-speech/src/test/resources/study/edacc-original-authority.json
+      - atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json
+      - atf-test-speech/src/test/resources/study/edacc-study-v2.json
+```
+
+</details>

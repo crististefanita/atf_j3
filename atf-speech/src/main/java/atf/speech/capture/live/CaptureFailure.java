@@ -13,6 +13,7 @@ public final class CaptureFailure extends IOException {
     public Kind kind() { return kind; }
     public java.util.Optional<java.nio.file.Path> artifactDirectory() { return java.util.Optional.ofNullable(artifacts); }
     static CaptureFailure at(java.io.IOException failure, java.nio.file.Path directory) {
+        if (failure instanceof CaptureFailure typed && directory.equals(typed.artifacts)) return typed;
         return new CaptureFailure(failure instanceof CaptureFailure typed ? typed.kind() : Kind.IO, failure.getMessage() + " / artifacts: " + directory, failure, directory);
     }
 }

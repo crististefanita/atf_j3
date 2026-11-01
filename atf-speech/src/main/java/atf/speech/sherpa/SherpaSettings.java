@@ -10,8 +10,19 @@ public record SherpaSettings(int schemaVersion, String engineVersion, String mod
                              Path workDirectory, int threads, String decodingMethod, int activePaths, int prefixSamples, int flushSamples,
                              int maxFrameSamples, long maxSessionSamples, int maxFrames, long maxArtifactBytes,
                              int maxTextCharacters, int maxMessageBytes, int maxDiagnosticBytes,
-                             int startupTimeoutMillis, int requestTimeoutMillis, FinalTextMode finalTextMode) {
+                             int startupTimeoutMillis, int requestTimeoutMillis, FinalTextMode finalTextMode, ModelType modelType) {
     public enum Artifact { SDK, NATIVE, ENCODER, DECODER, JOINER, TOKENS, PUNCTUATION, PUNCTUATION_VOCAB }
+    public enum ModelType {
+        AUTO(""), CONFORMER("conformer"), EBRANCHFORMER("ebranchformer"), LSTM("lstm"), ZIPFORMER("zipformer"), ZIPFORMER2("zipformer2");
+        private final String nativeName;
+        ModelType(String nativeName) { this.nativeName = nativeName; }
+        public String nativeName() { return nativeName; }
+        @com.fasterxml.jackson.annotation.JsonCreator(mode = com.fasterxml.jackson.annotation.JsonCreator.Mode.DELEGATING)
+        public static ModelType parse(com.fasterxml.jackson.databind.JsonNode value) {
+            if (value == null || !value.isTextual()) throw new IllegalArgumentException("Model type must be an exact enum name");
+            return valueOf(value.textValue());
+        }
+    }
     public enum FinalTextMode {
         RESTORE_PUNCTUATION, RECOGNIZER_NATIVE;
         @com.fasterxml.jackson.annotation.JsonCreator(mode = com.fasterxml.jackson.annotation.JsonCreator.Mode.DELEGATING)
@@ -29,10 +40,22 @@ public record SherpaSettings(int schemaVersion, String engineVersion, String mod
                 flushSamples, maxFrameSamples, maxSessionSamples, maxFrames, maxArtifactBytes, maxTextCharacters, maxMessageBytes,
                 maxDiagnosticBytes, startupTimeoutMillis, requestTimeoutMillis, FinalTextMode.RESTORE_PUNCTUATION);
     }
+    /** Schema 1/2 callers retain autodetection; schema 3 requires an explicit native model family. */
+    public SherpaSettings(int schemaVersion, String engineVersion, String modelName, Map<Artifact, PinnedSpeechFile> artifacts,
+                          Path workDirectory, int threads, String decodingMethod, int activePaths, int prefixSamples, int flushSamples,
+                          int maxFrameSamples, long maxSessionSamples, int maxFrames, long maxArtifactBytes,
+                          int maxTextCharacters, int maxMessageBytes, int maxDiagnosticBytes, int startupTimeoutMillis, int requestTimeoutMillis, FinalTextMode finalTextMode) {
+        this(schemaVersion, engineVersion, modelName, artifacts, workDirectory, threads, decodingMethod, activePaths, prefixSamples,
+                flushSamples, maxFrameSamples, maxSessionSamples, maxFrames, maxArtifactBytes, maxTextCharacters, maxMessageBytes,
+                maxDiagnosticBytes, startupTimeoutMillis, requestTimeoutMillis, finalTextMode, ModelType.AUTO);
+    }
     public SherpaSettings {
-        if (schemaVersion < 1 || schemaVersion > 2 || !"1.13.5".equals(engineVersion) || !Objects.requireNonNull(modelName).matches("[A-Za-z0-9._-]{1,100}"))
+        if (schemaVersion < 1 || schemaVersion > 3 || !"1.13.5".equals(engineVersion) || !Objects.requireNonNull(modelName).matches("[A-Za-z0-9._-]{1,100}"))
             throw new IllegalArgumentException("Unsupported sherpa schema/version/model identity");
         Objects.requireNonNull(finalTextMode, "finalTextMode");
+        Objects.requireNonNull(modelType, "modelType");
+        if ((schemaVersion < 3) != (modelType == ModelType.AUTO))
+            throw new IllegalArgumentException("Schema 1/2 retains autodetection; schema 3 requires an explicit model type");
         if (schemaVersion == 1 && finalTextMode != FinalTextMode.RESTORE_PUNCTUATION)
             throw new IllegalArgumentException("Schema 1 retains its original punctuation-model contract; use schema 2 for native text");
         artifacts = Map.copyOf(artifacts);
@@ -57,8 +80,14 @@ public record SherpaSettings(int schemaVersion, String engineVersion, String mod
         if (document.isObject() && document.path("schemaVersion").isIntegralNumber() && document.path("schemaVersion").longValue() == 1
                 && !document.has("finalTextMode"))
             ((com.fasterxml.jackson.databind.node.ObjectNode) document).put("finalTextMode", FinalTextMode.RESTORE_PUNCTUATION.name());
+        if (document.isObject() && document.path("schemaVersion").isIntegralNumber() && document.path("schemaVersion").longValue() >= 1
+                && document.path("schemaVersion").longValue() <= 2 && !document.has("modelType"))
+            ((com.fasterxml.jackson.databind.node.ObjectNode) document).put("modelType", ModelType.AUTO.name());
         return StrictProfileReader.bind(document, SherpaSettings.class, "sherpa");
     }
     public String file(Artifact artifact) { return artifacts.get(artifact).path().toString(); }
-    public void verify() throws IOException { for (var artifact : artifacts.values()) artifact.verify(); }
+    public void verify() throws IOException { verify(role -> { }); }
+    void verify(java.util.function.Consumer<Artifact> beforeArtifact) throws IOException {
+        for (var role : Artifact.values()) if (artifacts.containsKey(role)) { beforeArtifact.accept(role); artifacts.get(role).verify(); }
+    }
 }

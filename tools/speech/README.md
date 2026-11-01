@@ -90,3 +90,9 @@ Java `LiveSpeechCommand` and [device profiles](../../docs/ATF_Speech_Device_Capt
 use the prepared sherpa model plus Windows microphone or selected render mix.
 Capture does not prepare/download a model, change volume/privacy settings or
 start from default tests. A packaged reusable launcher remains UX-02 work.
+
+## Study EN disjunct și pachet de referințe
+
+Prepare-SpeechStudy.ps1 pregătește numai explicit cele 84 de variante înghețate, cu șapte module + Core binar, build/cache TMP, FFmpeg pin-uit și cache de originale read-only. Cache lipsă/corupt nu declanșează fallback de rețea. Nu pornește ASR sau device-uri și nu aprobă referințe.
+
+[Comenzi, autoritate și limite](../../docs/ATF_Speech_Reference_Study.md#pregătire-și-review-independent). Pachetul review păstrează surse complete, fără autoplay ori ipoteze ASR. Pregătirea verifică valorile tuturor pinurilor și copiază bytes ai autorității originale; ordinea Map per JVM nu poate crea un manifest nou.

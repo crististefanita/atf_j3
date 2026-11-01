@@ -103,6 +103,7 @@ public final class SpeechObservation {
         fields.put("Finish wall / includes final formatting", evidence.finalFlushWall().toString()); fields.put("Final formatting wall", evidence.formattingWall().toString());
         fields.put("First non-empty partial", evidence.firstPartial().map(Object::toString).orElse("none / no speech emitted"));
         fields.put("Final formatting policy", evidence.finalTextMode() + " / terminal mark only if missing; original word boundaries preserved");
+        fields.put("Native transducer model type", evidence.modelType());
         fields.put("Worker artifacts / external", evidence.directory().getParent().toString());
         bodies.add(new atf.reporting.model.ReportObservation.Body("Raw ASR / complete", result.rawText(), atf.reporting.model.ReportObservation.Format.TEXT));
         var pins = new java.util.TreeMap<String, String>();
@@ -124,6 +125,10 @@ public final class SpeechObservation {
         retain(new atf.reporting.model.ReportObservation.Artifact("Verified source WAV snapshot", replay.inputSnapshot().path().toUri(), replay.inputSnapshot().sha256()));
     }
     public boolean hasOutcome() { return outcome != Outcome.NOT_RECORDED; }
+    /** Supporting provenance does not record an ASR result or decide acceptance. The renderer retains its existing artifact policy. */
+    public void recordSupportingArtifact(String label, java.nio.file.Path file) throws IOException {
+        retain(new atf.reporting.model.ReportObservation.Artifact(label, file.toUri(), atf.speech.audio.PcmWaveFile.sha256(file)));
+    }
     public void recordCorpusContext(SpeechCorpusContext context) throws IOException {
         if (observedRun == null || outcome != Outcome.RESULT || fields.containsKey("Summary scope") || fields.containsKey("Corpus speaker"))
             throw new IllegalStateException("Record one actual result before its unique corpus context");
@@ -136,9 +141,17 @@ public final class SpeechObservation {
     }
     public void recordCorpusSummary(String corpusId, String provenance, Map<String, atf.speech.quality.CorpusWordErrorRate> groups,
                                     java.nio.file.Path directory) throws IOException {
+        recordCorpusSummary(corpusId, provenance, groups, null, directory);
+    }
+    public void recordCorpusSummary(String corpusId, String provenance, Map<String, atf.speech.quality.CorpusWordErrorRate> groups,
+                                    SpeechCorpusCoverage coverage, java.nio.file.Path directory) throws IOException {
         if (hasOutcome()) throw new IllegalStateException("One speech result or derived corpus summary per invocation");
+        if (coverage != null && (groups.get("ALL / correlated variants") == null
+                || groups.get("ALL / correlated variants").utterances() != coverage.evaluated())) throw new IllegalArgumentException("Coverage differs from actual derived evaluations");
         outcome = Outcome.RESULT;
         fields.put("Corpus population", corpusId); fields.put("Recognition origin", provenance);
+        fields.put("Corpus evaluation completeness", coverage == null ? "UNKNOWN / expected count not supplied" : coverage.complete() ? "COMPLETE" : "INCOMPLETE / partial rates only");
+        if (coverage != null) fields.put("Corpus cases expected / evaluated / missing", coverage.expected() + " / " + coverage.evaluated() + " / " + coverage.missing());
         fields.put("Summary scope", "Derived totals; no new inference in this scenario. Correlated variants are not independent speakers.");
         fields.put("WER policy", atf.speech.quality.WordErrorRate.NORMALIZATION_POLICY);
         var projection = CorpusObservationProjection.create(groups);

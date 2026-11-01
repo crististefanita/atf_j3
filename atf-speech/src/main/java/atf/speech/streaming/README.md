@@ -39,3 +39,12 @@ synchronous API is itself a non-blocking microphone buffer.
 
 [Sherpa implementation](../sherpa/README.md) ·
 [operating profile and limits](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+
+## Native selection evidence
+
+StreamEvidence also carries the declared native model selection and final-text
+policy. The Sherpa adapter projects its effective profile value (including
+legacy AUTO) without guessing from modelName or recognized text. Old Java
+evidence constructors report an explicit unspecified legacy value. This is
+configuration provenance, not independent acoustic or model-family detection.
+The renderer remains outside this port.
