@@ -406,6 +406,38 @@ suplimentar al fișierelor. Bazele istorice sunt păstrate; controalele MIME-LIV
 și guvernanța pe HEAD-ul reconciliat au dovadă separată în git-reconciliation.json
 și logurile live-reconciled. Nu s-a rescris Git-ul workspace-urilor live.
 
+## Increment 2026-11-01 — inventar fără bypass și reacceptanță J8
+
+Politica J3 de inventar este în main-ul modulului Governance și reutilizează
+Core AtfFileTree, fără modificarea primitivei. Binarele și README-urile sunt
+selectate relativ; numai output-urile modulelor declarate și rădăcinile
+generate/metadata sunt excluse. Catalogul rămâne la opt module.
+
+| Probă | Rezultat și limită |
+|---|---|
+| reactor implicit | 774 cazuri: 768 PASS, 6 SKIP opt-in, zero FAIL/ERROR |
+| guvernanță | 7 gates existente + 15 regresii ale inventarului; sursă cu target în nume, nominale generate, POM invalid și DTD |
+| mutații | substring absolut și orice segment target sunt fiecare refuzate pentru binare și Markdown; patru assertions negative |
+| Speech J8 | 1 component canonic + 1 E2E MP4 per renderer: 4 PASS, 4 HTML-uri; WER 0,10 / prag 0,15 |
+| API J8 | 40 HTML-uri sintetice, oracles și mutații; fără HTTP real sau ASR atribuit fixture-ului |
+| browser | toate cele 4 Speech, Enter/Space, evidence și ultimul rând; API fallback colapsat inițial și verdicturi independente |
+| raw | 29 referințe distincte există după close |
+
+Prima rulare focalizată a refuzat două linkuri J8 care cereau checkout-ul J0.
+Referințele consumerului sunt acum locale, cu owner J0 păstrat în text. Nu s-a
+relaxat guard-ul pentru a permite ținte absente. Binarele J8 sunt aceleași
+ca în live; implementarea Reporting și cea Speech nu au fost modificate.
+
+[Evaluarea](ATF_Speech_Assessment.md) păstrează nota globală 86, cu 86,30
+ponderat; Governance crește 77 → 83 prin dovadă. Auditul crește la 92 și
+documentația la 91. Rămân ancore/tabele, auditul metodelor, holdout, fișiere
+lungi și publicare/flush; nu declarăm pragul 93 atins prin numărul testelor.
+
+Dovezi și build-uri externe:
+`C:/Users/Cristi/AppData/Local/Temp/atf-j3-governance-0cfcc97c0dd24ca19f9335218e474e6a`.
+SPEECH-INVENTORY-J3 este VERIFIED în baseline; controalele istorice nu sunt
+rebazate. Sync-ul și promovarea selectivă păstrează lucrul paralel.
+
 ## Regula de actualizare
 
 La fiecare increment: recitește codul live, capturează baseline-ul, fixează
@@ -416,3 +448,244 @@ Un raport verde parțial nu închide un criteriu cu familii rămase roșii.
 [Build și promovare](ATF_Build_And_Execution_Safety.md) ·
 [sincronizare](ATF_Workspace_Synchronization.md) ·
 [testare](ATF_Speech_Testing.md).
+
+## 2026-10-31 — SHERPA-J3-PROTOTYPE-01
+
+Implemented in an owned TMP stage, then reconciled with 57 concurrent live
+file changes before validation. The shared strict profile reader, bounded WER,
+typed media preparation, Kit numeric audit and schema-3 observation store
+were preserved. Four source overlaps were merged by responsibility; no
+Reporting source, binary, module catalog or fixture/oracle was changed.
+
+The new Speech session port and persistent child JVM own native ASR/EN
+punctuation, replaceable partial snapshots, explicit finish/cancel, sample
+continuity, bounded JSONL, deadlines, diagnostics and terminal evidence.
+Java 21 Windows pipes use dedicated platform daemon threads; virtual-thread
+pipe reads produced startup stalls in the test fixture before that correction.
+The final unit run includes those negative exchanges without timeout growth
+of the prepared native profile or acoustic thresholds.
+
+Preparation is explicit, external and SHA-pinned. The cache-only preparation
+passed; checkout destination, existing destination and a deliberately invalid
+cached SDK were rejected without writing an invalid profile. Native models
+are not Maven lifecycle downloads. The JVM API dependency is pinned to
+1.13.5; the model manifest declares the ATF-observed punctuation archive digest.
+
+Validation on the reconciled stage:
+
+| Selection | Result | Meaning |
+|---|---|---|
+| default Maven reactor | 739 discovered / 730 PASS / 9 opt-in SKIP (intermediate snapshot) / zero FAIL or ERROR | deterministic contracts and default lifecycle; no acoustic claim from SKIP |
+| native sherpa, Extent | 10 cases / 7 PASS / 3 quality FAIL / zero ERROR or SKIP | four lifecycle cases pass; strict acoustic gate remains red |
+| native sherpa, fallback | same counts and verdicts | independent new reports preserve the same failures |
+| paced sessions in the two native runs | six / EOF tail 145.9–523.6 ms | fixed 1000 ms smoke budget, not p95/SLA |
+
+The three synthetic variants have WER 0.30 at maximum 0.15: `today → to day`
+and comma versus sentence boundary remain visible. JFK has WER 4/22 under
+maximum 0.20; silence/noise remain empty. Raw text and original complete
+assessment precede display truncation. EN formatting is pinned and cannot
+merge words, change numbers or insert speech on silence. No expected-driven
+orthography, hidden second recognizer or replay was introduced.
+
+External diagnostic comparisons also tried left-128, FP32/small and larger
+Zipformer, LSTM and Conformer profiles. They did not close the original
+synthetic gate; modified beam search added non-speech text. These probes are
+not counted as JUnit acceptance or a reason to replace the greedy profile.
+
+Browser QA on new Extent/fallback reports verified individual nested
+disclosures, original verdicts, complete raw/formatted bodies, public hash
+values, artifact references and keyboard collapse. Overview retains the
+effective 240-character assertion preview. The known fallback navigation
+contrast issue remains J0-owned; no consumer CSS override was added.
+
+Evidence, staged builds, models and reports remain under
+`C:/Users/Cristi/AppData/Local/Temp/j3-sherpa-impl-062f654bb0bb`.
+`audit/default-final.log`, `audit/native-final-extent.log`,
+`audit/native-final-fallback.log`, `audit/native-observations-summary.json`
+and `audit/prepare-negative-controls.json` delimit the measured claims.
+The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns implementation and
+operating contracts; STREAM-02 retains quality, endpointing, long-stream
+continuity and joint representative acceptance as active criteria.
+
+## 2026-11-01 — local incremental media and current J8 reconciliation
+
+The user selected local MP3/MP4/WAV as the first source. The decoder additionally
+verified FLAC, OGG, M4A, AAC and WebM using external generated fixtures pinned
+to the original synthetic WAV and FFmpeg. No full intermediate canonical WAV
+is produced. PCM counts/hash match the ASR receipt exactly; codec padding is
+reported with the original 2048-sample tolerance, never trimmed silently.
+
+The final source snapshot also consumes the delivered J8 pair and the later
+15 inventory regressions from live. Reporting implementation/binary was not
+changed by this task. Historical J6/J7 proof remains historical. New source,
+profile and decoder-request evidence persists before decoding, including
+failed sources; stderr and terminal receipts are linked in both renderers.
+
+| Final J8 selection | Result |
+|---|---|
+| default reactor | 820 discovered / 807 PASS / 13 explicit opt-in SKIP / zero FAIL or ERROR |
+| persistent sherpa + media suites, each renderer | 23 / 18 PASS / five strict quality FAIL / zero ERROR or SKIP |
+| media component subset | 11 PASS: eight formats, two rejections, one paced incremental check |
+| Whisper baseline, each renderer | eight PASS / zero FAIL, ERROR or SKIP |
+| final focused individual decoder methods | three PASS per renderer; failures retain input/runtime pins, stderr and receipt |
+
+The paced WAV adapter now measures after OPEN through return of finish,
+including the ASR receipt. Six final J8 sessions measured 75.8–187.1 ms from
+original last-sample availability. The separate paced decoder EOF-to-ASR-final
+interval was 58.1–63.8 ms in its two suite runs. Earlier session-minus-audio
+ranges above were intermediate and are not the final replay metric. Neither
+range is a p95, microphone latency, network live-edge latency or general SLA.
+
+All five synthetic/codec quality gates retain WER 0.30 against maximum 0.15;
+JFK/silence/noise pass. Context `to day` and comma/sentence boundary remain
+visible, with raw retained and no expected-driven rewriting. Beam-profile
+hallucinations from external diagnostics were not hidden by filtering.
+
+The source is finite and local. HTTPS/HLS/YouTube Live is a separate conditional
+acquisition increment, with no download, resolver or capture in default tests.
+The [assessment](ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores)
+separates code/documentation scores from the still-rejected model readiness.
+
+Final evidence is in the owned TMP root already recorded above:
+`audit/final-default-2.log`, `audit/j8-native-EXTENT.log`,
+`audit/j8-native-FALLBACK.log`, `audit/j8-whisper-EXTENT.log`,
+`audit/j8-whisper-FALLBACK.log`, `audit/final-audit-*.log` and
+`audit/final-evidence.json`. Source manifests and Core promotion receipts
+delimit selective delivery; runtime, captures, reports and build output stay external.
+
+## 2026-11-01 — post-promotion verification
+
+The Core guard promoted 74 approved source/documentation files and verified
+their SHA-256. Twelve critical context files (J8 pair/provenance/root POM and
+the audio corpus) remained byte-identical. The current declared binary
+inventory is clean. A separate harmless ONNX-extension probe exposed an
+uncovered model-artifact suffix; its `.bin` control was rejected. That finding
+is now retained in Governance feedback without reopening the resolved
+relative-target bypass or importing a runtime model into the project.
+
+`audit/live-delivery-verification.json`, the two promotion manifests and
+promotion result receipts delimit delivery and this documentation follow-up.
+
+## 2026-11-01 — ancore Markdown, tabele și audit TEST BODY
+
+Inventarul live reconciliat păstrează incrementul Sherpa/media și controalele
+sale originale. Un fragment rămas după redenumirea heading-ului comparației
+streaming a fost detectat de noul guard și corectat; nu am slăbit regula.
+
+`atf-tests/src/main` deține AST CommonMark/GFM, indexul de ancore locale,
+validarea cardinalității sursă a tabelelor și details/summary. UTF-8 strict,
+case exact, referințe/imagini, exemple opace și linia fizică au probe negative.
+Guvernanța source folosește lexerul Core neschimbat pentru import/FQ/references
+JUnit și Java assert, fără a trata comentariile/literalii ca dependențe.
+
+Kit/J0 deține politica neutră opt-in TEST_BODY, adoptată byte-identic și testată
+separat în J1/J2/J3. Implicitul ANY_PHASE rămâne compatibil. Adaptorul Speech
+cere audit de corp pentru component/E2E, inclusiv Sherpa. Rândul structural
+expected minimum o comparație, actual zero, FAIL refuză succesul gol; cauza
+originală, erorile consumate/prinse și SKIP rămân corecte. Nu se modifică J8.
+
+| Probă nouă | Rezultat și limită |
+|---|---|
+| reactor J3 | 876 descoperite: 863 PASS, 13 SKIP opt-in, zero FAIL/ERROR; opt module |
+| Kit owner J0 și consum separat J1/J2/J3 | 133 PASS per deployment, inclusiv zece cazuri noi; fără Reporting în Kit |
+| guvernanță documente/control J0/J1/J2 | 14 PASS per workspace; controalele noi au bazele originale |
+| Markdown/source/corpus/workspace selectat | 51 PASS; împreună cu inventarul, 66 regresii de guvernanță |
+| component canonic + E2E MP4, ambele renderere | patru PASS și patru HTML-uri noi; pragurile originale, WER 0,10 / 0,15 |
+| cancel/reset Sherpa, selecție individuală, ambele renderere | două PASS native, cu assertions TEST BODY; nu închide cele cinci quality FAIL din suita separată |
+| lipsă assertion, Whisper real, ambele renderere | două FAIL așteptate, zero ERROR/SKIP, exit non-zero; quality PASS separat de coverage FAIL |
+| adaptor JUnit + J8 fizic | două teste permanente PASS; câte un HTML agregat pentru cele șase invocări matrix și două handler fixtures per renderer |
+| patru mutații externe | fragment: 8 refuzuri; tabel: 4; source: 4; politică body: 1; toate compilează și sunt detectate prin assertions |
+
+Browser: scenariul este colapsat inițial; bulk expand deschide arborele semantic,
+iar disclosure-ul dovezilor rămâne local. Enter/Space deschide/închide dovada.
+În tabelul canonic vizibil, Home=0 și End=72,8 px din maximum 73, până la
+`Preparation must not invent recognition`. Extent și fallback păstrează
+expected/actual/FAIL, proveniența nativă și legătura Fails către comparația zero.
+Pregătirea fără ASR rămâne explicită, cu conversie PT0S și fără quality inventat.
+
+Probele nu certifică proza factuală, Mermaid, orice HTML, URL-uri externe,
+ancore non-Markdown, toate assertions ale unor helpers dinamici ori acuratețe
+ASR generală. ONNX, benchmark-ul și cele cinci quality FAIL Sherpa din
+incrementul concurent rămân deschise. Nicio referință/prag nu a fost relaxat.
+
+Dovezi externe: `C:/Users/Cristi/AppData/Local/Temp/atf-j3-markdown-audit-e59ad4075dc3423aa6f5b0530599ad37`:
+`j3-final.log`, `kit-*.log`, `governance-j*.log`, `speech-*.log`,
+`missing-*.xml`, `mutation-results.json`, HTML-uri și capturi browser.
+Build-urile și runtime-urile rămân în TMP. Politicile livrate sunt în README-urile
+ownerilor; feedback-ul păstrează numai criterii rămase, iar notele nu confundă
+guvernanța sau calitatea codului cu readiness-ul unui model nou.
+
+## 2026-11-01 — cele cinci eșecuri de calitate Sherpa închise în smoke
+
+Profilul vechi a fost reprodus pe codul reconciliat: cele șase WAV și cele două
+codecuri au cinci FAIL de calitate, zero ERROR/SKIP, exit non-zero. Cele trei
+WAV-uri sintetice și MP3/MP4 sunt cazuri corelate, nu cinci voci independente.
+Un prim launcher a indicat directorul media greșit și a produs două ERROR;
+numai `baseline-corrected.log` este dovada comparativă folosită.
+
+Noul profil Kroko EN 2025-08-06 este pin-uit la revizia
+`572aaf4e2e0c603c3fc2a574d096e755a178faa1`; SDK/JNI 1.13.5 rămân aceleași.
+Encoder/decoder/joiner și vocabulary au URL-uri imuabile și SHA-256. Modelul
+are licență community CC-BY-SA declarată de owner, separată de runtime;
+proveniența rămâne în manifest, iar toate greutățile rămân în TMP/runtime extern.
+Nimic nu se descarcă din testele implicite sau din lifecycle-ul Maven.
+
+Proba inițială cu noul model a recunoscut `today`, dar formatterul vechi a
+adăugat din nou punctuație: `folder..` și `today,.`. Remedierea este la
+owner Speech: `SherpaTextFormatter` alege explicit text nativ sau restaurare.
+Schema 2 cere mod exact și setul corespunzător de șase/opt pinuri; schema 1 și
+constructorii existenți păstrează politica originală. Citirea rămâne strictă
+după migrarea explicită; null, arrays, ordinale și coerciții nu devin profil valid.
+`FinalTextIntegrity` nu s-a schimbat. Nu există regulă `to day → today`,
+hotwords legate de expected, al doilea recognizer ascuns ori prag relaxat.
+
+Receipt-ul și `StreamEvidence` transportă modul efectiv, proiectat în main-ul
+consumerului către Extent/fallback. Evidence legacy fără mod spune explicit
+UNSPECIFIED. Raw-ul și transcriptul complet sunt păstrate separat; evaluarea
+precede preview-ul 240. J8 și rendererul nu sunt modificate.
+
+| Probă | Rezultat și scope |
+|---|---|
+| reactor implicit reconciliat | 883 cazuri: 870 PASS, 13 SKIP opt-in, zero FAIL/ERROR; opt module |
+| native Extent | 23 component/E2E PASS; plus patru regresii de adaptor fără ASR |
+| native fallback | aceleași 23 component/E2E PASS; zero ERROR/SKIP |
+| cele cinci cazuri originale | WER 0,00, maximum 0,15 neschimbat; expected/actual identice în ambele HTML-uri |
+| JFK și non-speech | JFK 1/22 = 0,04545 sub maximum 0,20; tăcere/zgomot fără inserții |
+| HTML semantic | câte opt rânduri quality în fiecare renderer, zero FAIL; profilul vechi are opt rânduri și cinci FAIL |
+| configurare/formatare | șapte teste noi PASS: legacy, mod explicit, root shape, pinuri, case/punctuation/quantity și lipsa modelului pe silence |
+| pregătire | șase pinuri verificate; cache corupt, overwrite și output în checkout refuzate; fără fallback de rețea |
+| mutație externă | adăugarea unei a doua punctuații compilează, dar este refuzată de testul permanent; nu se livrează mutantul |
+
+Browser: arbore semantic colapsat inițial, bulk expand, disclosures separate,
+Enter/Space, expected/actual și assertions TEST BODY. Cele două codecuri arată
+0/0/0 S/D/I și pragul original. Tabelele componentei media păstrează ultimul
+rând `No full intermediate canonical WAV`; toate cele opt tabele au
+406 px fără overflow ascuns. Noul model și RECOGNIZER_NATIVE apar în metadata.
+
+O problemă separată din probele negative a fost izolată la fixture: workerul
+fals anunța READY înainte să inițializeze mapperul, astfel încât o cerere putea
+expira înainte de citire/marker stderr. `FakeSherpaWorker` inițializează acum
+protocolul înainte de READY, ca workerul real. Regresia refuză TIMEOUT în locul
+unei erori de protocol. Bugetele rămân neschimbate; nu este dovadă de pierdere
+stderr în runtime-ul de producție. Primul log focalizat și primul default
+eșuat sunt păstrate, iar `default-fixed.log` este rezultatul reconciliat.
+
+O verificare auxiliară a combinat suita și filtrul de metodă și nu a descoperit
+cazurile suitei; nu a fost numărată ca acceptanță. Selecția finală folosește
+clase/suită fără acel filtru global. În IntelliJ, o metodă se selectează separat.
+
+Dovezi externe: `C:/Users/Cristi/AppData/Local/Temp/atf-j3-sherpa-quality-d62730145bb24847a05d932118ca3966` —
+`baseline-corrected.log`, `candidate-EXTENT.log`, `candidate-FALLBACK.log`,
+`default-fixed.log`, `html-audit.log`, `native-quality-rows.json`,
+`preparation-controls.json`, `kroko-acquisition.json`, mutație, capturi și
+manifestele de sync/promovare. Live este verificat periodic; bazele istorice
+și schimbările paralele se păstrează. Holdout-ul, endpointing, rotația lungă
+și microfonul rămân deschise; smoke-ul trecut nu certifică ASR general.
+
+Verificarea finală a executat încă 12 cazuri native component/quality PASS pe
+codul final. Cele 11 negative de protocol au trecut de încă două ori după
+reactorul implicit, cu aceleași timeout-uri; acestea sunt repetări smoke, nu
+o măsurare de stabilitate pe termen lung. Cele 45 de verificări finale
+Markdown/corpus/workspace au trecut; modelul, testele de acceptanță originale
+și artefactele protejate sunt comparate cu manifestul înainte de promovare.
+

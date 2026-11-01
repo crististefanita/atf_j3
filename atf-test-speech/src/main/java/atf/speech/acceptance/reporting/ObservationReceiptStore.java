@@ -15,24 +15,42 @@ import java.util.Map;
 /** Consumer-owned receipt persistence and references; values are never re-evaluated here. */
 final class ObservationReceiptStore {
     List<ReportObservation.Artifact> persist(Path directory, Map<String, String> fields,
-                                            List<ReportObservation.Body> bodies, PreparedAudio preparation) throws IOException {
+                                            List<ReportObservation.Body> bodies, PreparedAudio preparation,
+                                            atf.speech.media.streaming.MediaStreamEvidence streamingMedia) throws IOException {
         var receipt = new LinkedHashMap<String, Object>();
         receipt.put("schemaVersion", 3);
         receipt.put("fields", fields);
         receipt.put("bodies", bodies);
         if (preparation != null) receipt.put("preparation", preparation);
+        if (streamingMedia != null) receipt.put("streamingMedia", streamingMedia);
         Files.writeString(directory.resolve("acceptance-observation.json"), SpeechJsonWriter.write(receipt));
         var artifacts = new ArrayList<ReportObservation.Artifact>();
         for (String name : List.of("acceptance-observation.json", "request.json", "transcript.txt", "transcript.json",
                 "process.stdout.log", "process.stderr.log", "version.stdout.log", "version.stderr.log",
-                "failure.txt", "input.wav", "arguments.json", "conversion.stderr.log")) {
+                "failure.txt", "input.wav", "arguments.json", "conversion.stderr.log",
+                "stream-receipt.json", "stream-events.jsonl", "stream-input.pcm", "transcript.raw.txt",
+                "profile.json", "worker-settings.json", "worker-command.json", "worker.stderr.log", "startup-failure.txt",
+                "decoder-receipt.json", "decoder.stderr.log", "media-stream-failure.txt", "media-stream-receipt.json")) {
             Path file = directory.resolve(name);
             if (Files.isRegularFile(file)) artifacts.add(artifact(name, file));
+        }
+        if (Files.isRegularFile(directory.resolve("stream-receipt.json"))) {
+            for (String name : List.of("profile.json", "worker-settings.json", "worker-command.json", "worker.stderr.log")) {
+                Path file = directory.getParent().resolve(name);
+                if (Files.isRegularFile(file)) artifacts.add(artifact("Worker / " + name, file));
+            }
         }
         if (preparation != null) {
             artifacts.add(artifact("Media preparation receipt", preparation.evidence().receipt()));
             artifacts.add(new ReportObservation.Artifact("Canonical PCM", preparation.canonical().toUri(), preparation.canonicalSha256()));
             artifacts.add(new ReportObservation.Artifact("Original media", preparation.original().toUri(), preparation.originalSha256()));
+        }
+        if (streamingMedia != null) {
+            artifacts.add(new ReportObservation.Artifact("Streaming source snapshot", streamingMedia.snapshot().toUri(), streamingMedia.sourceSha256()));
+            for (String name : List.of("request.json", "arguments.json", "decoder-receipt.json", "decoder.stderr.log", "media-stream-receipt.json")) {
+                Path file = streamingMedia.directory().resolve(name);
+                if (Files.isRegularFile(file)) artifacts.add(artifact("Media decoder / " + name, file));
+            }
         }
         return List.copyOf(artifacts);
     }

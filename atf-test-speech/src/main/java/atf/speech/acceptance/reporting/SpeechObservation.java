@@ -16,6 +16,7 @@ public final class SpeechObservation {
     private Outcome outcome = Outcome.NOT_RECORDED;
     private final ObservationReceiptStore receipts = new ObservationReceiptStore();
     private atf.speech.media.PreparedAudio preparation;
+    private atf.speech.media.streaming.MediaStreamEvidence streamingMedia;
     private java.nio.file.Path observedRun;
     private List<AtfAssertion> comparisons = List.of();
     private final java.util.List<atf.reporting.model.ReportObservation.Artifact> artifacts = new java.util.ArrayList<>();
@@ -75,7 +76,59 @@ public final class SpeechObservation {
         MediaObservationProjection.append(prepared, fields, bodies);
         save(observedRun != null ? observedRun : prepared.evidence().artifactDirectory());
     }
+    /** Quality scenarios reuse the existing assessment; lifecycle scenarios publish metadata without inventing a quality PASS. */
+    public void recordStreaming(String caseId, TranscriptAssessment assessment, atf.speech.streaming.StreamingTranscript result) throws IOException {
+        if (!assessment.actual().equals(result.transcript())) throw new IllegalArgumentException("Assessment belongs to another streaming result");
+        record(caseId, assessment); appendStream(result);
+    }
+    public void recordStreamContract(atf.speech.streaming.StreamingTranscript result) throws IOException {
+        if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
+        outcome = Outcome.RESULT;
+        fields.put("Recognition origin", result.transcript().engine().origin().name());
+        fields.put("Engine", result.transcript().engine().engine() + " " + result.transcript().engine().version() + " / " + result.transcript().engine().model());
+        fields.put("Transcript / complete", result.transcript().text());
+        fields.put("Quality assessment", "Not assessed by this lifecycle/latency scenario; strict native quality gate is separate");
+        appendStream(result);
+    }
+    private void appendStream(atf.speech.streaming.StreamingTranscript result) throws IOException {
+        var evidence = result.evidence();
+        fields.put("Stream engine owner", evidence.engineId()); fields.put("Stream session", evidence.sessionId());
+        fields.put("Stream profile SHA-256", evidence.profileSha256()); fields.put("Stream state", "FINAL / explicit finish / no replay");
+        fields.put("Original PCM samples", Long.toString(evidence.inputSamples())); fields.put("Original PCM SHA-256", evidence.pcmSha256());
+        fields.put("Source frames", Integer.toString(evidence.frameCount()));
+        fields.put("Context prefix / EOF padding samples", evidence.prefixSamples() + " / " + evidence.flushSamples());
+        fields.put("Worker startup / ready wall", evidence.readyWall().toString()); fields.put("Session wall", evidence.sessionWall().toString());
+        fields.put("Finish wall / includes final formatting", evidence.finalFlushWall().toString()); fields.put("Final formatting wall", evidence.formattingWall().toString());
+        fields.put("First non-empty partial", evidence.firstPartial().map(Object::toString).orElse("none / no speech emitted"));
+        fields.put("Final formatting policy", evidence.finalTextMode() + " / terminal mark only if missing; original word boundaries preserved");
+        fields.put("Worker artifacts / external", evidence.directory().getParent().toString());
+        bodies.add(new atf.reporting.model.ReportObservation.Body("Raw ASR / complete", result.rawText(), atf.reporting.model.ReportObservation.Format.TEXT));
+        var pins = new java.util.TreeMap<String, String>();
+        evidence.artifactSha256().forEach((name, hash) -> pins.put(name.equals("TOKENS") ? "ASR vocabulary" : name, hash));
+        bodies.add(jsonBody("Streaming artifact SHA-256", pins));
+        save(evidence.directory());
+    }
+    public void recordReplay(atf.speech.streaming.StreamingReplayResult replay) throws IOException {
+        if (!replay.result().evidence().sessionId().equals(fields.get("Stream session")))
+            throw new IllegalArgumentException("Record the matching streaming result before replay timing");
+        if (fields.containsKey("File replay mode")) throw new IllegalStateException("One replay per invocation");
+        fields.put("File replay mode", replay.replay().name());
+        fields.put("Source WAV SHA-256", replay.inputSnapshot().sha256());
+        fields.put("Source WAV snapshot / external", replay.inputSnapshot().path().toString());
+        fields.put("Replay audio duration", replay.inputSnapshot().duration().toString());
+        fields.put("Replay wall / after OPEN through finish receipt", replay.replayWall().toString());
+        fields.put("EOF tail / from original sample availability", replay.eofTail().map(Object::toString).orElse("not measured / accelerated replay"));
+        save(observedRun);
+        artifacts.add(new atf.reporting.model.ReportObservation.Artifact("Verified source WAV snapshot", replay.inputSnapshot().path().toUri(), replay.inputSnapshot().sha256()));
+    }
     public boolean hasOutcome() { return outcome != Outcome.NOT_RECORDED; }
+    public void recordMediaStream(atf.speech.media.streaming.StreamingMediaResult result) throws IOException {
+        if (!result.stream().evidence().sessionId().equals(fields.get("Stream session")))
+            throw new IllegalArgumentException("Record the matching streaming result before media evidence");
+        if (streamingMedia != null) throw new IllegalStateException("One streaming media source per invocation");
+        streamingMedia = result.media();
+        StreamingMediaObservationProjection.append(result, fields, bodies); save(observedRun);
+    }
     public atf.reporting.model.ReportObservation reportEvidence(String category, String recognitionSource) {
         var rows = new java.util.ArrayList<atf.reporting.model.ReportField>();
         rows.add(new atf.reporting.model.ReportField("Test category", category));
@@ -124,6 +177,6 @@ public final class SpeechObservation {
     private void save(java.nio.file.Path directory) throws IOException {
         observedRun = directory;
         artifacts.clear();
-        artifacts.addAll(receipts.persist(directory, fields, bodies, preparation));
+        artifacts.addAll(receipts.persist(directory, fields, bodies, preparation, streamingMedia));
     }
 }

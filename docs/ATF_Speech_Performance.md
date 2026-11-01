@@ -83,3 +83,38 @@ flowchart LR
 [Fișiere lungi](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) ·
 [cost repetat](feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) ·
 [contract WER](../atf-speech/README.md#refuzuri-și-evidence).
+
+## Persistent sherpa smoke
+
+The implemented [prototype](ATF_Speech_Sherpa_Prototype.md) separates loaded
+owner readiness, per-session wall time, first non-empty partial, final flush
+and formatting. The prepared profile uses CPU/four threads, 160 ms frames,
+0.5 s explicit prefix and 0.8 s EOF padding. Padding never enters the source
+sample count or audio-duration denominator.
+
+On the observed Windows/VirtualBox host, six paced WAV sessions across the final J8
+renderer runs had measured EOF tails of 75.8–187.1 ms under the unchanged 1000 ms
+smoke budget. These are six measurements on three
+fixtures, not six independent voices, a p95, an isolated-host benchmark or
+a production SLA. Accelerated sessions are excluded from these ranges.
+
+Model/hash preparation and cold startup remain outside the paced interval.
+The replay clock starts after OPEN and ends after finish returns, including
+the ASR receipt write. The engine session clock has a different boundary;
+it is not substituted for the replay clock. Finish/formatting are nested
+measurements and must not be added to replay time. Report publication and
+source-reader close are outside this interval. The three strict synthetic quality cases still fail at WER 0.30
+against maximum 0.15, so this latency result does not certify adoption.
+
+The paced media decoder measured 58.1–63.8 ms from verified decoder EOF to
+ASR final receipt in the two J8 suite runs. This is a different clock from
+the six paced WAV replays and is not pooled with their range. Every paced
+media run observed a non-empty partial while the real decoder was alive.
+Source hashing/snapshot, FFmpeg version probing, model readiness, original
+PTS/live edge, peak RSS and renderer flush remain separate measurements.
+
+Full partial snapshots currently cost proportional to accumulated text on
+every revision in JSONL and IPC. The explicit artifact/message budgets stop
+oversized sessions; they do not prove scalable long-running throughput.
+STREAM-02 must benchmark this cost and introduce reconstructable revisions
+or bounded utterance rotation without losing text or audit history.

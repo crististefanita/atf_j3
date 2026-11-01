@@ -45,7 +45,7 @@ Acceptanța este focalizată și executată în TMP.
 |---|---|
 | proveniență | hash-ul candidatului și istoricul J6/J7 rămân distincte; rezultatele vechi nu sunt moștenite |
 | fixture terminal J2 | serializarea precede deadline-ul de execuție de 250 ms; pragul și excepția originală a sink-ului sunt păstrate |
-| regresie permanentă | [ownerul J0](../../atf_j0/atf-reporting-tests/README.md#validarea-api-colapsabilă-în-fiecare-renderer) deține fixture-ul și oracolul neutru |
+| regresie permanentă | J0 deține fixture-ul și oracolul neutru în `atf-reporting-tests`; [contractul local](../atf-test-speech/README.md#contractul-raportului) delimitează integrarea J3 |
 | scope | incrementul corectează colapsarea API; brokerul real, recognizerul speech și suitele business web complete cer probe separate |
-| restanțe | timing-ul, aplicabilitatea inspectorului și geometria rămân în [feedback-ul Reporting J0](../../atf_j0/docs/feedback/ATF_Reporting_Feedback.md) |
+| restanțe | timing-ul, aplicabilitatea inspectorului și geometria au owner J0; [feedback-ul consumerului](feedback/ATF_Speech_Reporting_Feedback.md) păstrează limitele relevante J3 |
 | Warning la 1280 px | RESULT 56,99 px, badge 61,79 px, scrollWidth 65 și clientWidth 56; receipt-ul de valori nu certifică absența overflow-ului |

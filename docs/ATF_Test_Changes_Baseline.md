@@ -76,3 +76,131 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Control verificat — SPEECH-INVENTORY-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: SPEECH-INVENTORY-J3
+    status: CLOSED
+    base: 64364270459bde03888c2aaca163e7a64dac3326
+    expires: 2026-11-30
+    reason: Închide bypass-ul substring target cu inventar relativ la J3 și output-uri declarate; reutilizează descoperirea Core fără modificarea ei. Protejează binarele și Markdown în checkout-uri cu target în nume, cu nominale și probe negative; păstrează 8 module, J8 fizic și preview 240.
+    proof: 'mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechWorkspaceInventoryTest,SpeechWorkspaceGovernanceTest,SpeechCorpusGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
+    paths:
+      - atf-tests/pom.xml
+      - atf-tests/src/test/java/atf/speech/governance/SpeechWorkspaceInventoryTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechWorkspaceGovernanceTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
+```
+
+</details>
+
+<details>
+<summary><strong>Control tehnic — SHERPA-J3-PROTOTYPE-01</strong></summary>
+
+Base remains `cc70d0729a8544a7c143d59c16f22786cfafd94b`, with the reconciled
+dirty live snapshot recorded in the owned TMP manifest. New unit tests cover
+strict protocol/configuration, worker lifecycle, exact PCM frames, final-write
+failure and consumer projections. New opt-in native tests are
+`SherpaSessionComponentTest`, `SherpaFileE2eTest` and `SherpaFileE2eSuite`.
+No original corpus bytes, references, thresholds or WER policy changed.
+
+Intermediate lifecycle before the later live reconciliation: 739 discovered, 730 PASS and nine explicit opt-in SKIP,
+zero FAIL/ERROR. Native sherpa per renderer: seven PASS, three strict quality
+FAIL, zero ERROR/SKIP, required non-zero Maven exit. These are distinct claims;
+the prototype is not declared acoustically accepted.
+
+</details>
+
+<details>
+<summary><strong>Final SHERPA-J3-PROTOTYPE-01 — reconciled J8 snapshot</strong></summary>
+
+Default: 820 discovered, 807 PASS, 13 explicit opt-in SKIP, zero FAIL/ERROR.
+Native sherpa/media: 23 cases per renderer, 18 PASS and five unchanged quality
+FAIL, zero ERROR/SKIP. Whisper baseline: eight PASS per renderer. Later focused
+source failure/partial methods and fixture projections were rerun after
+decoder-request metadata completion. No fixture bytes, reference, WER policy,
+threshold or original codec-padding tolerance was relaxed.
+
+New test scope: `atf-speech` PCM/sherpa/media-streaming unit packages;
+`StreamingObservationTest`; `SherpaSessionComponentTest`, `SherpaFileE2eTest`,
+`StreamingMediaComponentTest`, `StreamingMediaE2eTest`; suites and test-only
+support/fixture provenance. Common inventory and J8 changes were consumed
+from current live source and retain their owner's controls above.
+
+</details>
+
+Controlul SPEECH-INVENTORY-J3 rămâne verificat istoric, cu bază, căi și dovadă neschimbate.
+Statusul CLOSED îl arhivează după preluarea explicită a căilor de către DOC-AUDIT-J3 pe aceeași bază; controalele Sherpa concurente rămân intacte.
+
+
+<details>
+<summary><strong>Control verificat — DOC-AUDIT-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: DOC-AUDIT-J3
+    status: VERIFIED
+    base: 64364270459bde03888c2aaca163e7a64dac3326
+    expires: 2026-11-30
+    reason: Guvernanță CommonMark/GFM pentru ancore, tabele și details; audit TEST BODY la fiecare invocare component/E2E. Reconciliere cumulativă pe aceeași bază cu inventarul deja verificat; arhivează controlul anterior fără rebazare. Păstrează 8 module, preview 240 și J8 fizic.
+    proof: 'mvn -B -ntp test'
+    paths:
+      - atf-test-kit/src/test/java/atf/testkit/assertions/TestBodyAssertionRequirementTest.java
+      - atf-test-kit/src/test/java/atf/testkit/assertions/TestBodyAssertionRequirementComponentTest.java
+      - atf-tests/pom.xml
+      - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechWorkspaceGovernanceTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechWorkspaceInventoryTest.java
+      - atf-tests/src/test/java/atf/speech/governance/MarkdownFixture.java
+      - atf-tests/src/test/java/atf/speech/governance/MarkdownAnchorRulesTest.java
+      - atf-tests/src/test/java/atf/speech/governance/MarkdownStructureRulesTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechAssertionSourceRulesTest.java
+      - atf-test-speech/pom.xml
+      - atf-test-speech/src/test/java/atf/speech/tests/support/SpeechComponentExtension.java
+      - atf-test-speech/src/test/java/atf/speech/tests/probe/SpeechMissingAssertionProbe.java
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SpeechAssertionRequirementTest.java
+```
+
+</details>
+
+
+<details>
+<summary><strong>Control verificat — SHERPA-QUALITY-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: SHERPA-QUALITY-J3
+    status: VERIFIED
+    base: 64364270459bde03888c2aaca163e7a64dac3326
+    expires: 2026-11-30
+    reason: Profil Sherpa Kroko pin-uit și politici finale explicite, cu migrare schema 1 strictă; previne punctuația dublă fără rescrieri lexicale. Păstrează corpusul, expected, WER/praguri, 8 module, J8 și preview 240. Probe negative pentru mod, pinuri și text; metadatele declară politica reală.
+    proof: 'mvn -B -ntp test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/sherpa/SherpaFinalTextProfileTest.java
+      - atf-speech/src/test/java/atf/speech/sherpa/FakeSherpaWorker.java
+      - atf-speech/src/test/java/atf/speech/sherpa/SherpaWorkerConnectionTest.java
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/StreamingObservationTest.java
+```
+
+</details>
+
+<details>
+<summary><strong>Control VERIFIED — Kit assertion requirement</strong></summary>
+
+```yaml
+testChanges:
+  - id: KIT-REQUIREMENT-COHESION-ATF-J3
+    status: VERIFIED
+    base: 64364270459bde03888c2aaca163e7a64dac3326
+    expires: 2026-11-30
+    reason: Separă semantic regresiile assertion requirement prin API-ul public Kit, păstrând integral cele zece cazuri și fixture-urile negative controlate prin Launcher. Pragul opt nu este relaxat; numele claselor și selecțiile finite rămân stabile.
+    proof: mvn -B -pl atf-test-kit -am test
+    paths:
+      - atf-test-kit/src/test/java/atf/testkit/assertions/requirements/TestBodyAssertionRequirementTest.java
+      - atf-test-kit/src/test/java/atf/testkit/assertions/requirements/TestBodyAssertionRequirementComponentTest.java
+```
+
+</details>

@@ -18,41 +18,31 @@ compară sursele publice și limitele rezultatului măsurat.
 **Owner:** sesiunea/adaptorul în `atf-speech/src/main`; compoziția auditului în
 main-ul consumerului; replay, oracole și JUnit în test.
 
-`SpeechTranscriber` primește un fișier complet și întoarce un singur rezultat.
-`WhisperCppTranscriber` reverifică/copiază inputul, pornește version probe și
-încarcă modelul într-un proces proaspăt la fiecare apel. `PcmFrameSource` și
-bufferul nu sunt conectate la inferență. Repetarea apelului pe bucăți nu
-dovedește text continuu, latență stabilă sau lipsa cuvintelor pierdute.
+Contractele implementate sunt în [atlasul sherpa](../ATF_Speech_Sherpa_Prototype.md):
+worker persistent izolat, sesiuni independente, partial/final, EOF/cancel,
+proveniență, replay accelerat/ritmat și audit Extent/fallback. CONFIG-02 este
+rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
 
-- [ ] Fixați profilul de sesiune și bugetele operatorului: host, model/quant,
-  fire, concurență, VAD/endpointing, dimensiunea frame-ului și latență/backlog.
-  Rezolvați validarea CONFIG-02 înainte de a extinde configurația.
-- [ ] Comparați modelul persistent cu baza pe fișiere, pe aceleași referințe,
-  separând startup/integritate de procesare și publicare. Păstrați toate
-  erorile de nume/numere și inserțiile pe non-speech, nu numai viteza.
-- [ ] Definiți portul de sesiune fără renderer/JUnit: acceptare PCM, identitate,
-  revizie, partial/final, finish, cancel și terminal unic; buffer gol nu este EOF.
-- [ ] Validați protocolul extern: sesiune străină, JSON trunchiat, duplicate,
-  final absent, output limit, mesaje după cancel și reset după eroare. Fără
-  reluarea ascunsă a audio-ului ori publicarea prefixului drept rezultat complet.
-- [ ] Extindeți replay-ul la motorul real: mod accelerat pentru continuitate
-  și throughput, mod ritmat pentru latență. Nu opriți cronometrul în inferență
-  și nu trimiteți mostre viitoare mai devreme în proba de latență.
-- [ ] Verificați fraza finală, cuvinte tăiate la frontiere, vorbire fără pauze,
-  tăcere/zgomot, CPU lent, overflow, crash și cancel; indexurile rămân în PCM-ul original.
-- [ ] Publicați receipt versionat de evenimente cu timpi monotoni, totalul de
-  samples primit/procesat/pierdut, revizii, finalizare și artifacte brute.
-  Raportul rezumă sesiunea și assertions colapsabile; nu produce un node per frame.
-- [ ] Integrați candidatul numai după criterii prestabilite și repetări pe
-  hostul țintă. Smoke-ul extern din jurnal nu închide un adaptor J3 sau un SLA.
-- [ ] Închideți diferența de output a profilului ales: candidatele măsurate nu
-  trec integral pragurile smoke J3; sherpa confundă și `today → to day`.
-  Păstrați raw-ul, oracle-ul și pragurile. O etapă de formatare finală cere
-  identitate/politică și probe proprii; un scor lexical separat nu produce PASS în locul lor.
+Cele cinci eșecuri corelate ale profilului vechi sunt închise în smoke:
+Kroko EN 2025-08-06 recunoaște corect cuvintele, iar politica nativă păstrează
+capitalizarea/punctuația fără un al doilea formatter. Raw-ul, referințele,
+pragurile, politica WER și integritatea granițelor rămân neschimbate.
+Contractele și reproducerea vechi/nou sunt în [atlas](../ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
+Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
 
-**Închidere:** același replay trece prin adaptorul produsului, probele negative
-nu dau PASS implicit, iar calitatea/continuitatea și bugetele live sunt
-demonstrate împreună. Captura fizică se închide separat mai jos.
+- [ ] Repetați calitatea și latența împreună pe corpus extins: cuvinte tăiate
+  la frontiere, numere/nume/negații, vorbire continuă și pauze lungi. Nu
+  extrapolați cele trei replay-uri ritmate la p95/SLA sau microphone.
+- [ ] Definiți endpointing/VAD și rotația bounded pentru audio continuu;
+  buffer gol nu este EOF, iar resursele nu justifică drop sau replay ascuns.
+- [ ] Extindeți probele de presiune pe ingress/pipe blocat, crash JNI,
+  concurență refuzată și cleanup simultan, cu containment declarat.
+- [ ] Măsurați separat hash/startup, sesiune caldă, backlog, peak RSS și
+  publicare/flush. Bugetele operatorului se fixează înaintea inferenței.
+
+**Închidere:** același profil trece împreună calitatea, non-speech,
+continuitatea și bugetele declarate. Lifecycle PASS nu compensează calitatea
+FAIL. Captura fizică are criterii separate mai jos.
 
 ## SPEECH-MICROPHONE-01 — captură și transcript final fără pierderi ascunse
 
@@ -99,3 +89,36 @@ flowchart LR
 
 **Închidere:** replay-ul și smoke-ul real dovedesc continuitatea, latența și
 eliberarea device-ului; o transcriere reușită din fișier nu certifică acest boundary.
+
+## SPEECH-SOURCE-LIVE-03 — achiziție de sursă live, increment condiționat
+
+**Scope:** candidatură ulterioară; sursa confirmată pentru incrementul curent
+este fișierul local. Nu este defect neînchis al decodorului de fișiere.
+**Owner:** achiziția în Speech; referințe/replay în test; fără schimbări Reporting.
+
+Decodarea incrementală locală este livrată prin [atlasul media](../../atf-speech/src/main/java/atf/speech/media/streaming/README.md).
+Un URL YouTube watch necesită rezolvare separată; codec support sau un manifest
+HLS sintetic nu constituie acceptanță YouTube Live.
+
+- [ ] Fixați sursa autorizată, resolverul/protocolul și dependențele externe;
+  fără instalare, network fallback sau captură din testele implicite.
+- [ ] Definiți identitatea segmentelor, expirarea URL-ului, reconnect și
+  discontinuități. Fără replay după o acceptare incertă ori drop tăcut.
+- [ ] Măsurați întârzierea sursă–text și live edge, nu numai flush-ul local;
+  fixați backlog/timeout/retention înaintea probei.
+- [ ] Separați cancelul utilizatorului de EOF autorizat și de conexiunea
+  pierdută. Un prefix după pierderea sursei nu devine transcript complet.
+- [ ] Verificați fixture HLS controlat și apoi sursa reală aleasă, cu referință
+  independentă și verdicturile originale. Microfonul rămâne un alt boundary.
+
+**Închidere:** dovezi distincte de achiziție, continuitate, latență și calitate
+pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
+
+### STREAM-02 — long-session revision cost
+
+Current JSONL and IPC retain full revisable text snapshots. Their cumulative
+cost grows with both frame count and text length; explicit budgets reject
+overflow correctly, but do not prove hour-long throughput. Benchmark this
+path before long-session adoption. Reconstructable revision deltas or bounded
+utterance rotation must preserve every auditable revision and final text,
+with no silent truncation, append-only assumption or uncertain replay.

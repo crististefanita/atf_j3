@@ -39,3 +39,30 @@ canonic, într-un director nou ales explicit. Nu deschide microfonul.
 Fixture-ul versionat rămâne fixat prin hash. Regenerarea este o operație
 manuală; OS/vocea pot modifica bytes și impun revizuirea provenienței și
 manifestului. Nu regenera expected-ul cu motorul ASR evaluat.
+
+## Sherpa streaming opt-in
+
+`Prepare-SherpaRuntime.ps1` pregătește un director extern nou pentru prototipul
+Windows x64 CPU, cu SDK/JNI 1.13.5, Zipformer EN și formatter EN pin-uite.
+`sherpa-runtime-manifest.json` fixează URL/revizie/SHA și limitele profilului.
+Cache-ul opțional este numai citit și verificat; nu există overwrite ori
+fallback de rețea pentru cache invalid. Manifestul distinge digestul observat
+ATF al arhivei punctuation de checksum-urile publicate de upstream.
+
+```powershell
+./tools/speech/Prepare-SherpaRuntime.ps1 -Destination "$env:TEMP/atf-sherpa-new"
+```
+
+[Atlasul și lansarea](../../docs/ATF_Speech_Sherpa_Prototype.md) descriu public
+API-ul partial/final, Maven/IntelliJ și gate-ul de calitate încă roșu.
+Comanda `Transcribe-Speech.ps1` rămâne pe baza Whisper; scriptul sherpa nu
+instalează un nou default și nu certifică acuratețea prin simpla pregătire.
+
+## Profilul Sherpa curent
+
+Pregătirea explicită produce schema 2, `RECOGNIZER_NATIVE`, Kroko EN 2025-08-06,
+șase pinuri și proveniența licenței modelului, separată de runtime. Nu încarcă
+un model suplimentar de punctuație și nu cere tar în această ramură. Cache-ul
+invalid este refuzat fără fallback de rețea. Profilul vechi schema 1 rămâne
+acceptat de Java; nu îi sunt rescrise pinurile sau rezultatele istorice.
+[Contract și licență](../../docs/ATF_Speech_Sherpa_Prototype.md#prepare-explicitly).

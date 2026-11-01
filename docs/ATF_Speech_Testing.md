@@ -5,6 +5,9 @@
 Unit-urile păstrează JUnit obișnuit. Componentele și E2E-ul folosesc assertions
 auditabile, colapsabile, cu preview 240; textul complet precede evaluarea și
 preview-ul. Reporting are regresiile sale la J0, ca bibliotecă distinctă.
+Adaptorul component/E2E cere o comparație Kit evaluată în `TEST BODY` pentru
+fiecare invocare altfel reușită. Setup-ul, JUnit direct și observația WER
+nu îndeplinesc singure cerința. Failure/abort păstrează cauza și starea originală.
 
 | Nivel | Selecție | Dovadă și limită |
 |---|---|---|
@@ -14,6 +17,7 @@ preview-ul. Reporting are regresiile sale la J0, ca bibliotecă distinctă.
 | component media | `MediaFileComponentTest` | 6 cazuri: MP4, MP3, WAV stereo, no-audio, corupție și profil lipsă; fără ASR |
 | E2E audio | `SpeechFileE2eTest` / `SpeechFileE2eSuite` | 6 fișiere reale; include voce atenuată și pauze, cu pragurile originale |
 | E2E media | `MediaTranscriptionE2eTest` | MP4 → PCM → text, referință independentă și proveniență |
+| audit lipsă, control nativ | `SpeechMissingAssertionProbe` | 1 FAIL structural, zero ERROR/SKIP și exit non-zero; ASR real, nu fixture |
 | control FAIL | `SpeechWrongReferenceProbe` | un FAIL, fără ERROR, exit Maven non-zero obligatoriu |
 | control SKIP | `SpeechAbortProbe` | un SKIP și Abort reason; metadate inclusiv fără TEST BODY |
 | operațional | scriptul `Transcribe-Speech.ps1` | TXT/JSON și Extent INFO; nu este test de acuratețe fără oracle |
@@ -114,3 +118,69 @@ numărul de clipuri, repetițiile, rezultatele negative și calea dovezilor.
 
 [Corpus](../atf-test-speech/src/test/resources/audio/README.md) ·
 [jurnal](ATF_Speech_Implementation_Journal.md) · [feedback](feedback/README.md).
+
+## Reacceptanță focalizată pe J8
+
+Rularea curentă păstrează JAR/POM J8 livrate de J0, fără surse Reporting.
+Un component canonic și un E2E MP4 sunt executate per renderer: patru PASS
+în patru HTML-uri, cu WER 0,10 și prag 0,15 neschimbat.
+
+- Browser: toate cele patru rapoarte Speech, comparații până la ultimul rând și evidence imbricat.
+- API sintetic: 40 HTML-uri; verificări de coloane, valori, verdicturi și preview 240, cu mutații.
+- Fallback API: disclosure închis inițial, Enter/Space, patru comparații și WARNING pe rândul MIME, independent de cele trei PASS.
+- Guvernanță: 22 verificări, dintre care 15 regresii de inventar; nu închid ancorele sau auditul comportamental al fiecărei metode.
+
+Matricea J7 de mai sus rămâne istorică. Acest subset J8 nu certifică automat
+întreaga matrice nativă sau toate familiile de erori. [Jurnalul](ATF_Speech_Implementation_Journal.md)
+păstrează logurile, hash-urile și retenția raw.
+
+## Prototip sherpa explicit
+
+[Profilul și comenzile Maven/IntelliJ](ATF_Speech_Sherpa_Prototype.md#run-quality-and-latency-separately)
+separă `atf.speech.sherpa=true` / `atf.speech.sherpa.config` de opt-in-ul Whisper.
+`SherpaSessionComponentTest` are patru cazuri native de lifecycle/latență;
+`SherpaFileE2eSuite` aplică aceleași șase referințe și praguri.
+Testele implicite verifică protocolul/configurația fără JNI sau modele.
+
+Calitatea celor trei variante sintetice rămâne FAIL. Maven trebuie să întoarcă
+non-zero pentru selecția completă, cu aceleași FAIL în Extent/fallback; un
+build verde obținut prin omiterea lor nu este acceptanță streaming.
+Replay-ul ritmat măsoară coada de la disponibilitatea ultimului sample;
+bugetul smoke de 1000 ms este fixat înaintea rulării și nu devine SLA.
+
+## Streaming media locală
+
+`StreamingMediaSuite` are 11 cazuri tehnice și două quality gates: opt formate,
+un partial real înaintea ieșirii decodorului, două refuzuri și MP3/MP4 cu
+referința/pragul originale. Opt-in-ul este `atf.speech.media.streaming=true`,
+cu profil sherpa, profil FFmpeg și manifest extern. [Atlasul](ATF_Speech_Sherpa_Prototype.md#incremental-conversion-of-local-media)
+păstrează comenzile Maven/IntelliJ. Clasele se pot selecta și individual.
+
+ASR quality FAIL rămâne FAIL în ambele renderere, chiar când integritatea PCM
+și decodarea trec. Unit-urile cu proces Java fals verifică numai protocolul/
+cleanup-ul; nu sunt inferență ori conversie audio reală.
+
+## Control negativ pentru auditul corpului
+
+Din staging, cu același profil Whisper pin-uit folosit pentru acceptanță:
+
+```powershell
+mvn -B -ntp "-Dtest=SpeechMissingAssertionProbe" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.native=true" "-Datf.speech.config=C:/ATF-runtime/runtime.yaml" "-Datf.speech.report.directory=C:/TEMP/j3-missing" test
+```
+
+Rezultatul corect este **un FAIL, zero ERROR/SKIP și exit non-zero**. Raportul
+arată transcrierea și evaluarea reală separat de comparația structurală:
+expected minimum o comparație evaluată, actual zero, FAIL. În fallback se
+repetă cu `-Datf.speech.report.renderer=FALLBACK`. Proba nu intră în implicit.
+Regresia fără model `SpeechAssertionRequirementTest` verifică și handlers,
+templates și preview-ul 240 în HTML-ul ambelor renderere.
+
+## Regresia de calitate Sherpa
+
+Rulați `SherpaSessionComponentTest,SherpaFileE2eSuite,StreamingMediaSuite` cu
+profilul nou produs explicit de `Prepare-SherpaRuntime.ps1`. Repetați în
+Extent/fallback: 23 de cazuri native PASS per renderer. Niciun SKIP nu este
+acceptanță acustică. Profilul vechi schema 1 rămâne încărcabil și reproduce
+cinci FAIL din cele opt quality cases; acesta este control negativ istoric,
+fără ERROR sau prag relaxat. Raw-ul și modul de formatare trebuie să fie
+vizibile separat de WER și assertions TEST BODY.

@@ -4,7 +4,7 @@
 
 Există un [corpus smoke](../../atf-test-speech/src/test/resources/audio/README.md)
 cu șase WAV-uri fixate prin hash și praguri definite înaintea inferenței.
-Vorbirea, tăcerea/zgomotul și două derivate trec; numărul vocilor independente
+Pe baza Whisper, vorbirea, tăcerea/zgomotul și două derivate trec; numărul vocilor independente
 rămâne limitat.
 Acest set nu reprezintă o măsurare generală de acuratețe.
 
@@ -31,3 +31,11 @@ Acest set nu reprezintă o măsurare generală de acuratețe.
 **Închidere:** manifestul, holdout-ul, pragurile și metricile au dovezi
 reproductibile pe familiile declarate, inclusiv negative. Scorul unui smoke
 nu este promovat ca notă generală a recognizerului.
+
+## Diferența sherpa observată
+
+Gate-ul nativ sherpa folosește aceleași șase cazuri și praguri, fără o nouă
+normalizare WER. Cele trei variante sintetice rămân FAIL din cauza graniței
+`today → to day`; lifecycle-ul verde nu le compensează.
+[STREAM-02](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
+deține rezolvarea, fără backlog duplicat sau expected rescris din recognizer.

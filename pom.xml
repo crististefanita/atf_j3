@@ -13,7 +13,6 @@
 
     <modules>
         <module>atf-test-kit</module>
-        <module>atf-core</module>
         <module>atf-mock</module>
         <module>atf-validation</module>
         <module>atf-console</module>
@@ -28,7 +27,8 @@
         <junit.version>5.11.0</junit.version>
         <jackson.version>2.17.2</jackson.version>
         <atf.consumer.profile>speech</atf.consumer.profile>
-        <atf.reporting.version>1.0.0-j8</atf.reporting.version>
+        <atf.core.version>1.0.0-c2</atf.core.version>
+        <atf.reporting.version>1.0.0-j9</atf.reporting.version>
         <atf.test.heap.max>2g</atf.test.heap.max>
     </properties>
 
@@ -58,6 +58,16 @@
                 <artifactId>maven-install-plugin</artifactId>
                 <inherited>false</inherited>
                 <executions>
+                    <execution>
+                        <id>bootstrap-core-library</id>
+                        <phase>validate</phase>
+                        <goals><goal>install-file</goal></goals>
+                        <configuration>
+                            <file>${maven.multiModuleProjectDirectory}/lib/atf-core-${atf.core.version}.jar</file>
+                            <pomFile>${maven.multiModuleProjectDirectory}/lib/atf-core-${atf.core.version}.pom</pomFile>
+                            <generatePom>false</generatePom>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>bootstrap-reporting-library</id>
                         <phase>validate</phase>

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "profileSchemaVersion": 2,
+  "engineVersion": "1.13.5",
+  "modelName": "zipformer-en-kroko-2025-08-06",
+  "modelRevision": "572aaf4e2e0c603c3fc2a574d096e755a178faa1",
+  "finalTextMode": "RECOGNIZER_NATIVE",
+  "modelSource": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06",
+  "modelLicense": {
+    "identity": "CC-BY-SA community weights; separate from Apache-2.0 runtime",
+    "source": "https://huggingface.co/Banafo/Kroko-ASR"
+  },
+  "files": [
+    {
+      "role": "SDK",
+      "file": "sherpa-onnx-jvm-1.13.5.jar",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.5/sherpa-onnx-jvm-1.13.5.jar",
+      "sha256": "8e6c693054c04906e78f18fa62edf0cd4138fe21846c5f16d50756fc737c9e49"
+    },
+    {
+      "role": "NATIVE",
+      "file": "sherpa-onnx-native-lib-win-x64-1.13.5.jar",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.5/sherpa-onnx-native-lib-win-x64-1.13.5.jar",
+      "sha256": "fbb6781a5149069d2c0dbfe1f31f92799a985b2ad84dd6d9250d6e0f4834551f"
+    },
+    {
+      "role": "ENCODER",
+      "file": "encoder.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/resolve/572aaf4e2e0c603c3fc2a574d096e755a178faa1/encoder.onnx",
+      "sha256": "d4881c57449d581e0770fd53fa66c2fdc6cd167d92ece7c715e603defc96d9d4"
+    },
+    {
+      "role": "DECODER",
+      "file": "decoder.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/resolve/572aaf4e2e0c603c3fc2a574d096e755a178faa1/decoder.onnx",
+      "sha256": "455ba38466fce8d5a57e7db68a323b684079ca4d9e1dd93a740d9b2429aae3b1"
+    },
+    {
+      "role": "JOINER",
+      "file": "joiner.onnx",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/resolve/572aaf4e2e0c603c3fc2a574d096e755a178faa1/joiner.onnx",
+      "sha256": "d406f616736350e2a7df3e39398b78eb2fc1a2ca6973a19d3853fa3227e25b52"
+    },
+    {
+      "role": "TOKENS",
+      "file": "tokens.txt",
+      "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/resolve/572aaf4e2e0c603c3fc2a574d096e755a178faa1/tokens.txt",
+      "sha256": "396dbeb5f4858875690716084f54e90d339679d0ba3e6b5b584f3d7589254d2d"
+    }
+  ],
+  "limits": {
+    "threads": 4,
+    "decodingMethod": "greedy_search",
+    "activePaths": 1,
+    "prefixSamples": 8000,
+    "flushSamples": 12800,
+    "maxFrameSamples": 2560,
+    "maxSessionSamples": 28800000,
+    "maxFrames": 20000,
+    "maxArtifactBytes": 64000000,
+    "maxTextCharacters": 65536,
+    "maxMessageBytes": 262144,
+    "maxDiagnosticBytes": 1048576,
+    "startupTimeoutMillis": 30000,
+    "requestTimeoutMillis": 5000
+  }
+}

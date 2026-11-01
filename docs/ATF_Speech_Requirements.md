@@ -3,7 +3,7 @@
 ## Pe scurt
 
 J3 servește două fluxuri distincte: transcriere operațională și acceptanță cu
-referință independentă. Domeniul rămâne **EN → EN, local**, cu opt module.
+referință independentă. Domeniul rămâne **EN → EN, local**, cu șapte module.
 Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 
 | ID | Cerință | Owner / criteriu observabil |
@@ -14,13 +14,14 @@ Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 | MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; profiluri strict typed, un singur document fără coerciții; pregătire explicită, fără download din Maven/teste |
 | SILENCE-01 | fără cuvinte ori timestamps inventate | VAD real; tăcere/zgomot fără segmente; vocea slabă și pauzele păstrează referința |
 | QUALITY-01 | expected independent și evaluare integrală | WER conservator S/D/I calculat o singură dată; pragurile nu se relaxează după rulare |
-| AUDIT-01 | metadate neutre și assertions colapsabile | API J7, pregătire independentă de ASR, receipt numeric și toleranțe auditate; previews 240 |
+| AUDIT-01 | metadate neutre și assertions colapsabile | J8 consumat; TEST BODY cu comparație Kit per invocare component/E2E, pregătire independentă de ASR și preview 240 |
+| DOC-01 | documentație locală navigabilă și fără celule pierdute | ancore CommonMark/HTML, tabele GFM stricte și details echilibrat; proza și Mermaid au verificare separată |
 | OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
 | OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
 | LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
 | LIVE-01 | pregătirea microfonului fără captură implicită | port PCM, indexare, replay și buffer bounded; device real ulterior explicit |
 | STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
-| STRUCTURE-01 | responsabilități și build izolat | opt module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
+| STRUCTURE-01 | responsabilități și build izolat | șapte module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
 
 ## Fluxuri și coordonate
 
@@ -64,7 +65,11 @@ de proces de cel mult 3600 s) sunt limite ale implementării actuale, nu ținta
 produsului. [SPEECH-LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
 cere procesare în ferestre adaptate resurselor și verificarea performanței.
 Limba nu se autodetectează.
-STREAM-01 nu este implementată de portul pe fișiere sau de bufferul PCM.
+STREAM-01 are acum un prototip opt-in cu sesiune sherpa persistentă,
+partial/final și politici de formatare explicite. Profilul Kroko EN trece
+smoke-ul original, inclusiv cele cinci eșecuri anterioare, fără relaxarea pragurilor.
+Holdout-ul reprezentativ și acceptanța continuă rămân deschise. [Atlasul](ATF_Speech_Sherpa_Prototype.md)
+delimitează contractele livrate de device, endpointing și calitatea încă deschisă.
 [Decizia streaming](ATF_Speech_Streaming_Decision.md) fixează metoda de comparație,
 iar [STREAM-02](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
 deține adaptorul, auditul și criteriile de închidere. Microfonul nu pornește implicit.

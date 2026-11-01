@@ -48,6 +48,9 @@ public final class SpeechComponentExtension implements ComponentAuditAdapter {
         owner.printPath |= AtfReportPathPolicyResolver.resolve(context.getRequiredTestClass()) == AtfReportPath.Policy.ENABLED;
         return new ComponentAuditExtension.Publication() {
             @Override public AssertionValueDisplay display() { return new AssertionValueDisplay(owner.report.previewLimit(), owner.report::display); }
+            @Override public ComponentAssertionAudit.AssertionRequirement assertionRequirement() {
+                return ComponentAssertionAudit.AssertionRequirement.TEST_BODY;
+            }
             @Override public void close() { /* The class/suite owner closes the shared report. */ }
             @Override public void publish(ComponentAssertionAudit.Result result) {
                 if (result.failure() instanceof atf.speech.SpeechFailure failure && !observation(context).hasOutcome()) {
@@ -60,13 +63,13 @@ public final class SpeechComponentExtension implements ComponentAuditAdapter {
                         phase.timing().map(timing -> new ReportPhaseTiming(timing.elapsed(), timing.intervals())).orElse(null))).toList();
                 owner.report.publish(context.getRequiredTestClass().getSimpleName(), context.getRequiredTestClass().getPackageName(),
                         context.getDisplayName(), phases, status(result.outcome()),
-                        context.getRequiredTestClass().isAnnotationPresent(SpeechNativeTest.class) ? "e2e" : "component",
+                        (context.getRequiredTestClass().isAnnotationPresent(SpeechNativeTest.class) || context.getRequiredTestClass().isAnnotationPresent(SherpaNativeTest.class)) ? "e2e" : "component",
                         source(context.getRequiredTestClass()), observation(context));
             }
         };
     }
     private static String source(Class<?> type) {
-        if (type.isAnnotationPresent(SpeechNativeTest.class)) return "LOCAL_INFERENCE / actual audio; pinned native engine and model";
+        if (type.isAnnotationPresent(SpeechNativeTest.class) || type.isAnnotationPresent(SherpaNativeTest.class)) return "LOCAL_INFERENCE / actual audio; pinned native engine and model";
         var component = type.getAnnotation(SpeechComponentTest.class);
         return component == null ? "UNDECLARED" : component.source();
     }

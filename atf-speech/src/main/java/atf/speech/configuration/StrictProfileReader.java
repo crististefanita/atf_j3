@@ -52,4 +52,15 @@ public final class StrictProfileReader {
             throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION, "Invalid " + profile + " profile", failure);
         }
     }
+
+    /** Binds an already strictly parsed document after a consumer's explicit version migration. */
+    public static <T> T bind(com.fasterxml.jackson.databind.JsonNode document, Class<T> type, String profile) throws IOException {
+        try {
+            if (document == null || !document.isObject()) throw new IllegalArgumentException("A typed profile must be an object");
+            return MAPPER.treeToValue(document, type);
+        }
+        catch (IOException | IllegalArgumentException failure) {
+            throw new SpeechFailure(SpeechFailure.Kind.CONFIGURATION, "Invalid " + profile + " profile", failure);
+        }
+    }
 }

@@ -8,37 +8,50 @@ configurație, WER și metadate sunt în README-urile ownerilor.
 
 ## SPEECH-GOVERNANCE-02 — un guard verde trebuie să aibă un scope precis
 
-**Prioritate:** 84/100 = impact 34 + lacună 24 + lucrabil 18 + documentare 8.
-**Owner:** `atf-tests`; regulile neutre refolosibile se evaluează la J0.
+**Prioritate:** 78/100 = impact 31 + lacună 21 + lucrabil 18 + documentare 8.
+**Owner:** `atf-tests`; politica runtime neutră are owner Kit/J0.
 
-`SpeechWorkspaceGovernanceTest` verifică existența fișierelor legate, nu
-fragmentele Markdown, structura tabelelor sau fidelitatea afirmațiilor. Un
-tabel media despărțit printr-o linie goală a trecut. Guard-ul de assertions
-caută importul JUnit, fără să dovedească existența unor comparații auditabile
-pentru fiecare metodă. Cele șapte verificări actuale rămân valabile în scope-ul lor.
+Ancorele locale, tabelele GFM stricte și disclosures au reguli AST și probe
+negative permanente în [contractul ownerului](../../atf-tests/README.md#ancore-tabele-și-disclosures).
+Importurile, apelurile FQ, method references și Java assert sunt refuzate în
+component/e2e/probe/support fără false positives din comentarii/literali.
+Inventarul relativ și protecția bypass-ului target rămân livrate.
 
-O probă negativă suplimentară a reprodus un bypass al inventarului: același
-`foreign.bin` este refuzat sub `src/main/resources/diagnostic-audio`, dar
-acceptat sub `src/main/resources/diagnostic-target-audio`. Filtrul verifică
-substring-ul `target` pe calea absolută, nu directorul generat al modulului.
-Un checkout cu `target` în nume poate ocoli întregul control. Probele au folosit
-numai bytes inofensivi în TMP, retrași după rulare; nu a fost livrat un binar.
+Auditul runtime `TEST_BODY` este activ pentru component/E2E Speech, inclusiv
+Sherpa. Rândul structural actual=0 refuză succesul fără comparație evaluată;
+setup-ul, observația sau JUnit direct nu sunt dovadă de corp. Nativele și
+regresiile de adaptor păstrează cauza originală, FAIL/SKIP și preview 240.
+Contractele livrate sunt în README-urile Kit și consumerului, fără ToDo duplicat.
 
-- [ ] Adăugați probe negative pentru ancoră inexistentă, tabel desprins,
-  `<details>` neînchis și metadate declarate disponibile dar nepublicate.
-- [ ] Protejați auditul metodelor component/E2E prin cazuri executate și API-uri
-  publice; evitarea unui import nu constituie singură dovada auditului.
-- [ ] Legați contractele profilului, limitele și selecțiile la teste de
-  comportament. Nu transformați fiecare propoziție în regex care o copiază.
-- [ ] Documentați domeniul fiecărui guard și refuzați falsul PASS; păstrați
-  unit-urile obișnuite și cele opt module. Nu importați harness-ul Reporting în J3.
-- [ ] Excludeți output-ul după segmente relative și rădăcini generate declarate,
-  nu substring-uri ale căii absolute. Probați un model sub `target-audio` și
-  un checkout cu `target` în nume; ambele trebuie controlate, iar output-ul
-  Maven legitim rămâne exclus. Aplicați aceeași regulă inventarului de README-uri.
+- [ ] Legați metadatele declarate disponibile și contractele profilului de
+  probe de comportament pozitive/negative; AST-ul nu verifică adevărul prozei.
+- [ ] Completați acceptanța pe ramurile de publicare/cleanup și metadatele
+  tuturor markerilor nativi. O comparație minimă nu dovedește toate ramurile.
+- [ ] Mențineți scope-ul explicit: ancore non-Markdown, Mermaid, URL-uri
+  externe și helpers dinamici nu sunt certificate de acest guard. Adăugați
+  probe doar când un contract real cere extinderea; fără regex per propoziție.
 
-**Închidere:** probele negative eșuează din cauza regulii vizate, documentele
-corecte trec, iar contractele de audit sunt protejate prin comportament.
+**Închidere:** contractele factuale rămase au probe negative legate la owner,
+fără fals PASS și fără extinderea artificială a catalogului de opt module.
+
+### Model artifact extensions — reproduced remaining coverage gap
+
+The relative inventory fix is preserved. A separate post-delivery probe on
+the current compiled inventory placed harmless text at
+`atf-speech/src/main/resources/runtime/harmless.onnx` plus a `.bin` control
+inside an owned TMP workspace. The `.bin` control is rejected; `.onnx` is not.
+The current forbidden-extension policy covers bin/exe/dll/pyc, while the new
+runtime actually uses ONNX models. This is a policy coverage gap, not evidence
+that a real model was delivered into the checkout.
+
+- [ ] Cover the model artifacts actually used by J3, including mixed-case
+  ONNX names, with negative source/resource fixtures and positive generated-
+  root controls. Preserve the approved Reporting pair and audio fixture policy.
+- [ ] Document the extension-based scope precisely; do not claim detection
+  of every renamed binary. Keep the existing relative-output exclusions.
+
+Proof: `audit/live-delivery-verification.json` under the prototype TMP root
+recorded in the journal; the probe path and compiled-source context are retained.
 
 ## SPEECH-OOP-02 — separați noile motive de schimbare înainte de chunking
 
@@ -55,7 +68,7 @@ de refactorizat înainte de segmentare, fără un context universal.
   cu dependențe injectabile la test. Main rămâne compoziție; JUnit rămâne în test.
 - [ ] Reevaluați muchia compile Core din POM-ul consumerului: source-ul său nu
   folosește direct Core. Eliminați dependența numai după build și comandă
-  verificate; catalogul de opt module rămâne neschimbat.
+  verificate; catalogul de șapte module rămâne explicit.
 
 Evaluarea unică, cauza primară, preview 240, refuzul overwrite și INFO
 operațional sunt contracte livrate de păstrat, nu TODO-uri de implementare.
@@ -68,26 +81,16 @@ fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clas
 [Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
 [performanță](../ATF_Speech_Performance.md) · [index](README.md).
 
-## Platforma comună — limite confirmate în J3
+## Platforma comună — contracte livrate
 
-Probele publice J3 reconfirmă Core JSON cu trailing content și două documente
-acceptate, respectiv Mock POST cu response invalid și expected gol transformat
-în constrângere absentă. Acestea nu trec prin pipeline-ul Speech; profilurile
-strict typed și parserul nativ au contracte proprii.
+Core C2 este bibliotecă externă comună J1/J2/J3, cu implementarea și nativele
+în J0. Mock și Validation folosesc parserul complet comun; precizia numerică
+este probată local pe perechea binară nouă.
 
-| Owner / criteriu | Prioritate /100 | Închidere necesară |
-|---|---:|---|
-| J0 Core / CORE-JSON-DOCUMENT-103 | 92 | document complet, politică duplicate/null, refuz înainte de dispatch și acceptanță J3 după reconciliere |
-| J0 Mock / MOCK-STRICT-FIXTURE-85 | 85 | expected/response/catalog stricte și nominale; candidatul J2 nu certifică J3 |
-| J0 Mock / MOCK-NUMERIC-MATCH-104 | 86 | egalitate fără narrowing, probă distinctă pe valori vecine mari |
+- Documentele incomplete și duplicatele sunt refuzate pentru decizii; null păstrează politica fiecărui caller.
+- Matching-ul Mock păstrează decimalele exacte, nominalele și răspunsul original.
+- Reporting J9 păstrează tokenurile și multiplicitatea dovezilor JSON, fără schimbarea preview-ului 240.
 
-Feedback-ul canonic este în J0: `docs/feedback/ATF_Core_Feedback.md` și
-`docs/feedback/ATF_Mock_Feedback.md`. J3 urmărește consumul și acceptanța; nu
-introduce parser shadow, nu schimbă C1 și nu copiază automat candidatul J2.
-Observația numerică J2 nu a fost rerulată aici; primele două limite au probe
-J3 proaspete în live-contract-review.log din directorul incrementului.
-
-GOVERNANCE-02 are și două reprobe izolate: același fișier inofensiv este
-refuzat în source-checkout, dar acceptat în checkout-with-target; un link
-către un fișier existent cu fragment inexistent este acceptat. Niciun guard
-nu a fost relaxat și niciun astfel de fișier nu este promovat.
+[Contractul distribuției](../ATF_Core_Consumer.md) deține regula stabilă.
+GOVERNANCE-02 păstrează numai fidelitatea factuală și limitele guard-urilor;
+aceste probe nu certifică implicit ASR sau un serviciu extern.

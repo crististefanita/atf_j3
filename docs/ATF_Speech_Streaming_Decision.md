@@ -4,18 +4,19 @@
 
 Ținta solicitată este **audio EN → text EN incremental, local**, pe Windows.
 Fluxul pe fișiere rămâne baza verificată. Există replay PCM și buffer bounded;
-nu există încă în produs o sesiune ASR streaming, text parțial sau captură fizică.
-Acest document păstrează decizia de evaluare și protocolul reutilizabil, nu
-declară implementat un adaptor nou.
+[prototipul sherpa](ATF_Speech_Sherpa_Prototype.md) are acum sesiune persistentă,
+partial/final, EOF/cancel și formatare EN. Captura fizică rămâne deschisă.
+Acest document păstrează comparația inițială și protocolul reutilizabil;
+contractul adaptorului livrat este în atlasul prototipului.
 
-**Candidatul preferat pentru următorul prototip CPU: sherpa-onnx/Zipformer EN,
-prin port de sesiune separat.** Nemotron/NeMo-Speech.cpp a avut mai puține
+**Prototipul CPU implementat: sherpa-onnx/Zipformer EN,
+prin port de sesiune și worker JVM separat.** Nemotron/NeMo-Speech.cpp a avut mai puține
 erori lexicale, dar latență locală mai mare. Moonshine Streaming EN rămâne
 alternativă nemăsurată. Niciun candidat nu este încă înlocuitor acceptat al
 profilului pe fișiere: contractele smoke de formatare nu trec integral.
 [Decizia pe fișiere](ATF_Speech_Engine_Decision.md) rămâne separată.
 
-## Ce există și ce lipsește
+## Boundary-uri și adaptorul incremental
 
 | Boundary live | Dovadă implementată | Distanța până la streaming |
 |---|---|---|
@@ -24,7 +25,8 @@ profilului pe fișiere: contractele smoke de formatare nu trec integral.
 | `PcmFrame` / `ReplayPcmSource` | imutabilitate, index de eșantion, ultim fragment păstrat | replay-ul în memorie nu este captură sau replay ritmat în wall-clock |
 | `BoundedPcmBuffer` | ofertă neblocantă, refuz explicit gap/duplicate/overflow | lipsesc o sesiune terminală și relația dintre EOF, buffer gol și rezultat final |
 | `TranscriptionEvidence` | audio, model, VAD, segmente și timpi pe fișier | nu măsoară momentul emiterii textului ori backlog-ul audio continuu |
-| acceptanță / J7 | assertions și observații typed în Extent/fallback | nu există încă o probă ASR streaming integrată în JUnit |
+| `SpeechStreamEngine` / sherpa | worker persistent, sesiuni seriale, revizii, finish/cancel și formatare | calitatea integrală, endpointing și captură fizică rămân deschise |
+| acceptanță / J7 | assertions și observații typed în Extent/fallback, probe native sherpa | un PASS de lifecycle nu închide pragurile de calitate |
 
 Acestea sunt contracte sănătoase pentru scope-ul lor. Nu trebuie extins
 `Transcript`, definit ca rezultat complet, pentru a publica un prefix drept
@@ -96,11 +98,11 @@ flowchart LR
 </details>
 
 Experimentele au folosit WebSocket pentru NeMo și API Java/JNI pentru sherpa,
-în procese externe deținute de harness. Primul adaptor trebuie să aleagă
-explicit izolarea: JNI direct poate propaga un crash nativ în JVM; un worker
-local persistent cere protocol, readiness, deadline și shutdown verificate.
-Beneficiul direct JNI măsurat nu certifică automat un viitor worker. Nu se
-creează un modul nou ori un decoder ATF.
+în procese externe deținute de harness. Adaptorul livrat alege acum un copil
+JVM persistent cu protocol, readiness, deadline și shutdown verificate.
+Beneficiul JNI din experiment nu certifică automat latența workerului;
+probele native ale prototipului măsoară separat această cale.
+Nu se creează un modul nou ori un decoder ATF.
 
 Protocolul [NeMo v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/blob/v0.2.0/docs/api.md)
 are endpoint dedicat transcrierii, configurare înaintea audio-ului, fragmente
@@ -108,7 +110,7 @@ PCM și eveniment de commit. Nu este API-ul OpenAI Realtime. Adaptorul J3 trebui
 să valideze evenimentele efective, inclusiv erori, final lipsă, duplicat, cancel
 și reset; asemănarea numelor nu înlocuiește un contract testat.
 
-## Rezultatul diagnostic și condiția de adoptare
+## Comparația externă inițială și condiția de adoptare
 
 Au fost măsurate 12 clipuri LibriSpeech, patru vorbitori, 85,125 s și 210
 cuvinte de referință, plus cele șase fixture-uri existente. Hostul observat:
@@ -140,7 +142,7 @@ produs pentru acest profil. Rularea CLI multi-file decodează în batch; timpii
 săi pe fișier se suprapun și nu sunt benchmark-ul unei singure sesiuni.
 Comparația de latență folosește numai harness-ul serial Java/JNI.
 
-**Blocaj de adoptare:** sub politica/pragurile originale, profilul Nemotron
+**Rezultat istoric al comparației inițiale:** sub politica/pragurile originale, profilul Nemotron
 cu punctuație dezactivată are WER 0,20 pe cele trei variante sintetice
 (maximum 0,15). sherpa are 0,30 pe acestea și 0,227 pe JFK (maximum 0,20),
 inclusiv `today → to day`. Un scor lexical mai bun pe LibriSpeech nu închide
@@ -211,3 +213,11 @@ generală sau latența pe alte calculatoare.
 [Restanțe streaming](feedback/ATF_Speech_Live_Audio_Feedback.md) ·
 [calitate](feedback/ATF_Speech_Quality_Feedback.md) ·
 [performanță](ATF_Speech_Performance.md) · [jurnalul probelor](ATF_Speech_Implementation_Journal.md).
+
+## Profilul Sherpa remediat ulterior
+
+Profilul Kroko EN și politica `RECOGNIZER_NATIVE` trec acum cele opt cazuri
+de calitate originale, inclusiv cele cinci eșecuri anterioare. Comparația de
+mai sus rămâne legată de modelele/configurațiile sale, fără rescrierea valorilor.
+[Atlasul curent](ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy)
+păstrează modelul, licența separată, migrarea strictă și limitele smoke-ului.

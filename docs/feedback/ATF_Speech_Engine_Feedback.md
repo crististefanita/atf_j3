@@ -50,9 +50,10 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
 
-Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#rezultatul-diagnostic-și-condiția-de-adoptare)
+Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare)
 separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI. Candidatele
-nu închid pragurile smoke de formatare; STREAM-02 deține sesiunea și acceptanța
+inițiale nu închideau pragurile smoke. Profilul Kroko EN le trece acum;
+STREAM-02 deține acceptanța reprezentativă și continuă
 ei, fără a dubla aici implementarea. Un profil cu mai puține erori lexicale
 poate avea latență mai mare sau un protocol neacceptabil.
 
@@ -74,10 +75,13 @@ poate avea latență mai mare sau un protocol neacceptabil.
 **Prioritate:** 90/100 = impact 37 + lacună 26 + lucrabil 19 + documentare 8.
 **Owner:** execuția/proveniența în Speech; bootstrap-ul distribuției în UX-02.
 
-Fiecare apel reverifică prin SHA runtime-ul și ASR/VAD, lansează version probe
+Fiecare apel Whisper reverifică prin SHA runtime-ul și ASR/VAD, lansează version probe
 și un proces cu model proaspăt încărcat. Audio-ul poate fi inspectat/hash-uit
 în pregătire, recognizer și snapshot. Raportul nu include costul Maven din
 launcher. Aceste operații sunt reale; nu sunt încă un benchmark cold/warm.
+Sherpa are acum [worker persistent și replay ritmat](../ATF_Speech_Sherpa_Prototype.md),
+cu intervale măsurate separat. Comparația robustă și calitatea integrală
+rămân deschise; nu mai este un ToDo de simplă existență a workerului.
 
 - [ ] Măsurați separat integritatea, I/O, load, decoder, evaluare, publicare și
   flush conform [metodologiei](../ATF_Speech_Performance.md); declarați cache-ul OS.

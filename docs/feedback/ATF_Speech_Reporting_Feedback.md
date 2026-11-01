@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-J7 publică observații typed pentru câmpuri, corpuri și referințe, în Extent și
+J8 consumă observațiile typed introduse în J7 pentru câmpuri, corpuri și referințe, în Extent și
 fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
 nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
 și [ghidul operațional](../ATF_Speech_Usage.md).
@@ -13,7 +13,7 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
 **Owner:** compoziție în main-ul consumerului; renderer/regresii generice la J0.
 
 - [ ] Măsurați publicarea artifactelor și flush-ul fără a le aduna peste intervale care deja le conțin. Load/decoder sunt deținute de [SPEECH-PERFORMANCE-02](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile).
-- [ ] Extindeți receipt-ul operațional schema 2 și cel de acceptanță schema 3 la intervale numerice și stdout/stderr parțiale pentru timeout/output limit; succesul și refuzurile terminale sunt auditabile, dar nu toate întreruperile au loguri complete.
+- [ ] Extindeți acoperirea numerică/logurile parțiale Whisper la toate întreruperile. Sherpa și decodorul incremental au receipt-uri terminale schema 1 cu sample-uri/timpi numerici; observația consumerului rămâne schema 3, iar receipt-ul operațional schema 2. Nu confundați schemele sau probele lor.
 - [ ] Probați setup incomplet/container failure, crash și cleanup eșuat simultan. Abortul simplu și receipt persistence failure păstrează acum metadatele/cauza originală; acestea nu certifică toate combinațiile.
 - [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
 - [ ] Probați un transcript nativ lung, cu acces la final și raw complet; regresia textuală de 240/scroll nu substituie un clip acustic lung.
@@ -47,3 +47,9 @@ Nu este un defect ASR și nu se repară printr-un override speech peste renderer
 
 **Închidere:** textul navigării este lizibil în stările declarate, cu dovadă
 vizuală și regresie la owner; J3 nu cere o versiune nouă doar pentru acest feedback.
+
+J8 este reacceptat în J3: un component și un E2E MP4 per renderer, cu
+assertions colapsabile și raw inspectabil. Disclosure-ul API fallback este
+verificat separat, inițial închis și comutabil cu Enter/Space; nu mai este
+restanță. Contrastul navigării și overflow-ul badge-ului Warning rămân
+observate pe artifact nou, la J0; nu se repară prin CSS local Speech.

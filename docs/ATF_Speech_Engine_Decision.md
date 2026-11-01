@@ -131,3 +131,11 @@ direct cu un worker Python deja încălzit fără delimitarea costurilor.
 Documentul [de testare](ATF_Speech_Testing.md) definește oracle-ul și limitele
 dovezilor. [Feedback-ul engine](feedback/ATF_Speech_Engine_Feedback.md) deține
 implementarea rămasă și condiția de revizuire a acestei decizii.
+
+## Increment sherpa implementat
+
+[Prototipul persistent](ATF_Speech_Sherpa_Prototype.md) folosește API-ul JVM
+typed și un copil JNI izolat, fără Python. Portul partial/final și formatterul
+EN sunt livrate; baza pe fișiere rămâne Whisper. Profilul Kroko EN cu text
+nativ trece gate-ul original, fără intervenții lexicale ori praguri relaxate. Viteza măsurată nu schimbă default-ul și nu
+închide comparația pe holdout.

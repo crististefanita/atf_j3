@@ -50,22 +50,10 @@ class SpeechCorpusGovernanceTest {
         String pom=Files.readString(root().resolve("pom.xml"));
         assertFalse(pom.contains("Prepare-SpeechRuntime"));
         assertFalse(pom.contains("download-model"));
-        for (String folder : List.of("component", "e2e", "probe")) {
-            try (var files = Files.walk(tests.resolve(folder))) {
-                for (Path source : files.filter(path -> path.toString().endsWith(".java")).toList()) {
-                    assertFalse(Files.readString(source).contains("org.junit.jupiter.api.Assertions"),
-                            source + " must use RecordedAssertions/AuditedAssertions; plain JUnit belongs to unit tests");
-                }
-            }
-        }
+        assertEquals(List.of(), new SpeechAssertionSourceRules().inspect(tests));
     }
     @Test void operationalModelsAndNativeBinariesAreNotSourceDeliverables() throws Exception {
-        try(var files=Files.walk(root())) {
-            for(Path file:files.filter(Files::isRegularFile).filter(path->!path.toString().contains("target")).toList()) {
-                String name=file.getFileName().toString().toLowerCase(Locale.ROOT);
-                assertFalse(name.matches(".*\\.(bin|exe|dll|pyc)"),file.toString());
-            }
-        }
+        assertEquals(List.of(), new SpeechWorkspaceInventory(root()).forbiddenBinaries(), "Forbidden source binary extensions");
     }
 }
 

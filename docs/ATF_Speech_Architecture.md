@@ -4,7 +4,7 @@
 
 `atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
-JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are opt module.
+JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are șapte module.
 
 ## Traseul contractelor
 
@@ -30,6 +30,7 @@ flowchart LR
 - Parserul refuză output incomplet, limbă/task/model străine și intervale imposibile.
 - Referința nu este produsă de recognizer; rendererul primește verdicturi deja evaluate.
 - `TranscriptAssessment` calculează o singură dată WER și acceptanța; JUnit și assertion-step reutilizează rezultatul.
+- Kit deține politica neutră `TEST_BODY`; adaptorul JUnit Speech o activează per invocare component/E2E. Observația nu înlocuiește comparația.
 - Proveniența fixture și inferența locală rămân distincte.
 - Ramura pregătirii independente publică INFO și receipt; assertions de componentă rămân comparații separate.
 
@@ -37,11 +38,11 @@ flowchart LR
 
 | Owner | Contract implementat | Limită rămasă |
 |---|---|---|
-| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | load/inference separat și worker persistent |
+| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | calitate streaming integrală, endpointing și fișiere lungi |
 | `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | publicare/flush și scenarii de cleanup simultan |
 | `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | corpus reprezentativ, holdout și microphone |
 | `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
-| `atf-tests` | catalog, boundaries, integritate JAR, corpus și linkuri | guvernanța semantică a documentației |
+| `atf-tests` | catalog, boundaries, integritate JAR, corpus, AST Markdown și reguli source assertions | proza factuală, Mermaid, URL-uri externe și modele redenumite |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
 
 `StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor
@@ -52,7 +53,7 @@ separă costurile existente de planificarea adaptivă propusă.
 
 ## Lifecycle și timp
 
-Fiecare transcriere deține un director extern și un proces proaspăt.
+Fiecare apel Whisper deține un director extern și un proces proaspăt.
 Runtime-ul și modelul se verifică înainte de lansare; bibliotecile sistemului
 de operare rămân dependențe ale platformei, nu hash-uri furnizate de J3.
 
@@ -65,7 +66,7 @@ Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.
 Faza JUnit nu este confidence sau timp pur de inferență.
 
-J7 separă assertion-step de observația neutră typed: câmpuri, corpuri și
+Perechea curentă J8 separă assertion-step de observația neutră typed: câmpuri, corpuri și
 referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
 intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
 Comanda operațională publică INFO și nu pretinde WER fără referință.
@@ -82,6 +83,22 @@ acceptanță. [Feedback-ul](feedback/README.md) păstrează corpusul reprezentat
 containment-ul, fișierele lungi și capturarea fizică drept limite deschise.
 
 Pentru cererea de timp real, [harta sesiunii](ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul)
-separă sursa PCM, lifecycle-ul ASR și proiecția Reporting. Este arhitectură
-propusă: `capture` nu este încă legat de un recognizer incremental, iar
-`Transcript` rămâne rezultatul complet. Nu se adaugă stare de sesiune în renderer.
+separă sursa PCM, lifecycle-ul ASR și proiecția Reporting. Prototipul sherpa livrează acum sesiune incrementală izolată; captura fizică
+rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaugă stare de sesiune în renderer.
+
+## Incremental implementation
+
+The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
+partial/final lifecycle, strict formatter and local media-to-PCM pipe.
+FFmpeg decoding and ASR completion have distinct evidence. Renderer/JUnit
+remain outside production Speech; the consumed Reporting pair is J8.
+Quality adoption, long-stream rotation and network acquisition remain open.
+
+## Politica finalului Sherpa
+
+Speech deține `SherpaTextFormatter` și capabilitatea explicită a profilului:
+text punctuat nativ sau restaurare prin model separat. `StreamEvidence` și
+receipt-ul transportă modul efectiv; main-ul consumerului îl proiectează în
+raport. Rendererul nu îl deduce din text. Profilurile schema 1 și constructorii
+existenți păstrează restaurarea originală; schema 2 cere mod și pinuri exacte.
+Nu se adaugă un recognizer ascuns sau o regulă lexicală dependentă de fixture.

@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-Scope: **EN → EN, local, opt module, fișiere înaintea microfonului**.
+Scope: **EN → EN, local, șapte module, fișiere înaintea microfonului**.
 Contractele livrate sunt în README-urile ownerilor și în
 [cerințe](../ATF_Speech_Requirements.md). Aici rămân diferențele reproductibile
 și criteriile încă nedemonstrate, în ordinea impactului.
@@ -10,7 +10,7 @@ Contractele livrate sunt în README-urile ownerilor și în
 | Ordine | Criteriu / owner | Prioritate /100 | Dovada rămasă |
 |---:|---|---:|---|
 | 1 | [Fișiere lungi / resurse](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | plan adaptiv și îmbinare fără pierderi; fără plafon arbitrar |
-| 2 | [Sesiune audio în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | adaptor persistent, partial/final, replay ritmat și criterii comune de calitate/latență |
+| 2 | [Sesiune audio în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | smoke Kroko și cele cinci eșecuri remediate; rămân holdout, endpointing și acceptanță continuă calitate/latență |
 | 3 | [Corpus/oracle](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 93 | holdout, voci independente, licențe și micro-WER |
 | 4 | [Distribuție și publicare](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | launcher preconstruit, eșec parțial, PTS și retenție |
 | 5 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | muzică, zgomote și false negative pe voci distincte |
@@ -18,13 +18,13 @@ Contractele livrate sunt în README-urile ownerilor și în
 | 7 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | containment, egress blocat, loguri parțiale și concurență |
 | 8 | [Model/engine benchmark](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 86 | comparație controlată pe același holdout și host |
 | 9 | [Audit erori/timing](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | publicare/flush și erori simultane |
-| 10 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 84 | ancore, tabele, metadata și probe negative de audit |
-| 11 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |
-| 12 | [Contrast fallback — J0](ATF_Speech_Reporting_Feedback.md#speech-report-style-04--contrastul-navigării-fallback) | 81 | textul navigării PASS, selecția și focusul; fără override speech |
+| 10 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |
+| 11 | [Contrast fallback — J0](ATF_Speech_Reporting_Feedback.md#speech-report-style-04--contrastul-navigării-fallback) | 81 | textul navigării PASS, selecția și focusul; fără override speech |
+| 12 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | fidelitate factuală, ONNX și ramuri de publicare; ancore/tabele/audit minim livrate |
 
 Prioritatea = impact /40 + lacună /30 + lucrabil /20 + documentare /10.
 Aceste valori nu sunt note de calitate sau acuratețe și nu trebuie crescute
-artificial spre 93. Catalogul cerut de opt module nu este penalizat.
+artificial spre 93. Catalogul cerut de șapte module nu este penalizat.
 
 Validation strictă are owner J0 și contract local în
 [README-ul Validation](../../atf-validation/README.md#contract-json-și-subset-de-schemă).
@@ -41,6 +41,8 @@ Referința de mentenanță J0 nu este o dependență documentară a build-ului i
 
 ## Reconciliere
 
+Ancorele/tabelele/disclosures și auditul minim TEST BODY au contractele la
+owner; GOVERNANCE-02 păstrează fidelitatea factuală și extensiile modelelor.
 Validation strictă, CONFIG-02, MEDIA-AUDIT-03 și WER-02 au contractele la owner
 și acceptanțe distincte. SILENCE-01, EVIDENCE-02 și comanda cerută în UX-01 au și
 ele contractele la owner;
@@ -55,12 +57,20 @@ J0 nu cere copierea surselor ori a documentației sale în deployment-ul J3.
 
 ## Note și riscuri moștenite
 
-[Evaluarea curentă](../ATF_Speech_Assessment.md) acordă 86/100 implementării
-pe fișiere, cu scoruri distincte pe opt module și axe. Fiecare creștere
+[Evaluarea curentă](../ATF_Speech_Assessment.md) acordă 89/100 implementării
+pe fișiere, cu scoruri distincte pe șapte module și axe. Fiecare creștere
 propusă spre 93 cere dovezi; prioritățile din tabel nu sunt note de calitate.
 
-[Platforma comună](ATF_Speech_Engineering_Feedback.md#platforma-comună--limite-confirmate-în-j3)
+[Platforma comună](ATF_Speech_Engineering_Feedback.md#platforma-comună--contracte-livrate)
 păstrează limitele Core/Mock la owner J0. MIME semantic și proba Core de
 deadline sunt închise separat; nu rezolvă parserul JSON comun. Niciun README
 de feedback nu este șters cât timp deține criterii deschise, iar istoricul
 jurnalului nu este rescris ca și cum toate limitele vechi ar fi încă active.
+
+The persistent/local-media prototype now has its contracts in the
+[atlas](../ATF_Speech_Sherpa_Prototype.md). STREAM-02 retains quality,
+endpointing, long-session revision cost and representative joint acceptance.
+[Live acquisition](ATF_Speech_Live_Audio_Feedback.md#speech-source-live-03--achiziție-de-sursă-live-increment-condiționat)
+is a conditional later scope; local files were selected for this increment.
+[Scores](../ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores)
+separate implementation quality from model/source readiness.

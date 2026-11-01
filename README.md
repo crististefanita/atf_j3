@@ -7,9 +7,9 @@ Java 21 controlează whisper.cpp; nu există Python la execuție.
 Fișierele reproductibile preced microfonul; portul, replay-ul și bufferul sunt pregătite, fără captură de device.
 
 Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
-Sesiunea ASR incrementală rămâne de implementat; bufferul PCM nu certifică
-singur streaming-ul. Criteriile și prioritățile sunt în feedback, fără un
-model declarat câștigător numai din rezultatele publice.
+Prototipul [sherpa](docs/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
+Conversia media incrementală este opt-in; profilul Kroko EN cu text nativ
+trece cele cinci cazuri anterior refuzate, sub pragurile originale. Baza Whisper rămâne default, iar captura fizică este separată.
 
 - **Implementat:** WAV/MP3/MP4 către PCM canonic, whisper.cpp + Silero VAD, pinning SHA-256, WER și audit Extent/fallback.
 - **Verificat:** șase fișiere smoke, cu vorbire, tăcere, zgomot, voce atenuată și pauze; pragurile inițiale rămân neschimbate.
@@ -35,6 +35,7 @@ flowchart LR
 - JSON cu limbă/model/task greșite sau intervale imposibile este refuzat.
 - Fixture-urile pe text, validarea WAV și inferența reală au etichete distincte.
 - Comparațiile folosesc textul complet; preview-ul assertion-urilor rămâne 240.
+- Component/E2E cere o comparație Kit în TEST BODY per invocare; observația singură nu produce PASS.
 
 </details>
 
@@ -42,13 +43,13 @@ flowchart LR
 
 | Zonă | Owner |
 |---|---|
-| platformă comună | Kit, Core, Mock, Validation și Console, preluate selectiv din J0 |
+| platformă comună | Kit, Mock, Validation și Console preluate selectiv; Core C2 prin JAR din J0 |
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J8 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J9 în `lib`; implementarea și regresiile generice rămân în J0 |
 
-Catalogul rămâne la **opt module**. Modelele, binarele native și output-urile
+Catalogul rămâne la **șapte module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
 
 Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).
@@ -77,7 +78,9 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` descrie J7 și păstrează obiectul istoric J6.
+curent ASR. `library-provenance.json` descrie Core C2 și Reporting J9, cu istoricul J6/J7/J8 păstrat.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
 [Acceptanța Reporting J8](docs/ATF_Reporting_J8_Verification.md) păstrează dovada și limitele incrementului.
+
+[Acceptanța JSON C2/J9](docs/ATF_JSON_Binary_Verification.md) separă probele sursă/JAR de acceptanța modelelor.

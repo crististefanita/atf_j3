@@ -59,3 +59,12 @@ orbește înaintea unui pipeline mărginit pe resurse.
 planul se adaptează resurselor, îmbinarea păstrează conținutul/timpul, iar
 benchmark-ul documentează alegerea și costurile. Până atunci, limitarea actuală
 este vizibilă în [cerințe](../ATF_Speech_Requirements.md), nu declarată rezolvată.
+
+## Pregătire media pentru prototipul incremental
+
+Sesiunea și decodarea locală sunt disponibile prin API Java, cu profile externe.
+UX-02 păstrează distribuția/CLI-ul preconstruit: extrageți pregătirea FFmpeg
+comună pentru a evita descărcarea unui model Whisper numai pentru sherpa/media.
+Unificați ulterior comanda operațională prin porturi, cu INFO fără oracle,
+refuzul overwrite și aceleași receipt-uri; nu creați un launcher paralel care
+ascunde quality FAIL sau dublează publicarea TXT/JSON.

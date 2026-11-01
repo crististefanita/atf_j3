@@ -30,7 +30,7 @@ CPU, whisper.cpp 1.9.5 / b5454 și modelul `base.en`.
 Adaptorul inițial acceptă familiile monolingve `tiny/base/small/medium.en`;
 Distil și modelele multilingve cer profil/protocol verificat înainte de extindere.
 
-`StrictProfileReader` este boundary-ul comun Whisper/FFmpeg: un singur document,
+`StrictProfileReader` este boundary-ul comun Whisper/FFmpeg/sherpa: un singur document,
 fără chei duplicate, câmpuri necunoscute, null/missing obligatoriu sau coerciții
 scalar/int/float/string. Citește un snapshot de maximum 65.536 bytes, cu un
 byte suplimentar numai pentru detectarea overflow-ului; configurația invalidă
@@ -75,11 +75,15 @@ separă memoria rezidentă de churn-ul de alocare și benchmark de smoke.
 extinderile de corpus, timing și hardening. `capture` oferă frame-uri imuabile,
 replay și buffer bounded cu overflow explicit; nu pornește un device. Niciun fallback cloud nu este implementat.
 
-Pentru [text în timp real](../docs/ATF_Speech_Streaming_Decision.md), sesiunea
-incrementală este un boundary viitor distinct de `SpeechTranscriber` pe fișiere.
-Modelul persistent, partial/final, EOF/cancel și coordonatele originale aparțin
-Speech. Un experiment JNI sau WebSocket extern nu este încă un adaptor livrat;
-rendererul și JUnit nu intră în lifecycle-ul de producție.
+[Prototipul sherpa](../docs/ATF_Speech_Sherpa_Prototype.md) are un port incremental
+distinct de `SpeechTranscriber`: worker persistent, partial revizuibil, final
+doar prin finish, cancel și coordonate originale. Pachetele
+[streaming](src/main/java/atf/speech/streaming/README.md) și
+[sherpa](src/main/java/atf/speech/sherpa/README.md) formează atlasul de contracte.
+JNI este izolat în copil; SDK-ul JVM pin-uit este dependență compile, iar
+modelele/nativele rămân externe. Pragurile originale încă refuză trei cazuri
+sintetice; nu este un default ASR acceptat. Rendererul/JUnit rămân în afara
+lifecycle-ului de producție.
 
 ## Pregătire media auditată
 
@@ -98,3 +102,21 @@ conversia; aceste intervale nu se adună. Serializarea comună aparține
 Receipt-ul comenzii operaționale este schema 2; succesul tehnic rămâne INFO,
 fără WER inventat. Limitele native ale profilului și LONGFILE-01 rămân deschise
 în [cerințe](../docs/ATF_Speech_Requirements.md#limite-deschise).
+
+## Incremental local media
+
+[Media streaming](src/main/java/atf/speech/media/streaming/README.md) connects
+eight pinned FFmpeg demuxers directly to the persistent PCM session. It keeps
+the verified finite source snapshot, avoids a full intermediate canonical WAV,
+publishes replaceable partials and validates decoder exit before ASR finish.
+This is distinct from `LocalMediaPreparation`, which completes a canonical
+file for the existing Whisper command. Neither boundary acquires YouTube URLs.
+Quality still uses independent original references and unchanged thresholds.
+
+## Final text din Sherpa
+
+Profilul pregătit folosește Kroko EN 2025-08-06 cu punctuație/capitalizare
+native. `SherpaTextFormatter` nu reaplică modelul vechi pe text deja punctuat;
+`FinalTextIntegrity` păstrează granițele și cantitățile. Schema 2 are mod explicit
+și pinuri exacte; schema 1 rămâne compatibilă. [Atlasul](../docs/ATF_Speech_Sherpa_Prototype.md)
+separă smoke-ul trecut de holdout și de sursele continue încă necertificate.

@@ -12,9 +12,11 @@ care încă necesită dovadă. Audio și textul sunt în engleză; procesarea es
 | [Cerințe](ATF_Speech_Requirements.md) | ce trebuie să facă transcrierea și cum separăm operaționalul de test? |
 | [Comanda](ATF_Speech_Usage.md) | cum transcriem WAV/MP3/MP4 într-un singur pas? |
 | [Decizia de motor](ATF_Speech_Engine_Decision.md) | Java fără Python sau Java + Python? |
+| [Prototip sherpa](ATF_Speech_Sherpa_Prototype.md) | sesiune implementată, decodare media incrementală, atlas și blocajul de calitate |
 | [Timp real](ATF_Speech_Streaming_Decision.md) | ce motor/sesiune evaluăm și cum măsurăm corect textul incremental? |
 | [Arhitectură](ATF_Speech_Architecture.md) | cine deține captura, inferența, evaluarea și raportul? |
 | [Performanță](ATF_Speech_Performance.md) | ce costuri există și ce trebuie măsurat pentru fișiere lungi? |
+| [Guvernanță Markdown/audit](../atf-tests/README.md) | ce verifică AST-ul, tabelele stricte și execuția TEST BODY? |
 | [Testare](ATF_Speech_Testing.md) | ce probează bootstrap-ul și cum certificăm audio real? |
 | [Evaluare 1–100](ATF_Speech_Assessment.md) | ce calitate este demonstrată și ce dovezi o pot crește? |
 | [Jurnal](ATF_Speech_Implementation_Journal.md) | ce s-a implementat, măsurat și ce rămâne nedemonstrat? |
