@@ -81,7 +81,7 @@ function Invoke-AtfHostTrace {
         $receipt.tool=[ordered]@{path=$wpr;sha256=(Get-DiagnosticHash $wpr);fileVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($wpr).FileVersion}
         Copy-HostLogs $receipt $directory 'before'
         $receipt.state='START_ATTEMPTED'; $receipt.startAttempted=$true; $receipt.cleanup='UNCONFIRMED / start attempted'; Save-HostReceipt $receipt $directory; $attempted=$true
-        Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'start' @('-start',($profile+'!ATFJ3Host.Light.Memory'),'-recordtempto',$traceTemp))
+        Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'start' @('-start',($profile+'!ATFJ3Host.Light'),'-recordtempto',$traceTemp))
         Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'ready-marker' @('-marker',('ATFJ3|'+$id+'|HOST_READY')))
         $receipt.state='RUNNING'; $receipt.ready=Get-DiagnosticClock; Save-HostReceipt $receipt $directory
         Write-Host ('ATF_CORRELATION_ID='+$CorrelationId.ToString())

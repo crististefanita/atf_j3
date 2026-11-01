@@ -144,6 +144,36 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   continuous use. Both source types are supported as separate owners, without
   implicit mixing, echo cancellation, speaker separation or all-output claims.
 
+#### Handoff către implementarea VM — captura host/guest din 2026-11-01
+
+**Constatare fermă:** pregătirea J3 a trecut, iar WPR a pornit după corectarea
+selectorului de profil din `.Light.Memory` în `.Light`. Fereastra host de 180 s
+a ajuns la `HOST_WINDOW_END`; statusul WPR a raportat 0 evenimente pierdute.
+O probă guest nu a fost confirmată în acea fereastră, deci run-ul nu demonstrează
+continuitatea sau cauza audio din VM.
+
+**Defect de închidere:** `wpr -stop` a depășit deadline-ul nativ de 60 s.
+Colectorul a anulat numai instanța proprie și a păstrat starea `FAILED`.
+ETL-ul principal nu este o captură completă. Fișierele temporare au permis un
+merge recuperat și parsarea a 1.810.819 evenimente cu 0 pierdute pe 190 s;
+acest rezultat rămâne salvage diagnostic și nu schimbă verdictul receipt-ului.
+
+**Acțiuni pentru ownerul VM:**
+
+- Pregătește în VM configurația și o singură probă device deja compilată înainte
+  de fereastra host; nu construi și nu descărca modele în fereastra de măsurare.
+- Pornește proba după `ATF_HOST_TRACE_READY`, apoi exportă directorul exact cu
+  același `ATF_CORRELATION_ID`. Atașează artefactul guest și receipt-ul host
+  împreună; nu deduce corelarea din timestamp-uri aproximative.
+- Repară calea de stop astfel încât salvarea să se încheie în deadline-ul
+  documentat, sau propune un deadline măsurat și explicit bounded. Timeout-ul,
+  cancelul ori ETL-ul doar recuperat trebuie să rămână `FAILED/PARTIAL`.
+- Închide handoff-ul numai cu receipt `COLLECTED`, ETL final parsabil, status
+  de pierderi verificat, snapshot-uri VBox înainte/după și probă guest exportată
+  pe același ID. Abia apoi se evaluează offsetul/driftul ceasurilor și cauzalitatea.
+
+Detaliile și hash-ul ETL-ului recuperat sunt în [jurnalul implementării](../ATF_Speech_Implementation_Journal.md).
+
 **Closure:** the same declared profiles pass physical continuity, independent
 quality, complete tail/cleanup and resource/latency gates together. A negative
 capture report demonstrates honest rejection, not accepted live transcription.

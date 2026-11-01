@@ -1321,3 +1321,33 @@ Selective Core promotion uses the explicit live manifest, backups and full
 SHA inventory. Live-reading governance is run separately with the same
 explicit permitted PowerShell. The portable ZIP and all test/build artifacts
 remain in this task's TMP; only source and documentation are synchronized.
+
+## 2026-11-01 — host trace stop timeout și handoff către VM
+
+J3 `test-compile` a trecut în stage-ul propriu TMP înaintea capturii; testele
+nu au fost executate. Prima lansare WPR a refuzat selectorul
+`HostAudio.wprp!ATFJ3Host.Light.Memory`; `wpr -profiledetails` a validat
+`HostAudio.wprp!ATFJ3Host.Light`. Corecția punctuală este în
+`tools/speech/diagnostics/SpeechDiagnostics.psm1` și rămâne necomisă.
+
+Captura host cu ID
+`ef31daa9-6ee1-4e3b-9fd8-f8d2df9d425a` a pornit la 19:22:11 UTC și a încheiat
+fereastra la 19:25:12 UTC. Statusul WPR: 0 evenimente pierdute. `wpr -stop` a
+depășit deadline-ul nativ de 60 s; anularea scoped a reușit, WPR nu mai
+înregistrează, iar receipt-ul rămâne `FAILED / CANCELLED`, fără a pretinde un
+ETL complet.
+
+Salvarea offline din fișierele WPR temporare a produs
+`%TEMP%/ATF-J3-host-028f00f3f43d41b482f74b9248363217/host-recovered-partial.etl`
+(80.740.352 bytes, SHA-256
+`947f43e7181bf627e53b9d27320404d184cb884501e3a39e7a1128ca1a3275c6`).
+`tracerpt` a procesat 1.810.819 evenimente cu 0 pierdute pe 190 s. Acest ETL
+este recuperat/partial, nu schimbă verdictul WPR și nu certifică acoperirea
+markerelor ori a audio-ului.
+
+Nu a fost confirmată probă guest în fereastra respectivă; exportul guest și
+corelarea pe același ID lipsesc. Handoff-ul rămâne deschis până când ownerul VM
+rulează o probă device precompilată după `ATF_HOST_TRACE_READY`, exportă exact
+artefactul pe același ID și WPR finalizează `-stop` în termenul bounded declarat.
+Receipt-ul host original și fișierele de salvare rămân în directorul TMP de mai
+sus; nu s-a rescris receipt-ul ca succes.
