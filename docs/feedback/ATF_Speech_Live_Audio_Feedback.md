@@ -80,19 +80,36 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   The first current matrix rejects twelve source attempts; eight have observed
   Java ingress gaps below the native 100 ms buffer and four exceed it. A bounded
   Java Sound zero-render/preroll experiment still rejects both sources and is
-  not delivered. Initial packet delay and host/backend timing remain unknown.
+  not delivered. The new bounded trace measures Start entry/return and first observed packet;
+  host/backend timing remains unmeasured.
   The [guest atlas](../ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
   defines the next host/guest-correlated Audio/HDA/timing trace. The operator
   confirms host Windows 11 Home 10.0.26300, WASAPI/HostAudioWas, Realtek output,
   Intel Smart Sound input and HDA/STAC9221. Rates/buffers and correlated host
-  timing remain unmeasured; guest loopback is not the entire host mix. Do not claim a
+  timing remain unmeasured; the operator confirms VBox.log is not mapped into
+  the guest, and owned guest ETW session creation is denied; guest loopback is not the entire host mix. Do not claim a
   sole driver cause, add an unproven duplex policy, suppress flags, enlarge
   deadlines, stop unrelated workloads or replay a prefix. The final matrix is
   recorded separately in the journal; isolated finite delivery is not steady
   continuity acceptance.
-- [ ] Measure parent preparation, cold child launch/native open and first
-  observed packet separately. Sherpa now has phase context and explicit-family
-  startup; source READY and count/hash/STOP proof retain their own gates.
+- [ ] Complete the parent preparation/native-open and host/guest scheduling
+  comparison. The [packet timing atlas](../ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
+  now owns Start entry/return, first packet delay, bounded raw rejected packet,
+  split event/clock-service calls and inline Extent/fallback diagnostics.
+  These are delivered mechanisms, not open implementation ToDos. The split
+  trace separates a long event wait from short clock service; an ABBA clock-
+  first variant still glitches and is not delivered. A retained terminal
+  native receipt after a transport timeout is now secondary context with JSON
+  projection; four negatives forbid replacing TIMEOUT or accepting a prefix. Guest ETW
+  starts are denied and host VBox.log is not mapped into the guest; keep this
+  evidence gap explicit. The [host diagnostic bundle](../../tools/speech/diagnostics/README.md)
+  now supplies scoped WPR/VBox collection, interrupted-owner recovery and
+  explicit metadata-only guest export. Preparation/profile validation and
+  controlled lifecycle tests are delivered; actually collect on the host,
+  review ETL loss/coverage, establish clock-offset uncertainty and correlate
+  a fresh unchanged-gate J3 attempt. Do not reopen script preparation as an
+  implementation ToDo or mark host acquisition/causality complete. Sherpa phase context and source READY/count/hash/STOP
+  proof retain their own gates.
   READY_PUBLISHED alone does not prove timely parent receipt. Earlier polling,
   scheduling, timer and dispatcher-cache experiments established no general
   fix. A startup timeout is not measured PCM loss or a renderer defect.

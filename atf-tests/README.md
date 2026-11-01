@@ -31,7 +31,7 @@ Dependența compile Core susține inventarul; nu mută JUnit ori rendererul în 
 | .git, .idea, .vscode în root | metadata exclusă |
 
 Extensiile bin/exe/dll/pyc sunt refuzate case-insensitive; politica nu detectează
-universal modele redenumite. WAV-urile mici și perechea J8 au reguli separate.
+universal modele redenumite. WAV-urile mici și perechea J10 au reguli separate.
 POM-ul gol, căile ambigue și DTD/entitățile externe sunt refuzate.
 
 ## Ancore, tabele și disclosures
@@ -93,3 +93,17 @@ ramuri sau înregistrarea oricărei biblioteci terțe de assertions.
 
 [Feedback rămas](../docs/feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) ·
 [Jurnal](../docs/ATF_Speech_Implementation_Journal.md) · [evaluare](../docs/ATF_Speech_Assessment.md).
+
+## Host diagnostic script contracts
+
+SpeechDiagnosticScriptsTest parses all four diagnostic scripts with Windows
+PowerShell 5.1 without executing them. Functional contracts require an explicit
+already allowed PowerShell executable, supplied as
+`-Datf.speech.diagnostics.powershell=<absolute executable path>`. Without that
+property the functional invocation is an explicit SKIP, not a fixture PASS.
+No execution policy is changed. The contract runner mocks only the private
+host/native boundary and tests real files, leases, receipts and bounded
+helper processes; it enables no ETW or devices and reads no host VM logs.
+The [tool atlas](../tools/speech/diagnostics/README.md) retains physical-host
+acceptance separately. Script fixtures/oracles stay in src/test/powershell;
+production tooling stays in tools/speech/diagnostics.

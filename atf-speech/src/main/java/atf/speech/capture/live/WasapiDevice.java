@@ -18,6 +18,7 @@ final class WasapiDevice implements CaptureDevice {
     private CaptureEvidence.Device metadata;
     private SilentRenderClock renderClock;
     private Pointer multimediaTask;
+    private long eventWaitNanos = -1, clockServiceNanos = -1;
     private final PointerByReference data = new PointerByReference();
     private final IntByReference available = new IntByReference(), frames = new IntByReference(), flags = new IntByReference();
     private final LongByReference position = new LongByReference(), qpc = new LongByReference();
@@ -95,10 +96,18 @@ final class WasapiDevice implements CaptureDevice {
         if (failure != null) throw failure;
     }
     @Override public void awaitPacket() throws IOException {
-        own(); int result = Kernel.INSTANCE.WaitForSingleObject(event, 50);
+        own(); clockServiceNanos = -1; long began = System.nanoTime(); int result;
+        try { result = Kernel.INSTANCE.WaitForSingleObject(event, 50); }
+        finally { eventWaitNanos = System.nanoTime() - began; }
         if (result != 0 && result != 258) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Audio event wait failed: " + Integer.toHexString(result));
-        if (renderClock != null) renderClock.fill();
+        clockServiceNanos = 0;
+        if (renderClock != null) {
+            began = System.nanoTime();
+            try { renderClock.fill(); } finally { clockServiceNanos = System.nanoTime() - began; }
+        }
     }
+    @Override public long lastEventWaitNanos() { return eventWaitNanos; }
+    @Override public long lastClockServiceNanos() { return clockServiceNanos; }
     @Override public Optional<Packet> packet() throws IOException {
         own(); capture.checked(5, "GetNextPacketSize", available);
         if (available.getValue() == 0) return Optional.empty();

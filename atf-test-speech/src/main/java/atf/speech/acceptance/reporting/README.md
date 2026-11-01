@@ -49,3 +49,13 @@ explicit unspecified legacy value; no family is guessed by the report.
 Startup diagnostics preserve their typed category, last observed phase and
 external raw files. A later diagnostic overflow or cleanup uncertainty cannot
 be rendered as a successfully closed native owner.
+
+## Rejected capture diagnostics
+
+CaptureObservationProjection includes a bounded complete packet-timing body
+for successful and rejected source attempts when the worker produced it.
+ObservationReceiptStore retains capture-packet-trace.tsv with URI and SHA,
+including a source directory distinct from the ASR result directory. It does
+not parse timings into acceptance, fabricate measurements for legacy runs or
+turn packet-level ACCEPTED into a completed transcript. The same observation
+is projected through the delivered Reporting J10 pair.

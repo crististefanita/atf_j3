@@ -10,6 +10,8 @@ interface CaptureDevice extends AutoCloseable {
     void start() throws IOException;
     void stop() throws IOException;
     void awaitPacket() throws IOException;
+    default long lastEventWaitNanos() { return -1; }
+    default long lastClockServiceNanos() { return -1; }
     Optional<Packet> packet() throws IOException;
     @Override void close() throws IOException;
     @FunctionalInterface interface Factory { CaptureDevice open(CaptureSettings settings) throws IOException; }

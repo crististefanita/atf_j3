@@ -154,3 +154,10 @@ operator YAML/JSON from canonical child JSON and records the schema-3 explicit
 model family. Preparation emits the validated two-thread guest profile with
 unchanged hashes and limits. Speech owns the shared bounded startup trace,
 absolute exchange deadlines and cleanup diagnostics; Reporting owns rendering.
+
+## Capture timing ownership
+
+The [capture atlas](src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+separates strict native delivery from a bounded, terminal-only packet timing
+trace. Production Speech owns raw device facts; the consumer owns their
+optional report projection. A diagnostic row is not source or quality PASS.

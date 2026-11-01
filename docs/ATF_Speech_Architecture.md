@@ -138,3 +138,22 @@ model name. StreamEvidence carries the selected policy to consumer metadata.
 WorkerStartupTrace belongs to Speech process support and is shared with the
 capture boundary. It observes phases; it never authorizes readiness, replay
 or a complete transcript. CLOSE preserves late diagnostic/termination errors.
+
+## Capture packet diagnostic ownership
+
+Speech owns CapturePacketTrace and the worker-internal timing getters on
+CaptureDevice. WasapiDevice measures its event wait and optional render-clock
+service; a controlled adapter defaults to unknown rather than inheriting
+invented native timings. The fixed ring is written only at termination.
+The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+defines row scope and the unchanged completion protocol. Consumer projection
+retains bounded complete text and references without adding renderer state.
+
+## Host diagnostic tooling boundary
+
+The [diagnostic bundle](../tools/speech/diagnostics/README.md) belongs to tools,
+beside runtime preparation. It does not enter Speech, Kit, the Reporting JAR
+or the Maven module catalog. Host and guest entry points share read-only
+snapshot/clock/hash helpers; WPR lifecycle and recovery own their exact trace
+instance and controller lease. Test fixtures and process oracles remain in
+atf-tests/src/test. Default tests never enable ETW or open audio devices.

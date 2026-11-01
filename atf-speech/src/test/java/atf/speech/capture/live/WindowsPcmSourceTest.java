@@ -96,6 +96,27 @@ class WindowsPcmSourceTest {
             source.stop(); assertEquals(CaptureFailure.Kind.TIMEOUT, assertThrows(CaptureFailure.class, source::read).kind());
         }
     }
+    @ParameterizedTest @ValueSource(strings = {"binary-late-failed", "binary-late-stopped", "binary-late-truncated", "binary-late-foreign"})
+    void timeoutRetainsLateTerminalDiagnosticsWithoutAcceptingAReceiptOrReplayingControl(String mode) throws Exception {
+        Path directory;
+        try (var source = source(mode, READY_MILLIS, 250)) {
+            directory = source.directory(); source.stop();
+            long publicationDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+            while (!Files.exists(directory.resolve("observed-control.txt")) && System.nanoTime() < publicationDeadline) Thread.sleep(10);
+            assertTrue(Files.exists(directory.resolve("observed-control.txt")), "The controlled child must observe STOP before the deadline assertion");
+            var failure = assertThrows(CaptureFailure.class, source::read);
+            assertEquals(CaptureFailure.Kind.TIMEOUT, failure.kind());
+            var secondary = Arrays.asList(failure.getCause().getSuppressed());
+            if (mode.equals("binary-late-failed")) assertTrue(secondary.stream().anyMatch(detail -> detail instanceof CaptureFailure typed && typed.kind() == CaptureFailure.Kind.DISCONTINUITY));
+            else if (mode.equals("binary-late-stopped")) assertTrue(secondary.stream().anyMatch(detail -> detail.getMessage().contains("completion remains unauthorized")));
+            else assertTrue(secondary.stream().anyMatch(detail -> detail instanceof CaptureFailure typed && typed.kind() == CaptureFailure.Kind.PROTOCOL));
+            assertThrows(IllegalStateException.class, source::evidence); assertFalse(Files.exists(directory.resolve("capture-delivery.json")));
+            assertEquals(CaptureFailure.Kind.TIMEOUT, assertThrows(CaptureFailure.class, source::read).kind());
+            assertEquals("STOP", Files.readString(directory.resolve("observed-control.txt")));
+            if (!mode.equals("binary-late-truncated")) assertTrue(Files.isRegularFile(directory.resolve("capture-worker-receipt.json")));
+        }
+        Files.move(directory, directory.resolveSibling(directory.getFileName() + "-released"));
+    }
     @Test void interruptAndExplicitCancelRemainTerminalAndReleaseTheProcess() throws Exception {
         var source = source("cancel", READY_MILLIS, 1000); Path run = source.directory();
         Thread.currentThread().interrupt();

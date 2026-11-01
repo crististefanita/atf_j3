@@ -1206,3 +1206,118 @@ promotion/integrity logs and the separate live-reading governance result are
 the delivery evidence; builds, models, captures and reports remain in TMP.
 Continuous guest capture, pre-partial source/ASR identity correlation and
 independent physical-source quality remain active feedback with no PASS claim.
+
+## 2026-11-01 - Guest packet timing and timeout diagnostic retention
+
+Owned stage: %TEMP%/j3-continuity-1bbeb962e79b/stage; baseline 459 files.
+All builds, runtime, audio diagnostics and reports stay in this task's TMP.
+Core C2, Reporting J10, seven modules, provenance and audio fixtures remain
+unchanged. No startup/stop/wall/native-loss/ASR-tail/WER gate is increased.
+
+CapturePacketTrace retains a fixed 32-row raw packet timing tail. Native
+Start entry/return, first observed packet, event/clock-service calls,
+read/ingress and the rejected original flags/position/QPC remain distinct.
+Only terminal persistence touches disk; no waveform is added. Consumer main
+projects a bounded complete text body and SHA reference in both renderers.
+The [atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+defines UNKNOWN, omitted diagnostic rows, UTC bracket and per-packet ACCEPTED.
+The source completion protocol and PCM queue policy are unchanged.
+
+The first aggregate trace matrices execute fourteen cases per renderer:
+eight PASS (six original WAV quality and two projection fixtures), six source
+ERROR each. Seven of twelve observed maximum packet gaps are below 100 ms.
+Two separate bounded GC/safepoint probes yield finite microphone delivery
+and a loopback discontinuity after 230.02 ms, with no recorded loopback GC or
+safepoint. The later split trace separates a 279.27 ms event-wait call from
+clock service below 0.97 ms in that same source attempt. These are observed
+call durations, not isolated OS/VM causation or a latency SLA.
+
+The clock-start-order ABBA diagnostic yields A1 reject, B1/B2 reject and A2
+finite delivery. The variant remains TMP-only. A finite technical microphone
+or loopback result does not certify sustained continuity or acoustic quality.
+All four attempted owned guest ETW session starts are denied (2147942405);
+none is created. The operator supplies the host VBox.log locator and confirms
+it is outside the sole X: mapping. No host log was read, no unrelated session
+stopped and no OS/VM/driver/privilege/volume/privacy change made.
+
+The split standalone matrices again pass all six WAV quality and both
+projection fixtures per renderer. One source shows primary transport TIMEOUT
+while its failed native receipt remains only as wire. The final parent now
+retains that receipt after bounded termination as secondary diagnostic and
+JSON. FAILED, STOPPED, truncated and foreign late-receipt negatives retain
+TIMEOUT, deny evidence/final, retain primary cause and release artifacts.
+No uncertain prefix/control is replayed. The original failed checkpoint is
+preserved; its wire is not retrospectively rewritten as a successful case.
+
+The full seven-module clean reactor before the final parent hardening passes
+848 cases: 822 PASS, 26 explicit opt-in SKIP, zero FAIL/ERROR. Default capture
+directory count remains twelve. The final affected-module reactor passes
+503 cases: 477 PASS, 26 opt-in SKIP, zero FAIL/ERROR; governance is 67/67.
+Logs: default.log, final-default.log, pre-split, native-*, order-probe.json
+and gc-probe-* under the owned task root. No V2 holdout inference is consumed.
+
+Fresh combined LiveCaptureSuite results on the final source, eight cases per
+renderer, including two fixture cases and six actual source attempts:
+
+| Renderer | PASS | FAIL | ERROR | SKIP |
+|---|---:|---:|---:|---:|
+| EXTENT | 2 | 0 | 6 | 0 |
+| FALLBACK | 2 | 0 | 6 | 0 |
+
+These physical failures remain failed acceptance. Browser QA, the selective
+promotion manifest/backups, final live SHA inventory and live-reading
+governance are retained as separate delivery evidence. Host/guest scheduling
+correlation, continuous native continuity, pre-partial source/ASR identity
+correlation and independent physical-source quality remain active feedback.
+
+## 2026-11-01 - Portable host ETW and VBox collection preparation
+
+Owned staging: %TEMP%/j3-hostdiag-9dc894059327/stage, baseline 462 files.
+The increment changes operational tools, test-only script contracts and
+documentation. Core C2, Reporting J10, seven modules, speech implementation,
+audio fixtures, native profiles and all existing acceptance gates are intact.
+
+The [diagnostic atlas](../tools/speech/diagnostics/README.md) owns the portable
+collector, WPR profile, interruption recovery and explicit guest metadata
+export. Host commands always include their ID-derived named instance. A
+controller lease refuses concurrent recovery; manifest/profile tampering,
+existing/checkout/VM output, invalid ownership, zero-without-ETL, denied start
+and failed cleanup remain explicit failures. No default/global WPR cancel,
+VM command, elevation, execution-policy change or transfer service is added.
+
+Snapshots retain exact initial-length prefixes from shared read-only handles,
+hashes and clock brackets. Native stdout/stderr retain original bytes, unique
+names and hashes. WPR observes audio and scheduling/DPC/ISR through bounded
+memory buffers, without sampled-profile interval changes. Host markers carry
+the shared ID; guest export keeps missing files explicit and excludes PCM,
+transcripts and models. Export does not infer an ASR identity or source PASS.
+
+governance.log and final-governance.log are BUILD SUCCESS: 133 Kit plus 69
+governance cases, zero FAIL/ERROR/SKIP with the explicit allowed PowerShell.
+The final source focus final-contracts.log passes 40 cases, including 60
+controlled PowerShell contract checks. They exercise actual files, leases,
+hashes, literal arguments, nonzero stderr and owned-helper timeout; ETW and
+host boundaries are controlled fixtures. default-opt-in.log independently
+has parser PASS and functional SKIP without the explicit executable property.
+These tests never open audio or create an ETW session.
+
+Windows PowerShell 5.1 parses all four scripts. Its local -File policy blocks
+execution; no policy is changed. Functional checks execute the already
+permitted PowerShell 7 runtime. Read-only WPR enumeration accepts the generated
+profile on this guest. A ZIP containing the six portable source/docs files
+and a bundle manifest is CRC/SHA verified, extracted outside the checkout and
+successfully exercised in PLAN_ONLY; profile enumeration passes there too.
+bundle-proof.json retains the archive SHA and per-file manifest verification.
+
+Actual elevated host acquisition, ETL coverage/loss review, measured clock
+offset/drift, causal attribution and continuous physical acceptance remain
+open. The host VBox.log locator remains operator-provided and was not read
+from this guest. Current X: mapping, VM/audio settings, privileges and source
+quality/latency policies remain unchanged. Tracing overhead and independent
+clock domains are explicit review limits. Script preparation is documented
+as delivered rather than duplicated as an active implementation ToDo.
+
+Selective Core promotion uses the explicit live manifest, backups and full
+SHA inventory. Live-reading governance is run separately with the same
+explicit permitted PowerShell. The portable ZIP and all test/build artifacts
+remain in this task's TMP; only source and documentation are synchronized.

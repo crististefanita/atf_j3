@@ -162,3 +162,11 @@ comparison and observation field. Legacy evidence stays explicitly unknown;
 no fixture verdict certifies native audio. Preparation uses a fresh external
 destination and the same pinned cache; default tests do not prepare/download
 or record. [Startup measurements and compatibility](../docs/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).
+
+## Native continuity diagnostics
+
+Explicit device tests retain the worker's bounded packet timing tail in the
+report, including the rejected raw flag/position/QPC. Fixtures remain labeled
+separately; no diagnostic or finite technical delivery certifies acoustic
+quality. The [device atlas](../docs/ATF_Speech_Device_Capture.md) records the
+actual guest results and the unavailable host/ETW evidence.

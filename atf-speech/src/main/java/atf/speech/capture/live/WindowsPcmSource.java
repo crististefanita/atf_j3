@@ -166,7 +166,23 @@ public final class WindowsPcmSource implements DevicePcmSource {
         }
         return original;
     }
-    private void attachDiagnostic(IOException primary) { var detail = diagnosticFailure.get(); if (detail != null && detail != primary) primary.addSuppressed(detail); }
+    private void attachDiagnostic(IOException primary) {
+        var detail = diagnosticFailure.get(); if (detail != null && detail != primary) primary.addSuppressed(detail);
+        if (!(primary instanceof CaptureFailure typed) || typed.kind() != CaptureFailure.Kind.TIMEOUT) return;
+        if (!Files.exists(directory.resolve("capture-worker-receipt.wire")) && !Files.exists(directory.resolve("capture-worker-receipt.json"))) return;
+        try {
+            var receipt = readReceipt();
+            var nativeDevice = receipt.device();
+            if (receipt.version() != 1 || (device != null && !device.equals(nativeDevice)) || (nativeDevice != null && (nativeDevice.endpoint().source() != settings.source()
+                    || (!settings.endpointId().isEmpty() && !settings.endpointId().equals(nativeDevice.endpoint().id())))))
+                throw new CaptureFailure(CaptureFailure.Kind.PROTOCOL, "Foreign terminal diagnostic after capture timeout");
+            if ("FAILED".equals(receipt.status()) && receipt.failureKind() != null)
+                primary.addSuppressed(new CaptureFailure(receipt.failureKind(), "Terminal diagnostic after primary timeout / " + receipt.diagnostic()));
+            else if ("STOPPED".equals(receipt.status()) && receipt.failureKind() == null)
+                primary.addSuppressed(new IOException("Terminal diagnostic after primary timeout / status=STOPPED; completion remains unauthorized"));
+            else throw new CaptureFailure(CaptureFailure.Kind.PROTOCOL, "Invalid terminal diagnostic after capture timeout");
+        } catch (IOException diagnostic) { if (diagnostic != primary) primary.addSuppressed(diagnostic); }
+    }
     private CaptureFailure closedFailure() {
         var failure = terminalFailure.get();
         return CaptureFailure.at(failure == null ? new CaptureFailure(CaptureFailure.Kind.CANCELLED, "Capture cancelled; no final transcript authorized") : failure, directory);

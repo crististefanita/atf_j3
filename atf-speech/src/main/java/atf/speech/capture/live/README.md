@@ -170,3 +170,61 @@ for arbitrary detached descendants is claimed.
 [Live verification and remaining criteria](../../../../../../../../docs/ATF_Speech_Device_Capture.md) ·
 [ASR session atlas](../../streaming/README.md) ·
 [streaming quality gate](../../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+
+## Bounded packet timing diagnostics
+
+CapturePacketTrace owns a fixed 32-row diagnostic ring beside the ingress
+policy. It records native Start entry/return, first copied packet delay,
+wait/read/ingress maxima and the raw position, QPC, flags and byte count of
+the final packet, including rejection. WasapiDevice separates event waiting
+from loopback clock service. Unknown adapter timings are -1; microphone
+clock service is zero after a completed wait because it has no render owner.
+
+```mermaid
+%%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
+flowchart LR
+    Native["Native packet"] -->|copy + release| Trace["Bounded timing tail"]
+    Trace -->|existing policy| Ingress["Strict ingress"]
+    Ingress -->|glitch| Reject["Reject; no final"]
+    Trace -->|terminal write only| File["Diagnostic TSV"]
+    File -->|consumer projection| Audit["Extent / fallback"]
+```
+
+<details>
+<summary><strong>Legend — observation is not completion</strong></summary>
+
+- The worker writes capture-packet-trace.tsv once, after native cleanup and
+  outside the packet loop. It saves no waveform or additional recording.
+- ACCEPTED in a row means that packet entered the existing ingress policy;
+  a later fault still invalidates the complete stream. Only the unchanged
+  STOP/receipt/count/hash protocol authorizes source completion.
+- Older diagnostic rows may be omitted explicitly. PCM is never evicted or
+  replayed by the diagnostic ring. The rejected packet remains in the tail.
+- Row event/clock-service values describe the most recent await cycle;
+  several packets can drain after the same wait. These are elapsed call
+  times, including possible descheduling, not pure kernel/CPU measurements.
+- UTC is sampled inside a monotonic origin bracket before native Start.
+  The bracket is retained; guest time does not establish host/guest clock
+  synchronization, DPC/ISR causation or acoustic latency.
+- No packet/start is represented by -1, not zero latency. Trace persistence
+  failure cannot replace a primary native error or authorize a successful
+  capture. The existing binary request/receipt version remains unchanged.
+
+</details>
+
+The consumer projects at most 16384 bytes as a complete diagnostic text body
+and retains its external URI/SHA. Missing traces from older runs remain
+unknown. Oversized diagnostics are rejected without replacing the source
+failure. Recording this context does not relax any startup, stop, native
+loss, ASR tail or quality gate.
+
+## Terminal receipt after a transport timeout
+
+After bounded child termination, WindowsPcmSource retains an existing
+terminal receipt as secondary diagnostic context and projects valid wire
+to JSON. A FAILED receipt preserves its typed native diagnostic. A STOPPED
+receipt cannot authorize completion after the primary transport timeout.
+Malformed/version/identity errors remain secondary protocol diagnostics;
+none replaces TIMEOUT, returns evidence, restarts capture or resends control.
+The controlled binary adversary covers FAILED, STOPPED, truncated and foreign
+late receipts, including terminal rereads and released child artifacts.

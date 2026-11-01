@@ -31,5 +31,15 @@ final class CaptureObservationProjection {
         fields.put("Capture worker CPU ns / includes startup", Long.toString(capture.workerCpuNanos()));
         fields.put("Device clock scope", "Native packet position + QPC / conversion timeline retained separately from canonical PCM; no acoustic latency claim");
         bodies.add(new ReportObservation.Body("Capture delivery / complete", SpeechJsonWriter.write(capture), ReportObservation.Format.JSON));
+        appendTrace(capture.directory(), fields, bodies);
+    }
+    static void appendTrace(java.nio.file.Path directory, Map<String, String> fields, List<ReportObservation.Body> bodies) throws IOException {
+        var path = directory.resolve("capture-packet-trace.tsv");
+        if (!java.nio.file.Files.isRegularFile(path)) return;
+        byte[] bytes;
+        try (var input = java.nio.file.Files.newInputStream(path)) { bytes = input.readNBytes(16385); }
+        if (bytes.length > 16384) throw new IOException("Capture packet timing diagnostic exceeds 16384 bytes");
+        fields.put("Capture timing scope", "Worker-local observation / bounded packet tail; no host or acoustic clock claim");
+        bodies.add(new ReportObservation.Body("Capture packet timing / bounded diagnostic", new String(bytes, java.nio.charset.StandardCharsets.UTF_8), ReportObservation.Format.TEXT));
     }
 }

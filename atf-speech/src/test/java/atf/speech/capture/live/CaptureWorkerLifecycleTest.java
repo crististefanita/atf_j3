@@ -34,7 +34,7 @@ class CaptureWorkerLifecycleTest {
         @Override public Optional<Packet> packet() {
             if (!available) return Optional.empty(); available = false;
             byte[] bytes = new byte[202]; Arrays.fill(bytes, (byte)7); long first = produced++ * 101L;
-            return Optional.of(new Packet(first, first + 1, 0, bytes));
+            return Optional.of(new Packet(first, first + 1, mode.equals("discontinuity") && produced == 2 ? 1 : 0, bytes));
         }
         @Override public void stop() throws IOException { stops++; if (mode.equals("stop-fail")) throw new IOException("native stop failed"); }
         @Override public void close() throws IOException { closes++; if (mode.equals("close-fail")) throw new IOException("native close failed"); }
@@ -117,6 +117,25 @@ class CaptureWorkerLifecycleTest {
             assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), output, controls, ignored -> device));
             assertEquals(0, output.size()); assertEquals("FAILED", receipt().status());
             assertTrue(receipt().diagnostic().contains("native start failed")); assertEquals(1, device.closes);
+        }
+    }
+    @Test void rejectedPacketRetainsItsRawClockAndTimingWithoutAuthorizingThePrefix() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> new Device("discontinuity", send)));
+            assertEquals("FAILED", receipt().status()); assertEquals(CaptureFailure.Kind.DISCONTINUITY, receipt().failureKind());
+            assertEquals(101, receipt().statistics().capturedSamples());
+            String trace = Files.readString(temporary.resolve("capture-packet-trace.tsv"));
+            assertTrue(trace.contains("# observedPackets\t2\n"));
+            assertTrue(trace.lines().anyMatch(line -> line.startsWith("2\t") && line.endsWith("\t101\t102\t1\t202\t-1\t-1\tREJECTED")));
+            assertFalse(Files.exists(temporary.resolve("capture-delivery.json")));
+        }
+    }
+    @Test void tracePersistenceFailurePreservesTheNativeDiscontinuity() throws Exception {
+        Files.createDirectory(temporary.resolve("capture-packet-trace.tsv"));
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> new Device("discontinuity", send)));
+            assertEquals("FAILED", receipt().status()); assertEquals(CaptureFailure.Kind.DISCONTINUITY, receipt().failureKind());
+            assertTrue(receipt().diagnostic().contains("flags=1"));
         }
     }
 }

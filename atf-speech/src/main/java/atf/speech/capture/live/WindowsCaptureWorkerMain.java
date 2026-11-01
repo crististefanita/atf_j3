@@ -42,6 +42,7 @@ public final class WindowsCaptureWorkerMain {
             } catch (IOException ended) { command.compareAndSet("", "CANCEL"); }
         });
         CaptureEvidence.Device metadata = null; long began = 0, stopped = 0; IOException primary = null; CapturePipe pipe = null;
+        var trace = new CapturePacketTrace();
         progress.accept("PREPARING_INGRESS");
         try (var ingress = new CaptureIngress(settings)) {
             try {
@@ -52,21 +53,25 @@ public final class WindowsCaptureWorkerMain {
                     byte[] readiness = CaptureWire.ready(new CaptureWorkerMessages.Ready(1, metadata));
                     pipe = new CapturePipe(binary, readiness, ingress, progress);
                     progress.accept("STARTING_DEVICE");
-                    began = System.nanoTime(); device.start(); pipe.sourceStarted();
+                    began = System.nanoTime(); trace.starting(); device.start(); trace.started(); pipe.sourceStarted();
                     while (command.get().isEmpty()) {
                         pipe.check();
                         if (System.nanoTime() - began >= TimeUnit.MILLISECONDS.toNanos(settings.maximumWallMillis())) throw new CaptureFailure(CaptureFailure.Kind.LIMIT, "Capture wall budget reached; explicit STOP required before limit");
-                        device.awaitPacket(); drain(device, ingress);
+                        long wait = trace.tick();
+                        try { device.awaitPacket(); } finally { trace.waited(wait, device.lastEventWaitNanos(), device.lastClockServiceNanos()); }
+                        drain(device, ingress, trace);
                     }
                     if (System.nanoTime() - began >= TimeUnit.MILLISECONDS.toNanos(settings.maximumWallMillis())) throw new CaptureFailure(CaptureFailure.Kind.LIMIT, "Capture STOP arrived after the wall budget");
                     if (!command.get().equals("STOP")) throw new CaptureFailure(command.get().equals("INVALID") ? CaptureFailure.Kind.PROTOCOL : CaptureFailure.Kind.CANCELLED, "Capture ended by " + command.get());
-                    stopped = System.nanoTime(); device.stop(); drain(device, ingress);
+                    stopped = System.nanoTime(); device.stop(); drain(device, ingress, trace);
                 }
                 // Native cleanup must succeed before authorizing EOF on the transport.
                 if (ingress.statistics().capturedSamples() == 0) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Device stopped without any PCM packet; no complete audio source");
                 ingress.finish(); pipe.await(settings.stopTimeoutMillis());
             } catch (IOException failure) { primary = failure; if (pipe != null) pipe.reject(failure); else ingress.reject(failure); }
             catch (RuntimeException failure) { primary = new CaptureFailure(CaptureFailure.Kind.IO, "Native capture failed", failure); if (pipe != null) pipe.reject(primary); else ingress.reject(primary); }
+            try { trace.write(request.resolveSibling("capture-packet-trace.tsv")); }
+            catch (IOException diagnostic) { if (primary == null) primary = diagnostic; else primary.addSuppressed(diagnostic); }
             long now = System.nanoTime();
             long cpuNanos = ProcessHandle.current().info().totalCpuDuration().map(java.time.Duration::toNanos).orElse(0L);
             var kind = primary instanceof CaptureFailure typed ? typed.kind() : CaptureFailure.Kind.IO;
@@ -77,7 +82,15 @@ public final class WindowsCaptureWorkerMain {
             return 0;
         }
     }
-    private static void drain(CaptureDevice device, CaptureIngress ingress) throws IOException {
-        for (var packet = device.packet(); packet.isPresent(); packet = device.packet()) ingress.accept(packet.orElseThrow());
+    private static void drain(CaptureDevice device, CaptureIngress ingress, CapturePacketTrace trace) throws IOException {
+        while (true) {
+            long began = trace.tick(); java.util.Optional<CaptureDevice.Packet> packet;
+            try { packet = device.packet(); } finally { trace.read(began); }
+            if (packet.isEmpty()) return;
+            trace.packet(packet.orElseThrow(), began);
+            boolean accepted = false;
+            try { ingress.accept(packet.orElseThrow()); accepted = true; }
+            finally { trace.processed(accepted); }
+        }
     }
 }

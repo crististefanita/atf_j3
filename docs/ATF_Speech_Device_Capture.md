@@ -284,3 +284,84 @@ main-branch architecture comparison is not verification of the deployed
 175245 source or proof of the cause of the observed guest flags. The next
 correlated trace must distinguish host WASAPI/Intel/Realtek behavior from
 HDA emulation and guest scheduling, with the same audit gates.
+
+## Packet timing investigation and inaccessible host evidence
+
+The worker now retains the first observed packet delay and a bounded raw
+packet tail, including the rejected packet. Native Start entry and return
+are separate; neither is the parent READY receipt. The timing atlas defines
+the fixed ring, unknown values, most-recent-await row context and unchanged
+completion policy. No diagnostic writes occur in the packet loop.
+
+The first two renderer matrices each execute fourteen cases: six original
+WAV quality and two projection fixtures PASS; all six actual source attempts
+reject later DISCONTINUITY. Seven of twelve maximum observed packet gaps
+are below 100 ms; five exceed it. First packet observation is 1.35-4.28 ms
+after Start returns, while Start entry-to-first-packet is 16.90-155.86 ms.
+Read/ingress maxima are below 2.69/16.52 ms in this finite matrix. These facts
+do not exclude an earlier backend glitch or establish a sole host cause.
+
+Two separate native diagnostics preserve the same capture policy and add
+bounded JVM GC/safepoint logging only. Microphone completes one finite
+technical delivery; loopback rejects a later flag after a 230.02 ms observed
+gap with no recorded GC or safepoint. This excludes a recorded stop-the-world
+pause as the sole explanation in that loopback attempt, not OS/VM scheduling
+or every JVM cost. The initial aggregate await includes event wait and clock
+service; the final implementation measures those calls separately.
+
+Both owned guest ETW session starts return Access is denied (2147942405).
+No trace session was created, no global session stopped and no privilege or
+VM setting changed. There is no ETW evidence or DPC/ISR attribution from
+these failed starts. Native timing remains local observation, not a repair.
+
+The operator confirms VBox.log is not accessible from this guest. Its host
+location is `C:\Users\Cristi\Documents\Codex\Windows 11 VM Clean\Windows 11 VM Clean\Logs\VBox.log`.
+The only current mapping is X: to C:\tools\AndroidVMClient, which excludes
+Logs. This path is an operator-provided locator, not a read/verified artifact.
+The next causal trace requires read-only host Audio/HDA/backend/timing logs
+and an authorized guest scheduling trace correlated to a fresh bounded run.
+No host workaround is adopted from version identity or analogy alone.
+
+The split trace locates a 279.27 ms elapsed event-wait call in one failed
+loopback attempt; clock service stays below 0.97 ms in that attempt. Event
+waiting is requested for 50 ms, but these elapsed observations include the
+binding/runtime and possible guest/host descheduling. They are not isolated
+kernel CPU or DPC measurements. The GC diagnostic above is a separate run.
+[Microsoft's wait contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
+defines the wait state; no timer/power workaround is adopted from this sample.
+
+A task-local ABBA experiment changes only loopback start order. Original A1
+rejects, clock-first B1/B2 reject, and original A2 completes finite technical
+delivery. No acoustic quality is assessed. Clock-first is not delivered; the
+original finite pass does not establish stable continuous capture.
+
+The split standalone matrix exposes one primary transport TIMEOUT with a
+retained failed native wire receipt but no JSON projection. That audit gap
+is now fixed: after bounded termination, the parent projects an existing
+receipt and attaches native failure as secondary context. TIMEOUT remains
+primary. STOPPED/foreign/truncated receipts cannot turn uncertainty into
+completion. The four controlled negatives pass; the combined suites below
+exercise the final parent and diagnostic projection on fresh sources.
+
+## Prepared host collection workflow
+
+The [portable host/guest atlas](../tools/speech/diagnostics/README.md) now owns
+ready-to-run scripts: bounded-memory WPR audio/scheduling/DPC/ISR collection,
+read-only VBox.log/rotation snapshots, unique-instance markers/status/cleanup,
+interrupted-controller recovery and an explicit guest metadata export.
+The current X: share remains unchanged. The package can be copied to the
+host independently; source/output hashes preserve the selected experiment.
+
+WPR accepts the generated profile through read-only enumeration in the guest.
+PowerShell 5.1 parses the scripts, while its local script execution policy
+blocks -File; the policy is unchanged. Functional contracts use an explicitly
+selected, already permitted PowerShell 7. This is preparation evidence with
+controlled fixtures, not an elevated host recording or a causal conclusion.
+
+A shared correlation ID does not synchronize clocks. Before attributing a
+native flag to the host, verify ETL coverage/loss, VM log instance and measured
+clock-offset uncertainty against the original guest trace. Memory rings can
+overwrite context even when a command exits zero. Record tracing overhead
+when comparing independent control/instrumented windows under unchanged gates.
+Actual host collection, trace coverage, clock calibration and physical
+acceptance remain open. The source/ASR identity gap is unchanged.

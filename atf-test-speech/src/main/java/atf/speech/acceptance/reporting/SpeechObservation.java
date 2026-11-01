@@ -179,7 +179,8 @@ public final class SpeechObservation {
     public void recordCaptureRejected(atf.speech.capture.live.CaptureFailure failure, java.nio.file.Path directory) throws IOException {
         if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
         outcome = Outcome.REJECTED; fields.put("Capture rejection", failure.kind().name()); fields.put("Capture diagnostic", failure.getMessage());
-        fields.put("Quality assessment", "No complete result / capture failure cannot finalize an ASR prefix"); if (directory != null) save(directory);
+        fields.put("Quality assessment", "No complete result / capture failure cannot finalize an ASR prefix");
+        if (directory != null) { CaptureObservationProjection.appendTrace(directory, fields, bodies); save(directory); }
     }
     public void recordCaptureRejectedPreservingFailure(atf.speech.capture.live.CaptureFailure failure) {
         try { recordCaptureRejected(failure, failure.artifactDirectory().orElse(null)); }

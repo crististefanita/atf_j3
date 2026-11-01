@@ -62,11 +62,11 @@ instalează un nou default și nu certifică acuratețea prin simpla pregătire.
 
 ## Profilul Sherpa curent
 
-Pregătirea explicită produce schema 2, `RECOGNIZER_NATIVE`, Kroko EN 2025-08-06,
-șase pinuri și proveniența licenței modelului, separată de runtime. Nu încarcă
-un model suplimentar de punctuație și nu cere tar în această ramură. Cache-ul
-invalid este refuzat fără fallback de rețea. Profilul vechi schema 1 rămâne
-acceptat de Java; nu îi sunt rescrise pinurile sau rezultatele istorice.
+Explicit preparation produces schema 3, ZIPFORMER2, RECOGNIZER_NATIVE and
+Kroko EN 2025-08-06 with six pins and separate model-license provenance.
+It loads no extra punctuation model and requires no tar in this branch.
+Invalid cache is refused without network fallback. Schemas 1/2 retain their
+compatible AUTO selection; historical pins/results are not rewritten.
 [Contract și licență](../../docs/ATF_Speech_Sherpa_Prototype.md#prepare-explicitly).
 
 ## Holdout EN și surse reale
@@ -96,3 +96,11 @@ start from default tests. A packaged reusable launcher remains UX-02 work.
 Prepare-SpeechStudy.ps1 pregătește numai explicit cele 84 de variante înghețate, cu șapte module + Core binar, build/cache TMP, FFmpeg pin-uit și cache de originale read-only. Cache lipsă/corupt nu declanșează fallback de rețea. Nu pornește ASR sau device-uri și nu aprobă referințe.
 
 [Comenzi, autoritate și limite](../../docs/ATF_Speech_Reference_Study.md#pregătire-și-review-independent). Pachetul review păstrează surse complete, fără autoplay ori ipoteze ASR. Pregătirea verifică valorile tuturor pinurilor și copiază bytes ai autorității originale; ordinea Map per JVM nu poate crea un manifest nou.
+
+## Host and guest diagnostic bundle
+
+The [standalone diagnostic atlas](diagnostics/README.md) owns explicit host
+VBox.log/WPR collection, scoped recovery and the metadata-only guest exporter.
+It uses a unique trace instance and an external fresh output directory.
+Plan-only/profile validation and controlled tests do not certify actual host
+tracing, cross-machine clock alignment or microphone/loopback continuity.
