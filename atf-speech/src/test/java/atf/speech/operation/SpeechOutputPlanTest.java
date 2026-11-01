@@ -48,7 +48,7 @@ class SpeechOutputPlanTest {
         Files.writeString(request,new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
                 Map.of("schemaVersion",1,"options",Map.of("--opțiune-音声","unsupported"))));
         Path javaExecutable=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java");
-        var result=new atf.speech.process.BoundedProcess().run(List.of(javaExecutable.toString(),"-Dfile.encoding=windows-1252",
+        var result=new atf.speech.process.BoundedProcess().run(List.of(javaExecutable.toString(),"-Xmx64m","-XX:+UseSerialGC","-XX:ActiveProcessorCount=1","-Dfile.encoding=windows-1252",
                 "-cp",System.getProperty("java.class.path"),SpeechTranscriptionCommand.class.getName(),"--request",request.toString()),
                 directory,java.time.Duration.ofSeconds(10),65536);
         assertEquals(2,result.exit());

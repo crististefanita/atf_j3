@@ -157,8 +157,7 @@ retain offered versus acknowledged samples and never return `Transcript`.
 
 The caller owns the engine and serializes session use. One active session is
 allowed; concurrent audio callers, multiplexing, VAD endpointing, word-time
-alignment, microphone capture, bounded long-running rotation and device
-backpressure remain outside this prototype. The file adapter's immutable
+alignment and bounded long-running rotation remain outside the ASR prototype. The separate [device adapter](ATF_Speech_Device_Capture.md) owns explicit microphone/loopback acquisition and backpressure, with its own acceptance. The file adapter's immutable
 snapshot is external; it does not modify or delete the input.
 
 Full transcripts/events stay external. Report bodies have their existing

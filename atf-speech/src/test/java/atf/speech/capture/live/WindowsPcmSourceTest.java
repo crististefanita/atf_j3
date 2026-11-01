@@ -1,0 +1,82 @@
+package atf.speech.capture.live;
+
+import atf.testkit.AtfUnitTest;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+@AtfUnitTest
+class WindowsPcmSourceTest {
+    @TempDir Path temporary;
+    // Functional negatives use the production default readiness budget; only deadline tests shorten it.
+    private static final int READY_MILLIS = 10000;
+    private WindowsPcmSource source(String mode, int startup, int stop) throws Exception {
+        Path run = Files.createTempDirectory(temporary, "child-");
+        var settings = new CaptureSettings(CaptureSettings.Source.MICROPHONE, "", CaptureSettings.Role.CONSOLE, temporary, 160, 320, 100, 10000, startup, stop);
+        return new WindowsPcmSource(settings, run, List.of(Path.of(System.getProperty("java.home"), "bin", System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString(),
+                "-Xmx48m", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1", "-cp", Path.of(FakeCaptureWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(),
+                FakeCaptureWorker.class.getName(), mode, run.toString()));
+    }
+    @Test void verifiedStopDrainsTheExactLastFragmentAndCanBeRepeated() throws Exception {
+        try (var source = source("normal", READY_MILLIS, 2000)) {
+            source.stop(); source.stop(); assertEquals(160, source.read().orElseThrow().sampleCount());
+            assertEquals(1, source.read().orElseThrow().sampleCount()); assertTrue(source.read().isEmpty()); assertTrue(source.read().isEmpty());
+            assertEquals(161, source.evidence().deliveredSamples()); assertTrue(Files.isRegularFile(source.directory().resolve("capture-delivery.json")));
+        }
+    }
+    @ParameterizedTest @ValueSource(strings = {"wrong-count", "wrong-hash", "loss", "zero-no-receipt", "unsolicited", "odd", "failed", "empty"})
+    void eofOrZeroExitCannotForgeACompleteCapture(String mode) throws Exception {
+        try (var source = source(mode, READY_MILLIS, 2000)) {
+            if (!mode.equals("unsolicited")) source.stop();
+            var failure = assertThrows(IOException.class, () -> { while (source.read().isPresent()) { } });
+            assertFalse(Files.exists(source.directory().resolve("capture-delivery.json"))); assertThrows(IllegalStateException.class, source::evidence);
+            if (mode.equals("failed")) assertEquals(CaptureFailure.Kind.DISCONTINUITY, ((CaptureFailure)failure).kind());
+            assertTrue(Files.readString(source.directory().resolve("capture.stderr.log")).contains("fixture-diagnostic-before-PCM"));
+        }
+    }
+    @Test void startupPermissionRefusalRetainsItsTypedNativeDiagnostic() throws Exception {
+        var failure = assertThrows(CaptureFailure.class, () -> source("startup-denied", READY_MILLIS, 1000));
+        assertEquals(CaptureFailure.Kind.PERMISSION, failure.kind()); assertTrue(failure.getMessage().contains("0x80070005"));
+    }
+    @ParameterizedTest @ValueSource(strings = {"invalid-utf8", "foreign-source"})
+    void malformedOrForeignReadinessCannotOpenACaptureOwner(String mode) {
+        assertEquals(CaptureFailure.Kind.PROTOCOL, assertThrows(CaptureFailure.class, () -> source(mode, READY_MILLIS, 1000)).kind());
+    }
+    @Test void processStartFailureRetainsTheOwnedArtifactDirectoryWithoutStartingIoThreads() throws Exception {
+        Path run = Files.createDirectory(temporary.resolve("missing-runtime"));
+        var failure = assertThrows(CaptureFailure.class, () -> new WindowsPcmSource(CaptureSettings.defaults(CaptureSettings.Source.MICROPHONE, temporary), run, List.of(run.resolve("does-not-exist.exe").toString())));
+        assertEquals(run, failure.artifactDirectory().orElseThrow()); assertTrue(Files.isRegularFile(run.resolve("capture-failure.txt")));
+        Files.move(run, run.resolveSibling("released-missing-runtime"));
+    }
+    @Test void stopRacingAnAlreadyFailedWorkerRetainsTheDriverFailureRatherThanCancellation() throws Exception {
+        try (var source = source("async-failed", READY_MILLIS, 1000)) {
+            Path receipt = source.directory().resolve("capture-worker-receipt.json"); long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+            while (!Files.exists(receipt) && System.nanoTime() < deadline) Thread.sleep(10);
+            assertTrue(Files.exists(receipt));
+            // STOP can succeed at the pipe or observe the already ended child; either path must preserve the native failure.
+            try { source.stop(); } catch (CaptureFailure failure) { assertEquals(CaptureFailure.Kind.DISCONTINUITY, failure.kind()); }
+            assertEquals(CaptureFailure.Kind.DISCONTINUITY, assertThrows(CaptureFailure.class, () -> { while (source.read().isPresent()) { } }).kind());
+            assertThrows(IllegalStateException.class, source::evidence);
+        }
+    }
+    @Test void startupAndStopDeadlinesDoNotAuthorizeEof() throws Exception {
+        assertEquals(CaptureFailure.Kind.TIMEOUT, assertThrows(CaptureFailure.class, () -> source("startup-stall", 150, 1000)).kind());
+        try (var source = source("stall", READY_MILLIS, 250)) {
+            source.stop(); assertEquals(CaptureFailure.Kind.TIMEOUT, assertThrows(CaptureFailure.class, source::read).kind());
+        }
+    }
+    @Test void interruptAndExplicitCancelRemainTerminalAndReleaseTheProcess() throws Exception {
+        var source = source("cancel", READY_MILLIS, 1000); Path run = source.directory();
+        Thread.currentThread().interrupt();
+        try { assertEquals(CaptureFailure.Kind.INTERRUPTED, assertThrows(CaptureFailure.class, source::read).kind()); assertTrue(Thread.currentThread().isInterrupted()); }
+        finally { Thread.interrupted(); source.close(); }
+        Files.move(run, run.resolveSibling("released"));
+        var cancelled = source("cancel", READY_MILLIS, 1000); cancelled.close(); cancelled.close();
+        assertEquals(CaptureFailure.Kind.CANCELLED, assertThrows(CaptureFailure.class, cancelled::read).kind()); assertThrows(IllegalStateException.class, cancelled::evidence);
+    }
+}

@@ -56,6 +56,9 @@ public final class SpeechComponentExtension implements ComponentAuditAdapter {
                 if (result.failure() instanceof atf.speech.SpeechFailure failure && !observation(context).hasOutcome()) {
                     observation(context).recordRejectedPreservingFailure(failure);
                 }
+                if (result.failure() instanceof atf.speech.capture.live.CaptureFailure failure && !observation(context).hasOutcome()) {
+                    observation(context).recordCaptureRejectedPreservingFailure(failure);
+                }
                 var phases = result.phases().stream().map(phase -> new PhaseEvidence(
                         phase.phase().name().replace('_', ' '),
                         phase.checks().stream().map(check -> new AtfAssertion(check.name(), check.expected(), check.actual(), check.passed())).toList(),

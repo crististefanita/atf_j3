@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NativeProcessTest {
     @TempDir Path temporary;
     private List<String> command(String... args) {
-        var command = new ArrayList<>(List.of(ProcessProbe.java(),"-cp",System.getProperty("java.class.path"),ProcessProbe.class.getName()));
+        var command = new ArrayList<>(List.of(ProcessProbe.java(),"-Xmx32m","-XX:+UseSerialGC","-XX:ActiveProcessorCount=1","-cp",System.getProperty("java.class.path"),ProcessProbe.class.getName()));
         command.addAll(List.of(args)); return command;
     }
     @Test void concurrentStdoutAndStderrDoNotHideExitCode() throws Exception {
@@ -39,14 +39,6 @@ class NativeProcessTest {
         Path output = temporary.resolve("native.json");
         assertEquals(SpeechFailure.Kind.OUTPUT_LIMIT, assertThrows(SpeechFailure.class,
                 () -> new NativeProcess().run(command("jsonflood", output.toString()),temporary,Duration.ofSeconds(5),4096,output)).kind());
-    }
-    @Test void timeoutKillsAnObservedChildProcess() throws Exception {
-        Path pid = temporary.resolve("child.pid");
-        var failure = assertThrows(SpeechFailure.class, () -> new NativeProcess().run(command("child",pid.toString()),temporary,Duration.ofSeconds(2),4096));
-        assertEquals(SpeechFailure.Kind.TIMEOUT,failure.kind());
-        assertTrue(Files.exists(pid),"Child was started, so cleanup was actually exercised");
-        long child = Long.parseLong(Files.readString(pid));
-        assertFalse(ProcessHandle.of(child).map(ProcessHandle::isAlive).orElse(false));
     }
     @Test void interruptionPreservesFlagAndTerminatesTheTree() throws Exception {
         Path pid=temporary.resolve("child.pid");

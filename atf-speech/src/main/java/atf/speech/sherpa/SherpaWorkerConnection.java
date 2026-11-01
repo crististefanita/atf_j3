@@ -126,7 +126,7 @@ final class SherpaWorkerConnection implements WorkerChannel {
         process.descendants().forEach(ProcessHandle::destroyForcibly); process.destroyForcibly();
         var terminated = CompletableFuture.runAsync(() -> {
             try { process.waitFor(); } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new CompletionException(failure); }
-        }, task -> Thread.ofVirtual().name("sherpa-termination").start(task));
+        }, task -> Thread.ofPlatform().daemon().name("sherpa-termination").start(task));
         try {
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
             while (!terminated.isDone() && System.nanoTime() < deadline) {

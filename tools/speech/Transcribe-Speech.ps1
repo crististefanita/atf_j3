@@ -42,7 +42,7 @@ $stage=Join-Path ([IO.Path]::GetTempPath()) ('atf-speech-command-'+[guid]::NewGu
 $checkout=Join-Path $stage 'atf_j3'
 [IO.Directory]::CreateDirectory($checkout)|Out-Null
 # Copy only declared source/deployment inputs; the live checkout is never built.
-$modules=@('atf-test-kit','atf-core','atf-mock','atf-validation','atf-console','atf-speech','atf-test-speech','atf-tests')
+$modules=@('atf-test-kit','atf-mock','atf-validation','atf-console','atf-speech','atf-test-speech','atf-tests')
 foreach($name in $modules+@('lib')){
  & robocopy (Join-Path $workspace $name) (Join-Path $checkout $name) /E /XD target artifacts reports .git /NFL /NDL /NJH /NJS /NP | Out-Null
  if($LASTEXITCODE -gt 7){throw ('Isolated source copy failed: '+$name)}

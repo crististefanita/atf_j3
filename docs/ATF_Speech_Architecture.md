@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|
 | `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | calitate streaming integrală, endpointing și fișiere lungi |
 | `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | publicare/flush și scenarii de cleanup simultan |
-| `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | corpus reprezentativ, holdout și microphone |
+| `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | audit oracle, V2 orb și acceptanță fizică microphone/loopback |
 | `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
 | `atf-tests` | catalog, boundaries, integritate JAR, corpus, AST Markdown și reguli source assertions | proza factuală, Mermaid, URL-uri externe și modele redenumite |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
@@ -66,7 +66,7 @@ Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.
 Faza JUnit nu este confidence sau timp pur de inferență.
 
-Perechea curentă J8 separă assertion-step de observația neutră typed: câmpuri, corpuri și
+Perechea curentă J10 păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
 referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
 intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
 Comanda operațională publică INFO și nu pretinde WER fără referință.
@@ -91,7 +91,7 @@ rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaug�
 The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
 partial/final lifecycle, strict formatter and local media-to-PCM pipe.
 FFmpeg decoding and ASR completion have distinct evidence. Renderer/JUnit
-remain outside production Speech; the consumed Reporting pair is J8.
+remain outside production Speech; the consumed Reporting pair is J10.
 Quality adoption, long-stream rotation and network acquisition remain open.
 
 ## Politica finalului Sherpa
@@ -102,3 +102,12 @@ receipt-ul transportă modul efectiv; main-ul consumerului îl proiectează în
 raport. Rendererul nu îl deduce din text. Profilurile schema 1 și constructorii
 existenți păstrează restaurarea originală; schema 2 cere mod și pinuri exacte.
 Nu se adaugă un recognizer ascuns sau o regulă lexicală dependentă de fixture.
+
+## Device boundary
+
+The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+adds a source family beside finite media. Worker-internal `CaptureDevice`
+separates COM ownership from queue/control/receipt lifecycle; its factory is
+not a runtime fake-device selector. Parent and child independently hash/count
+delivery, then correlate it with ASR. Rendering projects facts and existing
+verdicts only. Native source loss cancels ASR without final or replay.

@@ -26,12 +26,19 @@ non-speech și vorbire reală, fără halucinații ascunse ori pierderi tăcute.
 ## SPEECH-ENGINE-01 — integrarea rămasă după PCM canonic
 
 **Prioritate:** 88/100 = impact 38 + lacună 23 + lucrabil 20 + documentare 7.
-**Owner:** `atf-speech`; oracolele și fixture-urile rămân în consumer.
+**Owner:** `atf-speech`; process-unit fixtures remain in Speech test, while
+acoustic oracles and acceptance fixtures remain in the consumer test source set.
 
 - [ ] Extindeți profilul modelului typed înainte de Distil/multilingual: tipul și metadatele așteptate se verifică explicit; nu eliminați verificarea ca să accepte orice JSON.
 - [ ] Extindeți mapping-ul temporal de 10 ms demonstrat la viitoare transformări/chunks; nu reutilizați implicit toleranțe sau offset-uri pentru un pipeline diferit.
 - [ ] Probați crash/start parțial și eșec de cleanup simultan pe adaptorul complet, cu cauza primară păstrată.
 - [ ] Păstrați stdout/stderr parțiale și un receipt structurat de eșec la timeout/output limit, cu buget; actualmente există loguri pentru procese terminate și cauza/calea artifactelor.
+  The C2/J9 device investigation also reproduced a broad-run deadline failure
+  in the real legacy-charset console probe; its unchanged ten-second gate passed
+  in the focused 53-case run. This is not evidence of corrupt Unicode or an
+  accepted startup SLA. Retain startup/partial-output diagnostics and repeat
+  under declared cold/warm contention before calling the environment stable.
+  Do not replace the intended error with an accepted TIMEOUT or raise the gate.
 - [ ] Evaluați containment OS pentru descendenți detașați foarte rapid; proba actuală acoperă numai copiii observați. Nu declarați Job Object/kill complet garantat.
 - [ ] Documentați și măsurați overshoot-ul monitorizării fișierului JSON; polling-ul nu este o cotă de disc OS.
 - [ ] Probați execuția cu egress extern blocat după prefetch și repetați pe un runtime curat; faptul că JUnit nu face download nu înlocuiește această probă.
@@ -45,7 +52,7 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 **Prioritate:** 86/100 = impact 33 + lacună 26 + lucrabil 19 + documentare 8.
 **Owner:** evaluatorul și manifestul de benchmark.
 
-- [ ] Comparați small.en, Distil și un candidat sherpa-onnx/Parakeet pe același holdout; separați schimbarea motorului de schimbarea modelului.
+- [ ] Comparați small.en, Distil și candidatul Sherpa pe development cu speakeri disjuncți de holdout; fixați apoi V2 orb înaintea inferenței. V1 EdAcc este deja văzut și rămâne regresie. Separați schimbarea motorului de model.
 - [ ] Raportați WER și erorile critice înaintea latenței, apoi cold/warm, RTF, RAM totală și repetabilitate pe CPU țintă.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
@@ -53,8 +60,7 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare)
 separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI. Candidatele
 inițiale nu închideau pragurile smoke. Profilul Kroko EN le trece acum;
-STREAM-02 deține acceptanța reprezentativă și continuă
-ei, fără a dubla aici implementarea. Un profil cu mai puține erori lexicale
+[CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) deține oracle-ul și V2; STREAM-02 deține acceptanța continuă, fără a dubla aici implementarea. Un profil cu mai puține erori lexicale
 poate avea latență mai mare sau un protocol neacceptabil.
 
 ## SPEECH-PYTHON-01 — opțiune condiționată de benchmark

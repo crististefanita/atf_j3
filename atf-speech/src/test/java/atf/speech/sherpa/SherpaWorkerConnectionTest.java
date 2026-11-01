@@ -14,9 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @AtfUnitTest
 class SherpaWorkerConnectionTest {
     @TempDir Path temporary;
-    private List<String> command(String mode) {
+    private List<String> command(String mode) throws Exception {
         String java = Path.of(System.getProperty("java.home"), "bin", System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString();
-        return List.of(java, "-Xmx64m", "-cp", System.getProperty("java.class.path"), FakeSherpaWorker.class.getName(), mode);
+        return List.of(java, "-Xmx64m", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1", "-cp",
+                Path.of(FakeSherpaWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(), FakeSherpaWorker.class.getName(), mode);
     }
     @ParameterizedTest @ValueSource(strings = {"wrong-sequence", "foreign-session", "truncated", "duplicate", "invalid-utf8", "overflow", "stderr-overflow"})
     void malformedForeignAndOverBudgetResponsesCannotBecomeSuccess(String mode) throws Exception {

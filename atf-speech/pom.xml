@@ -7,6 +7,7 @@
         <repository><id>sherpa-jitpack</id><url>https://jitpack.io</url></repository>
     </repositories>
     <dependencies>
+        <dependency><groupId>net.java.dev.jna</groupId><artifactId>jna-platform</artifactId><version>5.19.1</version></dependency>
         <dependency><groupId>com.github.k2-fsa.sherpa-onnx</groupId><artifactId>sherpa-onnx-jvm</artifactId><version>v1.13.5</version></dependency>
         <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
         <dependency><groupId>com.fasterxml.jackson.dataformat</groupId><artifactId>jackson-dataformat-yaml</artifactId></dependency>

@@ -204,3 +204,31 @@ testChanges:
 ```
 
 </details>
+<details>
+<summary><strong>Control verificat — SHERPA-HOLDOUT-J3</strong></summary>
+
+```yaml
+testChanges:
+  - id: SHERPA-HOLDOUT-J3
+    status: VERIFIED
+    base: c44d7550c303720a8dd472cbae92769d9b87ca01
+    expires: 2026-11-30
+    reason: Holdout EN preregistrat, micro-WER exact și probe de proveniență, zgomot, replay și audit. Păstrează referințele, pragul 0.15, politica WER și preview 240; 7 module plus Core binar. Eșecul acustic rămâne eșec, fără selecție după rezultat.
+    proof: 'mvn -B -ntp -pl atf-speech,atf-test-speech,atf-tests -am "-Dtest=CorpusWordErrorRateTest,CorpusObservationTest,ControlledNoiseTest,FrozenHoldoutTest,*GovernanceTest,Markdown*Test,SpeechAssertionSourceRulesTest,SpeechWorkspaceInventoryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/quality/CorpusWordErrorRateTest.java
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/CorpusObservationTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechHoldoutComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechHoldoutPacingComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/e2e/SpeechHoldoutE2eTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/ControlledNoise.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/ControlledNoiseTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/FrozenHoldout.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/FrozenHoldoutTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/holdout/HoldoutPreparation.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechHoldoutSuite.java
+      - atf-test-speech/src/test/resources/holdout/edacc-en-v1.json
+      - atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json
+```
+
+</details>

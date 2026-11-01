@@ -43,18 +43,20 @@ manifestului. Nu regenera expected-ul cu motorul ASR evaluat.
 ## Sherpa streaming opt-in
 
 `Prepare-SherpaRuntime.ps1` pregătește un director extern nou pentru prototipul
-Windows x64 CPU, cu SDK/JNI 1.13.5, Zipformer EN și formatter EN pin-uite.
+Windows x64 CPU, cu SDK/JNI 1.13.5 și Kroko EN 2025-08-06 pin-uit, cu text nativ.
 `sherpa-runtime-manifest.json` fixează URL/revizie/SHA și limitele profilului.
 Cache-ul opțional este numai citit și verificat; nu există overwrite ori
 fallback de rețea pentru cache invalid. Manifestul distinge digestul observat
-ATF al arhivei punctuation de checksum-urile publicate de upstream.
+ATF istoric al arhivei punctuation de checksum-urile upstream; profilul curent
+nu descarcă acel formatter.
 
 ```powershell
 ./tools/speech/Prepare-SherpaRuntime.ps1 -Destination "$env:TEMP/atf-sherpa-new"
 ```
 
 [Atlasul și lansarea](../../docs/ATF_Speech_Sherpa_Prototype.md) descriu public
-API-ul partial/final, Maven/IntelliJ și gate-ul de calitate încă roșu.
+API-ul partial/final și Maven/IntelliJ. Smoke-ul Kroko trece; pilotul
+EdAcc rămâne roșu sub pragurile originale.
 Comanda `Transcribe-Speech.ps1` rămâne pe baza Whisper; scriptul sherpa nu
 instalează un nou default și nu certifică acuratețea prin simpla pregătire.
 
@@ -66,3 +68,25 @@ un model suplimentar de punctuație și nu cere tar în această ramură. Cache-
 invalid este refuzat fără fallback de rețea. Profilul vechi schema 1 rămâne
 acceptat de Java; nu îi sunt rescrise pinurile sau rezultatele istorice.
 [Contract și licență](../../docs/ATF_Speech_Sherpa_Prototype.md#prepare-explicitly).
+
+## Holdout EN și surse reale
+
+`Invoke-SpeechHoldout.ps1` pregătește explicit corpusul EdAcc fixat și rulează
+Extent/fallback în TMP și cache Maven proprii. Fără opt-in nu descarcă nimic.
+Cache-ul de WAV-uri originale este read-only; pin lipsă sau corupt refuză
+fără fallback de rețea. Referințele și pragurile nu sunt parametri de relaxat.
+
+[Comenzi și autoritate](../../docs/ATF_Speech_Holdout.md#lansare-reproductibilă) ·
+[YouTube, Teams și Windows](../../docs/ATF_Speech_Source_Workflows.md).
+
+Structura operațională este șapte module Maven plus Core binar. Comanda
+Whisper și runnerul holdout copiază numai catalogul curent; niciun build
+nu încearcă modulul Core sursă retras din acest consumer.
+
+## Device command boundary
+
+`Transcribe-Speech.ps1` remains the finite-file command. The separate explicit
+Java `LiveSpeechCommand` and [device profiles](../../docs/ATF_Speech_Device_Capture.md)
+use the prepared sherpa model plus Windows microphone or selected render mix.
+Capture does not prepare/download a model, change volume/privacy settings or
+start from default tests. A packaged reusable launcher remains UX-02 work.

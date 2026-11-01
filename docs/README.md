@@ -27,3 +27,9 @@ care încă necesită dovadă. Audio și textul sunt în engleză; procesarea es
 
 Contractele livrate aparțin README-ului ownerului. Restanțele rămân în feedback,
 iar rapoartele, benchmark-urile și măsurătorile unui run rămân în TMP.
+
+## Device context atlas
+
+[Microphone and Windows loopback](ATF_Speech_Device_Capture.md) ·
+[native/source ownership](../atf-speech/src/main/java/atf/speech/capture/live/README.md) ·
+[remaining physical criteria](feedback/ATF_Speech_Live_Audio_Feedback.md).

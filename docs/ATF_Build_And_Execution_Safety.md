@@ -3,7 +3,7 @@
 ## Pe scurt
 
 Build-ul și testele agentului rulează într-un director TMP unic.
-Live-ul conține surse, documentație și perechea Reporting JAR/POM aprobată;
+Live-ul conține surse, documentație și perechile Core/Reporting JAR/POM aprobate;
 output-urile intermediare rămân în staging.
 
 ```mermaid
@@ -31,9 +31,9 @@ flowchart LR
 - Copiază numai sursele și livrabilele declarate; exclude `target`, `artifacts`, `.git`, IDE și cache-uri.
 - Nu reutiliza stage-ul altui proces și nu rula două build-uri Maven în același stage.
 - Pentru rulări paralele ale consumerilor binari, folosește cache Maven TMP separat.
-- Bootstrap-ul Maven instalează numai perechea Reporting existentă; nu reconstruiește Reporting din sursa vecină.
+- Bootstrap-ul Maven instalează perechile Core/Reporting existente; nu reconstruiește bibliotecile din sursa vecină.
 - Nu instala Python, drivere, servicii sau modele prin lifecycle-ul Maven.
-- Capturarea microfonului cere lansare explicită; testele implicite nu ating device-uri.
+- Capturarea microfonului sau a ieșirii Windows cere lansare explicită; testele implicite nu ating device-uri.
 - Modelul, audio-ul și transcripturile operaționale rămân în directoare configurate în afara checkout-ului.
 - Excepția de source este corpusul mic, explicit cerut pentru testare, în `atf-test-speech/src/test/resources/audio`; hash-urile și proveniența sunt guvernate.
 

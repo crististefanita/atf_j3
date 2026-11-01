@@ -16,9 +16,14 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Local process boundary with concurrent drains, hard output budgets and bounded cancellation. */
 public final class BoundedProcess {
     private final java.util.function.Predicate<String> removeEnvironmentKey;
+    private final java.util.function.LongSupplier nanoTime;
     public BoundedProcess() { this(name -> false); }
     public BoundedProcess(java.util.function.Predicate<String> removeEnvironmentKey) {
+        this(removeEnvironmentKey, System::nanoTime);
+    }
+    BoundedProcess(java.util.function.Predicate<String> removeEnvironmentKey, java.util.function.LongSupplier nanoTime) {
         this.removeEnvironmentKey = java.util.Objects.requireNonNull(removeEnvironmentKey);
+        this.nanoTime = java.util.Objects.requireNonNull(nanoTime);
     }
     public record Result(int exit, String stdout, String stderr, Duration elapsed) { }
     public Result run(List<String> command, Path directory, Duration timeout, int maxBytes) throws IOException {
@@ -31,7 +36,7 @@ public final class BoundedProcess {
                       Path structuredOutput, long maxStructuredBytes) throws IOException {
         if (maxBytes < 1 || maxStructuredBytes < 1) throw new IllegalArgumentException("Positive process output budgets required");
         if (timeout.isNegative() || timeout.isZero()) throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Speech deadline expired");
-        long start = System.nanoTime();
+        long start = nanoTime.getAsLong();
         var builder = new ProcessBuilder(command).directory(directory.toFile());
         builder.environment().keySet().removeIf(removeEnvironmentKey);
         Process process;
@@ -53,7 +58,7 @@ public final class BoundedProcess {
                         && java.nio.file.Files.size(structuredOutput) > maxStructuredBytes) {
                     throw new SpeechFailure(SpeechFailure.Kind.OUTPUT_LIMIT, "Native structured output exceeded byte budget");
                 }
-                if (System.nanoTime() - start >= timeout.toNanos()) throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Speech process deadline exceeded");
+                if (nanoTime.getAsLong() - start >= timeout.toNanos()) throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Speech process deadline exceeded");
                 if (process.waitFor(20, TimeUnit.MILLISECONDS)) {
                     if (out.isDone() && err.isDone()) break;
                     java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
@@ -61,7 +66,7 @@ public final class BoundedProcess {
             }
             if (failure.get() != null) throw failure.get();
             return new Result(process.exitValue(), stdout.toString(StandardCharsets.UTF_8), stderr.toString(StandardCharsets.UTF_8),
-                    Duration.ofNanos(System.nanoTime() - start));
+                    Duration.ofNanos(nanoTime.getAsLong() - start));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             primary = new SpeechFailure(SpeechFailure.Kind.INTERRUPTED, "Speech process interrupted", interrupted);
@@ -86,7 +91,8 @@ public final class BoundedProcess {
                     output.write(buffer, 0, read);
                 }
             } catch (IOException problem) { failure.compareAndSet(null, problem); }
-        }, command -> Thread.ofVirtual().name("speech-output").start(command));
+        // Java 21 Windows pipe reads can pin virtual carriers; each owned pipe needs an independent I/O thread.
+        }, command -> Thread.ofPlatform().daemon().name("speech-output").start(command));
     }
     private static IOException stop(Process process, List<ProcessHandle> descendants) {
         boolean interrupted = Thread.interrupted();
@@ -99,7 +105,7 @@ public final class BoundedProcess {
             var termination = CompletableFuture.runAsync(() -> {
                 try { process.waitFor(); }
                 catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new java.util.concurrent.CompletionException(failure); }
-            }, command -> Thread.ofVirtual().name("speech-termination").start(command));
+            }, command -> Thread.ofPlatform().daemon().name("speech-termination").start(command));
             long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
             while (System.nanoTime() < end) {
                 try { termination.get(Math.max(1, end - System.nanoTime()), TimeUnit.NANOSECONDS); break; }

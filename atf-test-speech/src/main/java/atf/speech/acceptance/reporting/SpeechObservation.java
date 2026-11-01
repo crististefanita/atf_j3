@@ -17,10 +17,12 @@ public final class SpeechObservation {
     private final ObservationReceiptStore receipts = new ObservationReceiptStore();
     private atf.speech.media.PreparedAudio preparation;
     private atf.speech.media.streaming.MediaStreamEvidence streamingMedia;
+    private atf.speech.capture.live.CaptureEvidence capture;
     private java.nio.file.Path observedRun;
     private List<AtfAssertion> comparisons = List.of();
     private final java.util.List<atf.reporting.model.ReportObservation.Artifact> artifacts = new java.util.ArrayList<>();
     private final java.util.List<atf.reporting.model.ReportObservation.Body> bodies = new java.util.ArrayList<>();
+    private final java.util.List<atf.reporting.model.ReportObservation.Artifact> retainedArtifacts = new java.util.ArrayList<>();
 
     public void record(String caseId, TranscriptAssessment assessment) throws IOException {
         if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
@@ -119,20 +121,69 @@ public final class SpeechObservation {
         fields.put("Replay wall / after OPEN through finish receipt", replay.replayWall().toString());
         fields.put("EOF tail / from original sample availability", replay.eofTail().map(Object::toString).orElse("not measured / accelerated replay"));
         save(observedRun);
-        artifacts.add(new atf.reporting.model.ReportObservation.Artifact("Verified source WAV snapshot", replay.inputSnapshot().path().toUri(), replay.inputSnapshot().sha256()));
+        retain(new atf.reporting.model.ReportObservation.Artifact("Verified source WAV snapshot", replay.inputSnapshot().path().toUri(), replay.inputSnapshot().sha256()));
     }
     public boolean hasOutcome() { return outcome != Outcome.NOT_RECORDED; }
+    public void recordCorpusContext(SpeechCorpusContext context) throws IOException {
+        if (observedRun == null || outcome != Outcome.RESULT || fields.containsKey("Summary scope") || fields.containsKey("Corpus speaker"))
+            throw new IllegalStateException("Record one actual result before its unique corpus context");
+        fields.put("Corpus population", context.corpusId()); fields.put("Audio condition", context.condition());
+        fields.put("Independent source case", context.baseId()); fields.put("Corpus speaker", context.speakerId());
+        fields.put("Speaker L1 / metadata", context.languageBackground()); fields.put("Population group", context.population());
+        String hash = atf.speech.audio.PcmWaveFile.sha256(context.manifest()); fields.put("Frozen corpus manifest SHA-256", hash);
+        bodies.add(jsonBody("Corpus case provenance / complete", context)); save(observedRun);
+        retain(new atf.reporting.model.ReportObservation.Artifact("Frozen corpus manifest", context.manifest().toUri(), hash));
+    }
+    public void recordCorpusSummary(String corpusId, String provenance, Map<String, atf.speech.quality.CorpusWordErrorRate> groups,
+                                    java.nio.file.Path directory) throws IOException {
+        if (hasOutcome()) throw new IllegalStateException("One speech result or derived corpus summary per invocation");
+        outcome = Outcome.RESULT;
+        fields.put("Corpus population", corpusId); fields.put("Recognition origin", provenance);
+        fields.put("Summary scope", "Derived totals; no new inference in this scenario. Correlated variants are not independent speakers.");
+        fields.put("WER policy", atf.speech.quality.WordErrorRate.NORMALIZATION_POLICY);
+        var projection = CorpusObservationProjection.create(groups);
+        bodies.addAll(projection.bodies());
+        java.nio.file.Files.createDirectories(directory);
+        java.nio.file.Path file = directory.resolve("corpus-summary.json");
+        java.nio.file.Files.writeString(file, atf.speech.json.SpeechJsonWriter.write(projection.groups()), java.nio.file.StandardOpenOption.CREATE_NEW);
+        save(directory);
+        retain(new atf.reporting.model.ReportObservation.Artifact("Complete corpus summary", file.toUri(), atf.speech.audio.PcmWaveFile.sha256(file)));
+    }
+    public void recordCaptureContract(atf.speech.capture.live.CaptureEvidence result) throws IOException {
+        if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
+        outcome = Outcome.RESULT;
+        fields.put("Quality assessment", "Not assessed / device delivery only; no acoustic inference executed");
+        appendCapture(result); save(result.directory());
+    }
+    public void recordLiveCapture(atf.speech.capture.live.LiveSpeechResult result) throws IOException {
+        if (!result.stream().evidence().sessionId().equals(fields.get("Stream session"))) throw new IllegalArgumentException("Record the matching ASR session before capture evidence");
+        appendCapture(result.capture()); fields.put("Verified stopped source to ASR final wall", result.stoppedSourceToFinal().toString()); save(observedRun);
+    }
+    private void appendCapture(atf.speech.capture.live.CaptureEvidence result) throws IOException {
+        if (capture != null || streamingMedia != null) throw new IllegalStateException("One PCM source per invocation");
+        capture = java.util.Objects.requireNonNull(result); CaptureObservationProjection.append(result, fields, bodies);
+    }
+    public void recordCaptureRejected(atf.speech.capture.live.CaptureFailure failure, java.nio.file.Path directory) throws IOException {
+        if (hasOutcome()) throw new IllegalStateException("One speech result per invocation");
+        outcome = Outcome.REJECTED; fields.put("Capture rejection", failure.kind().name()); fields.put("Capture diagnostic", failure.getMessage());
+        fields.put("Quality assessment", "No complete result / capture failure cannot finalize an ASR prefix"); if (directory != null) save(directory);
+    }
+    public void recordCaptureRejectedPreservingFailure(atf.speech.capture.live.CaptureFailure failure) {
+        try { recordCaptureRejected(failure, failure.artifactDirectory().orElse(null)); }
+        catch (IOException diagnostic) { failure.addSuppressed(diagnostic); fields.put("Observation receipt persistence failure", diagnostic.toString()); }
+    }
     public void recordMediaStream(atf.speech.media.streaming.StreamingMediaResult result) throws IOException {
         if (!result.stream().evidence().sessionId().equals(fields.get("Stream session")))
             throw new IllegalArgumentException("Record the matching streaming result before media evidence");
-        if (streamingMedia != null) throw new IllegalStateException("One streaming media source per invocation");
+        if (streamingMedia != null || capture != null) throw new IllegalStateException("One PCM source per invocation");
         streamingMedia = result.media();
         StreamingMediaObservationProjection.append(result, fields, bodies); save(observedRun);
     }
+    String recognitionSource(String fallback) { return fields.containsKey("Summary scope") ? fields.get("Recognition origin") : fallback; }
     public atf.reporting.model.ReportObservation reportEvidence(String category, String recognitionSource) {
         var rows = new java.util.ArrayList<atf.reporting.model.ReportField>();
         rows.add(new atf.reporting.model.ReportField("Test category", category));
-        rows.add(new atf.reporting.model.ReportField("Recognition source", recognitionSource));
+        rows.add(new atf.reporting.model.ReportField("Recognition source", recognitionSource(recognitionSource)));
         rows.add(new atf.reporting.model.ReportField("Speech result", hasOutcome() ? "recorded below" : preparation == null ? "not recorded by this invocation" : "not executed / preparation only"));
         fields.forEach((name, value) -> {
             if (!name.endsWith(" / complete")) rows.add(new atf.reporting.model.ReportField(name, value));
@@ -174,9 +225,13 @@ public final class SpeechObservation {
                     "Raw artifact location", observedRun.toUri(), ""));
         }
     }
+    private void retain(atf.reporting.model.ReportObservation.Artifact artifact) {
+        retainedArtifacts.add(artifact); artifacts.add(artifact);
+    }
     private void save(java.nio.file.Path directory) throws IOException {
         observedRun = directory;
         artifacts.clear();
-        artifacts.addAll(receipts.persist(directory, fields, bodies, preparation, streamingMedia));
+        artifacts.addAll(retainedArtifacts);
+        artifacts.addAll(receipts.persist(directory, fields, bodies, preparation, streamingMedia, capture));
     }
 }

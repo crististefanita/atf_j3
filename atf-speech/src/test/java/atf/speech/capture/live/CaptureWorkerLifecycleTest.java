@@ -1,0 +1,91 @@
+package atf.speech.capture.live;
+
+import atf.testkit.AtfUnitTest;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+@AtfUnitTest
+class CaptureWorkerLifecycleTest {
+    @TempDir Path temporary;
+    private Path request(int queue, int stop) throws Exception {
+        Path request = temporary.resolve("capture-request.json");
+        CaptureProtocol.write(request, new CaptureSettings(CaptureSettings.Source.MICROPHONE, "", CaptureSettings.Role.CONSOLE, temporary, 160, queue, 100, 1000, 5000, stop)); return request;
+    }
+    private CaptureProtocol.Receipt receipt() throws Exception { return CaptureProtocol.mapper().readValue(temporary.resolve("capture-worker-receipt.json").toFile(), CaptureProtocol.Receipt.class); }
+    private static final class Device implements CaptureDevice {
+        final String mode; final OutputStream controls; int produced, stops, closes; boolean available;
+        Device(String mode, OutputStream controls) { this.mode = mode; this.controls = controls; }
+        @Override public CaptureEvidence.Device metadata() { return new CaptureEvidence.Device(new CaptureEndpoint("fixture", "No device / controlled worker boundary", CaptureSettings.Source.MICROPHONE), "fixture", "PCM_S16LE / 16000 Hz / mono", "fixture", 160, "fixture", "fixture"); }
+        @Override public void start() { }
+        @Override public void awaitPacket() throws IOException {
+            try { Thread.sleep(2); } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException(failure); }
+            available = true;
+            if (mode.equals("no-pcm")) { available = false; controls.write("STOP\n".getBytes(StandardCharsets.UTF_8)); controls.flush(); }
+            if (produced == 3 && !mode.equals("overflow") && !mode.equals("limit")) { controls.write((mode.equals("cancel") ? "CANCEL\n" : mode.equals("invalid") ? "RETRY\n" : "STOP\n").getBytes(StandardCharsets.UTF_8)); controls.flush(); }
+        }
+        @Override public Optional<Packet> packet() {
+            if (!available) return Optional.empty(); available = false;
+            byte[] bytes = new byte[202]; Arrays.fill(bytes, (byte)7); long first = produced++ * 101L;
+            return Optional.of(new Packet(first, first + 1, 0, bytes));
+        }
+        @Override public void stop() throws IOException { stops++; if (mode.equals("stop-fail")) throw new IOException("native stop failed"); }
+        @Override public void close() throws IOException { closes++; if (mode.equals("close-fail")) throw new IOException("native close failed"); }
+    }
+    @Test void realWorkerLoopDrainsTheIncompleteTailOnlyAfterNativeStopAndClose() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            var device = new Device("normal", send); var output = new ByteArrayOutputStream();
+            assertEquals(0, WindowsCaptureWorkerMain.capture(request(3200, 1000), output, controls, ignored -> device));
+            var receipt = receipt(); assertEquals("STOPPED", receipt.status()); assertEquals(1, device.stops); assertEquals(1, device.closes);
+            var input = new ByteArrayInputStream(output.toByteArray()); CaptureProtocol.line(input, 32768); byte[] pcm = input.readAllBytes();
+            assertEquals(device.produced * 202, pcm.length); assertEquals(device.produced * 101L, receipt.publishedSamples());
+            assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pcm)), receipt.pcmSha256());
+        }
+    }
+    @ParameterizedTest @ValueSource(strings = {"cancel", "invalid", "stop-fail", "close-fail"})
+    void cancellationInvalidControlAndNativeCleanupNeverAuthorizeStop(String mode) throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            var device = new Device(mode, send);
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> device));
+            assertEquals("FAILED", receipt().status()); assertEquals(1, device.closes);
+            assertTrue(receipt().diagnostic().contains(mode.equals("cancel") ? "CANCEL" : mode.equals("invalid") ? "INVALID" : "native"));
+        }
+    }
+    @Test void aBlockedPipeCannotBlockTheProducerOrSilentlyEvictOldSamples() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            var output = new OutputStream() {
+                boolean header = true;
+                @Override public void write(int value) { }
+                @Override public void write(byte[] bytes, int offset, int length) throws IOException {
+                    if (header) { header = false; return; }
+                    try { Thread.sleep(300); } catch (InterruptedException failure) { Thread.currentThread().interrupt(); }
+                    throw new IOException("controlled blocked pipe released");
+                }
+            };
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(160, 100), output, controls, ignored -> new Device("overflow", send)));
+            assertEquals(CaptureFailure.Kind.OVERFLOW, receipt().failureKind()); assertTrue(receipt().statistics().droppedSamples() > 0);
+            assertNotEquals("STOPPED", receipt().status());
+            // The production process contains this daemon; let the controlled bounded write release before test teardown.
+            Thread.sleep(350);
+        }
+    }
+    @Test void reachedWallLimitIsFailureRatherThanAnImplicitStop() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> new Device("limit", send)));
+            assertEquals(CaptureFailure.Kind.LIMIT, receipt().failureKind()); assertEquals("FAILED", receipt().status());
+        }
+    }
+    @Test void noPcmPacketsCannotBecomeASuccessfullyRecordedSilentSource() throws Exception {
+        try (var controls = new PipedInputStream(); var send = new PipedOutputStream(controls)) {
+            assertEquals(2, WindowsCaptureWorkerMain.capture(request(3200, 1000), new ByteArrayOutputStream(), controls, ignored -> new Device("no-pcm", send)));
+            assertEquals(CaptureFailure.Kind.DEVICE, receipt().failureKind()); assertEquals(0, receipt().statistics().capturedSamples());
+        }
+    }
+}

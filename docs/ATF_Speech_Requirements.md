@@ -14,12 +14,12 @@ Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 | MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; profiluri strict typed, un singur document fără coerciții; pregătire explicită, fără download din Maven/teste |
 | SILENCE-01 | fără cuvinte ori timestamps inventate | VAD real; tăcere/zgomot fără segmente; vocea slabă și pauzele păstrează referința |
 | QUALITY-01 | expected independent și evaluare integrală | WER conservator S/D/I calculat o singură dată; pragurile nu se relaxează după rulare |
-| AUDIT-01 | metadate neutre și assertions colapsabile | J8 consumat; TEST BODY cu comparație Kit per invocare component/E2E, pregătire independentă de ASR și preview 240 |
+| AUDIT-01 | metadate neutre și assertions colapsabile | J10 consumat; TEST BODY cu comparație Kit per invocare component/E2E, pregătire independentă de ASR și preview 240 |
 | DOC-01 | documentație locală navigabilă și fără celule pierdute | ancore CommonMark/HTML, tabele GFM stricte și details echilibrat; proza și Mermaid au verificare separată |
 | OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
 | OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
 | LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
-| LIVE-01 | pregătirea microfonului fără captură implicită | port PCM, indexare, replay și buffer bounded; device real ulterior explicit |
+| LIVE-01 | explicit microphone and selected Windows system-output capture | isolated WASAPI child, bounded PCM, STOP/cancel and count/hash proof; native/acoustic acceptance remains separate |
 | STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
 | STRUCTURE-01 | responsabilități și build izolat | șapte module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
 
@@ -43,7 +43,7 @@ flowchart LR
 - Se selectează explicit primul track audio; video fără audio și media coruptă nu produc un TXT valid.
 - Segmentele ASR sunt în timeline-ul WAV-ului normalizat. PTS-ul, întârzierea track-ului și edit lists din video nu sunt mapate înapoi; chunking-ul viitor cere și el mapping propriu.
 - Observația operațională este INFO; nu are WER și nu inventează un verdict de test.
-- Bufferul de captură refuză overflow/gap/duplicate; nu este încă un recognizer streaming sau o captură de device.
+- Bufferul de captură refuză overflow/gap/duplicate; sesiunea ASR și sursele Windows explicite au lifecycle separat. Proba bufferului nu certifică device-ul sau calitatea.
 
 </details>
 
@@ -68,7 +68,7 @@ Limba nu se autodetectează.
 STREAM-01 are acum un prototip opt-in cu sesiune sherpa persistentă,
 partial/final și politici de formatare explicite. Profilul Kroko EN trece
 smoke-ul original, inclusiv cele cinci eșecuri anterioare, fără relaxarea pragurilor.
-Holdout-ul reprezentativ și acceptanța continuă rămân deschise. [Atlasul](ATF_Speech_Sherpa_Prototype.md)
+Pilotul holdout EN este executat, dar gate-ul de calitate și acceptanța continuă rămân deschise. [Atlasul](ATF_Speech_Sherpa_Prototype.md)
 delimitează contractele livrate de device, endpointing și calitatea încă deschisă.
 [Decizia streaming](ATF_Speech_Streaming_Decision.md) fixează metoda de comparație,
 iar [STREAM-02](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
@@ -78,3 +78,9 @@ sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă surs�
 
 [Folosire](../tools/speech/README.md) · [teste](ATF_Speech_Testing.md) ·
 [feedback activ](feedback/README.md) · [jurnal](ATF_Speech_Implementation_Journal.md).
+
+## Holdout și utilizări reale
+
+CORPUS-01 are acum [pilot EN preregistrat](ATF_Speech_Holdout.md), 16 voci și 96 de variante corelate; micro-WER exact este livrat, dar pragul original nu este trecut. Referințele și selecția nu se repară retrospectiv după ASR. Se auditează separat alinierea audio–referință și se fixează un V2 orb după development disjunct.
+
+[Fluxurile YouTube/Teams/Windows](ATF_Speech_Source_Workflows.md) disting fișierul finit, replay-ul incremental și captura live. J3 nu pretinde export sau captură live dintr-o facilitate externă de subtitrare. STRUCTURE-01 înseamnă șapte module Maven plus Core binar, opt componente logice acceptate; Reporting rămâne binar la ownerul J0.

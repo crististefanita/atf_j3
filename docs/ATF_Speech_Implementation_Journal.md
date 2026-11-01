@@ -689,3 +689,303 @@ o măsurare de stabilitate pe termen lung. Cele 45 de verificări finale
 Markdown/corpus/workspace au trecut; modelul, testele de acceptanță originale
 și artefactele protejate sunt comparate cu manifestul înainte de promovare.
 
+
+## 2026-11-01 — EdAcc V1, micro-WER și surse reale
+
+Snapshot inițial 6436427, reconciliat live la c44d755. Migrarea concurentă la
+Core C2 / Reporting J9 este păstrată integral; utilizatorul a acceptat explicit
+șapte module Maven plus Core binar, opt componente logice. Nu s-au modificat
+JAR/POM-urile, implementarea Reporting sau fixture-urile/pragurile originale.
+
+Selecția EdAcc V1 a fost fixată la 08:52:24 UTC înainte de inferență: 32 de
+utterance-uri, 16 voci, 12 non-English L1 și patru controale, 11 familii L1
+non-English. Pool 1.600, două utterance-uri per speaker, ordonare hash fixată.
+Clean și white noise 20/10 dB produc 96 de variante corelate, fără crop.
+Proveniența/licența, referințele și hashes sunt în [atlas](ATF_Speech_Holdout.md).
+Overlap-ul de antrenare este necunoscut; nu pretindem train-disjoint.
+
+Speech deține noul CorpusWordErrorRate: contoare long exacte, denominator
+valid, silence insertions distincte și overflow refuzat. Test Speech deține
+selecția, zgomotul determinist, matricea strictă și probele native. Main-ul
+consumerului proiectează contextul corpus și summary-ul derivat, fără
+reevaluare în renderer sau quality PASS inventat. Preview-ul rămâne 240.
+
+Prima rulare nativă, pe C2/J9 fizice, a executat toate cele 96 de intrări:
+2 PASS, 94 quality FAIL, zero ERROR/SKIP; summary-ul FAIL este suplimentar.
+Micro-WER clean 48,41%, SNR20 49,68%, SNR10 53,38%; ALL corelat 50,49%.
+Rata nu este medie de procente și nu ascunde un clip FAIL. Diagnosticul
+fără punctuație de margine dă 38,60% clean; eliminarea etichetelor doar
+diagnostic dă 38,17%. Politica WER și gate-ul oficial nu s-au schimbat.
+
+Două surse fixate anterior au aceleași frame-uri și texte raw/final în replay
+accelerat și ritmat. La edacc-06607, 42 s și 32 de cuvinte de referință, există
+text suplimentar; auditul temporal/pe vorbitor rămâne deschis. Nu eliminăm
+cazul după rezultat și nu folosim un alt recognizer ca referință umană.
+
+Revalidarea Extent a trecut componentele/proiecțiile, dar a avut 21 ERROR
+după un exchange TIMEOUT; cea fallback a evaluat toate intrările și a
+păstrat 95 quality/summary FAIL, plus un ERROR de close separat. Profilele
+și bugetele au rămas aceleași. Prima rulare completă rămâne dovada WER;
+repetările sunt regresii ale unor intrări deja văzute, nu holdout nou.
+
+Lansatorul Invoke-SpeechHoldout.ps1 a refăcut offline, din cache read-only,
+96 de fișiere și un manifest identic SHA-256; cache corupt refuzat înainte
+de build, fără fallback. Bootstrap/build/cache Maven au rădăcină TMP proprie.
+Transcribe-Speech.ps1 nu mai enumeră Core sursă retras. Build-ul comenzii a
+reușit; prima probă Whisper a expirat în version probe, înainte de ASR.
+Nu este declarată transcriere operațională reușită din această probă.
+
+Primul reactor implicit a expus un TIMEOUT în fixture-ul protocolului
+malformed/duplicate. Mapper initialization singură nu încălzea binding-ul
+Request/Reply. O încălzire extinsă a fost încercată numai în TMP, dar
+nu a eliminat timeout-urile de startup. Nu este promovată; fixture-ul și
+timeout-urile originale rămân byte-identice cu live. Cele trei loguri
+eșuate sunt păstrate; reactorul implicit nu este declarat verde.
+
+[Ghidul surselor](ATF_Speech_Source_Workflows.md) documentează comanda locală,
+YouTube finit, Teams nativ și Windows captions. Nu există captură reală
+YouTube/Teams/microfon J3 în acest increment. ToDo-urile livrate au fost
+mutate în contracte; CORPUS-01 păstrează auditul oracle-ului, development
+disjunct și V2 orb, fără tuning pe holdout-ul văzut.
+
+Dovezi externe: C:/Users/Cristi/AppData/Local/Temp/atf-j3-holdout-cc11614463974cb09c03acf3d0000edf.
+Preregistration, frozen-selection, acquisition, first-native-context,
+first-holdout-rows, first-cohort-summary, diagnostic-word-error, logs,
+manifestele de sync și rapoartele delimitează incrementul. Nimic generat
+nu este promovat în live. Controalele istorice rămân la bazele originale.
+
+Verificarea focalizată a trecut 79 de cazuri: patru pure micro-WER, opt
+fixture/proiecție și 67 de guvernanță, zero FAIL/ERROR/SKIP. Cache-ul Maven
+final este propriu TMP. Acesta este scope tehnic, separat de reactorul
+implicit instabil și de gate-ul ASR roșu. Controlul este arhivat fără rebazare.
+
+Browserul a verificat ambele J9 renderere: assertion-step separat, tabelul
+componentei cu 99 comparații, End la rândul final, Enter/Space pe disclosures
+imbricate și metadatele L1/speaker/condiție/hash. În cazul lung, comparația
+are preview exact 240, iar Transcript / complete are toate cele 527 de
+caractere, fără pierderea cozii. Summary-ul derivat are acum categoria
+DERIVED, verificată permanent în ambele renderere, fără LOCAL_INFERENCE
+moștenit. Capturile browser-extent-complete.png și browser-fallback-complete.png
+sunt în TMP, împreună cu logurile.
+
+Revalidarea sursei finale păstrează aceleași 79 PASS, inclusiv noua limită
+referenceWords >= speechUtterances. Cele trei controale ale runnerului
+refuză corpus existent, ancestor junction și cache corupt, fără fallback.
+Operația nativă nu este reluată automat după timeout; nicio limită nu a
+fost relaxată. Manifestele finale păstrează C2/J9 și corpusul smoke originale.
+
+Sincronizarea de dinaintea promovării a detectat livrarea paralelă J10.
+Conflictul README a fost rezolvat aditiv, păstrând integral documentul
+live și linkul de acceptanță J10, apoi secțiunea holdout. POM/proveniență,
+cele două fișiere J10 și documentele ownerului au fost preluate fără
+modificare. Hash JAR J10: CE527BA085FC216656B7E4DFBF11C71193FBACE2CEE17C2B40E2AEDECB0F0AC9.
+Dovezile native J9 nu sunt redenumite ca J10; noua pereche se revalidează
+separat. Core C2, șapte module și pragurile originale rămân neschimbate.
+
+Pe J10 fizic, selecția tehnică are din nou 79 PASS, zero FAIL/ERROR/SKIP.
+Launcher-ul JUnit a selectat exact trei iterații componente și o iterație
+E2E JFK, fără schimbarea testelor sau a datelor: Extent 4 PASS; prima
+rulare fallback 3 PASS și un TIMEOUT de startup înainte de audio.
+Nu se adaugă un retry automat; rularea eșuată rămâne în log și HTML.
+
+TAB J10: Enter deschide vecinul SNR20 (aria-expanded=true și corp 62,5 px);
+Space îl închide (false și corp 0), iar tabelul CLEAN rămâne vizibil la
+scroll 5774,4 px, cu ultimul rând accesibil. Proba este distinctă de
+acceptanța generică J0 și păstrează sursa componentă fără ASR.
+
+La proba auxiliară de replay, cwd-ul inițial era demo2 și a încărcat
+limita implicită de 100 de caractere, nu profilul J3 de 12.000. Acea
+execuție nu validează configurația J3. Rulările native/Maven aveau cwd
+J3 corect. Sumarul nou putea depăși și limita J3 când toate cele 55 de
+grupuri erau într-un singur corp. Proiecția este acum separată pe cele
+patru familii, cu JSON integral păstrat; proba verifică fiecare corp
+față de buget și egalitatea tuturor grupurilor cu artifactul complet.
+Nu schimbă Reporting, preview 240 sau configurația J3.
+
+Auditul ordinii recordReplay → recordCorpusContext a identificat și o
+pierdere de link typed la WAV: save reconstruia lista, ștergând linkul
+adăugat anterior. Adaptorul păstrează acum separat linkurile verificate
+și le reatașează la fiecare persistență. Proba DTO fără ASR cere simultan
+WAV, manifest și receipt; metadatele și hashes rămân originale.
+
+Final pe J10: 81 verificări tehnice PASS — patru micro-WER, zece
+fixture/proiecție și 67 guvernanță. Selecția mică are 4 PASS în Extent
+și 4 PASS la rerularea explicită fallback; prima eroare de startup se
+păstrează. Witness-ul nativ final a executat exact edacc-00664-CLEAN:
+un FAIL WER așteptat, zero SKIP/container FAIL, exit 1. HTML-ul păstrează
+simultan linkul WAV verificat și manifestul. Nu este un holdout orb nou.
+
+TAB final pe profilul J3 corect: ambele renderere afișează toate cele
+55 de grupuri, în panouri de 329/5594/5703/5698 caractere, fără marker
+de trunchiere. End ajunge la coada ultimului panou (aproximativ 3947 px).
+Replay-ul DTO este marcat TEST_FIXTURE/ARTIFACT_REPLAY, cu text integral
+527 și preview 240; nu este numărat ca inferență. Dovezile native și
+verdictul original rămân separate. Sursa este înghețată pentru promovare.
+
+## 2026-11-01 — device prototype before concurrent live reconciliation
+
+Owned staging: `j3-devices-adc0676a2639` under TMP, with a private Maven cache,
+external runtime/model references, run directories and fresh reports. The live
+baseline contained 502 source/deployment files. This initial stage used eight modules/J8. Concurrent live migrated to seven modules with Core C2, Reporting J9 and Kroko/native text; the device increment was subsequently rebased without restoring old sources, binaries or resolved quality TODOs.
+
+The [device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+records explicit source/role/ID, isolated JNA 5.19.1 child, shared conversion,
+STA/MMCSS ownership, native zero render keepalive, bounded producer/pipe,
+STOP/cancel and independent count/hash delivery. Source proof precedes ASR
+finish; empty PCM, later loss, invalid protocol, cleanup or correlation failure
+cannot publish a complete composite result. Raw and formatted ASR text retain
+the original independent quality contract and effective preview default 240.
+
+The capture boundary has 45 unit/controlled-process regressions. The generic
+observed-child timeout test moved to the process owner with an injectable
+package-private monotonic clock and a separate real-clock check. The fixture
+publishes its PID atomically and uses bounded JVM resources. Shared bounded
+process drains/termination now use dedicated platform threads, avoiding Java
+21 Windows virtual-carrier pipe pinning. Product deadlines did not increase.
+
+The complete default reactor passed: **927 discovered, 911 PASS, 16 opt-in
+SKIP, zero FAIL/ERROR**, eight modules. Native buffer experiments used
+100/250/1000 ms; a capture-only interpreter experiment did not help and was
+reverted. Two ASR threads completed one finite microphone/ASR smoke; this is
+technical delivery, not microphone acoustic acceptance. Other physical probes
+retained their actual discontinuity verdicts and cancelled prefixes.
+
+An independent TMP-only NAudio 2.2.1 comparator recorded five later glitches
+at native 44.1 kHz/stereo float and six at canonical PCM in two-second runs.
+It had no JNA/ASR and saved no audio. NuGet package/assembly provenance stays
+in the owned diagnostic directory; no .NET product runtime was introduced.
+This rejects a Java-only explanation, without proving a sole hardware cause.
+
+Component fixture receipts were moved under the external report directory;
+links survive invocation cleanup. Consumer projection keeps the complete typed
+capture request/statistics and neutral INFO, with independent collapsed Kit
+comparisons. Overview still shows the effective 240-character preview.
+The old-profile synthetic failures in this historical stage do not reopen the concurrent Kroko/native-text fix.
+
+Physical continuity and joint quality/latency remain open in
+[active feedback](feedback/ATF_Speech_Live_Audio_Feedback.md). No native loss
+was hidden, no capture prefix replayed and no default/background recording
+or volume/privacy-setting change introduced.
+
+## 2026-11-01 — device delivery on the reconciled binary consumer
+
+All builds, caches, models, process diagnostics and HTML remain in the owned
+TMP increment. Two live changes were reconciled explicitly: first the
+seven-module Core C2/J9 deployment and Kroko/native-text policy, then the
+delivered J10 pair. Root POM, current binary bytes and historical provenance
+are preserved; no Reporting/Core implementation or removed Core source returns.
+
+### C2/J9 checkpoint before J10
+
+| Run scope | Actual result |
+|---|---|
+| complete default reactor | 773 cases: 756 PASS, 17 opt-in SKIP, zero FAIL/ERROR |
+| capture/process focus | 53 PASS; includes all 45 capture-boundary cases |
+| independent Sherpa wire/cleanup regression | 11 PASS |
+| native Extent consumer | 14 cases: four PASS, ten ERROR; plus the separate 11 protocol-unit PASS |
+| native fallback source suite | eight cases: two fixture PASS, six physical ERROR |
+
+Earlier current-stage broad checkpoints failed: 662 cases had 11 FAIL/20
+ERROR, then 729 cases had four ERROR. The final default PASS follows the
+JDK-only capture/Sherpa wire adversaries and bounded child JVM resources,
+without increased product deadlines. Sherpa termination now uses a dedicated
+daemon platform thread, matching the other Windows process boundaries.
+The real legacy-charset console probe passed focused/final runs but exceeded
+its gate in prior broad runs; this remains performance context, not a charset
+defect or a measured startup SLA. Earlier logs are retained.
+
+All twelve J9 physical probes reject later native discontinuities. Four file
+cases exceed cold startup; the completed padded speech case retains WER 0.00
+at maximum 0.15 and noise stays empty. Those are context-specific results,
+not a reopening of the concurrent Kroko lexical fix or continuous acceptance.
+
+### Current C2/J10 reconciliation and acceptance
+
+| Run scope | Actual result |
+|---|---|
+| complete consumer test selection plus governance | 111 cases: 94 PASS, 17 explicit SKIP, zero FAIL/ERROR |
+| capture component classes, Extent | two fixture PASS, two physical ERROR from later discontinuity |
+| same capture classes, fallback | two fixture PASS, two startup-deadline ERROR before native completion receipt |
+
+The J10 selection initially matched no cases; that empty green log is archived
+as `j10-empty-selector.log` and is not acceptance. Exact class names produced
+the 111-case gate. Upstream `failIfNoSpecifiedTests=false` never authorizes
+an empty consumer selection. The 773-case full-reactor proof is J9; J10 has
+the targeted gates above, not an attributed rerun of every unchanged module.
+
+Sixteen rejected source directories publish neither `capture-delivery.json`
+nor composite `live-speech-receipt.json`. Fourteen have native FAILED /
+DISCONTINUITY receipts; the two J10 fallback startups retain parent failure,
+request/command and bounded diagnostics without inventing a worker receipt.
+Persistent external fixture references were checked after invocation cleanup,
+including the displayed request SHA-256.
+
+Both fresh J10 renderers were inspected in TAB. Five-row assertion tails and
+complete capture JSON remain accessible. In Extent, mouse/Enter/Space on the
+microphone scenario preserve the system scenario's expanded body and final
+assertion; AX state and rendered geometry were checked. Native fallback
+disclosures remain independent and keyboard operable. Both show effective
+preview 240. The common System asymmetry remains six fields versus one,
+raised as [METADATA-05](feedback/ATF_Speech_Reporting_Feedback.md#speech-report-metadata-05--common-system-metadata-across-renderers)
+at J0; the existing navigation-contrast gap remains separate.
+
+The next acceptance priority is stable declared microphone/loopback operation
+with independent speech, complete tail, startup and source-to-caption budgets
+together. Neither a bigger buffer nor ignored flags closes this criterion.
+
+## 2026-11-01 — reconciliere comună holdout/device pe C2/J10
+
+Sync-ul final a detectat 52 de fișiere noi/modificate și 11 conflicte reale
+în documentație și SpeechObservation. Reconcilierea este aditivă: corpus și
+capture au câmpuri/proiecții distincte, aceeași persistență cu șase argumente,
+linkuri reținute și refuzul a două surse PCM. Bibliotecile și pragurile sunt
+păstrate. Niciun fișier capture/process al agentului paralel nu este înlocuit
+cu vechea copie și Core sursă nu este restaurat.
+
+Reactorul implicit final are 791 cazuri: **770 PASS, 21 SKIP opt-in, zero
+FAIL/ERROR**; durata 5 min 50 s. Cele 11 probe wire/cleanup trec după preluarea
+adversarului JDK-only și a threads dedicate din live. Nu am crescut bugetele,
+nu am pornit device-uri și nu atribuim acestui PASS o nouă acceptanță ASR.
+Primele loguri roșii sunt păstrate, nu redenumite sau șterse.
+
+Ghidul surselor include acum LiveSpeechCommand și profilele explicite Windows,
+cu STOP versus cancel, console partial/final și receipt extern. Captura nu
+este resolver URL, mix implicit, export TXT/Extent al comenzii de fișier sau
+acceptanță continuă. Probe fizice ale agentului device rămân separate de
+incrementul holdout; nu declarăm că implementarea lipsește.
+
+Browserul a confirmat independent J10 System: șase facts în Extent versus
+unul în fallback, pe aceleași două scenarii replay. Preview-ul este 240 în
+ambele. Feedback-ul chirurgical REPORT-SYSTEM-METADATA-117 aparține J0;
+implementarea/regresiile Reporting nu sunt copiate în Speech. PNG-urile
+browser-j10-system-extent/fallback sunt păstrate în directorul incrementului.
+
+Pe sursa combinată finală, selecția exactă de trei iterații componentă și un
+E2E JFK are **4/4 PASS în fiecare renderer**, zero FAIL/SKIP/container failure.
+Witness-ul EdAcc este separat: un caz executat, un quality FAIL, zero SKIP sau
+container failure, exit 1; linkurile WAV verificat și manifest sunt păstrate.
+Nu este o nouă selecție oarbă și nu ascunde cele 94 de eșecuri originale.
+Rapoartele noi sunt capture-final-EXTENT/FALLBACK și capture-final-witness;
+replay-ul de prezentare este separat în capture-final-render.
+
+În browser, CLEAN are 99 comparații și fiecare condiție cu zgomot 163.
+End ajunge la rândul final CLEAN; Space pe scenariul SNR20 păstrează
+scrollTop 5774,4 al tabelului CLEAN. Fallback E2E pornește colapsat, Enter
+deschide comparația WER 1/22 la prag 0,20 original, iar evidence-ul păstrează
+originea LOCAL_INFERENCE și timpii măsurați distinct. Testele corpus păstrează
+pragul 0,15; diferența de gate JFK este preexistentă și nu este o relaxare.
+
+Guvernanța finală a refuzat un link local nou care ieșea spre workspace-ul
+J0. Referința de handoff este acum ID + cale textuală, păstrând limita
+documentară J3 fără relaxarea guard-ului. Logul inițial 66/67 rămâne păstrat.
+TAB pe rapoartele sursei combinate confirmă din nou toate cele 55 de grupuri
+și End până la coadă în ambele renderere; preview 240 rămâne separat de
+corpurile complete. Capturile finale sunt în TMP, fără inferență nouă.
+
+Livrarea selectivă prin Core guard a promovat cele 38 de fișiere aprobate.
+Verificarea live a celor 426 de fișiere din manifestul reconciliat are zero
+diferențe; cele 16 intrări protejate, perechile C2/J10 și cele șapte module
+sunt păstrate. După promovare, cele opt probe corpus/workspace au 8 PASS
+pe live, cu clasele și output-ul numai în TMP. Guvernanța finală completă
+din stage are 67/67 PASS. Feedback-ul J0 a fost promovat separat, un singur
+document, cu hash verificat; nu s-a modificat implementarea Reporting.

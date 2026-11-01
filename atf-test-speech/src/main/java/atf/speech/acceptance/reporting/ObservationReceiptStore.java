@@ -16,13 +16,15 @@ import java.util.Map;
 final class ObservationReceiptStore {
     List<ReportObservation.Artifact> persist(Path directory, Map<String, String> fields,
                                             List<ReportObservation.Body> bodies, PreparedAudio preparation,
-                                            atf.speech.media.streaming.MediaStreamEvidence streamingMedia) throws IOException {
+                                            atf.speech.media.streaming.MediaStreamEvidence streamingMedia,
+                                            atf.speech.capture.live.CaptureEvidence capture) throws IOException {
         var receipt = new LinkedHashMap<String, Object>();
         receipt.put("schemaVersion", 3);
         receipt.put("fields", fields);
         receipt.put("bodies", bodies);
         if (preparation != null) receipt.put("preparation", preparation);
         if (streamingMedia != null) receipt.put("streamingMedia", streamingMedia);
+        if (capture != null) receipt.put("capture", capture);
         Files.writeString(directory.resolve("acceptance-observation.json"), SpeechJsonWriter.write(receipt));
         var artifacts = new ArrayList<ReportObservation.Artifact>();
         for (String name : List.of("acceptance-observation.json", "request.json", "transcript.txt", "transcript.json",
@@ -30,7 +32,9 @@ final class ObservationReceiptStore {
                 "failure.txt", "input.wav", "arguments.json", "conversion.stderr.log",
                 "stream-receipt.json", "stream-events.jsonl", "stream-input.pcm", "transcript.raw.txt",
                 "profile.json", "worker-settings.json", "worker-command.json", "worker.stderr.log", "startup-failure.txt",
-                "decoder-receipt.json", "decoder.stderr.log", "media-stream-failure.txt", "media-stream-receipt.json")) {
+                "decoder-receipt.json", "decoder.stderr.log", "media-stream-failure.txt", "media-stream-receipt.json",
+                "capture-request.json", "capture-command.json", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log",
+                "capture-failure.txt", "live-speech-receipt.json", "live-speech-failure.txt")) {
             Path file = directory.resolve(name);
             if (Files.isRegularFile(file)) artifacts.add(artifact(name, file));
         }
@@ -50,6 +54,12 @@ final class ObservationReceiptStore {
             for (String name : List.of("request.json", "arguments.json", "decoder-receipt.json", "decoder.stderr.log", "media-stream-receipt.json")) {
                 Path file = streamingMedia.directory().resolve(name);
                 if (Files.isRegularFile(file)) artifacts.add(artifact("Media decoder / " + name, file));
+            }
+        }
+        if (capture != null && !capture.directory().equals(directory)) {
+            for (String name : List.of("capture-request.json", "capture-command.json", "capture-worker-receipt.json", "capture-delivery.json", "capture.stderr.log", "live-speech-receipt.json")) {
+                Path file = capture.directory().resolve(name);
+                if (Files.isRegularFile(file)) artifacts.add(artifact("Device capture / " + name, file));
             }
         }
         return List.copyOf(artifacts);

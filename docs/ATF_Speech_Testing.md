@@ -21,7 +21,7 @@ nu îndeplinesc singure cerința. Failure/abort păstrează cauza și starea ori
 | control FAIL | `SpeechWrongReferenceProbe` | un FAIL, fără ERROR, exit Maven non-zero obligatoriu |
 | control SKIP | `SpeechAbortProbe` | un SKIP și Abort reason; metadate inclusiv fără TEST BODY |
 | operațional | scriptul `Transcribe-Speech.ps1` | TXT/JSON și Extent INFO; nu este test de acuratețe fără oracle |
-| microfon | port/replay/buffer în Speech | nu certifică device-ul sau un recognizer streaming |
+| device capture | explicit WASAPI child and opt-in physical smoke | delivery proof does not certify acoustic quality, reliable QPC or sustained real-time use |
 
 ## Componente și lansare individuală
 
@@ -184,3 +184,23 @@ acceptanță acustică. Profilul vechi schema 1 rămâne încărcabil și reprod
 cinci FAIL din cele opt quality cases; acesta este control negativ istoric,
 fără ERROR sau prag relaxat. Raw-ul și modul de formatare trebuie să fie
 vizibile separat de WER și assertions TEST BODY.
+
+## Holdout EdAcc V1
+
+[Atlasul holdout](ATF_Speech_Holdout.md) deține selecția preregistrată, licența, referințele, condițiile și rezultatele. `SpeechHoldoutSuite` are 102 scenarii: cinci componente/cadență, 96 cazuri audio și un summary derivat. Opt-in-urile și responsabilitățile sunt în [consumer](../atf-test-speech/README.md#holdout-en-explicit).
+
+Lansatorul `Invoke-SpeechHoldout.ps1` pregătește/rulează numai explicit, cu șapte module Maven plus Core binar și cache/build TMP proprii. El încearcă ambele renderere și păstrează exit non-zero pentru calitate FAIL. Probele structurale și cele de proiecție nu sunt inferență. Prima rulare nativă și orice timeout ulterior rămân în jurnal separat; nu se aleg numai rulările verzi.
+
+## Explicit device matrix
+
+Accept a selected run only after checking the expected nonzero case count,
+FAIL/ERROR/SKIP totals and actual report scope. `surefire.failIfNoSpecifiedTests=false`
+allows upstream reactor modules without those classes; it must not turn an
+empty consumer selection into acceptance. Prefer exact class names for a
+focused handoff and retain the log when correcting a selector.
+
+[Device capture](ATF_Speech_Device_Capture.md) defines microphone/system profiles,
+separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`.
+Default runs never touch devices. Unit tests use an injected worker boundary or
+controlled child only; their PASS is not native capture. Component/E2E keeps
+the standard collapsed Kit assertions and original outcome in both renderers.

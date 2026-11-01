@@ -43,12 +43,13 @@ public final class SpeechReportRun implements AutoCloseable {
         requireOwner();
         PhaseEvidence observationOwner=phases.stream().filter(data -> data.name().equals("TEST BODY")).findFirst()
                 .orElse(phases.isEmpty()?null:phases.getFirst());
-        try (var scenario = session.startScenario(testClass, testPackage, title, List.of(category, "speech", recognitionSource.split(" / ", 2)[0]))) {
+        String effectiveSource = observation.recognitionSource(recognitionSource);
+        try (var scenario = session.startScenario(testClass, testPackage, title, List.of(category, "speech", effectiveSource.split(" / ", 2)[0]))) {
             for (var data : phases) try (var phase = scenario.startPhase(data.name())) {
                 if (data.timing() != null) phase.executionTiming(data.timing());
                 if (data == observationOwner) {
                     if (!phase.supportsObservations()) throw new IllegalStateException("Speech audit requires Reporting observation support");
-                    phase.observation(observation.reportEvidence(category, recognitionSource));
+                    phase.observation(observation.reportEvidence(category, effectiveSource));
                 }
                 if (data.name().equals("TEST BODY")) {
                     AssertionAuditReport.publishStep(phase, "Transcript quality", observation.comparisons(), AtfReportStatus.INFO);

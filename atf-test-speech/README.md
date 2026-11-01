@@ -52,7 +52,7 @@ TXT lângă sursă, JSON/Extent opționale și stare INFO fără oracle de calit
 - Un corp altfel PASS fără comparație devine FAIL cu expected/actual structural; eroarea originală și SKIP rămân primare.
 - Raportul streaming publică modul real de formatare; metadata veche fără mod spune explicit `UNSPECIFIED`, fără presupuneri.
 - Textul brut și segmentele rămân în artifactele externe; rendererul nu execută ASR și nu reevaluează WER.
-- `Transcript quality` afișează reference și actual cu verdictul evaluării unice; `acceptance-observation.json` păstrează toate observațiile și intervalele. J8 publică metadatele neutre prin `Phase.observation`; `Phase.detail` rămâne context intern.
+- `Transcript quality` afișează reference și actual cu verdictul evaluării unice; `acceptance-observation.json` păstrează toate observațiile și intervalele. J10 publică metadatele neutre prin `Phase.observation`; `Phase.detail` rămâne context intern.
 - Calea absolută `ATF_REPORT_PATH=` apare după închiderea reușită a raportului.
 
 Pregătirea se observă independent de rezultatul ASR, înainte sau după el.
@@ -91,8 +91,43 @@ finite-file scope. The default command and microphone behavior are unchanged.
 
 [SpeechAssertionRequirementTest](src/test/java/atf/speech/acceptance/reporting/SpeechAssertionRequirementTest.java)
 lansează fixture-uri component prin JUnit real și verifică HTML-ul produs de
-J8 fizic în ambele renderere: corp gol, JUnit direct, mismatch după caracterul
+J8 fizic în ambele renderere în incrementul istoric; J10 este perechea curentă: corp gol, JUnit direct, mismatch după caracterul
 240, abort și handler consumator. Sunt probe contractuale fără ASR, nu E2E.
 Publicarea de metadate/WER nu dovedește singură execuția unui assertion de corp.
 `SpeechMissingAssertionProbe` este proba negativă nativă explicită: chiar
 recunoașterea și WER acceptat nu pot transforma absența auditului în PASS.
+
+## Holdout EN explicit
+
+`SpeechHoldoutSuite` compune trei componente de corpus, două probe native de cadență și 96 de evaluări Sherpa plus un summary derivat: 102 scenarii. `SpeechHoldoutComponentTest` verifică hashes/frame-uri/SNR fără ASR. `SpeechHoldoutPacingComponentTest` execută numai cele două surse fixate pentru cadență; PASS-ul nu certifică WER.
+
+Opt-in-uri IntelliJ/Maven: `atf.speech.holdout=true`, `atf.speech.holdout.directory`, `atf.speech.sherpa=true`, `atf.speech.sherpa.config`, opțional `atf.speech.report.directory` și `atf.speech.report.renderer=EXTENT|FALLBACK`. Selecția de clasă/suită rămâne explicită. Implicitul nu descarcă audio/model și nu deschide device-ul.
+
+Referințele, selecția și pinurile JSON rămân în test resources, iar corpusul audio extern. Fixture-urile/adaptorii JUnit rămân în test; main-ul consumerului deține `SpeechCorpusContext` și proiecția de summary. Metadata per caz păstrează L1, speaker, condiție, source ID și SHA manifest. Summary-ul indică dovezi derivate, cu JSON integral și fără transcript/quality PASS inventat. Assertions de corp rămân colapsabile și separate de observații.
+
+Prima rulare are 94/96 clipuri FAIL, fără ERROR/SKIP. Repetările pentru renderere sunt regresii ale acelorași intrări, nu holdout nou. [Design, rezultate și reproducere](../docs/ATF_Speech_Holdout.md) · [lansator TMP](../tools/speech/Invoke-SpeechHoldout.ps1).
+
+Cohort summary-ul are panouri separate ALL/CLEAN/SNR20/SNR10, sub limita
+J3 de 12.000 de caractere per corp. Proba permanentă verifică toate cele
+55 de grupuri, fără duplicare/pierdere, față de JSON-ul integral linkuit prin
+SHA. Acesta nu este un plafon al transcriptului sau audio-ului.
+
+Persistența ulterioară a contextului corpus păstrează atât linkul WAV-ului
+verificat, cât și manifestul; linkurile proprii invocării sunt separate de
+lista reconstruită a receipt-urilor. Proba este un DTO fixture fără ASR.
+
+## Device acceptance and projection
+
+`LiveCaptureContractComponentTest` publishes both typed source fixtures without
+physical capture or quality PASS. Receipts remain under the external report
+directory after invocation, without links to deleted JUnit temporary files.
+`DeviceCaptureComponentTest` checks actual native delivery; `LiveCaptureE2eTest`
+connects each actual source to ASR. `LoopbackSpeechE2eTest` adds an explicit
+playback gate and the unchanged independent synthetic reference/WER limit.
+`LiveCaptureSuite` aggregates these distinct claims.
+
+`CaptureObservationProjection` in main publishes source/endpoint, effective
+formats, request budgets, clocks, queue loss and native scheduling. Rejection
+keeps its typed category and external diagnostics; none becomes default PASS.
+[Native setup and limits](../docs/ATF_Speech_Device_Capture.md) ·
+[production device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md).
