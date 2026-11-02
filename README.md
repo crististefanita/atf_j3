@@ -47,7 +47,7 @@ flowchart LR
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J14 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J15 în `lib`; implementarea și regresiile generice rămân în J0 |
 
 Catalogul rămâne la **șapte module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
@@ -78,7 +78,7 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` descrie Core C3 și Reporting J14, cu istoricul J6/J7/J8 păstrat.
+curent ASR. `library-provenance.json` descrie Core C3 și Reporting J15, cu istoricul J6/J7/J8 păstrat.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
 [Acceptanța Reporting J8](docs/ATF_Reporting_J8_Verification.md) păstrează dovada și limitele incrementului.
@@ -91,7 +91,7 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J14, cu isto
 
 [Pilotul EN EdAcc](docs/ATF_Speech_Holdout.md) extinde smoke-ul cu 16 voci și zgomot controlat. Prima rulare are 94/96 clipuri FAIL; candidatul nu este acceptat pentru engleză conversațională generală. Pragurile și referințele rămân fixate. Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J14 rămâne bibliotecă externă.
+[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J15 rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 
@@ -112,10 +112,12 @@ limitations remain explicit in [active feedback](docs/feedback/ATF_Speech_Live_A
 
 [Verificarea Core C3](docs/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting J12; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
 
-[Reporting J14](docs/ATF_Reporting_J14_Verification.md) păstrează PNG-urile integrale la publicare și expected/observed ACTION/OBSERVE colapsabile, cu preview 240. Core C3 rămâne identic; acceptanțele sursă/JAR și ale fiecărui consumer sunt consemnate separat.
+[Reporting J15](docs/ATF_Reporting_J15_Verification.md) păstrează PNG-urile integrale la publicare și expected/observed ACTION/OBSERVE colapsabile, cu preview 240. Core C3 rămâne identic; acceptanțele sursă/JAR și ale fiecărui consumer sunt consemnate separat.
 
-| Contract J14 | Comportament păstrat |
+| Contract J15 | Comportament păstrat |
 |---|---|
 | rând UI comun | ACTION/OBSERVE folosesc aceeași redacție, inclusiv titlul capturii |
 | dovadă integrală | expected/observed conservă whitespace-ul capturat |
 | audit | preview 240 și verdict original, fără reevaluare |
+
+J15 păstrează și CR/LF literal, inclusiv prima linie din corpurile TEXT inline.
