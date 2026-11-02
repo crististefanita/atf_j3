@@ -66,7 +66,7 @@ Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.
 Faza JUnit nu este confidence sau timp pur de inferență.
 
-Perechea curentă J10 păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
+Perechea curentă J11 păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
 referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
 intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
 Comanda operațională publică INFO și nu pretinde WER fără referință.
@@ -91,7 +91,7 @@ rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaug�
 The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
 partial/final lifecycle, strict formatter and local media-to-PCM pipe.
 FFmpeg decoding and ASR completion have distinct evidence. Renderer/JUnit
-remain outside production Speech; the consumed Reporting pair is J10.
+remain outside production Speech; the consumed Reporting pair is J11.
 Quality adoption, long-stream rotation and network acquisition remain open.
 
 ## Politica finalului Sherpa

@@ -46,12 +46,10 @@ acoustic oracles and acceptance fixtures remain in the consumer test source set.
 
 ### Checkpoint proces — rezultat complet și rezultat izolat
 
-Reactorul implicit din auditul de referințe a oprit în Speech: patru FAIL
-și un ERROR în `NativeProcessTest`, cu bugetele existente de cinci secunde.
-Trei repetări ale overflow-ului au primit TIMEOUT în loc de OUTPUT_LIMIT;
-proba stdout/stderr a expirat, iar PID-ul probei de interrupt nu a fost
-observat la timp. Aceeași clasă, nemodificată, a trecut separat 14/14.
-Aceste rezultate nu demonstrează singure o cauză de mediu sau un SLA stabil.
+- Reactorul implicit din auditul de referințe a oprit în Speech: patru FAIL și un ERROR în `NativeProcessTest`, cu bugetele existente de cinci secunde.
+- Trei repetări ale overflow-ului au primit TIMEOUT în loc de OUTPUT_LIMIT; proba stdout/stderr a expirat, iar PID-ul probei de interrupt nu a fost observat la timp.
+- Aceeași clasă, nemodificată, a trecut separat 14/14.
+- Aceste rezultate nu demonstrează singure o cauză de mediu sau un SLA stabil.
 
 - [ ] Capturați cold/warm, disponibilitatea CPU și fazele de startup/readiness
   pentru aceleași probe, înainte de clasificarea cauzei. Păstrați logul
@@ -61,13 +59,10 @@ Aceste rezultate nu demonstrează singure o cauză de mediu sau un SLA stabil.
   după 22/48 evaluări development. Nu sunt aceeași fază și nu justifică
   replay automat sau comparația WER a unui corpus incomplet.
 
-Reverificarea controlului JFK pe sursa reconciliată are două PASS și un
-startup TIMEOUT la BASELINE; prima selecție avea 3/3 în fiecare renderer.
-Worker stderr păstrează încărcarea encoder/decoder/joiner, iar adaptorul
-încadrează cauza în startup, cu bugetul existent 30 s. Mesajul interior generic
-„exchange deadline” nu trebuie interpretat automat ca request AUDIO de 5 s.
-Probe permanente pentru delimitarea READY/AUDIO/FINISH și diagnostice cu faza,
-bugetul efectiv și elapsed rămân necesare înainte de o concluzie de stabilitate.
+- Reverificarea controlului JFK pe sursa reconciliată are două PASS și un startup TIMEOUT la BASELINE; prima selecție avea 3/3 în fiecare renderer.
+- Worker stderr păstrează încărcarea encoder/decoder/joiner, iar adaptorul încadrează cauza în startup, cu bugetul existent 30 s.
+- Mesajul interior generic „exchange deadline” nu trebuie interpretat automat ca request AUDIO de 5 s.
+- Probe permanente pentru delimitarea READY/AUDIO/FINISH și diagnostice cu faza, bugetul efectiv și elapsed rămân necesare înainte de o concluzie de stabilitate.
 
 **Închidere:** limitele sunt demonstrate pe formatul și lifecycle-ul declarate,
 iar dovada efectivă înlocuiește afirmațiile generale.
@@ -82,11 +77,10 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
 
-[Development-ul disjunct](../ATF_Speech_Reference_Study.md) este pregătit și
-executat pentru trei valori EOF. Niciuna nu justifică adoptarea: două au
-48/48 quality FAIL, a treia pierde 26 evaluări după deadline. Păstrați aceste
-rezultate respinse; nu comparați o rată 22/48 cu una 48/48. Nu mai este un
-ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
+- [Development-ul disjunct](../ATF_Speech_Reference_Study.md) este pregătit și executat pentru trei valori EOF.
+- Niciuna nu justifică adoptarea: două au 48/48 quality FAIL, a treia pierde 26 evaluări după deadline.
+- Păstrați aceste rezultate respinse; nu comparați o rată 22/48 cu una 48/48.
+- Nu mai este un ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
 
 - [ ] Preregistrați următorul decoder/model și criteriile pe development-ul
   existent: aceleași audio/referințe, 48/48 rezultate, zero erori tehnice,
@@ -99,11 +93,10 @@ ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
 - [ ] Abia după review-ul referințelor fixați profilul și evidence-ul ales,
   apoi deschideți V2 prin gate-ul explicit. Nu folosiți V2 ca development.
 
-Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare)
-separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI. Candidatele
-inițiale nu închideau pragurile smoke. Profilul Kroko EN le trece acum;
-[CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) deține oracle-ul și V2; STREAM-02 deține acceptanța continuă, fără a dubla aici implementarea. Un profil cu mai puține erori lexicale
-poate avea latență mai mare sau un protocol neacceptabil.
+- Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare) separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI.
+- Candidatele inițiale nu închideau pragurile smoke.
+- Profilul Kroko EN le trece acum; [CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) deține oracle-ul și V2; STREAM-02 deține acceptanța continuă, fără a dubla aici implementarea.
+- Un profil cu mai puține erori lexicale poate avea latență mai mare sau un protocol neacceptabil.
 
 ## SPEECH-PYTHON-01 — opțiune condiționată de benchmark
 
@@ -123,13 +116,12 @@ poate avea latență mai mare sau un protocol neacceptabil.
 **Prioritate:** 90/100 = impact 37 + lacună 26 + lucrabil 19 + documentare 8.
 **Owner:** execuția/proveniența în Speech; bootstrap-ul distribuției în UX-02.
 
-Fiecare apel Whisper reverifică prin SHA runtime-ul și ASR/VAD, lansează version probe
-și un proces cu model proaspăt încărcat. Audio-ul poate fi inspectat/hash-uit
-în pregătire, recognizer și snapshot. Raportul nu include costul Maven din
-launcher. Aceste operații sunt reale; nu sunt încă un benchmark cold/warm.
-Sherpa are acum [worker persistent și replay ritmat](../ATF_Speech_Sherpa_Prototype.md),
-cu intervale măsurate separat. Comparația robustă și calitatea integrală
-rămân deschise; nu mai este un ToDo de simplă existență a workerului.
+- Fiecare apel Whisper reverifică prin SHA runtime-ul și ASR/VAD, lansează version probe și un proces cu model proaspăt încărcat.
+- Audio-ul poate fi inspectat/hash-uit în pregătire, recognizer și snapshot.
+- Raportul nu include costul Maven din launcher.
+- Aceste operații sunt reale; nu sunt încă un benchmark cold/warm.
+- Sherpa are acum [worker persistent și replay ritmat](../ATF_Speech_Sherpa_Prototype.md), cu intervale măsurate separat.
+- Comparația robustă și calitatea integrală rămân deschise; nu mai este un ToDo de simplă existență a workerului.
 
 - [ ] Măsurați separat integritatea, I/O, load, decoder, evaluare, publicare și
   flush conform [metodologiei](../ATF_Speech_Performance.md); declarați cache-ul OS.
@@ -141,3 +133,27 @@ rămân deschise; nu mai este un ToDo de simplă existență a workerului.
 
 **Închidere:** un benchmark repetabil justifică strategia aleasă și arată
 costul end-to-end, resursele și calitatea; nu există o promisiune arbitrară de viteză.
+
+## SPEECH-PROCESS-BOUNDARY-03 — terminal structured-output budget
+
+**Priority: 88/100** = impact 37 + gap 25 + actionable 18 + documentation 8.
+**Owner:** BoundedProcess in Speech, with its native/process regressions.
+
+- The current BoundedProcess checks structured-file size before waitFor, but breaks after process exit and completed drains without a final size check.
+- A controlled real child creates 4,096 bytes between the last size check and exit; the declared structured budget is 64 bytes and run returns exit 0.
+- The existing package-local clock seam fixes that ordering; it is not a performance measurement.
+- No ASR model or audio device was started.
+
+- WhisperJson independently rejects oversized output afterwards.
+- This proof therefore demonstrates a process-boundary contract violation, not an observed false recognition PASS.
+- Keep the downstream protection.
+
+- [ ] Revalidate terminal structured output before returning success, while
+  preserving the original stdout/stderr failure and owned cleanup semantics.
+- [ ] Add deterministic creation/growth-at-exit, exact-boundary, nonzero-exit
+  and simultaneous diagnostic-failure cases. Do not increase budgets or retry.
+- [ ] State the polling scope precisely: a final check cannot guarantee an OS
+  disk quota or prevent all transient overshoot during child execution.
+
+Proof: structured-race.log under j3-host-run-c79f1aaffbba in TMP; current
+compiled Speech source, real child, configured clock seam, no source edits.

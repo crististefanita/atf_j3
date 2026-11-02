@@ -33,18 +33,16 @@ vizibile, fără afirmații de streaming sau acuratețe generală.
 
 ## SPEECH-LONGFILE-01 — durată fără plafon arbitrar
 
-**Prioritate:** 95/100 = impact 40 + lacună 28 + lucrabil 19 + documentare 8.
-**Owner:** planificarea, resursele și îmbinarea în `atf-speech/src/main`;
-corpusul, benchmark-ul și probele negative în `atf-test-speech/src/test`.
-Reporting prezintă politica și rezultatele, fără să decidă dimensiunea segmentelor.
-Nu este necesar un modul nou.
+- **Prioritate:** 95/100 = impact 40 + lacună 28 + lucrabil 19 + documentare 8.
+- **Owner:** planificarea, resursele și îmbinarea în `atf-speech/src/main`; corpusul, benchmark-ul și probele negative în `atf-test-speech/src/test`.
+- Reporting prezintă politica și rezultatele, fără să decidă dimensiunea segmentelor.
+- Nu este necesar un modul nou.
 
-Cerință explicită a utilizatorului: nu impuneți o durată maximă arbitrară
-clipului. Segmentați intern când motorul ori resursele o cer; o limită de
-fereastră nu limitează durata totală. Profilul generat implicit este 120 s audio / 8.000.000 bytes / timeout 120 s. Guard-urile maxime din constructor, 1800 s / 64.000.000 bytes,
-timeout-ul de proces și acumularea PCM/JSON în memorie sunt datorie tehnică
-observată în cod, nu comportament acceptat pentru fișiere lungi. Nu le eliminați
-orbește înaintea unui pipeline mărginit pe resurse.
+- Cerință explicită: nu impuneți o durată maximă arbitrară clipului; limita unei ferestre nu limitează durata totală.
+- Segmentați intern când motorul ori resursele o cer.
+- Profilul generat implicit este 120 s audio / 8.000.000 bytes / timeout 120 s.
+- Guard-urile maxime din constructor (1800 s / 64.000.000 bytes), timeout-ul de proces și acumularea PCM/JSON în memorie sunt datorie tehnică observată în cod, nu comportament acceptat pentru fișiere lungi.
+- Nu le eliminați orbește înaintea unui pipeline mărginit pe resurse.
 
 - [ ] Introduceți un plan de procesare typed: probe media, RAM/VRAM și disc utilizabile, headroom, model, threads/concurență și estimare de throughput. Măsurați consumul real și adaptați concurența; nu presupuneți că durata determină singură memoria.
 - [ ] Citiți și convertiți incremental și procesați ferestre cu memorie bounded; păstrați modelul încărcat dacă benchmark-ul justifică workerul persistent. Evitați recitirea/hash-uirea/încărcarea întregului fișier per segment.
@@ -68,3 +66,25 @@ comună pentru a evita descărcarea unui model Whisper numai pentru sherpa/media
 Unificați ulterior comanda operațională prin porturi, cu INFO fără oracle,
 refuzul overwrite și aceleași receipt-uri; nu creați un launcher paralel care
 ascunde quality FAIL sau dublează publicarea TXT/JSON.
+
+## LONGFILE-01 — recovery boundary needs an explicit contract
+
+Checkpoint/resume is a design requirement, not a claim of implemented recovery.
+Clarify it before combining long-file planning with persistent real-time sessions.
+
+- A recoverable boundary must identify immutable source bytes, model/profile,
+  sample ranges, committed FINAL segments and their durable receipts. A model
+  loaded in memory is not a persisted recognizer/session checkpoint.
+- Resume between clean committed segments is distinct from retransmitting an
+  AUDIO whose acknowledgement is missing. An uncertain active session remains
+  partial/failed; do not silently re-enter it under the same successful run ID.
+- A new-run/recovery policy for uncertain work needs separate explicit design
+  and tests. Missing device samples cannot be recreated by reading them again.
+- Controlled segmentation overlap, if adopted, needs independent boundary-word,
+  deduplication and timestamp oracles. It cannot hide a gap or authorize an
+  uncertain retry. Preserve every final segment exactly once in the final result.
+- Keep the planner/checkpoint protocol in Speech. Reporting publishes captured
+  status/references and Kit scopes tests; neither reconstructs recognizer state.
+
+This clarification does not raise any duration, latency or quality threshold,
+permit implicit replay, or declare LONGFILE-01 delivered.

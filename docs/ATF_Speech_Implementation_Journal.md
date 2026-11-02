@@ -926,7 +926,7 @@ microphone scenario preserve the system scenario's expanded body and final
 assertion; AX state and rendered geometry were checked. Native fallback
 disclosures remain independent and keyboard operable. Both show effective
 preview 240. The common System asymmetry remains six fields versus one,
-raised as [METADATA-05](feedback/ATF_Speech_Reporting_Feedback.md#speech-report-metadata-05--common-system-metadata-across-renderers)
+raised as [METADATA-05](ATF_Reporting_J11_Verification.md)
 at J0; the existing navigation-contrast gap remains separate.
 
 The next acceptance priority is stable declared microphone/loopback operation

@@ -122,7 +122,7 @@ Browser inspection confirms collapsed defaults, five complete assertion rows,
 keyboard operation, raw capture JSON and source diagnostics. Both System
 tables show effective preview 240, but common host metadata differs: six rows
 in Extent versus one in fallback. That separate common-owner gap is
-[METADATA-05](feedback/ATF_Speech_Reporting_Feedback.md#speech-report-metadata-05--common-system-metadata-across-renderers).
+[J11 adoption](ATF_Reporting_J11_Verification.md).
 
 ### Current C2/J10 consumer
 
@@ -165,3 +165,5 @@ Aceste rezultate nu șterg încercarea implicită oprită de cinci probe de proc
 sau startup-ul Sherpa eșuat la reverificarea unui JFK. Documentația păstrează
 rezultatele complete, cele izolate și WER-ul E2E de 35% cu verdict FAIL.
 Nu ridicăm nota la 93 prin excluderea execuțiilor roșii sau prin tuning pe V2.
+
+The J11 library increment reaccepts System defaults and the neutral fallback index with fresh PCM fixture reports. Historical device/ASR measurements above retain their original binaries and outcomes.

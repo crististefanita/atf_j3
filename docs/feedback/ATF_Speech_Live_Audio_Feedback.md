@@ -2,11 +2,10 @@
 
 ## Pe scurt
 
-Microphone and selected Windows system output now have an explicit isolated
-WASAPI adapter and persistent-session composition. The [device atlas](../ATF_Speech_Device_Capture.md)
-owns implemented contracts. Physical continuity, independent acoustic quality
-and sustained latency remain separate acceptance criteria. Default tests do
-not touch devices; failed capture never becomes a complete transcript.
+- Microphone and selected Windows system output have an explicit isolated WASAPI adapter and persistent-session composition.
+- The [device atlas](../ATF_Speech_Device_Capture.md) owns implemented contracts.
+- Physical continuity, independent acoustic quality and sustained latency remain separate acceptance criteria.
+- Default tests do not touch devices; failed capture never becomes a complete transcript.
 
 ## SPEECH-STREAM-02 — sesiune persistentă și text incremental verificabil
 
@@ -19,20 +18,15 @@ worker persistent izolat, sesiuni independente, partial/final, EOF/cancel,
 proveniență, replay accelerat/ritmat și audit Extent/fallback. CONFIG-02 este
 rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
 
-Cele cinci eșecuri corelate ale profilului vechi sunt închise în smoke:
-Kroko EN 2025-08-06 recunoaște corect cuvintele, iar politica nativă păstrează
-capitalizarea/punctuația fără un al doilea formatter. Raw-ul, referințele,
-pragurile, politica WER și integritatea granițelor rămân neschimbate.
-Contractele și reproducerea vechi/nou sunt în [atlas](../ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
-Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
+- Cele cinci eșecuri corelate ale profilului vechi sunt închise în smoke: Kroko EN 2025-08-06 recunoaște corect cuvintele, iar politica nativă păstrează capitalizarea/punctuația fără un al doilea formatter.
+- Raw-ul, referințele, pragurile, politica WER și integritatea granițelor rămân neschimbate.
+- Contractele și reproducerea vechi/nou sunt în [atlas](../ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
+- Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
 
-The [startup atlas](../ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation)
-owns the implemented schema-3 model family, canonical child JSON, absolute
-exchange deadline and shared bounded phase trace. Functional adversaries
-prepare their real control codec before READY; no disposable warmup or retry
-is delivered. Fourteen connection regressions cover typed startup/requests,
-no replay and late diagnostic overflow during CLOSE. Those code gaps are no
-longer separate implementation ToDos.
+- The [startup atlas](../ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) owns the implemented schema-3 model family, canonical child JSON, absolute exchange deadline and shared bounded phase trace.
+- Functional adversaries prepare their real control codec before READY; no disposable warmup or retry is delivered.
+- Fourteen connection regressions cover typed startup/requests, no replay and late diagnostic overflow during CLOSE.
+- Those code gaps are no longer separate implementation ToDos.
 
 - [ ] Establish cold startup and request/cleanup behavior under declared guest
   pressure. ABBA model-construction measurements show an explicit-family cost
@@ -152,11 +146,12 @@ a ajuns la `HOST_WINDOW_END`; statusul WPR a raportat 0 evenimente pierdute.
 O probă guest nu a fost confirmată în acea fereastră, deci run-ul nu demonstrează
 continuitatea sau cauza audio din VM.
 
-**Defect de închidere:** `wpr -stop` a depășit deadline-ul nativ de 60 s.
-Colectorul a anulat numai instanța proprie și a păstrat starea `FAILED`.
-ETL-ul principal nu este o captură completă. Fișierele temporare au permis un
-merge recuperat și parsarea a 1.810.819 evenimente cu 0 pierdute pe 190 s;
-acest rezultat rămâne salvage diagnostic și nu schimbă verdictul receipt-ului.
+**Defect de închidere:**
+
+- `wpr -stop` a depășit deadline-ul nativ de 60 s; colectorul a anulat numai instanța proprie și a păstrat starea `FAILED`.
+- ETL-ul principal nu este o captură completă.
+- Fișierele temporare au permis un merge recuperat și parsarea a 1.810.819 evenimente cu 0 pierdute pe 190 s.
+- Rezultatul rămâne salvage diagnostic și nu schimbă verdictul receipt-ului.
 
 **Acțiuni pentru ownerul VM:**
 
@@ -204,18 +199,35 @@ pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 
 ### STREAM-02 — long-session revision cost
 
-Current JSONL and IPC retain full revisable text snapshots. Their cumulative
-cost grows with both frame count and text length; explicit budgets reject
-overflow correctly, but do not prove hour-long throughput. Benchmark this
-path before long-session adoption. Reconstructable revision deltas or bounded
-utterance rotation must preserve every auditable revision and final text,
-with no silent truncation, append-only assumption or uncertain replay.
+- Current JSONL and IPC retain full revisable text snapshots.
+- Their cumulative cost grows with both frame count and text length; explicit budgets reject overflow correctly, but do not prove hour-long throughput.
+- Benchmark this path before long-session adoption.
+- Reconstructable revision deltas or bounded utterance rotation must preserve every auditable revision and final text, with no silent truncation, append-only assumption or uncertain replay.
 
 ## Holdout și folosire practică
 
-[Pilotul EN](../ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este
-un ToDo de a construi micro-WER sau de a fixa prima selecție. Calitatea și
-alinierea oracle-ului rămân la CORPUS-01. [Ghidul surselor](../ATF_Speech_Source_Workflows.md)
-separă file replay, prototipul Windows J3 explicit, transcrierea nativă
-Teams/Windows și viitoarea achiziție URL. Incrementul holdout nu a pornit
-capturi fizice/de ședință; probele agentului device sunt documentate separat.
+- [Pilotul EN](../ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este un ToDo să construim micro-WER sau să fixăm prima selecție.
+- Calitatea și alinierea oracle-ului rămân la CORPUS-01.
+- [Ghidul surselor](../ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows J3 explicit, transcrierea nativă Teams/Windows și viitoarea achiziție URL.
+- Incrementul holdout nu a pornit capturi fizice/de ședință; probele agentului device sunt documentate separat.
+
+### Review of the host improvement handoff — scope and missing evidence
+
+- The current selector correction and journalled host attempt are useful
+  evidence. COLLECTED is still unproved: stop exceeded 60 seconds, scoped cancel
+  succeeded and only a recovered partial ETL is reported.
+- A proposed measured timeout is not acceptance under the current unchanged
+  60-second stop gate. Diagnose stop/merge/storage phases separately; a larger
+  budget cannot retrospectively close this run or the current task's gate.
+- The journal reports zero lost events in its parsed data. That alone does not
+  prove marker/window coverage, no memory-ring overwrite or matched guest audio.
+- Before a new coordinated attempt, precompile exactly one probe per source
+  outside the measurement window. Bind readiness, explicit guest artifact and
+  host receipt to one ID; inspect clock offset/drift and trace coverage before
+  inferring causality. Do not replay an uncertain capture.
+- The preceding review did not independently inspect the host ETL from this
+  guest. Keep journal/operator evidence distinct from locally read raw artifacts.
+
+No VM, audio backend, WPR policy, threshold or capture implementation is changed
+by this review. The safe next proof is a bounded, paired capture/trace attempt;
+it is not another ASR benchmark or a claim of repeatable audio acceptance.

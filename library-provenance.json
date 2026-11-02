@@ -1,17 +1,17 @@
 {
-  "coordinate": "atf.api:atf-reporting:1.0.0-j10",
+  "coordinate": "atf.api:atf-reporting:1.0.0-j12",
   "producerDirectory": "C:/work/1/atf_j0",
-  "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J10_ACTIVE_DO_NOT_CLEAN_267996e33f\\publisher-1\\atf-reporting",
+  "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J12_ACTIVE_DO_NOT_CLEAN_ofy19s\\publisher-5\\atf-reporting",
   "javaRelease": 21,
   "sourceIncluded": false,
-  "binarySha256": "CE527BA085FC216656B7E4DFBF11C71193FBACE2CEE17C2B40E2AEDECB0F0AC9",
-  "publishedPomSha256": "CB2358F7899243A35716EC2ED5B39740E7B94DAF646AD4A88BDDBCB799FF64D2",
-  "nativeTests": 67,
+  "binarySha256": "1F1B7B5502FEFEA02F500C2FC80494859D4E57E38261306B57FA7AD2D5AB38B1",
+  "publishedPomSha256": "F3F300B4E5F0625BE637373FBEAFB6B475AEFC68121D767D0EAD377742680028",
+  "nativeTests": 83,
   "nativeTestFailures": 0,
   "nativeTestSkips": 0,
   "versionTransformation": {
     "producer": "1.0.0-SNAPSHOT",
-    "published": "1.0.0-j10",
+    "published": "1.0.0-j12",
     "otherPomChanges": false
   },
   "reproducibility": {
@@ -19,9 +19,17 @@
     "identicalBytes": true
   },
   "producerInputs": {
-    "files": 400,
-    "sha256": "D3E7E684281797E4EE025DA0AD9AD8A0005FAABAF306F3086489C6FC5D62688B",
+    "files": 409,
+    "sha256": "681BFB147FC4065D5158B8A67A7ED4C51F40446D71F8D55938EA77A6C2F25B8C",
     "nativeTests": [
+      {
+        "path": "src/test/java/atf/reporting/standalone/artifact/ReportingStandaloneArtifactProfileTest.java",
+        "sha256": "BF0870B1BAD55498696989EDAAF35C7B17E5FBEDBEC6FAF90B228C18C95C2C40"
+      },
+      {
+        "path": "src/test/java/atf/reporting/standalone/artifact/ReportingStandaloneInspectionResultTest.java",
+        "sha256": "6470578F575163851723967EB30DC028D3126376DCBCE5A71D1E1BB90ED34F10"
+      },
       {
         "path": "src/test/java/atf/reporting/standalone/json/ReportingStandaloneJsonFidelityTest.java",
         "sha256": "A9FDDA088069C27F9C55DF07AB7ED27EF7AA1EAC3DAF4CD0F8E5B72B4E4B95D8"
@@ -36,7 +44,7 @@
       },
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEnvironmentSnapshotTest.java",
-        "sha256": "301C6B3F7488E6B5CAC47CF14FBF979819B1CE885B1894752251BD9093DCA8CA"
+        "sha256": "2D2BD48956B6B0132C06D561F232E2C2468411A0CB3616B730A06CD9C3270452"
       },
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEvidenceLayoutTest.java",
@@ -71,12 +79,16 @@
         "sha256": "FE1CFCBFAABB8CB5A6C8B18E9910F13E45EB0315B50D148E253C921DBDEEAA4D"
       },
       {
+        "path": "src/test/java/atf/reporting/standalone/timing/ReportingStandaloneTransportTimingTest.java",
+        "sha256": "A9185780FD883AECE1A55398964068267C7BF0956B54C585E4413495B549B5B7"
+      },
+      {
         "path": "src/test/java/atf/reporting/standalone/validation/ReportingStandaloneValidationDisclosureTest.java",
         "sha256": "0360B39B331120D87C24D67AB391D9DBA6B480D9E6FE22DDDB241980190E4C96"
       }
     ]
   },
-  "producerInputsSha256": "2A4E84A0AFBC05078448FF9824124843088B8B49959CD3F84DB9AFABCE619E27",
+  "producerInputsSha256": "10B8300271D65A232D4642C2F258E836D59D151F2920BBF99FE224B6A80E6805",
   "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
   "maintenanceReference": {
     "producerDirectory": "C:/work/1/atf_j0",
@@ -85,14 +97,15 @@
     "consumerDirectories": [
       "C:/work/1/atf_j1",
       "C:/work/1/atf_j2",
-      "C:/work/1/atf_j3"
+      "C:/work/1/atf_j3",
+      "C:/work/1/atf_j4"
     ]
   },
   "consumerDistribution": {
     "sourceModules": 7,
     "layout": "flat-lib-jar-pom",
-    "jar": "lib/atf-reporting-1.0.0-j10.jar",
-    "pom": "lib/atf-reporting-1.0.0-j10.pom",
+    "jar": "lib/atf-reporting-1.0.0-j12.jar",
+    "pom": "lib/atf-reporting-1.0.0-j12.pom",
     "reportingTests": "producer-owned; focused binary acceptance recorded separately",
     "coreJar": "lib/atf-core-1.0.0-c2.jar",
     "corePom": "lib/atf-core-1.0.0-c2.pom"
@@ -948,81 +961,797 @@
           "addedPrimitive": "atf.core.json.JsonDocuments.read"
         }
       }
+    },
+    {
+      "coordinate": "atf.api:atf-reporting:1.0.0-j10",
+      "producerDirectory": "C:/work/1/atf_j0",
+      "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J10_ACTIVE_DO_NOT_CLEAN_267996e33f\\publisher-1\\atf-reporting",
+      "javaRelease": 21,
+      "sourceIncluded": false,
+      "binarySha256": "CE527BA085FC216656B7E4DFBF11C71193FBACE2CEE17C2B40E2AEDECB0F0AC9",
+      "publishedPomSha256": "CB2358F7899243A35716EC2ED5B39740E7B94DAF646AD4A88BDDBCB799FF64D2",
+      "nativeTests": 67,
+      "nativeTestFailures": 0,
+      "nativeTestSkips": 0,
+      "versionTransformation": {
+        "producer": "1.0.0-SNAPSHOT",
+        "published": "1.0.0-j10",
+        "otherPomChanges": false
+      },
+      "reproducibility": {
+        "forcedCleanBuilds": 2,
+        "identicalBytes": true
+      },
+      "producerInputs": {
+        "files": 400,
+        "sha256": "D3E7E684281797E4EE025DA0AD9AD8A0005FAABAF306F3086489C6FC5D62688B",
+        "nativeTests": [
+          {
+            "path": "src/test/java/atf/reporting/standalone/json/ReportingStandaloneJsonFidelityTest.java",
+            "sha256": "A9FDDA088069C27F9C55DF07AB7ED27EF7AA1EAC3DAF4CD0F8E5B72B4E4B95D8"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneContractTest.java",
+            "sha256": "A8C07D18F5DD9A54F0060CACC4A2CEBB56BD5DF2CCC36E629020F0CA4604FB72"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneDependencyTest.java",
+            "sha256": "29D357B8B6A6705E65F845ACC290146A24EDA5D94EC69AD70ECF58C714A247BA"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEnvironmentSnapshotTest.java",
+            "sha256": "301C6B3F7488E6B5CAC47CF14FBF979819B1CE885B1894752251BD9093DCA8CA"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEvidenceLayoutTest.java",
+            "sha256": "CCE0286F5C72B7594B6EA93470D13B1A2D70A89AC4E8B3369350BC0FE9AE6D87"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneObservationTest.java",
+            "sha256": "0F18DD7CE941B16E37B2AFDFA17CA4E93BB2F872AE7AD72A7243D8CE98F8BFE1"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneVerdictComponentTest.java",
+            "sha256": "4BC5E57541808DCF007F8E05AFC7D4504C212AFF670D07A9362DBC7CA4BB4FD1"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingModuleSource.java",
+            "sha256": "00FD26CAB91F72FFBE291CE635647A5F664B22B086A9A6C444CC792D9506D20A"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingSourceArchitectureTest.java",
+            "sha256": "109D8B6E26D72600B07A26EE9E15CA0EF17923D9FC0FC1F28DF65BAD2E5EE074"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRules.java",
+            "sha256": "5896EF9D48823375F27CA7949106EC787F60409158DCEA8513DC4E173B1AFEF2"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRulesTest.java",
+            "sha256": "ED01C4CD0F0BE551D5B8BD5889A1D56BFBA58D6A4D7BDE9C9804119F8C55BD89"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/tags/ReportingStandaloneTagCompatibilityTest.java",
+            "sha256": "FE1CFCBFAABB8CB5A6C8B18E9910F13E45EB0315B50D148E253C921DBDEEAA4D"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/validation/ReportingStandaloneValidationDisclosureTest.java",
+            "sha256": "0360B39B331120D87C24D67AB391D9DBA6B480D9E6FE22DDDB241980190E4C96"
+          }
+        ]
+      },
+      "producerInputsSha256": "2A4E84A0AFBC05078448FF9824124843088B8B49959CD3F84DB9AFABCE619E27",
+      "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+      "maintenanceReference": {
+        "producerDirectory": "C:/work/1/atf_j0",
+        "reportingModule": "atf-reporting",
+        "testModule": "atf-reporting-tests",
+        "consumerDirectories": [
+          "C:/work/1/atf_j1",
+          "C:/work/1/atf_j2",
+          "C:/work/1/atf_j3"
+        ]
+      },
+      "consumerDistribution": {
+        "sourceModules": 7,
+        "layout": "flat-lib-jar-pom",
+        "jar": "lib/atf-reporting-1.0.0-j10.jar",
+        "pom": "lib/atf-reporting-1.0.0-j10.pom",
+        "reportingTests": "producer-owned; focused binary acceptance recorded separately",
+        "coreJar": "lib/atf-core-1.0.0-c2.jar",
+        "corePom": "lib/atf-core-1.0.0-c2.pom"
+      },
+      "producerHead": "ac9b5f608378ed1b0f73ab45080dab22c24f003e",
+      "producerHasUncommittedChanges": true,
+      "binaryApiComparison": {
+        "reference": "atf.api:atf-reporting:1.0.0-j9",
+        "removedSymbols": 0,
+        "addedSymbols": 3
+      },
+      "manualDisclosureRegression": "TAB: Extent local scenario click/Enter/Space and fallback sibling Space preserve visible subject JSON and original comparison rows; bulk actions remain explicit",
+      "currentAcceptance": {
+        "date": "2026-11-01",
+        "scope": "J10 local disclosure and bounded tag compatibility; verified in isolated TMP staging",
+        "evidenceRoot": "C:/Users/Cristi/AppData/Local/Temp/ATF_REPORTING_J10_ACTIVE_DO_NOT_CLEAN_267996e33f",
+        "reportingSha256": "CE527BA085FC216656B7E4DFBF11C71193FBACE2CEE17C2B40E2AEDECB0F0AC9",
+        "coreSha256": "91080FE996CCB358B7E42B8F147322B3D4468D84C364DFD259371EEEF9AFD5DB",
+        "gitHead": "c44d7550c303720a8dd472cbae92769d9b87ca01",
+        "status": "VERIFIED",
+        "gates": [
+          {
+            "name": "publish-j10",
+            "status": "PASSED"
+          },
+          {
+            "name": "source-reporting-green",
+            "status": "PASSED"
+          },
+          {
+            "name": "source-governance-green",
+            "status": "PASSED"
+          },
+          {
+            "name": "source-j10-final",
+            "status": "PASSED"
+          },
+          {
+            "name": "binary-j10-confirmed",
+            "status": "PASSED"
+          },
+          {
+            "name": "consumer-governance",
+            "status": "PASSED"
+          },
+          {
+            "name": "j1-component-reports",
+            "status": "PASSED"
+          },
+          {
+            "name": "j2-consumer-reports",
+            "status": "PASSED"
+          }
+        ],
+        "testInvocations": {
+          "source-reporting-green": 533,
+          "source-governance-green": 156,
+          "source-j10-final": 15,
+          "binary-j10-confirmed": 16,
+          "atf_j1-governance": 156,
+          "atf_j2-governance": 168,
+          "atf_j3-governance": 80,
+          "j1-component-reports": 2,
+          "j2-extent-individual": 1,
+          "j2-extent-suite": 3,
+          "j2-fallback-individual": 1,
+          "j2-fallback-suite": 3,
+          "j2-sql-suite": 3
+        },
+        "binaryMatrix": {
+          "distinctCases": 49,
+          "finalAffectedRerun": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "firstAttempt": "One navigation timeout; affected cases rerun with explicit 30s navigation budget and unchanged 5s assertion budget; initial evidence retained"
+        }
+      },
+      "coreLibrary": {
+        "coordinate": "atf.api:atf-core:1.0.0-c2",
+        "producerDirectory": "C:/work/1/atf_j0",
+        "producerHead": "3237d2b363a98e08949ab0426551e010e014a3a4",
+        "producerHasUncommittedChanges": true,
+        "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_JSON_C2_J9_ACTIVE_DO_NOT_CLEAN_f8f75e12\\publisher-core-1\\atf-core",
+        "javaRelease": 21,
+        "sourceIncluded": false,
+        "binarySha256": "91080FE996CCB358B7E42B8F147322B3D4468D84C364DFD259371EEEF9AFD5DB",
+        "publishedPomSha256": "C31CAE6EA04B626B9FB6C5FE0DDAE916520762B7463316CC0886E71576A2CA72",
+        "nativeTests": 276,
+        "nativeTestFailures": 0,
+        "nativeTestSkips": 0,
+        "producerInputs": {
+          "files": 145,
+          "sha256": "E72E58A73E6C09E7F46FDBD91EF6F5C90C7877D18EEA62D65AA36DEA82313BBF",
+          "nativeTests": [
+            {
+              "path": "src/test/java/atf/core/ApiTransportPolicyTest.java",
+              "sha256": "FA4F50BC25EA43B49ED837C9AD08039810B0E6ECACE33AD008FA953215C81006"
+            },
+            {
+              "path": "src/test/java/atf/core/AtfDurationParserTest.java",
+              "sha256": "386211EE97434884C1973A14F507171C503FF71A499A012592A3121CD2789D86"
+            },
+            {
+              "path": "src/test/java/atf/core/AuthenticationAndRetryTest.java",
+              "sha256": "6BD6D5DF73C507DE6D13AFF1FA1AA4E63C28D8534E225B329550A35116BC3A5D"
+            },
+            {
+              "path": "src/test/java/atf/core/config/AtfModuleConfigurationLoaderTest.java",
+              "sha256": "0B8A840D2CFC6DED790BE6E658B2EB55D61445BAC1E84B9850F67A45DCA5FF22"
+            },
+            {
+              "path": "src/test/java/atf/core/ConfigurationContractTest.java",
+              "sha256": "267DA4EAC84AEB07C646C9C8022C9EBC47F0DE9429BE5ACF1A59C9C1EEF0402B"
+            },
+            {
+              "path": "src/test/java/atf/core/CoreContractTest.java",
+              "sha256": "22A3608796ED10467FA8E518A1BABCF326B47BAFFAB19AA32B36FAF916E4DADF"
+            },
+            {
+              "path": "src/test/java/atf/core/diagnostics/ThrowableDiagnosticsTest.java",
+              "sha256": "F2470D28F368216C61194673B54315A6464432F6E790E4A03C17C4F6AE072E1D"
+            },
+            {
+              "path": "src/test/java/atf/core/ExecutionResilienceTest.java",
+              "sha256": "3BAA7BE15A508747EE589B27F63C26BDF84798DF401A49A7BD21EDA0D9526230"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfFileTreeTest.java",
+              "sha256": "69C8F7FF320349C0B754055B018215F848A4A783C90AA050DD59A2989C3090C9"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfJavaSourceInventoryTest.java",
+              "sha256": "A955EA12CAEC74D95C8885E9CA97BD46DAC87C1046D5E548DE9537DB8B69E5BA"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfJavaSourceReferencesTest.java",
+              "sha256": "8CDC566715ACC2C57AE1F18D0DCD83041EF77D54F4D5B71E658A9606D5535800"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfPathLocatorTest.java",
+              "sha256": "04F6F77DC8A6008A81741062F43A2D17C381378E3E3E5EC6899E10EAA3BE676F"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiBodyEvidenceTest.java",
+              "sha256": "822DF47A796D1537120F0C1809BEF3BAA0417503D5479A254F7A8C2741016E49"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiExecutorConsoleTelemetryTest.java",
+              "sha256": "46CE29E4E69B4CE3E429C1C410E03CC3707CBAE51A752E27533DAC04D64E4700"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiUrlBuilderTest.java",
+              "sha256": "40664316813746C5232DEB6B075A19F6FB340D453EF4CC1FFCBA9AEDD0D09B76"
+            },
+            {
+              "path": "src/test/java/atf/core/http/auth/AuthProfilesTest.java",
+              "sha256": "DE617DBED9A08AE10F1372C1007F06C2B73DDA13BFABA7FB52D325614BAECA1D"
+            },
+            {
+              "path": "src/test/java/atf/core/http/diagnostics/ApiDiagnosticIsolationTest.java",
+              "sha256": "7ADE3A01E9C1ECFE255CC3176BE5BA4A3C30C55CB592903EBBB92EF8921B81DC"
+            },
+            {
+              "path": "src/test/java/atf/core/http/execution/ApiExecutionTimePolicyTest.java",
+              "sha256": "B6A64AC9F296AC861786A1A1ABFF076FBDE3F24A02558D09C72F32A60A4785DC"
+            },
+            {
+              "path": "src/test/java/atf/core/http/execution/ApiTerminalExecutionEvidenceTest.java",
+              "sha256": "D002A5BC16ECA300AE375838DEFC8DF7E777448F598FD1766A172CEE2BDE6624"
+            },
+            {
+              "path": "src/test/java/atf/core/http/JsonBodyPolicyTest.java",
+              "sha256": "BB8BE9D230B1B701AB6C46B519AC4DBEAF63EDB992CCE056006F450B20FC0223"
+            },
+            {
+              "path": "src/test/java/atf/core/http/protocol/ApiUrisTest.java",
+              "sha256": "EA974EDC095DBE34E86193B61881C8DF6CD8A0FCEB1BB1158D9AFB0D39CF9120"
+            },
+            {
+              "path": "src/test/java/atf/core/http/protocol/HttpHeaderProfilesTest.java",
+              "sha256": "D23F89D4C653C837FDA8DA6951BA920BE08416C47529F2CD6050DE2D2E866911"
+            },
+            {
+              "path": "src/test/java/atf/core/http/request/json/JsonWriteBoundaryTest.java",
+              "sha256": "EDD2D38DA30F2C8F29163AE1CA9A4B90ED16A03CE0D36D0391A074DD8AB13C98"
+            },
+            {
+              "path": "src/test/java/atf/core/http/request/MediaTypesTest.java",
+              "sha256": "5D79853C3BA3D85D5C53716D13E4AE9AE981BDECB0FFE8EA5324792FA92C4D11"
+            },
+            {
+              "path": "src/test/java/atf/core/http/RetryAfterParserTest.java",
+              "sha256": "15A9A9B589CC4C26C842D716CA04FCF3D5E49FB27F01D9406F575B8452FF5808"
+            },
+            {
+              "path": "src/test/java/atf/core/http/transport/ApiLiveTransportCatalogTest.java",
+              "sha256": "FE57B5FC1D03B3EB75FC8BD072881C8EA258C92AD17EA0B80D41C37E8B653624"
+            },
+            {
+              "path": "src/test/java/atf/core/http/transport/HttpClientRequestHeadersTest.java",
+              "sha256": "1440B6997C46AFEA7848166E8AEDC16A52228E6009A112C3D9A8A8D61A7F46FA"
+            },
+            {
+              "path": "src/test/java/atf/core/json/JsonCompleteDocumentTest.java",
+              "sha256": "BCA4366A5BA24A9144A86A47CD58DBEB1A57777A7461364AF04584BBC885A717"
+            },
+            {
+              "path": "src/test/java/atf/core/lifecycle/ApiScenarioPhaseExecutorTest.java",
+              "sha256": "D68D2F6732ED474CB8C9A8DE138AF934CF235942CDDB7841CA9C63752394B2D1"
+            },
+            {
+              "path": "src/test/java/atf/core/lifecycle/CleanupRegistryTest.java",
+              "sha256": "484EFA75F50239F5E82DBD3A4B54240E008D5AA4570B56EFEDA8DC65F5B67F08"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/AtfConsoleEventInteropTest.java",
+              "sha256": "B24DA3E8A91852E533D783CE6020DBFF8EB3FCEA852C7B91097F4F6126F548B3"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/AtfDurationFormatterTest.java",
+              "sha256": "816296E878D7BC620429BC3037860C9A23E1DE8609FEB036DDFBAAF7D208AE24"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/contract/AtfReportStatusTest.java",
+              "sha256": "0C746FD1EA5034FB74CDCDE2A0FB95250BD5AE82F170E1B4A5304E65B3629C82"
+            },
+            {
+              "path": "src/test/java/atf/core/ReportStatusAggregatorTest.java",
+              "sha256": "13CC4049D36248F32AD5CE7C0D08BE65A5BDD41E028748DABA90751FFAB9DE17"
+            },
+            {
+              "path": "src/test/java/atf/core/routing/ApiPathTemplateTest.java",
+              "sha256": "1E9DA3B2D0B6F236FD0665781153D17F4802037CE6091E25A555536FCC75AE5A"
+            },
+            {
+              "path": "src/test/java/atf/core/security/json/JsonRedactionFidelityTest.java",
+              "sha256": "300BBB2345605B2034E840787D42C220CC05107578E26F407763BB2C50C39D3D"
+            },
+            {
+              "path": "src/test/java/atf/core/security/QuotedAuthorizationRedactionTest.java",
+              "sha256": "564B65A670FB6725D7C225D3481D1CB498C6F73F4E9263B5EB64E89CD543E831"
+            },
+            {
+              "path": "src/test/java/atf/core/security/RedactionStrategiesTest.java",
+              "sha256": "F9045DD6C0A40DDD5754ABE9A5A8EE85638E3DE8EB07BDD504815D2F6C4464BA"
+            },
+            {
+              "path": "src/test/java/atf/core/sync/AtfPromotionGuardTest.java",
+              "sha256": "F74F8EA566512BC4320FFD28F5F06A62425B3E0F83EC0A8D3984831BDF312CA3"
+            },
+            {
+              "path": "src/test/java/atf/core/sync/AtfPromotionPreflightTest.java",
+              "sha256": "3E2685659BA0D82CB65C2DF7656558F56C706AA565C394621F0F2577B801B9E7"
+            },
+            {
+              "path": "src/test/java/atf/core/testing/api/ApiScenarioSelectionTest.java",
+              "sha256": "A08A983BC417FE4A5100240911A663B789104C277EDE6C72C562E363C6F00284"
+            },
+            {
+              "path": "src/test/java/atf/core/testing/http/RecordingApiTransportTest.java",
+              "sha256": "00C0073D987FE0940C2F918822E25CA9928260C2B32C13E8E28282B4AA261EAA"
+            },
+            {
+              "path": "src/test/java/atf/core/ui/AtfUiActionRecordTest.java",
+              "sha256": "1C76C154272B22C4C47E8D683975195A1973551B9207286467E30C652EDB562B"
+            }
+          ]
+        },
+        "producerInputsSha256": "1A688E0FDC6EC677DB448B6AD9F0DF47897FCBAA47E6A9FE0DA73A0886082A65",
+        "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+        "versionTransformation": {
+          "producer": "1.0.0-SNAPSHOT",
+          "published": "1.0.0-c2",
+          "otherPomChanges": false
+        },
+        "reproducibility": {
+          "forcedCleanBuilds": 2,
+          "identicalBytes": true
+        },
+        "history": [],
+        "sourceMigration": {
+          "reference": "J0 Core source and native tests",
+          "comparison": "core-reconciliation.json",
+          "javaPomAndTestsIdentical": true,
+          "retiredRecoverably": true,
+          "originalBootstrap": "bootstrap-provenance.json"
+        },
+        "binaryApiComparison": {
+          "reference": "atf.api:atf-core:1.0.0-c1",
+          "removedSymbols": 0,
+          "addedPrimitive": "atf.core.json.JsonDocuments.read"
+        }
+      }
+    },
+    {
+      "coordinate": "atf.api:atf-reporting:1.0.0-j11",
+      "producerDirectory": "C:/work/1/atf_j0",
+      "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J11_ACTIVE_DO_NOT_CLEAN_RRYvMT\\publisher-1\\atf-reporting",
+      "javaRelease": 21,
+      "sourceIncluded": false,
+      "binarySha256": "20072F4DF0B9326476D7DAD3C889DCAF824BC1930B595AFBEE0E1C5253AD867F",
+      "publishedPomSha256": "A9192906B1793F020F167FC2D4F309CA4D4202D3D06EB79171E3DFEDB30B535C",
+      "nativeTests": 70,
+      "nativeTestFailures": 0,
+      "nativeTestSkips": 0,
+      "versionTransformation": {
+        "producer": "1.0.0-SNAPSHOT",
+        "published": "1.0.0-j11",
+        "otherPomChanges": false
+      },
+      "reproducibility": {
+        "forcedCleanBuilds": 2,
+        "identicalBytes": true
+      },
+      "producerInputs": {
+        "files": 400,
+        "sha256": "A238ACE757282A15B3414C961FECC6351EC8EFD70228F3167040C4C54CDCDA50",
+        "nativeTests": [
+          {
+            "path": "src/test/java/atf/reporting/standalone/json/ReportingStandaloneJsonFidelityTest.java",
+            "sha256": "A9FDDA088069C27F9C55DF07AB7ED27EF7AA1EAC3DAF4CD0F8E5B72B4E4B95D8"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneContractTest.java",
+            "sha256": "A8C07D18F5DD9A54F0060CACC4A2CEBB56BD5DF2CCC36E629020F0CA4604FB72"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneDependencyTest.java",
+            "sha256": "29D357B8B6A6705E65F845ACC290146A24EDA5D94EC69AD70ECF58C714A247BA"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEnvironmentSnapshotTest.java",
+            "sha256": "2D2BD48956B6B0132C06D561F232E2C2468411A0CB3616B730A06CD9C3270452"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneEvidenceLayoutTest.java",
+            "sha256": "CCE0286F5C72B7594B6EA93470D13B1A2D70A89AC4E8B3369350BC0FE9AE6D87"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneObservationTest.java",
+            "sha256": "0F18DD7CE941B16E37B2AFDFA17CA4E93BB2F872AE7AD72A7243D8CE98F8BFE1"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneVerdictComponentTest.java",
+            "sha256": "4BC5E57541808DCF007F8E05AFC7D4504C212AFF670D07A9362DBC7CA4BB4FD1"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingModuleSource.java",
+            "sha256": "00FD26CAB91F72FFBE291CE635647A5F664B22B086A9A6C444CC792D9506D20A"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/source/ReportingSourceArchitectureTest.java",
+            "sha256": "109D8B6E26D72600B07A26EE9E15CA0EF17923D9FC0FC1F28DF65BAD2E5EE074"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRules.java",
+            "sha256": "5896EF9D48823375F27CA7949106EC787F60409158DCEA8513DC4E173B1AFEF2"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/StandaloneBoundaryRulesTest.java",
+            "sha256": "ED01C4CD0F0BE551D5B8BD5889A1D56BFBA58D6A4D7BDE9C9804119F8C55BD89"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/tags/ReportingStandaloneTagCompatibilityTest.java",
+            "sha256": "FE1CFCBFAABB8CB5A6C8B18E9910F13E45EB0315B50D148E253C921DBDEEAA4D"
+          },
+          {
+            "path": "src/test/java/atf/reporting/standalone/validation/ReportingStandaloneValidationDisclosureTest.java",
+            "sha256": "0360B39B331120D87C24D67AB391D9DBA6B480D9E6FE22DDDB241980190E4C96"
+          }
+        ]
+      },
+      "producerInputsSha256": "49277F160ECAEA87713815597C38A0C05B0FF415DD54381C42FEFD0DAF4EBF93",
+      "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+      "maintenanceReference": {
+        "producerDirectory": "C:/work/1/atf_j0",
+        "reportingModule": "atf-reporting",
+        "testModule": "atf-reporting-tests",
+        "consumerDirectories": [
+          "C:/work/1/atf_j1",
+          "C:/work/1/atf_j2",
+          "C:/work/1/atf_j3",
+          "C:/work/1/atf_j4"
+        ]
+      },
+      "consumerDistribution": {
+        "sourceModules": 7,
+        "layout": "flat-lib-jar-pom",
+        "jar": "lib/atf-reporting-1.0.0-j11.jar",
+        "pom": "lib/atf-reporting-1.0.0-j11.pom",
+        "reportingTests": "producer-owned; focused binary acceptance recorded separately",
+        "coreJar": "lib/atf-core-1.0.0-c2.jar",
+        "corePom": "lib/atf-core-1.0.0-c2.pom"
+      },
+      "producerHead": "6455454ce4a1dd5063e68f38fb832bcab813068d",
+      "producerHasUncommittedChanges": true,
+      "binaryApiComparison": {
+        "reference": "atf.api:atf-reporting:1.0.0-j10",
+        "removedPublicProtectedEntries": 0,
+        "addedPublicProtectedEntries": 2,
+        "addedMethod": "HtmlReportSession.updateEnvironment(ReportEnvironmentSnapshot)"
+      },
+      "manualDisclosureRegression": "Physical J11 Extent/fallback: six System facts, neutral index with separate badges, decoded keyboard target, collapsed comparison opened with Space; original FAIL retained",
+      "currentAcceptance": {
+        "status": "VERIFIED",
+        "date": "2026-11-01",
+        "evidenceRoot": "C:/Users/Cristi/AppData/Local/Temp/ATF_REPORTING_J11_ACTIVE_DO_NOT_CLEAN_RRYvMT",
+        "gitHead": "e6954b9dde72cb453190646367bc92afb8668e62",
+        "reportingSha256": "20072F4DF0B9326476D7DAD3C889DCAF824BC1930B595AFBEE0E1C5253AD867F",
+        "scope": "J11 System defaults and neutral fallback index; producer and consumer acceptance remain distinct",
+        "sourceRegression": {
+          "invocations": 541,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "reconciliation": "Initial broad run retained two encoded-fragment test-oracle failures; corrected URI identity comparison and affected classes rerun. Final XML inventory has no unresolved failure."
+        },
+        "nativePublication": {
+          "cleanBuilds": 2,
+          "invocationsPerBuild": 70,
+          "identicalJarBytes": true
+        },
+        "binaryRegression": {
+          "invocations": 61,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "additionalKeyboardFocusRerun": 2
+        },
+        "defaultAssertionPreviewCharacters": 240,
+        "browserAudit": "Physical J11 Extent/fallback: six System facts, neutral index with separate badges, decoded keyboard target, collapsed comparison opened with Space; original FAIL retained",
+        "binaryApiComparison": {
+          "reference": "atf.api:atf-reporting:1.0.0-j10",
+          "removedPublicProtectedEntries": 0,
+          "addedPublicProtectedEntries": 2,
+          "addedMethod": "HtmlReportSession.updateEnvironment(ReportEnvironmentSnapshot)"
+        },
+        "consumerAcceptance": {
+          "pcmExtent": 7,
+          "pcmFallback": 7,
+          "workspaceAndMarkdownGovernance": 58,
+          "modelOrDeviceExecuted": false
+        }
+      },
+      "coreLibrary": {
+        "coordinate": "atf.api:atf-core:1.0.0-c2",
+        "producerDirectory": "C:/work/1/atf_j0",
+        "producerHead": "3237d2b363a98e08949ab0426551e010e014a3a4",
+        "producerHasUncommittedChanges": true,
+        "buildStage": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_JSON_C2_J9_ACTIVE_DO_NOT_CLEAN_f8f75e12\\publisher-core-1\\atf-core",
+        "javaRelease": 21,
+        "sourceIncluded": false,
+        "binarySha256": "91080FE996CCB358B7E42B8F147322B3D4468D84C364DFD259371EEEF9AFD5DB",
+        "publishedPomSha256": "C31CAE6EA04B626B9FB6C5FE0DDAE916520762B7463316CC0886E71576A2CA72",
+        "nativeTests": 276,
+        "nativeTestFailures": 0,
+        "nativeTestSkips": 0,
+        "producerInputs": {
+          "files": 145,
+          "sha256": "E72E58A73E6C09E7F46FDBD91EF6F5C90C7877D18EEA62D65AA36DEA82313BBF",
+          "nativeTests": [
+            {
+              "path": "src/test/java/atf/core/ApiTransportPolicyTest.java",
+              "sha256": "FA4F50BC25EA43B49ED837C9AD08039810B0E6ECACE33AD008FA953215C81006"
+            },
+            {
+              "path": "src/test/java/atf/core/AtfDurationParserTest.java",
+              "sha256": "386211EE97434884C1973A14F507171C503FF71A499A012592A3121CD2789D86"
+            },
+            {
+              "path": "src/test/java/atf/core/AuthenticationAndRetryTest.java",
+              "sha256": "6BD6D5DF73C507DE6D13AFF1FA1AA4E63C28D8534E225B329550A35116BC3A5D"
+            },
+            {
+              "path": "src/test/java/atf/core/config/AtfModuleConfigurationLoaderTest.java",
+              "sha256": "0B8A840D2CFC6DED790BE6E658B2EB55D61445BAC1E84B9850F67A45DCA5FF22"
+            },
+            {
+              "path": "src/test/java/atf/core/ConfigurationContractTest.java",
+              "sha256": "267DA4EAC84AEB07C646C9C8022C9EBC47F0DE9429BE5ACF1A59C9C1EEF0402B"
+            },
+            {
+              "path": "src/test/java/atf/core/CoreContractTest.java",
+              "sha256": "22A3608796ED10467FA8E518A1BABCF326B47BAFFAB19AA32B36FAF916E4DADF"
+            },
+            {
+              "path": "src/test/java/atf/core/diagnostics/ThrowableDiagnosticsTest.java",
+              "sha256": "F2470D28F368216C61194673B54315A6464432F6E790E4A03C17C4F6AE072E1D"
+            },
+            {
+              "path": "src/test/java/atf/core/ExecutionResilienceTest.java",
+              "sha256": "3BAA7BE15A508747EE589B27F63C26BDF84798DF401A49A7BD21EDA0D9526230"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfFileTreeTest.java",
+              "sha256": "69C8F7FF320349C0B754055B018215F848A4A783C90AA050DD59A2989C3090C9"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfJavaSourceInventoryTest.java",
+              "sha256": "A955EA12CAEC74D95C8885E9CA97BD46DAC87C1046D5E548DE9537DB8B69E5BA"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfJavaSourceReferencesTest.java",
+              "sha256": "8CDC566715ACC2C57AE1F18D0DCD83041EF77D54F4D5B71E658A9606D5535800"
+            },
+            {
+              "path": "src/test/java/atf/core/files/AtfPathLocatorTest.java",
+              "sha256": "04F6F77DC8A6008A81741062F43A2D17C381378E3E3E5EC6899E10EAA3BE676F"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiBodyEvidenceTest.java",
+              "sha256": "822DF47A796D1537120F0C1809BEF3BAA0417503D5479A254F7A8C2741016E49"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiExecutorConsoleTelemetryTest.java",
+              "sha256": "46CE29E4E69B4CE3E429C1C410E03CC3707CBAE51A752E27533DAC04D64E4700"
+            },
+            {
+              "path": "src/test/java/atf/core/http/ApiUrlBuilderTest.java",
+              "sha256": "40664316813746C5232DEB6B075A19F6FB340D453EF4CC1FFCBA9AEDD0D09B76"
+            },
+            {
+              "path": "src/test/java/atf/core/http/auth/AuthProfilesTest.java",
+              "sha256": "DE617DBED9A08AE10F1372C1007F06C2B73DDA13BFABA7FB52D325614BAECA1D"
+            },
+            {
+              "path": "src/test/java/atf/core/http/diagnostics/ApiDiagnosticIsolationTest.java",
+              "sha256": "7ADE3A01E9C1ECFE255CC3176BE5BA4A3C30C55CB592903EBBB92EF8921B81DC"
+            },
+            {
+              "path": "src/test/java/atf/core/http/execution/ApiExecutionTimePolicyTest.java",
+              "sha256": "B6A64AC9F296AC861786A1A1ABFF076FBDE3F24A02558D09C72F32A60A4785DC"
+            },
+            {
+              "path": "src/test/java/atf/core/http/execution/ApiTerminalExecutionEvidenceTest.java",
+              "sha256": "D002A5BC16ECA300AE375838DEFC8DF7E777448F598FD1766A172CEE2BDE6624"
+            },
+            {
+              "path": "src/test/java/atf/core/http/JsonBodyPolicyTest.java",
+              "sha256": "BB8BE9D230B1B701AB6C46B519AC4DBEAF63EDB992CCE056006F450B20FC0223"
+            },
+            {
+              "path": "src/test/java/atf/core/http/protocol/ApiUrisTest.java",
+              "sha256": "EA974EDC095DBE34E86193B61881C8DF6CD8A0FCEB1BB1158D9AFB0D39CF9120"
+            },
+            {
+              "path": "src/test/java/atf/core/http/protocol/HttpHeaderProfilesTest.java",
+              "sha256": "D23F89D4C653C837FDA8DA6951BA920BE08416C47529F2CD6050DE2D2E866911"
+            },
+            {
+              "path": "src/test/java/atf/core/http/request/json/JsonWriteBoundaryTest.java",
+              "sha256": "EDD2D38DA30F2C8F29163AE1CA9A4B90ED16A03CE0D36D0391A074DD8AB13C98"
+            },
+            {
+              "path": "src/test/java/atf/core/http/request/MediaTypesTest.java",
+              "sha256": "5D79853C3BA3D85D5C53716D13E4AE9AE981BDECB0FFE8EA5324792FA92C4D11"
+            },
+            {
+              "path": "src/test/java/atf/core/http/RetryAfterParserTest.java",
+              "sha256": "15A9A9B589CC4C26C842D716CA04FCF3D5E49FB27F01D9406F575B8452FF5808"
+            },
+            {
+              "path": "src/test/java/atf/core/http/transport/ApiLiveTransportCatalogTest.java",
+              "sha256": "FE57B5FC1D03B3EB75FC8BD072881C8EA258C92AD17EA0B80D41C37E8B653624"
+            },
+            {
+              "path": "src/test/java/atf/core/http/transport/HttpClientRequestHeadersTest.java",
+              "sha256": "1440B6997C46AFEA7848166E8AEDC16A52228E6009A112C3D9A8A8D61A7F46FA"
+            },
+            {
+              "path": "src/test/java/atf/core/json/JsonCompleteDocumentTest.java",
+              "sha256": "BCA4366A5BA24A9144A86A47CD58DBEB1A57777A7461364AF04584BBC885A717"
+            },
+            {
+              "path": "src/test/java/atf/core/lifecycle/ApiScenarioPhaseExecutorTest.java",
+              "sha256": "D68D2F6732ED474CB8C9A8DE138AF934CF235942CDDB7841CA9C63752394B2D1"
+            },
+            {
+              "path": "src/test/java/atf/core/lifecycle/CleanupRegistryTest.java",
+              "sha256": "484EFA75F50239F5E82DBD3A4B54240E008D5AA4570B56EFEDA8DC65F5B67F08"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/AtfConsoleEventInteropTest.java",
+              "sha256": "B24DA3E8A91852E533D783CE6020DBFF8EB3FCEA852C7B91097F4F6126F548B3"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/AtfDurationFormatterTest.java",
+              "sha256": "816296E878D7BC620429BC3037860C9A23E1DE8609FEB036DDFBAAF7D208AE24"
+            },
+            {
+              "path": "src/test/java/atf/core/reporting/contract/AtfReportStatusTest.java",
+              "sha256": "0C746FD1EA5034FB74CDCDE2A0FB95250BD5AE82F170E1B4A5304E65B3629C82"
+            },
+            {
+              "path": "src/test/java/atf/core/ReportStatusAggregatorTest.java",
+              "sha256": "13CC4049D36248F32AD5CE7C0D08BE65A5BDD41E028748DABA90751FFAB9DE17"
+            },
+            {
+              "path": "src/test/java/atf/core/routing/ApiPathTemplateTest.java",
+              "sha256": "1E9DA3B2D0B6F236FD0665781153D17F4802037CE6091E25A555536FCC75AE5A"
+            },
+            {
+              "path": "src/test/java/atf/core/security/json/JsonRedactionFidelityTest.java",
+              "sha256": "300BBB2345605B2034E840787D42C220CC05107578E26F407763BB2C50C39D3D"
+            },
+            {
+              "path": "src/test/java/atf/core/security/QuotedAuthorizationRedactionTest.java",
+              "sha256": "564B65A670FB6725D7C225D3481D1CB498C6F73F4E9263B5EB64E89CD543E831"
+            },
+            {
+              "path": "src/test/java/atf/core/security/RedactionStrategiesTest.java",
+              "sha256": "F9045DD6C0A40DDD5754ABE9A5A8EE85638E3DE8EB07BDD504815D2F6C4464BA"
+            },
+            {
+              "path": "src/test/java/atf/core/sync/AtfPromotionGuardTest.java",
+              "sha256": "F74F8EA566512BC4320FFD28F5F06A62425B3E0F83EC0A8D3984831BDF312CA3"
+            },
+            {
+              "path": "src/test/java/atf/core/sync/AtfPromotionPreflightTest.java",
+              "sha256": "3E2685659BA0D82CB65C2DF7656558F56C706AA565C394621F0F2577B801B9E7"
+            },
+            {
+              "path": "src/test/java/atf/core/testing/api/ApiScenarioSelectionTest.java",
+              "sha256": "A08A983BC417FE4A5100240911A663B789104C277EDE6C72C562E363C6F00284"
+            },
+            {
+              "path": "src/test/java/atf/core/testing/http/RecordingApiTransportTest.java",
+              "sha256": "00C0073D987FE0940C2F918822E25CA9928260C2B32C13E8E28282B4AA261EAA"
+            },
+            {
+              "path": "src/test/java/atf/core/ui/AtfUiActionRecordTest.java",
+              "sha256": "1C76C154272B22C4C47E8D683975195A1973551B9207286467E30C652EDB562B"
+            }
+          ]
+        },
+        "producerInputsSha256": "1A688E0FDC6EC677DB448B6AD9F0DF47897FCBAA47E6A9FE0DA73A0886082A65",
+        "producerInputsDigestFormat": "SHA-256 of sorted relativePath + NUL + uppercase file SHA-256, joined with LF and terminal LF",
+        "versionTransformation": {
+          "producer": "1.0.0-SNAPSHOT",
+          "published": "1.0.0-c2",
+          "otherPomChanges": false
+        },
+        "reproducibility": {
+          "forcedCleanBuilds": 2,
+          "identicalBytes": true
+        },
+        "history": [],
+        "sourceMigration": {
+          "reference": "J0 Core source and native tests",
+          "comparison": "core-reconciliation.json",
+          "javaPomAndTestsIdentical": true,
+          "retiredRecoverably": true,
+          "originalBootstrap": "bootstrap-provenance.json"
+        },
+        "binaryApiComparison": {
+          "reference": "atf.api:atf-core:1.0.0-c1",
+          "removedSymbols": 0,
+          "addedPrimitive": "atf.core.json.JsonDocuments.read"
+        }
+      }
     }
   ],
-  "producerHead": "ac9b5f608378ed1b0f73ab45080dab22c24f003e",
+  "producerHead": "6455454ce4a1dd5063e68f38fb832bcab813068d",
   "producerHasUncommittedChanges": true,
   "binaryApiComparison": {
-    "reference": "atf.api:atf-reporting:1.0.0-j9",
-    "removedSymbols": 0,
-    "addedSymbols": 3
+    "reference": "atf.api:atf-reporting:1.0.0-j11",
+    "previousPublicProtectedEntries": 6409,
+    "removed": 0,
+    "added": 162
   },
-  "manualDisclosureRegression": "TAB: Extent local scenario click/Enter/Space and fallback sibling Space preserve visible subject JSON and original comparison rows; bulk actions remain explicit",
-  "currentAcceptance": {
-    "date": "2026-11-01",
-    "scope": "J10 local disclosure and bounded tag compatibility; verified in isolated TMP staging",
-    "evidenceRoot": "C:/Users/Cristi/AppData/Local/Temp/ATF_REPORTING_J10_ACTIVE_DO_NOT_CLEAN_267996e33f",
-    "reportingSha256": "CE527BA085FC216656B7E4DFBF11C71193FBACE2CEE17C2B40E2AEDECB0F0AC9",
-    "coreSha256": "91080FE996CCB358B7E42B8F147322B3D4468D84C364DFD259371EEEF9AFD5DB",
-    "gitHead": "c44d7550c303720a8dd472cbae92769d9b87ca01",
+  "manualDisclosureRegression": {
     "status": "VERIFIED",
-    "gates": [
-      {
-        "name": "publish-j10",
-        "status": "PASSED"
-      },
-      {
-        "name": "source-reporting-green",
-        "status": "PASSED"
-      },
-      {
-        "name": "source-governance-green",
-        "status": "PASSED"
-      },
-      {
-        "name": "source-j10-final",
-        "status": "PASSED"
-      },
-      {
-        "name": "binary-j10-confirmed",
-        "status": "PASSED"
-      },
-      {
-        "name": "consumer-governance",
-        "status": "PASSED"
-      },
-      {
-        "name": "j1-component-reports",
-        "status": "PASSED"
-      },
-      {
-        "name": "j2-consumer-reports",
-        "status": "PASSED"
-      }
-    ],
-    "testInvocations": {
-      "source-reporting-green": 533,
-      "source-governance-green": 156,
-      "source-j10-final": 15,
-      "binary-j10-confirmed": 16,
-      "atf_j1-governance": 156,
-      "atf_j2-governance": 168,
-      "atf_j3-governance": 80,
-      "j1-component-reports": 2,
-      "j2-extent-individual": 1,
-      "j2-extent-suite": 3,
-      "j2-fallback-individual": 1,
-      "j2-fallback-suite": 3,
-      "j2-sql-suite": 3
+    "evidenceRoot": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J12_ACTIVE_DO_NOT_CLEAN_ofy19s",
+    "reportingSha256": "1F1B7B5502FEFEA02F500C2FC80494859D4E57E38261306B57FA7AD2D5AB38B1",
+    "proof": "browser-audit.json; source/JAR permanent disclosure and timing probes"
+  },
+  "currentAcceptance": {
+    "status": "VERIFIED",
+    "date": "2026-11-02",
+    "evidenceRoot": "C:\\Users\\Cristi\\AppData\\Local\\Temp\\ATF_REPORTING_J12_ACTIVE_DO_NOT_CLEAN_ofy19s",
+    "gitHead": "e6954b9dde72cb453190646367bc92afb8668e62",
+    "reportingSha256": "1F1B7B5502FEFEA02F500C2FC80494859D4E57E38261306B57FA7AD2D5AB38B1",
+    "scope": "J12 explicit artifact intent, captured timing and disclosure indicators; producer and consumer acceptance remain distinct",
+    "candidate": "Final publication; original CSS viewport precedence preserved",
+    "evidence": "docs/ATF_Reporting_J12_Verification.md",
+    "producerRegression": {
+      "native": 83,
+      "sourceBroad": 570,
+      "sourceAffected": 86,
+      "binary": 136,
+      "importsSource": 15,
+      "importsBinary": 15
     },
-    "binaryMatrix": {
-      "distinctCases": 49,
-      "finalAffectedRerun": 16,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "firstAttempt": "One navigation timeout; affected cases rerun with explicit 30s navigation budget and unchanged 5s assertion budget; initial evidence retained"
-    }
+    "browserAudit": "TAB MCP, neutral FAIL owners and actual J2 Extent/fallback suite, last rows and caption spacing"
   },
   "coreLibrary": {
     "coordinate": "atf.api:atf-core:1.0.0-c2",
