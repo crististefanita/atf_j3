@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-J10 păstrează observațiile typed introduse în J7 pentru câmpuri, corpuri și referințe, în Extent și
+Biblioteca păstrează observațiile typed introduse în J7 pentru câmpuri, corpuri și referințe, în Extent și
 fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
 nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
 și [ghidul operațional](../ATF_Speech_Usage.md).
@@ -49,3 +49,10 @@ or host/device run is claimed by this audit. Preserve the existing owner and
 prove category-specific labeling when implementation work resumes.
 
 [System și index J11](../ATF_Reporting_J11_Verification.md) dețin contractele adoptate; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
+
+## Current library adoption — J18
+
+[The J18 verification](../ATF_Reporting_J18_Verification.md) records the current
+flat pair and PCM/canonical report rendering separately from acoustic ASR.
+Cold-readiness and table-layout regressions remain at the J0 owner; the speech
+acceptance criteria above remain independent.

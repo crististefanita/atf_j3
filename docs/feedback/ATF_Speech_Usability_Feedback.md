@@ -88,3 +88,23 @@ Clarify it before combining long-file planning with persistent real-time session
 
 This clarification does not raise any duration, latency or quality threshold,
 permit implicit replay, or declare LONGFILE-01 delivered.
+
+## SPEECH-REPORT-TMP-CONTEXT-17 — stable reader context in component comparisons
+
+**Priority: P2 — owner:** the speech report adapter and component evidence in J3.
+
+The J17 rendering audit of CanonicalPreparationComponentTest shows complete
+volatile TMP paths in assertion titles and both comparison columns. Wrapping
+works, but the execution directory dominates the contract a reader must assess.
+
+- [ ] Use a stable purpose label and logical source/receipt identity in the
+      primary comparison; explain the canonical-source/prepared-copy relation.
+- [ ] Keep the original full-path equality oracle and 240-character preview.
+      If exact technical paths are retained, place bounded context under a
+      clearly named disclosure; do not replace an assertion with a path link.
+- [ ] Add a consumer regression with a long staging root and an incorrect target:
+      the report stays readable and the unchanged independent oracle still fails.
+
+This concerns caller-supplied evidence, not table widths in the Reporting JAR.
+The [J17 record](../ATF_Reporting_J17_Verification.md) separates this finding
+from PCM acceptance and acoustic recognition.

@@ -2,14 +2,15 @@
 
 ## Pe scurt
 
-J3 implementează și testează local **audio EN → text EN**, fără UI de produs.
-Java 21 controlează whisper.cpp; nu există Python la execuție.
-File transcription remains the default. Explicit microphone and selected Windows system-output capture have a separate device contract and physical acceptance.
+- J3 implementează și testează local **audio EN → text EN**, fără UI de produs.
+- Java 21 controlează whisper.cpp; nu există Python la execuție.
+- File transcription remains the default.
+- Explicit microphone and selected Windows system-output capture have a separate device contract and physical acceptance.
 
-Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
-Prototipul [sherpa](docs/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
-Conversia media incrementală este opt-in; profilul Kroko EN cu text nativ
-trece cele cinci cazuri anterior refuzate, sub pragurile originale. Baza Whisper rămâne default, iar captura fizică este separată.
+- Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
+- Prototipul [sherpa](docs/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
+- Conversia media incrementală este opt-in; profilul Kroko EN cu text nativ trece cele cinci cazuri anterior refuzate, sub pragurile originale.
+- Baza Whisper rămâne default, iar captura fizică este separată.
 
 - **Implementat:** WAV/MP3/MP4 către PCM canonic, whisper.cpp + Silero VAD, pinning SHA-256, WER și audit Extent/fallback.
 - **Verificat:** șase fișiere smoke, cu vorbire, tăcere, zgomot, voce atenuată și pauze; pragurile inițiale rămân neschimbate.
@@ -47,7 +48,7 @@ flowchart LR
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J16 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J18 în `lib`; implementarea și regresiile generice rămân în J0 |
 
 Catalogul rămâne la **șapte module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
@@ -62,9 +63,8 @@ Segmentarea adaptată resurselor rămâne deschisă; limitele curente sunt vizib
 fără model de E2E-ul explicit. [Pregătirea runtime-ului](tools/speech/README.md)
 descarcă și verifică dependențele numai la lansarea manuală a scriptului.
 
-[Decizia Java / Python](docs/ATF_Speech_Engine_Decision.md) păstrează comparația
-de calitate deschisă. `base.en` este profilul smoke, iar `small.en`, Distil și
-ceilalți candidați necesită benchmark comparabil.
+- [Decizia Java / Python](docs/ATF_Speech_Engine_Decision.md) păstrează comparația de calitate deschisă.
+- `base.en` este profilul smoke, iar `small.en`, Distil și ceilalți candidați necesită benchmark comparabil.
 
 Configurația strictă și auditul pregătirii fără ASR sunt livrate și probate.
 [Evaluarea curentă](docs/ATF_Speech_Assessment.md) separă notele de calitate de
@@ -78,7 +78,7 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` descrie Core C3 și Reporting J16, cu istoricul J6/J7/J8 păstrat.
+curent ASR. `library-provenance.json` descrie Core C3 și Reporting J18, cu istoricul J6/J7/J8 păstrat.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
 [Acceptanța Reporting J8](docs/ATF_Reporting_J8_Verification.md) păstrează dovada și limitele incrementului.
@@ -89,18 +89,19 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J16, cu isto
 
 ## Holdout și utilizări reale
 
-[Pilotul EN EdAcc](docs/ATF_Speech_Holdout.md) extinde smoke-ul cu 16 voci și zgomot controlat. Prima rulare are 94/96 clipuri FAIL; candidatul nu este acceptat pentru engleză conversațională generală. Pragurile și referințele rămân fixate. Lansatorul și sursele au build TMP explicit.
+- [Pilotul EN EdAcc](docs/ATF_Speech_Holdout.md) extinde smoke-ul cu 16 voci și zgomot controlat.
+- Prima rulare are 94/96 clipuri FAIL; candidatul nu este acceptat pentru engleză conversațională generală.
+- Pragurile și referințele rămân fixate.
+- Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J16 rămâne bibliotecă externă.
+[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J18 rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 
-The [device atlas](atf-speech/src/main/java/atf/speech/capture/live/README.md)
-connects both sources to the persistent session through an isolated WASAPI
-child. STOP requires exit/receipt/count/hash proof; loss/cancel cannot finish
-or replay a prefix. The selected shared output includes audible browser
-playback, without a YouTube URL resolver. Current native continuity and quality
-limitations remain explicit in [active feedback](docs/feedback/ATF_Speech_Live_Audio_Feedback.md).
+- The [device atlas](atf-speech/src/main/java/atf/speech/capture/live/README.md) connects both sources to the persistent session through an isolated WASAPI child.
+- STOP requires exit/receipt/count/hash proof; loss/cancel cannot finish or replay a prefix.
+- The selected shared output includes audible browser playback, without a YouTube URL resolver.
+- Current native continuity and quality limitations remain explicit in [active feedback](docs/feedback/ATF_Speech_Live_Audio_Feedback.md).
 
 ## Audit EN după V1
 
@@ -122,6 +123,22 @@ limitations remain explicit in [active feedback](docs/feedback/ATF_Speech_Live_A
 
 J15 păstrează și CR/LF literal, inclusiv prima linie din corpurile TEXT inline.
 
-## Current screenshot viewer — J16
+## Screenshot viewer — introduced in J16
 
 [Reporting J16](docs/ATF_Reporting_J16_Verification.md) fits complete PNG evidence to the browser viewport and preserves the clicked checkpoint, local caption, disclosures and focus when closing the viewer. Core C3, the 240-character preview and the existing UI/API/SQL evidence contracts remain unchanged. Producer-side setup, inputs, independent expected values and capture completeness retain their own acceptance.
+
+## Large-report navigation — J17
+
+[J17 acceptance](docs/ATF_Reporting_J17_Verification.md) records the retained-evidence
+navigation fix, permanent source/JAR regressions and this workspace's own sanity.
+The full Android artifact retains its supplied comparison rows and original PNGs;
+closed tables are measured when opened, and timing/view indexes are reused only
+within their aggregation pass. Preview 240, independent verdicts and the shared
+UI/API/SQL table formatting remain part of the contract.
+
+## Cold-start report readiness
+
+[Reporting J18 verification](docs/ATF_Reporting_J18_Verification.md) records
+single initialization for the requested view, truthful readiness and native
+navigation-link repair. PNGs, audit comparisons and preview 240 are retained;
+readiness/action and navigation deadlines remain 10 s and 45 s.
