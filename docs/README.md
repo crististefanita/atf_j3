@@ -2,8 +2,6 @@
 
 ## Pe scurt
 
-[Reporting J8 — validare API colapsabilă](ATF_Reporting_J8_Verification.md) păstrează dovada livrării și limitele ei.
-
 Documentele separă starea implementată, recomandarea de motor și criteriile
 care încă necesită dovadă. Audio și textul sunt în engleză; procesarea este locală.
 
@@ -34,3 +32,7 @@ iar rapoartele, benchmark-urile și măsurătorile unui run rămân în TMP.
 [Microphone and Windows loopback](ATF_Speech_Device_Capture.md) ·
 [native/source ownership](../atf-speech/src/main/java/atf/speech/capture/live/README.md) ·
 [remaining physical criteria](feedback/ATF_Speech_Live_Audio_Feedback.md).
+
+## Library identity and release evidence
+
+The [current library provenance](../library-provenance.json) records the delivered pair and its dated acceptance. The latest Reporting verification stays beside the producer package under [evidence retention](ATF_Workspace_Synchronization.md#release-evidence-retention); project documentation retains stable contracts.

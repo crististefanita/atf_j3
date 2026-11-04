@@ -106,5 +106,5 @@ works, but the execution directory dominates the contract a reader must assess.
       the report stays readable and the unchanged independent oracle still fails.
 
 This concerns caller-supplied evidence, not table widths in the Reporting JAR.
-The [J17 record](../ATF_Reporting_J17_Verification.md) separates this finding
+The [navigation contract](../../../atf_j0/docs/ATF_Large_Report_Navigation.md) separates this finding
 from PCM acceptance and acoustic recognition.

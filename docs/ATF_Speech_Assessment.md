@@ -122,7 +122,7 @@ Browser inspection confirms collapsed defaults, five complete assertion rows,
 keyboard operation, raw capture JSON and source diagnostics. Both System
 tables show effective preview 240, but common host metadata differs: six rows
 in Extent versus one in fallback. That separate common-owner gap is
-[J11 adoption](ATF_Reporting_J11_Verification.md).
+[display contract](../../atf_j0/docs/ATF_Reporting_Display_Contract.md).
 
 ### Current C2/J10 consumer
 

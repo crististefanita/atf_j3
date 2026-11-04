@@ -12,3 +12,5 @@
 - Never call a fixture pass acoustic recognition or E2E acceptance. The local whisper.cpp file adapter exists; the six-file VAD smoke passes, including silence/noise; a representative benchmark, joint physical capture/ASR acceptance and a Python worker remain open. Device delivery PASS is not acoustic quality PASS.
 - Small pinned test WAVs belong only in atf-test-speech/src/test/resources/audio. Operational audio, models, native binaries and run outputs stay external. Keep the implementation journal and active feedback synchronized with demonstrated results.
 - Add Python only after the documented controlled comparison justifies its deployment cost. Do not train a speech model or implement a second decoder inside the ATF.
+
+- Keep project README files and docs focused on current contracts. Retain only the current Reporting verification note beside its producer package in owned TMP; record its location in current consumer provenance. Do not accumulate per-release verification Markdown in docs or consumer lib. Preserve historical build/test provenance.

@@ -111,7 +111,6 @@ segmentare fără pierderi și comparație măsurată a strategiilor. Limitele a
 1800 s / 64 MB și timeout-urile sunt documentate ca lacune deschise, fără a
 pretinde că streaming-ul ori segmentarea sunt deja implementate.
 
-
 ### Închiderea promovării J7
 
 Promovarea selectivă a livrat 121 de fișiere aprobate în J0/J1/J2/J3 prin
@@ -689,7 +688,6 @@ o măsurare de stabilitate pe termen lung. Cele 45 de verificări finale
 Markdown/corpus/workspace au trecut; modelul, testele de acceptanță originale
 și artefactele protejate sunt comparate cu manifestul înainte de promovare.
 
-
 ## 2026-11-01 — EdAcc V1, micro-WER și surse reale
 
 Snapshot inițial 6436427, reconciliat live la c44d755. Migrarea concurentă la
@@ -926,8 +924,7 @@ microphone scenario preserve the system scenario's expanded body and final
 assertion; AX state and rendered geometry were checked. Native fallback
 disclosures remain independent and keyboard operable. Both show effective
 preview 240. The common System asymmetry remains six fields versus one,
-raised as [METADATA-05](ATF_Reporting_J11_Verification.md)
-at J0; the existing navigation-contrast gap remains separate.
+raised historically as METADATA-05 at J0; the [display contract](../../atf_j0/docs/ATF_Reporting_Display_Contract.md) defines the subsequently adopted behavior; the existing navigation-contrast gap remains separate.
 
 The next acceptance priority is stable declared microphone/loopback operation
 with independent speech, complete tail, startup and source-to-caption budgets
@@ -1180,7 +1177,6 @@ retain both increments. Speech production Java initially matches the final
 real matrix. A last invalid-input hardening then rejects a canonical JSON null
 root explicitly rather than exposing a later NullPointerException; valid
 profile parsing is unchanged. The original stage and logs are kept.
-
 
 The reconciled affected-module reactor is BUILD SUCCESS: 491 cases, 465 PASS,
 26 explicit opt-in SKIP and zero FAIL/ERROR; governance is 67/67. Default tests

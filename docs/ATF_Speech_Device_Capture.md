@@ -168,7 +168,7 @@ microphone probes and the concurrent Kroko smoke remain labeled separately.
 Both fresh J9 renderers were inspected in a browser: collapsed assertions,
 five-row tails, keyboard, complete capture JSON, persistent request references
 and actual failure diagnostics. Effective preview remains 240. Common System
-metadata is asymmetric (six Extent fields versus one fallback field), recorded historically at J0; [J11 adoption](ATF_Reporting_J11_Verification.md) fixes the common defaults.
+metadata is asymmetric (six Extent fields versus one fallback field), recorded historically at J0; [display contract](../../atf_j0/docs/ATF_Reporting_Display_Contract.md) fixes the common defaults.
 Reporting source, binaries, root catalog and provenance are not rewritten by
 this device increment. The [journal](ATF_Speech_Implementation_Journal.md)
 keeps the precise run scopes, prior failed checkpoints and current result.

@@ -48,7 +48,7 @@ flowchart LR
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J18 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | JAR/POM J20 în `lib`; implementarea și regresiile generice rămân în J0 |
 
 Catalogul rămâne la **șapte module**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
@@ -78,14 +78,10 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` descrie Core C3 și Reporting J18, cu istoricul J6/J7/J8 păstrat.
+curent ASR. `library-provenance.json` descrie Core C3 și Reporting J20, cu istoricul J6/J7/J8 păstrat.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
-[Acceptanța Reporting J8](docs/ATF_Reporting_J8_Verification.md) păstrează dovada și limitele incrementului.
-
 [Acceptanța JSON C2/J9](docs/ATF_JSON_Binary_Verification.md) separă probele sursă/JAR de acceptanța modelelor.
-
-[Reporting J10](docs/ATF_Reporting_J10_Verification.md) documentează disclosure-ul local, puntea binară și regresiile sursă/JAR.
 
 ## Holdout și utilizări reale
 
@@ -94,7 +90,7 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J18, cu isto
 - Pragurile și referințele rămân fixate.
 - Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J18 rămâne bibliotecă externă.
+[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J20 rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 
@@ -107,38 +103,19 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J18, cu isto
 
 [Auditul referințelor și study-ul disjunct](docs/ATF_Speech_Reference_Study.md) păstrează cele 94 de eșecuri V1, verifică sursele/PCM și separă development-ul de V2 încă orb. Experimentul EOF nu justifică un profil nou. Controlul JFK și oracolele corpus au scope separat; testele structurale verzi nu certifică engleza conversațională.
 
-[Reporting J12](docs/ATF_Reporting_J12_Verification.md) records explicit artifact intent, timing sources and assertion indicators; J11 evidence remains historical.
-
 ## Core C3 — contract consolidat
 
 [Verificarea Core C3](docs/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting J12; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
 
-[Reporting J15](docs/ATF_Reporting_J15_Verification.md) păstrează PNG-urile integrale la publicare și expected/observed ACTION/OBSERVE colapsabile, cu preview 240. Core C3 rămâne identic; acceptanțele sursă/JAR și ale fiecărui consumer sunt consemnate separat.
+## Reporting library and audit contracts
 
-| Contract J15 | Comportament păstrat |
+[Library provenance](library-provenance.json) records the delivered Core C3 / Reporting J20 pair and each consumer's independent acceptance. J0 owns Reporting source and permanent mock, contract and browser regressions.
+
+| Topic | Current owner contract |
 |---|---|
-| rând UI comun | ACTION/OBSERVE folosesc aceeași redacție, inclusiv titlul capturii |
-| dovadă integrală | expected/observed conservă whitespace-ul capturat |
-| audit | preview 240 și verdict original, fără reevaluare |
+| neutral ACTION/OBSERVE, failures and assertion ownership | [Reporting API](../atf_j0/atf-reporting/README.md#neutral-ui-attribution-and-failure-ownership) |
+| complete PNG, redacted inline evidence and preview 240 | [Inline audit](../atf_j0/docs/ATF_Inline_Audit_Contract.md) |
+| incremental navigation, cold readiness and original deadlines | [Navigation](docs/ATF_Large_Report_Navigation.md) |
+| latest verification note beside the producer package | [Evidence retention](docs/ATF_Workspace_Synchronization.md#release-evidence-retention) |
 
-J15 păstrează și CR/LF literal, inclusiv prima linie din corpurile TEXT inline.
-
-## Screenshot viewer — introduced in J16
-
-[Reporting J16](docs/ATF_Reporting_J16_Verification.md) fits complete PNG evidence to the browser viewport and preserves the clicked checkpoint, local caption, disclosures and focus when closing the viewer. Core C3, the 240-character preview and the existing UI/API/SQL evidence contracts remain unchanged. Producer-side setup, inputs, independent expected values and capture completeness retain their own acceptance.
-
-## Large-report navigation — J17
-
-[J17 acceptance](docs/ATF_Reporting_J17_Verification.md) records the retained-evidence
-navigation fix, permanent source/JAR regressions and this workspace's own sanity.
-The full Android artifact retains its supplied comparison rows and original PNGs;
-closed tables are measured when opened, and timing/view indexes are reused only
-within their aggregation pass. Preview 240, independent verdicts and the shared
-UI/API/SQL table formatting remain part of the contract.
-
-## Cold-start report readiness
-
-[Reporting J18 verification](docs/ATF_Reporting_J18_Verification.md) records
-single initialization for the requested view, truthful readiness and native
-navigation-link repair. PNGs, audit comparisons and preview 240 are retained;
-readiness/action and navigation deadlines remain 10 s and 45 s.
+Library publication/rendering acceptance is separate from new business, device, broker or acoustic ASR execution. Release notes are not stored in project documentation or consumer `lib`.

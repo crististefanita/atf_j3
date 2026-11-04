@@ -41,18 +41,24 @@ nu certifică singur randarea ori execuția.
 - EdAcc V1 a produs un transcript nativ de 527 de caractere din circa 42 s de audio integral, cu raw și final păstrate.
 - Extent/fallback pe J9 au preview exact 240 și disclosure până la ultimul caracter; gate-ul WER rămâne FAIL.
 - Proba închide existența acestui caz, fără a certifica ore de audio sau alinierea referinței.
-- J10 este livrat de owner pentru [independența disclosure-urilor](../ATF_Reporting_J10_Verification.md); geometria și matricea erorilor rămân criterii separate.
+- J10 este livrat de owner pentru [display contract](../../../atf_j0/docs/ATF_Reporting_Display_Contract.md); geometria și matricea erorilor rămân criterii separate.
 
 AUDIT-01's E2E label criterion remains a source-confirmed consumer issue:
 SpeechReportRun unconditionally publishes Component assertions. No real E2E
 or host/device run is claimed by this audit. Preserve the existing owner and
 prove category-specific labeling when implementation work resumes.
 
-[System și index J11](../ATF_Reporting_J11_Verification.md) dețin contractele adoptate; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
+The [display contract](../../../atf_j0/docs/ATF_Reporting_Display_Contract.md) defines the adopted behavior; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
 
-## Current library adoption — J18
+## Current library adoption
 
-[The J18 verification](../ATF_Reporting_J18_Verification.md) records the current
-flat pair and PCM/canonical report rendering separately from acoustic ASR.
-Cold-readiness and table-layout regressions remain at the J0 owner; the speech
-acceptance criteria above remain independent.
+The [navigation contract](../../../atf_j0/docs/ATF_Large_Report_Navigation.md) defines current rendering behavior; previous release acceptance remains historical. The current flat pair and its independent consumer proof are in [current library provenance](../../library-provenance.json); acoustic ASR criteria remain separate.
+
+## DOC-REPORTING-HISTORY-01 — readable historical acceptance
+
+The release-note cleanup exposed pre-existing prose-governance findings in historical Speech documents and their owner README files. Their dated execution facts remain valid records; narrative cleanup is a J3 documentation task, separate from Reporting library publication.
+
+- [ ] Refine [assessment](../ATF_Speech_Assessment.md), [device capture](../ATF_Speech_Device_Capture.md) and the [implementation journal](../ATF_Speech_Implementation_Journal.md) and their linked owner README files using the existing prose rules: at most three sentences per rapid-scan paragraph and no consecutive dense narrative blocks.
+- [ ] Restore missing README orientation and canonical Mermaid edge/legend formatting while retaining the original meaning.
+- [ ] Keep dates, unsuccessful attempts, original limits and independent device/ASR acceptance; move durable requirements to owner contracts and place detailed history under explicit disclosure.
+- [ ] Verify the affected documents with the unchanged prose, style, link and anchor governance in TMP; do not recreate per-release Reporting notes in docs or claim a fresh runtime execution.

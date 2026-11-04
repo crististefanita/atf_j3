@@ -274,3 +274,22 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>Verified control — REPORT-J20-ADOPTION-J3-20261104</strong></summary>
+
+```yaml
+testChanges:
+  - id: REPORT-J20-ADOPTION-J3-20261104
+    status: VERIFIED
+    base: b287f5217f1b58fe0cf450f88ee73b488c190843
+    expires: 2026-11-30
+    reason: Adopt the verified J20 pair without Reporting source or harness; retain local scope and Core C3.
+    proof: mvn -B -pl atf-test-speech,atf-tests -am "-Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+    paths:
+      - pom.xml
+```
+
+Reporting J20 acceptance (historical execution record).
+
+</details>
