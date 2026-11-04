@@ -4,7 +4,7 @@
 
 `atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
-JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are șapte module.
+JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are cinci module sursă și patru biblioteci reutilizate prin JAR.
 
 ## Traseul contractelor
 

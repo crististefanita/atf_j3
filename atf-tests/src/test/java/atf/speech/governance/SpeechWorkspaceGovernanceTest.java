@@ -59,7 +59,7 @@ class SpeechWorkspaceGovernanceTest {
         }
         assertLibrary("core", provenance.path("coreLibrary"));
         assertLibrary("reporting", provenance);
-        try (var files = Files.list(root().resolve("lib"))) { assertEquals(8L, files.count()); }
+        atf.libraries.PlatformLibrarySurface.assertFlatLayout(root());
     }
     @Test void coreIsLoadedFromTheDeclaredPhysicalJar() throws Exception {
         Path loaded = Path.of(JsonDocuments.class.getProtectionDomain().getCodeSource().getLocation().toURI());

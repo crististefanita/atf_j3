@@ -1,5 +1,7 @@
 # ATF J3 — transcriere audio în engleză
 
+[Bibliotecile comune](lib/README.md) au codul și feedback-ul în J0; aici păstrăm adaptoarele și acceptanța domeniului.
+
 ## Pe scurt
 
 - J3 implementează și testează local **audio EN → text EN**, fără UI de produs.
@@ -119,8 +121,3 @@ curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J
 | latest verification note beside the producer package | [Evidence retention](docs/ATF_Workspace_Synchronization.md#release-evidence-retention) |
 
 Library publication/rendering acceptance is separate from new business, device, broker or acoustic ASR execution. Release notes are not stored in project documentation or consumer `lib`.
-
-
-## Shared platform libraries
-
-The current reactor has 5 source modules. [Platform library consumption](docs/ATF_Platform_Libraries.md) defines the four library owners, flat distribution, Maven/IntelliJ bootstrap and independent consumer acceptance. Console/Mock native tests stay in J0; consumer adapters and catalogs stay local.

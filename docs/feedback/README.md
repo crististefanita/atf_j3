@@ -32,6 +32,11 @@ Validation strictă are owner J0 și contract local în
 [README-ul Validation](../../atf-validation/README.md#contract-json-și-subset-de-schemă).
 Referința de mentenanță J0 nu este o dependență documentară a build-ului izolat.
 
+## Feedback pentru biblioteci
+
+Orice constatare despre Core, Reporting, Console sau Mock se înregistrează direct la ownerul J0, conform [ghidului bibliotecilor](../../lib/README.md). Aici rămân problemele domeniului și dovezile acceptanței locale, cu o trimitere la criteriul comun.
+
+
 ## Explicit device increment and conditional alternatives
 
 - [Device capture](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) is an active explicit increment, priority 94. Contracts are implemented; joint native/quality/latency acceptance remains open.
@@ -161,8 +166,3 @@ No implementation is changed by this feedback revision.
 The Test Kit code score is reconciled to **92** after the producer Unicode
 counterexample; this supersedes its earlier consumer-only 94. Deployment
 totals retain their stated scope, with no new saga/ASR/device acceptance.
-
-
-## Console and Mock library ownership
-
-[J0 owns common library criteria](../ATF_Platform_Libraries.md#maintenance-ownership); [the current adoption contract](../ATF_Platform_Libraries.md) defines the flat binary distribution. Consumer adapters, catalogs and domain acceptance remain local. Closed extraction requirements are retained as contracts, not duplicated TODOs.
