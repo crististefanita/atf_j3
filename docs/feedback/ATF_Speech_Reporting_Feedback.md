@@ -41,18 +41,18 @@ nu certifică singur randarea ori execuția.
 - EdAcc V1 a produs un transcript nativ de 527 de caractere din circa 42 s de audio integral, cu raw și final păstrate.
 - Extent/fallback pe J9 au preview exact 240 și disclosure până la ultimul caracter; gate-ul WER rămâne FAIL.
 - Proba închide existența acestui caz, fără a certifica ore de audio sau alinierea referinței.
-- J10 este livrat de owner pentru [display contract](../../../atf_j0/docs/ATF_Reporting_Display_Contract.md); geometria și matricea erorilor rămân criterii separate.
+- J10 este livrat de owner pentru [display contract](../ATF_Platform_Libraries.md#reporting-evidence-contract); geometria și matricea erorilor rămân criterii separate.
 
 AUDIT-01's E2E label criterion remains a source-confirmed consumer issue:
 SpeechReportRun unconditionally publishes Component assertions. No real E2E
 or host/device run is claimed by this audit. Preserve the existing owner and
 prove category-specific labeling when implementation work resumes.
 
-The [display contract](../../../atf_j0/docs/ATF_Reporting_Display_Contract.md) defines the adopted behavior; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
+The [display contract](../ATF_Platform_Libraries.md#reporting-evidence-contract) defines the adopted behavior; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
 
 ## Current library adoption
 
-The [navigation contract](../../../atf_j0/docs/ATF_Large_Report_Navigation.md) defines current rendering behavior; previous release acceptance remains historical. The current flat pair and its independent consumer proof are in [current library provenance](../../library-provenance.json); acoustic ASR criteria remain separate.
+The [navigation contract](../ATF_Large_Report_Navigation.md) defines current rendering behavior; previous release acceptance remains historical. The current flat pair and its independent consumer proof are in [current library provenance](../../library-provenance.json); acoustic ASR criteria remain separate.
 
 ## DOC-REPORTING-HISTORY-01 — readable historical acceptance
 

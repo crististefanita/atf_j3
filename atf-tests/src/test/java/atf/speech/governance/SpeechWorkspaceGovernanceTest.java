@@ -23,9 +23,9 @@ class SpeechWorkspaceGovernanceTest {
         var matches = Pattern.compile("<module>([^<]+)</module>").matcher(pom);
         var modules = new ArrayList<String>();
         while (matches.find()) modules.add(matches.group(1));
-        assertEquals(List.of("atf-test-kit", "atf-mock", "atf-validation", "atf-console",
+        assertEquals(List.of("atf-test-kit", "atf-validation",
                 "atf-speech", "atf-test-speech", "atf-tests"), modules);
-        for (String excluded : List.of("atf-core", "atf-ui", "atf-debug-ui", "atf-reporting", "atf-reporting-tests",
+        for (String excluded : List.of("atf-mock", "atf-console", "atf-core", "atf-ui", "atf-debug-ui", "atf-reporting", "atf-reporting-tests",
                 "atf-test-auto-ex", "atf-test-practice-shop", "atf-test-eventuate", "atf-setup")) {
             assertFalse(Files.exists(root().resolve(excluded)), excluded);
         }
@@ -59,7 +59,7 @@ class SpeechWorkspaceGovernanceTest {
         }
         assertLibrary("core", provenance.path("coreLibrary"));
         assertLibrary("reporting", provenance);
-        try (var files = Files.list(root().resolve("lib"))) { assertEquals(4L, files.count()); }
+        try (var files = Files.list(root().resolve("lib"))) { assertEquals(8L, files.count()); }
     }
     @Test void coreIsLoadedFromTheDeclaredPhysicalJar() throws Exception {
         Path loaded = Path.of(JsonDocuments.class.getProtectionDomain().getCodeSource().getLocation().toURI());

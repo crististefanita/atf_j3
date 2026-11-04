@@ -44,13 +44,13 @@ flowchart LR
 
 | Zonă | Owner |
 |---|---|
-| platformă comună | Kit, Mock, Validation și Console preluate selectiv; Core C3 prin JAR din J0 |
+| platformă comună | Kit and Validation source; Core, Reporting, Console and Mock JARs from J0 |
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
 | Reporting | JAR/POM J20 în `lib`; implementarea și regresiile generice rămân în J0 |
 
-Catalogul rămâne la **șapte module**. Modelele, binarele native și output-urile
+Catalogul rămâne la **five source modules and four binary libraries**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
 
 Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).
@@ -78,7 +78,7 @@ separă costul comenzii de ASR și alocările de memoria rezidentă.
 [proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
-curent ASR. `library-provenance.json` descrie Core C3 și Reporting J20, cu istoricul J6/J7/J8 păstrat.
+curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J6/J7/J8 păstrat.
 [Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
 [Acceptanța JSON C2/J9](docs/ATF_JSON_Binary_Verification.md) separă probele sursă/JAR de acceptanța modelelor.
@@ -90,7 +90,7 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J20, cu isto
 - Pragurile și referințele rămân fixate.
 - Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **șapte module Maven plus Core binar, opt componente**; Reporting J20 rămâne bibliotecă externă.
+[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **five Maven source modules and four binary libraries**; Reporting rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 
@@ -103,19 +103,24 @@ curent ASR. `library-provenance.json` descrie Core C3 și Reporting J20, cu isto
 
 [Auditul referințelor și study-ul disjunct](docs/ATF_Speech_Reference_Study.md) păstrează cele 94 de eșecuri V1, verifică sursele/PCM și separă development-ul de V2 încă orb. Experimentul EOF nu justifică un profil nou. Controlul JFK și oracolele corpus au scope separat; testele structurale verzi nu certifică engleza conversațională.
 
-## Core C3 — contract consolidat
+## Core — contract consolidat
 
-[Verificarea Core C3](docs/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting J12; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
+[Verificarea Core](docs/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
 
 ## Reporting library and audit contracts
 
-[Library provenance](library-provenance.json) records the delivered Core C3 / Reporting J20 pair and each consumer's independent acceptance. J0 owns Reporting source and permanent mock, contract and browser regressions.
+[Library provenance](library-provenance.json) records the delivered Core / Reporting pair and each consumer's independent acceptance. J0 owns Reporting source and permanent mock, contract and browser regressions.
 
 | Topic | Current owner contract |
 |---|---|
-| neutral ACTION/OBSERVE, failures and assertion ownership | [Reporting API](../atf_j0/atf-reporting/README.md#neutral-ui-attribution-and-failure-ownership) |
-| complete PNG, redacted inline evidence and preview 240 | [Inline audit](../atf_j0/docs/ATF_Inline_Audit_Contract.md) |
+| neutral ACTION/OBSERVE, failures and assertion ownership | [Reporting API](docs/ATF_Platform_Libraries.md#reporting-evidence-contract) |
+| complete PNG, redacted inline evidence and preview 240 | [Inline audit](docs/ATF_Platform_Libraries.md#reporting-evidence-contract) |
 | incremental navigation, cold readiness and original deadlines | [Navigation](docs/ATF_Large_Report_Navigation.md) |
 | latest verification note beside the producer package | [Evidence retention](docs/ATF_Workspace_Synchronization.md#release-evidence-retention) |
 
 Library publication/rendering acceptance is separate from new business, device, broker or acoustic ASR execution. Release notes are not stored in project documentation or consumer `lib`.
+
+
+## Shared platform libraries
+
+The current reactor has 5 source modules. [Platform library consumption](docs/ATF_Platform_Libraries.md) defines the four library owners, flat distribution, Maven/IntelliJ bootstrap and independent consumer acceptance. Console/Mock native tests stay in J0; consumer adapters and catalogs stay local.

@@ -58,4 +58,4 @@ ObservationReceiptStore retains capture-packet-trace.tsv with URI and SHA,
 including a source directory distinct from the ASR result directory. It does
 not parse timings into acceptance, fabricate measurements for legacy runs or
 turn packet-level ACCEPTED into a completed transcript. The same observation
-is projected through the delivered Reporting J10 pair.
+is projected through the delivered Reporting pair.

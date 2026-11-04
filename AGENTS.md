@@ -14,3 +14,5 @@
 - Add Python only after the documented controlled comparison justifies its deployment cost. Do not train a speech model or implement a second decoder inside the ATF.
 
 - Keep project README files and docs focused on current contracts. Retain only the current Reporting verification note beside its producer package in owned TMP; record its location in current consumer provenance. Do not accumulate per-release verification Markdown in docs or consumer lib. Preserve historical build/test provenance.
+
+- Console and Mock are J0-owned source/native-test libraries alongside Core/Reporting. J1–J4 keep four flat JAR/POM pairs; retain local adapters/configuration and validate each consumer independently. Read `docs/ATF_Platform_Libraries.md` before publication.

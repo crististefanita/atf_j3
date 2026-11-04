@@ -57,7 +57,7 @@ The producer owns permanent source/JAR regressions. Consumer provenance records 
 | deadlines | readiness/action 10,000 ms; navigation 45,000 ms; existing API matrices retain 5,000 ms |
 
 J0 maintains ColdStartReadinessComponentTest, documented in
-[The producer contract](../../atf_j0/docs/ATF_Large_Report_Navigation.md) defines the same source/JAR boundaries; dated execution evidence remains with the packaged release.
+[The producer contract](ATF_Large_Report_Navigation.md) defines the same source/JAR boundaries; dated execution evidence remains with the packaged release.
 The permanent test checks five initial destinations, startup scenario deep links, native link
 repair, repeated load and failure/recovery. An external atf.cold.input runs
 three fresh Chromium processes against the same complete artifact.

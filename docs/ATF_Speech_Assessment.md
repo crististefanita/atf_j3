@@ -33,9 +33,9 @@ Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de eva
 |---|---:|---|
 | [Test Kit](../atf-test-kit/README.md) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
 | [Core C2 binar](ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
-| [Mock](../atf-mock/README.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
+| [Mock](ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
 | [Validation](../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
-| [Console](../atf-console/README.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
+| [Console](ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
 | [Speech](../atf-speech/README.md) | 90 | contracte typed, engine bounded și micro-WER exact; cleanup sub presiune și rotație lungă deschise |
 | [Test Speech](../atf-test-speech/README.md) | 93 | holdout preregistrat, probe negative, audit corpus și gate roșu fidel; oracle-ul audio și extinderea populației rămân deschise |
 | [Governance](../atf-tests/README.md) | 92 | AST și audit de corp executabile; ONNX și fidelitatea prozei au limite declarate |
@@ -122,7 +122,7 @@ Browser inspection confirms collapsed defaults, five complete assertion rows,
 keyboard operation, raw capture JSON and source diagnostics. Both System
 tables show effective preview 240, but common host metadata differs: six rows
 in Extent versus one in fallback. That separate common-owner gap is
-[display contract](../../atf_j0/docs/ATF_Reporting_Display_Contract.md).
+[display contract](ATF_Platform_Libraries.md#reporting-evidence-contract).
 
 ### Current C2/J10 consumer
 

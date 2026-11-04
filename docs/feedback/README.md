@@ -161,3 +161,8 @@ No implementation is changed by this feedback revision.
 The Test Kit code score is reconciled to **92** after the producer Unicode
 counterexample; this supersedes its earlier consumer-only 94. Deployment
 totals retain their stated scope, with no new saga/ASR/device acceptance.
+
+
+## Console and Mock library ownership
+
+[J0 owns common library criteria](../ATF_Platform_Libraries.md#maintenance-ownership); [the current adoption contract](../ATF_Platform_Libraries.md) defines the flat binary distribution. Consumer adapters, catalogs and domain acceptance remain local. Closed extraction requirements are retained as contracts, not duplicated TODOs.
