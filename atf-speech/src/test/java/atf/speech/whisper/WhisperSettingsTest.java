@@ -18,6 +18,18 @@ class WhisperSettingsTest {
     @Test void pinnedConfigurationRoundTripsWithoutStartingAnyProcess() throws Exception {
         assertEquals(WhisperTestSettings.create(temporary), WhisperSettings.load(config("")));
     }
+    @Test void longAudioProfileAllowsUnsplitRecordings() throws Exception {
+        Path file = config("");
+        var tree = new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile());
+        var object = (com.fasterxml.jackson.databind.node.ObjectNode) tree;
+        object.put("timeoutSeconds", 7200);
+        object.put("maxAudioBytes", 512_000_000L);
+        object.put("maxAudioSeconds", 7200);
+        var settings = WhisperSettings.load(Files.writeString(file, tree.toString()));
+        assertEquals(7200, settings.timeoutSeconds());
+        assertEquals(512_000_000L, settings.maxAudioBytes());
+        assertEquals(7200, settings.maxAudioSeconds());
+    }
     @Test void unknownOptionsAreRejected() throws Exception {
         assertEquals(SpeechFailure.Kind.CONFIGURATION, assertThrows(SpeechFailure.class, () -> WhisperSettings.load(config(",\"cloudFallback\":true"))).kind());
     }

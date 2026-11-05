@@ -25,7 +25,7 @@ Get-Verified $vadUrl $vad $vadSha
 $vadSettings=[ordered]@{model=$vad;modelName='silero-v6.2.0';modelSha256=$vadSha;threshold=0.5;minimumSpeechMilliseconds=250;minimumSilenceMilliseconds=100;speechPaddingMilliseconds=30}
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $runtime -File | Where-Object {$_.Extension -eq '.dll' -or $_.Name -eq 'whisper-cli.exe'} | Sort-Object Name | ForEach-Object {$hashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
-$settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion='1.9.5';runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=120;threads=4;maxAudioBytes=8000000;maxAudioSeconds=120;maxOutputBytes=1048576}
+$settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion='1.9.5';runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=7200;threads=4;maxAudioBytes=512000000;maxAudioSeconds=7200;maxOutputBytes=1048576}
 $json=$settings | ConvertTo-Json -Depth 6
 [IO.File]::WriteAllText((Join-Path $target 'runtime.yaml'),$json,[Text.UTF8Encoding]::new($false))
 $provenance=[ordered]@{release='b5454 / whisper.cpp 1.9.5';archiveUrl=$release;archiveSha256='6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb';modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}

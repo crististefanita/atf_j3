@@ -10,6 +10,10 @@ public record WhisperSettings(int schemaVersion, String task, String language, S
                               Path runtimeDirectory, String executable, Map<String, String> runtimeSha256,
                               Path model, String modelName, String modelSha256, WhisperVadSettings vad, Path workDirectory,
                               int timeoutSeconds, int threads, long maxAudioBytes, int maxAudioSeconds, int maxOutputBytes) {
+    private static final int MAX_TIMEOUT_SECONDS = 14_400;
+    private static final long MAX_AUDIO_BYTES = 512_000_000L;
+    private static final int MAX_AUDIO_SECONDS = 7_200;
+
     public WhisperSettings {
         if (schemaVersion != 2 || !"transcribe".equals(task) || !"en".equals(language)) throw new IllegalArgumentException("Only schema 2 / transcribe / en with pinned VAD is supported");
         if (!Objects.requireNonNull(engineVersion).matches("[0-9]+\\.[0-9]+\\.[0-9]+")) throw new IllegalArgumentException("Pin an engine version");
@@ -28,8 +32,8 @@ public record WhisperSettings(int schemaVersion, String task, String language, S
             requireHash(hash);
         });
         requireHash(modelSha256);
-        if (timeoutSeconds < 1 || timeoutSeconds > 3600 || threads < 1 || threads > 64
-                || maxAudioBytes < 44 || maxAudioBytes > 64_000_000 || maxAudioSeconds < 1 || maxAudioSeconds > 1800
+        if (timeoutSeconds < 1 || timeoutSeconds > MAX_TIMEOUT_SECONDS || threads < 1 || threads > 64
+                || maxAudioBytes < 44 || maxAudioBytes > MAX_AUDIO_BYTES || maxAudioSeconds < 1 || maxAudioSeconds > MAX_AUDIO_SECONDS
                 || maxOutputBytes < 128 || maxOutputBytes > 8_000_000) throw new IllegalArgumentException("Invalid speech resource limits");
     }
     public static WhisperSettings load(Path yaml) throws IOException {

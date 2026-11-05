@@ -228,3 +228,125 @@ Malformed/version/identity errors remain secondary protocol diagnostics;
 none replaces TIMEOUT, returns evidence, restarts capture or resends control.
 The controlled binary adversary covers FAILED, STOPPED, truncated and foreign
 late receipts, including terminal rereads and released child artifacts.
+
+## Constructive red-team feedback — browser MCP smoke test
+
+This section is intentionally blunt. The live path is technically credible,
+but its current user-facing contract is easy to misunderstand and is not yet
+an operational product.
+
+### What the real smoke test proved
+
+On 2026-11-05, the YouTube page was opened in the ChatGPT in-app browser
+(`https://www.youtube.com/watch?v=bAiBtxa6j0I`) and played through the browser
+MCP tab. J3 captured approximately 30 seconds from
+`SYSTEM_LOOPBACK / Speakers (Realtek(R) Audio)` and produced incremental
+`PARTIAL` updates followed by `FINAL`.
+
+The run delivered 476,609 samples with zero dropped samples, zero repeated
+device positions and zero QPC regressions. The stopped-source-to-final
+measurement was approximately 131 ms. This is a successful capture and ASR
+smoke test, not proof of transcript quality, browser-source identity or
+continuous production readiness.
+
+### P0 — fix the source contract before calling this browser transcription
+
+The browser MCP tab is not an audio source to J3. J3 receives the Windows
+render mix after the browser has played it. That means the current path cannot
+prove which tab produced the samples, whether another application was mixed
+in, whether the tab was muted, or whether playback was paused. The URL is
+known to the operator, not cryptographically bound to the captured PCM.
+
+Do one of the following explicitly:
+
+1. implement a browser-side audio export/stream contract with consent and
+   source identity; or
+2. rename the feature and report it honestly as “selected Windows render
+   endpoint transcription”, with an operator checklist that closes all other
+   audio sources.
+
+Do not advertise this as `YouTube URL -> live J3` until a resolver, source
+identity, reconnect policy, discontinuity handling and loss audit exist. The
+current implementation is a loopback adapter, not a browser integration.
+
+### P0 — live mode must produce durable artifacts
+
+`LiveSpeechCommand` currently writes useful `PARTIAL` and `FINAL` lines to
+stdout and retains a JSON receipt, but it does not provide the simple output
+that users actually need: a transcript TXT, a machine-readable event stream,
+or an Extent report. A terminal scrollback is not an audit trail.
+
+Required minimum contract:
+
+- `--output <transcript.txt>` with atomic write and no partial file on cancel;
+- `--report <extent.html>` or an explicit “no report” result;
+- append-only JSONL events for source, partial revision, final text, stop and
+  failure;
+- URL/title/source metadata supplied by the caller and recorded next to the
+  capture receipt;
+- raw ASR text preserved separately from any translated or formatted text.
+
+### P1 — quality is visibly below a trustworthy translation bar
+
+The smoke-test final contained recognizable English but also substitutions
+such as “covalid agent” and “copallette”. That is acceptable as an ASR smoke
+signal; it is not acceptable as an unqualified translation result. The CLI
+must label output as `ASR_UNVERIFIED` unless a reference-based quality gate
+passes. It must never silently present a noisy English hypothesis as a clean
+Romanian translation.
+
+Add a visible quality policy: language, model/profile, revision count, audio
+duration, silence ratio, confidence/quality status, and whether the output is
+raw, formatted or translated. A human-readable report must expose these
+facts, not hide them in a temporary receipt directory.
+
+### P1 — endpoint and playback state are too implicit
+
+The empty `endpointId` plus `CONSOLE` role is convenient but fragile. A user
+can hear the video and still capture a different endpoint, a muted route, or
+mixed desktop audio. The startup receipt must show the resolved endpoint
+before capture begins, and the command should offer a preflight that verifies
+non-silent input for a bounded interval without starting ASR.
+
+For browser testing, the operator checklist should be explicit: selected tab,
+playing state, mute state, target Windows endpoint, other applications muted,
+and stop time. If browser MCP can provide page metadata, pass it into the
+receipt; if it cannot, say so clearly.
+
+### P1 — the current stop path is safe but not friendly
+
+Enter/EOF/Ctrl+C have different semantics, and the user has no concise live
+status showing startup, captured duration, last revision, queue pressure or
+why a final result is withheld. Add a small status line and a clear command
+summary at exit. Keep the strong invariant that cancellation never returns a
+false final transcript.
+
+### P2 — remove the classpath archaeology from the happy path
+
+Requiring a resolved Java classpath, separately prepared Sherpa artifacts and
+two YAML files is suitable for a prototype, not for easy testing. Provide one
+supported launcher that validates Java/model/device prerequisites, creates an
+external run directory, and prints the exact TXT/JSON/Extent locations. Keep
+the low-level command for engineering diagnostics, but do not make it the
+primary user workflow.
+
+### Acceptance bar for the next increment
+
+The next live increment should not be called complete until one controlled
+browser-MCP run can demonstrate all of the following in one retained report:
+
+- the selected browser/page identity is recorded or the lack of that binding
+  is reported as a limitation;
+- source audio, ASR revisions, final text and stop reason are durable;
+- TXT and Extent outputs exist for a successful stop and are absent/marked
+  incomplete after cancellation;
+- no dropped samples, unexplained silence, endpoint ambiguity or hidden audio
+  mixing occurs;
+- raw English ASR and Romanian translation are separate, labeled artifacts;
+- the report states clearly whether the run proves capture only, ASR quality,
+  or translation quality.
+
+Until then, the honest product description is: **J3 can transcribe audible
+audio from one selected Windows render endpoint, including audio currently
+played by a browser MCP tab; it cannot yet consume or authenticate a browser
+tab directly, and live output is not yet a complete TXT/Extent workflow.**
