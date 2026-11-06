@@ -2,10 +2,9 @@
 
 ## Pe scurt
 
-Modulul păstrează clasificarea și auditul runnerului, fără renderer.
-Sursele și testele au fost preluate selectiv din referința J0.
-`bootstrap-provenance.json` păstrează snapshot-ul inițial; sincronizările
-ulterioare sunt reconciliate separat și nu rescriu istoricul.
+Kit clasifică și auditează teste JUnit. Codul și feedback-ul au owner J0; modulul rămâne sursă până la adopția JAR-ului. Oracolul și publicarea aparțin consumerului.
+
+`bootstrap-provenance.json` păstrează snapshot-ul inițial; sincronizarea nu rescrie istoricul.
 
 ## Ownership și limită
 
