@@ -23,9 +23,9 @@ class SpeechWorkspaceGovernanceTest {
         var matches = Pattern.compile("<module>([^<]+)</module>").matcher(pom);
         var modules = new ArrayList<String>();
         while (matches.find()) modules.add(matches.group(1));
-        assertEquals(List.of("atf-test-kit", "atf-validation",
+        assertEquals(List.of("atf-validation",
                 "atf-speech", "atf-test-speech", "atf-tests"), modules);
-        for (String excluded : List.of("atf-mock", "atf-console", "atf-core", "atf-ui", "atf-debug-ui", "atf-reporting", "atf-reporting-tests",
+        for (String excluded : List.of("atf-test-kit", "atf-mock", "atf-console", "atf-core", "atf-ui", "atf-debug-ui", "atf-reporting", "atf-reporting-tests",
                 "atf-test-auto-ex", "atf-test-practice-shop", "atf-test-eventuate", "atf-setup")) {
             assertFalse(Files.exists(root().resolve(excluded)), excluded);
         }

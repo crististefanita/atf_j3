@@ -52,7 +52,7 @@ flowchart LR
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
 | Reporting | JAR/POM J20 în `lib`; implementarea și regresiile generice rămân în J0 |
 
-Catalogul rămâne la **five source modules and four binary libraries**. Modelele, binarele native și output-urile
+Catalogul rămâne la **four source modules and five binary libraries**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
 
 Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).
@@ -92,7 +92,7 @@ curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J
 - Pragurile și referințele rămân fixate.
 - Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **five Maven source modules and four binary libraries**; Reporting rămâne bibliotecă externă.
+[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **four Maven source modules and five binary libraries**; Reporting rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 

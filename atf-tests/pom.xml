@@ -8,7 +8,7 @@
         <dependency><groupId>org.commonmark</groupId><artifactId>commonmark-ext-gfm-tables</artifactId><version>0.29.0</version></dependency>
         <dependency><groupId>org.jsoup</groupId><artifactId>jsoup</artifactId><version>1.23.2</version></dependency>
         <dependency><groupId>atf.api</groupId><artifactId>atf-core</artifactId><version>${atf.core.version}</version></dependency>
-        <dependency><groupId>atf.api</groupId><artifactId>atf-test-kit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>atf.api</groupId><artifactId>atf-test-kit</artifactId><version>${atf.testkit.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
             <dependency><groupId>atf.api</groupId><artifactId>atf-console</artifactId><version>${atf.console.version}</version><scope>test</scope></dependency>
         <dependency><groupId>atf.api</groupId><artifactId>atf-mock</artifactId><version>${atf.mock.version}</version><scope>test</scope></dependency>

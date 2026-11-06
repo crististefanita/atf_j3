@@ -1,7 +1,7 @@
 # ATF J3 workspace rules
 
 - This workspace transcribes local English audio into English text. File transcription remains the default; Windows microphone/system loopback are explicit opt-in prototypes with separate physical acceptance.
-- J3 has five source modules. Do not copy Shop, AutoEx, Eventuate, Setup, UI, Debug UI, Playwright, Reporting source or the Reporting harness into this consumer.
+- J3 has four source modules and consumes Test Kit as a JAR. Do not copy Shop, AutoEx, Eventuate, Setup, UI, Debug UI, Playwright, Reporting source or the Reporting harness into this consumer.
 - Read docs/ATF_Build_And_Execution_Safety.md, docs/ATF_Workspace_Synchronization.md and docs/ATF_Speech_Architecture.md before changing code.
 - J0 owns common platform code and Reporting implementation/regressions. J3 consumes the delivered Core and Reporting JAR/POM pairs in lib; keep historical provenance intact.
 - atf-speech owns production audio/ASR adapters and pure quality evaluation. atf-speech owns the production file command and a renderer-neutral optional report port. atf-test-speech owns acceptance composition and the optional Reporting adapter in main; tests, fixtures, oracles and JUnit adapters remain in test.

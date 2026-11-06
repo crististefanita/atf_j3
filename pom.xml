@@ -12,7 +12,6 @@
     <description>Local English speech transcription and auditable ATF acceptance</description>
 
     <modules>
-        <module>atf-test-kit</module>
         <module>atf-validation</module>
         <module>atf-speech</module>
         <module>atf-test-speech</module>
@@ -25,10 +24,11 @@
         <junit.version>5.11.0</junit.version>
         <jackson.version>2.17.2</jackson.version>
         <atf.consumer.profile>speech</atf.consumer.profile>
-        <atf.core.version>1.0.0-c3</atf.core.version>
+        <atf.core.version>1.0.0-c4</atf.core.version>
         <atf.reporting.version>1.0.0-j21</atf.reporting.version>
-        <atf.console.version>1.0.0-c1</atf.console.version>
-        <atf.mock.version>1.0.0-m1</atf.mock.version>
+        <atf.console.version>1.0.0-c2</atf.console.version>
+        <atf.mock.version>1.0.0-m2</atf.mock.version>
+        <atf.testkit.version>1.0.0-k1</atf.testkit.version>
         <atf.test.heap.max>2g</atf.test.heap.max>
     </properties>
 
@@ -93,6 +93,16 @@
                         <configuration>
                             <file>${maven.multiModuleProjectDirectory}/lib/atf-mock-${atf.mock.version}.jar</file>
                             <pomFile>${maven.multiModuleProjectDirectory}/lib/atf-mock-${atf.mock.version}.pom</pomFile>
+                            <generatePom>false</generatePom>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>bootstrap-test-kit-library</id>
+                        <phase>validate</phase>
+                        <goals><goal>install-file</goal></goals>
+                        <configuration>
+                            <file>${maven.multiModuleProjectDirectory}/lib/atf-test-kit-${atf.testkit.version}.jar</file>
+                            <pomFile>${maven.multiModuleProjectDirectory}/lib/atf-test-kit-${atf.testkit.version}.pom</pomFile>
                             <generatePom>false</generatePom>
                         </configuration>
                     </execution>

@@ -31,7 +31,7 @@ Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de eva
 
 | Componentă / owner | Notă /100 | Dovezi și ce lipsește pentru 93 |
 |---|---:|---|
-| [Test Kit](../atf-test-kit/README.md) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
+| [Test Kit](../lib/README.TestKit.md#scope-și-integrare) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
 | [Core C2 binar](ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
 | [Mock](ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
 | [Validation](../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
