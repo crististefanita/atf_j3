@@ -30,8 +30,11 @@ final class CaptureIngress implements AutoCloseable {
             throw reject(new CaptureFailure(CaptureFailure.Kind.PROTOCOL, "Malformed native PCM packet"));
         // First-call discontinuity has no prior packet to correlate. Preserve its actual origin; never add a guessed prefix.
         // WASAPI may split a native chunk into packets sharing a device position (see the atlas's Chromium reference).
-        if ((flags & 4) != 0 || ((flags & 1) != 0 && packets > 0) || (packets > 0 && packet.devicePosition() < lastPosition))
-            throw reject(new CaptureFailure(CaptureFailure.Kind.DISCONTINUITY, "Native discontinuity or invalid clock / packet=" + packets + " / position=" + packet.devicePosition() + " / flags=" + flags));
+        if ((flags & 4) != 0 || ((flags & 1) != 0 && packets > 0) || (packets > 0 && packet.devicePosition() < lastPosition)) {
+            String reason = (flags & 4) != 0 ? "invalid native timestamp" : (flags & 1) != 0 ? "native discontinuity flag" : "regressed device position";
+            throw reject(new CaptureFailure(CaptureFailure.Kind.DISCONTINUITY, reason + " / packetSequence=" + (packets + 1)
+                    + " / acceptedPackets=" + packets + " / position=" + packet.devicePosition() + " / flags=" + flags));
+        }
         if (packets == 0) { firstPosition = packet.devicePosition(); firstQpc = packet.qpc100ns(); initialMarker = (flags & 1) != 0; }
         else { if (packet.devicePosition() == lastPosition) repeatedPositions++; if (packet.qpc100ns() <= lastQpc) qpcRegressions++; }
         lastPosition = packet.devicePosition(); lastQpc = packet.qpc100ns(); packets++; captured += pcm.length / 2;
@@ -60,7 +63,10 @@ final class CaptureIngress implements AutoCloseable {
     }
     synchronized IOException reject(IOException detail) { if (failure == null) failure = detail; else if (failure != detail) failure.addSuppressed(detail); notifyAll(); return failure; }
     private void usable() throws IOException { if (failure != null) throw failure; if (complete) throw new IOException("Capture ingress is terminal"); }
-    synchronized CaptureEvidence.Statistics statistics() { return new CaptureEvidence.Statistics(packets, captured, silent, initialMarker, firstPosition, lastPosition, firstQpc, lastQpc, peakQueue, buffer.droppedSamples(), repeatedPositions, qpcRegressions, maximumIngressGap); }
+    synchronized CaptureEvidence.Statistics statistics() {
+        return new CaptureEvidence.Statistics(packets, captured, silent, initialMarker, firstPosition, lastPosition, firstQpc,
+                lastQpc, peakQueue, buffer.droppedSamples(), repeatedPositions, qpcRegressions, maximumIngressGap);
+    }
     synchronized String sha256() { return HexFormat.of().formatHex(digest.digest()); }
     @Override public synchronized void close() { if (failure == null && !complete) reject(new CaptureFailure(CaptureFailure.Kind.CANCELLED, "Capture cancelled")); buffer.close(); notifyAll(); }
 }

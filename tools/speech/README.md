@@ -79,9 +79,8 @@ fără fallback de rețea. Referințele și pragurile nu sunt parametri de relax
 [Comenzi și autoritate](../../docs/ATF_Speech_Holdout.md#lansare-reproductibilă) ·
 [YouTube, Teams și Windows](../../docs/ATF_Speech_Source_Workflows.md).
 
-Structura operațională este șapte module Maven plus Core binar. Comanda
-Whisper și runnerul holdout copiază numai catalogul curent; niciun build
-nu încearcă modulul Core sursă retras din acest consumer.
+Comanda Whisper și runnerul holdout copiază numai catalogul curent declarat
+în reactor, cu Core consumat ca binar.
 
 ## Device command boundary
 
@@ -91,9 +90,13 @@ use the prepared sherpa model plus Windows microphone or selected render mix.
 Capture does not prepare/download a model, change volume/privacy settings or
 start from default tests. A packaged reusable launcher remains UX-02 work.
 
+Use [YouTube direct preview](../../docs/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+for a watch URL and pinned extractor. This route produces provisional text
+and does not open a capture device.
+
 ## Study EN disjunct și pachet de referințe
 
-Prepare-SpeechStudy.ps1 pregătește numai explicit cele 84 de variante înghețate, cu șapte module + Core binar, build/cache TMP, FFmpeg pin-uit și cache de originale read-only. Cache lipsă/corupt nu declanșează fallback de rețea. Nu pornește ASR sau device-uri și nu aprobă referințe.
+Prepare-SpeechStudy.ps1 pregătește numai explicit cele 84 de variante înghețate, cu build/cache TMP, FFmpeg pin-uit și cache de originale read-only. Cache lipsă/corupt nu declanșează fallback de rețea. Nu pornește ASR sau device-uri și nu aprobă referințe.
 
 [Comenzi, autoritate și limite](../../docs/ATF_Speech_Reference_Study.md#pregătire-și-review-independent). Pachetul review păstrează surse complete, fără autoplay ori ipoteze ASR. Pregătirea verifică valorile tuturor pinurilor și copiază bytes ai autorității originale; ordinea Map per JVM nu poate crea un manifest nou.
 

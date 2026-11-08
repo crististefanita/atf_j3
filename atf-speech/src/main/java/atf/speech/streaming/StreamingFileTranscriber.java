@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.locks.LockSupport;
 
 /** File/replay composition over the real streaming port. The loaded engine remains owned by the caller. */
@@ -44,13 +45,17 @@ public final class StreamingFileTranscriber implements SpeechTranscriber {
         if (!captured.sha256().equals(original.sha256())) throw new SpeechFailure(SpeechFailure.Kind.AUDIO, "Audio changed while taking streaming snapshot");
         try (var frames = new CanonicalWaveFrames(captured, frameSamples); var session = engine.open()) {
             long start = System.nanoTime();
+            StreamingReplayResult.FirstPartial firstPartial = null;
             for (var next = frames.read(); next.isPresent(); next = frames.read()) {
                 var frame = next.orElseThrow();
                 if (replay == Replay.PACED) waitUntil(start + frame.endSample() * 1_000_000_000L / 16000);
-                session.accept(frame);
+                var update = session.accept(frame);
+                if (firstPartial == null && update.kind() == StreamUpdate.Kind.PARTIAL && !update.text().isBlank()) {
+                    firstPartial = new StreamingReplayResult.FirstPartial(Duration.ofNanos(System.nanoTime() - start), frame.endSample());
+                }
             }
             var result = session.finish();
-            return new StreamingReplayResult(result, replay, captured, Duration.ofNanos(System.nanoTime() - start));
+            return new StreamingReplayResult(result, replay, captured, Duration.ofNanos(System.nanoTime() - start), Optional.ofNullable(firstPartial));
         }
     }
     private static void waitUntil(long due) throws SpeechFailure {

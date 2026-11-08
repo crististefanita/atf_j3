@@ -15,7 +15,7 @@ on its independent [decoder path](../../media/streaming/README.md).
 | nonblocking hand-off | `CaptureIngress` reuses `BoundedPcmBuffer`; `CapturePipe` owns READY and PCM publication; no pipe write on the native producer |
 | worker wire | `CaptureWire` bounds a JDK-only versioned request/READY/receipt; `CaptureWorkerMessages` carries facts; parent `CaptureProtocol` projects JSON |
 | process and delivery | `WindowsPcmSource`: child-only JNA, readiness, bounded pipes/diagnostics, explicit STOP plus exit/receipt/count/hash |
-| ASR composition | `LiveSpeechTranscriber`: replaceable partials, source proof before finish, cancellation on failure, no replay |
+| ASR composition | `LiveSpeechTranscriber`: replaceable partials, contiguous indices and PCM count/SHA matched to the capture receipt before finish, cancellation on failure, no replay |
 | operation | `LiveSpeechCommand`: explicit capture and ASR profiles; Enter stops, stdin EOF/shutdown cancels |
 | audit | `CaptureEvidence` and `LiveSpeechResult`; projection belongs to consumer main, tests and oracles to test |
 

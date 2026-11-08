@@ -4,7 +4,11 @@
 
 `atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
-JUnit și fixture-urile rămân în source-set-ul de test. Catalogul are cinci module sursă și patru biblioteci reutilizate prin JAR.
+JUnit și fixture-urile rămân în source-set-ul de test. Bibliotecile comune sunt descrise în [lib](../lib/README.md).
+
+Source modules: 4.
+
+Test Speech Kit scope: `test`.
 
 ## Traseul contractelor
 
@@ -45,6 +49,13 @@ flowchart LR
 | `atf-tests` | catalog, boundaries, integritate JAR, corpus, AST Markdown și reguli source assertions | proza factuală, Mermaid, URL-uri externe și modele redenumite |
 | J0 Reporting | renderer și regresii generice | orice defect comun de randare |
 
+The YouTube watch URL enters through the pinned extractor and Deno. The
+extractor delegates HLS audio to pinned FFmpeg, which emits PCM to the existing
+Sherpa session. The receipt separates worker startup, acquisition and first
+text, and distinguishes local PCM acknowledgement from upstream continuity.
+An unconfirmed end or operator cancellation retains only a partial preview.
+The separate device path requires verified capture bytes before ASR finalization.
+
 `StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor
 profiluri. `PreparationEvidence` și `MediaPreparationReceipt` aparțin Speech;
 proiecția Reporting și persistența observației aparțin main-ului consumerului.
@@ -66,7 +77,7 @@ Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.
 Faza JUnit nu este confidence sau timp pur de inferență.
 
-Perechea curentă J11 păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
+Reporting păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
 referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
 intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
 Comanda operațională publică INFO și nu pretinde WER fără referință.
@@ -91,8 +102,10 @@ rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaug�
 The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
 partial/final lifecycle, strict formatter and local media-to-PCM pipe.
 FFmpeg decoding and ASR completion have distinct evidence. Renderer/JUnit
-remain outside production Speech; the consumed Reporting pair is J11.
-Quality adoption, long-stream rotation and network acquisition remain open.
+remain outside production Speech; see [library provenance](../library-provenance.json)
+for the current Reporting pair. The [YouTube preview](ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+uses the same incremental session through a network-specific PCM source.
+Quality adoption, long-stream rotation and real broadcast acceptance remain open.
 
 ## Politica finalului Sherpa
 

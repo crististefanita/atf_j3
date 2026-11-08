@@ -2,20 +2,25 @@
 
 ## Pe scurt
 
-Guvernanța protejează catalogul de șapte module, boundary-urile, corpusul,
+Guvernanța protejează catalogul celor patru module Maven, boundary-urile, corpusul,
 documentația locală și folosirea assertions în testele business.
 JUnit și fixture-urile rămân în test; politicile layout/Markdown/source sunt în main.
 
 | Owner | Contract și limită |
 |---|---|
-| `SpeechWorkspaceGovernanceTest` | șapte module, independență production/JUnit/Reporting, hash J8 și documentație locală |
+| `SpeechWorkspaceGovernanceTest` | patru module, independență production/JUnit/Reporting, hash-urile perechilor fizice declarate în proveniență și documentație locală |
 | `SpeechCorpusGovernanceTest` | șase WAV-uri pin-uite, proveniență, opt-in nativ și regulile de assertions directe |
 | `SpeechWorkspaceInventory` | selecție relativă comună pentru extensiile binare declarate și Markdown |
 | `SpeechMarkdownGovernance` | AST CommonMark/GFM, ancore locale, tabele și disclosures; diagnostic cu fișier și linie |
 | `SpeechAssertionSourceRules` | import/FQ/method reference JUnit și Java assert în component/e2e/probe/support; comentariile/literalii nu sunt dependențe |
+| `SpeechBuildFactsTest` | compară catalogul documentat și scope-ul Kit cu declarațiile directe Maven; probează afirmații greșite, lipsă sau duplicate |
 | Kit + adaptor Speech | cel puțin o comparație evaluată în TEST BODY pentru fiecare invocare care altfel ar trece |
 
 ## Inventarul surselor și al documentației
+
+Guard-ul factual adaptează modelul J0 `DocumentedBuildContracts` la Speech.
+Verifică numai afirmațiile declarate în [arhitectură](../docs/ATF_Speech_Architecture.md).
+Nu interpretează întreaga proză și nu construiește modelul Maven efectiv.
 
 [SpeechWorkspaceInventory](src/main/java/atf/speech/governance/SpeechWorkspaceInventory.java)
 deține politica J3 și reutilizează Core `AtfFileTree` neschimbat.
@@ -31,7 +36,7 @@ Dependența compile Core susține inventarul; nu mută JUnit ori rendererul în 
 | .git, .idea, .vscode în root | metadata exclusă |
 
 Extensiile bin/exe/dll/pyc sunt refuzate case-insensitive; politica nu detectează
-universal modele redenumite. WAV-urile mici și perechea J10 au reguli separate.
+universal modele redenumite. WAV-urile de fixture și perechile binare din `lib` au reguli separate.
 POM-ul gol, căile ambigue și DTD/entitățile externe sunt refuzate.
 
 ## Ancore, tabele și disclosures

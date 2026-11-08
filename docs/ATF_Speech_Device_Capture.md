@@ -89,6 +89,12 @@ Fresh complete test and renderer results are recorded in the implementation
 journal after verification. The current Kroko/native-text profile closes the former synthetic failures without changing the gates.
 Do not extrapolate finite capture smoke to continuous use or restore a fixture-specific correction.
 
+Rejected native packets use the same one-based `packetSequence` as the
+packet trace. `acceptedPackets` counts only the accepted prefix. The worker
+receipt's `droppedSamples` measures queue overflow only; zero does not
+exclude native loss. A failed source withholds any uncommitted tail and
+cannot authorize a complete transcript or a WER result.
+
 The two-thread ASR profile completed a finite microphone/ASR lifecycle probe;
 it did not close loopback continuity or microphone acoustic acceptance. A
 capture-only interpreter experiment did not improve continuity and was reverted.
@@ -291,6 +297,11 @@ packet tail, including the rejected packet. Native Start entry and return
 are separate; neither is the parent READY receipt. The timing atlas defines
 the fixed ring, unknown values, most-recent-await row context and unchanged
 completion policy. No diagnostic writes occur in the packet loop.
+
+The guest failure artifact records the exact ASR session identity from OPEN.
+It also records acknowledged samples, the terminal receipt URI and its
+SHA-256 when available. The metadata export includes this artifact. The ASR
+receipt itself stays in its original session directory.
 
 The first two renderer matrices each execute fourteen cases: six original
 WAV quality and two projection fixtures PASS; all six actual source attempts

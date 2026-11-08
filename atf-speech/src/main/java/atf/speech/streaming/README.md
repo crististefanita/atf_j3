@@ -14,7 +14,13 @@ reference text, JUnit, device activation or model download.
 | `StreamUpdate` | session ID, monotonic revision, acknowledged original samples, text, emission wall offset |
 | `StreamEvidence` | input/policy/artifact hashes, prefix/padding, startup/session/finish/formatting times |
 | `StreamingFileTranscriber` | verified bounded owned WAV snapshot to the same PCM session port |
-| `StreamingReplayResult` | replay mode, verified source WAV and after-OPEN/through-finish clock; live EOF tail only for PACED |
+| `StreamingReplayResult` | replay mode, verified source WAV, first nonblank partial and final receipt on the post-OPEN clock |
+
+Paced replay records the media offset of the frame that first yields nonblank
+text. The delay after that frame's due time includes local scheduling and
+processing. The end-of-file tail uses the same post-OPEN clock. Accelerated
+replay has no due-time metric. A replay with no nonblank partial leaves that
+observation absent. The replay clock applies to the retained local audio.
 
 ## Ownership and timing
 

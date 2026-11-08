@@ -1347,3 +1347,121 @@ rulează o probă device precompilată după `ATF_HOST_TRACE_READY`, exportă ex
 artefactul pe același ID și WPR finalizează `-stop` în termenul bounded declarat.
 Receipt-ul host original și fișierele de salvare rămân în directorul TMP de mai
 sus; nu s-a rescris receipt-ul ca succes.
+
+## Reconcilierea probelor de diagnostic și raportare
+
+Revizia din 2026-11-01 a păstrat trei rezultate distincte pentru scripturile de diagnostic. Selecția din reactor a depășit bugetul wrapperului de 60 s. O selecție izolată a eșuat ulterior în copilul controlat, la bugetul său de 10 s.
+
+După corectarea selectorului WPR la .Light, selecția izolată a trecut 2/2 în 15,266 s cu 60 de controale. Verificarea read-only a profilului nu a pornit o captură. Execuția host înregistrată separat a rămas FAILED/CANCELLED, cu ETL parțial și fără probă guest corelată.
+
+Componentele WAV au publicat șapte invocări cu aserțiuni în fiecare renderer. Verificarea de atunci a urmărit disclosure-ul și ultima comparație negativă. Domeniul a fost raportarea de componentă, fără inferență sau dispozitiv.
+
+Retenția dovezii la eșec este urmărită în [DIAGNOSTICS-03](feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence). Corelarea fizică rămâne la [MICROPHONE-01](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse).
+
+## 2026-11-08 — YouTube direct preview, device PCM identity and J0 build facts
+
+The [source workflow](ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental) adds an explicit YouTube watch URL with pinned extractor and FFmpeg. The extractor selects active HLS; FFmpeg publishes PCM directly to the existing streaming session. The initial MPEG-TS remux failed on duplicate DTS with strict error handling in the local probe; direct PCM passed without relaxing that handling. Input loss and unconfirmed EOF retain the latest partial and cannot authorize a complete transcript. The Windows path checks ordered PCM and its digest at the ASR boundary against the capture receipt before calling `finish()`.
+
+The factual documentation check adapts the secure direct-child POM reader and independent negative cases from J0's `DocumentedBuildContracts` at commit `6c6cdc94e6a09951054d12afe403d932df9ecabb`. The donor file SHA-256 is `e56632ae711d103d6083383fa2b2631e7fee5c192084ae3764a27152e9b651ec`. J3 checks the declared source module count and Test Speech's direct Test Kit scope. No J0 code, JAR, or Maven structure changes were needed.
+
+The isolated TMP reactor passed 13 transport/capture tests, four audited component invocations with Extent J24, and 80 governance/library checks. The same four component invocations passed with fallback. A real pinned FFmpeg process decoded a local 4,097-sample WAV and retained its last partial frame. With synthetic metadata on loopback, yt-dlp 2026.10.26 blocked non-live before the first HTTP request and returned 2,048 PCM samples before release of the HLS tail. The total was 193,536 samples. This exercises transport with real binaries and bypasses the YouTube resolver.
+
+HTML structure retained the collapsed assertion groups and expected/actual values for no FINAL, cancellation and no replay. The checks used no broadcast, model inference or physical device. The real-source proof remains in [live audio feedback](feedback/ATF_Speech_Live_Audio_Feedback.md).
+
+## 2026-11-08 — public YouTube EN and microphone evidence
+
+The older FRANCE 24 URL `Ap-UM1O9RBU` was unavailable. The resolver confirmed
+that [FRANCE 24 English](https://www.youtube.com/watch?v=HvZt-nh9sGg) was
+live and selected HLS format 234 with yt-dlp 2026.10.26, Deno 2.9.8 and
+FFmpeg 8.1.2. The actual J3 command used the pinned Kroko ZIPFORMER2 profile.
+Schema 2 requires the Deno pin and disables implicit JS runtime selection.
+Operator stop kept both runs partial-only.
+
+| Run | First PCM from acquisition | First text from acquisition | PCM to first text | PCM acknowledged / read |
+|---|---|---|---|---|
+| YouTube window 1 | 7.727 s | 7.991 s | 263 ms | 478,720 / 478,720 |
+| YouTube window 2 | 6.340 s | unavailable | unavailable | 798,720 / 798,720 |
+
+Window 1's external process-start-to-text was 24.056 s. Window 2's worker
+startup was 2.881 s; its 49.92 s PCM prefix was nonzero (peak -15.7 dBFS)
+and no nonblank text was emitted before the operator stop. Neither run
+measured the broadcaster's clock, missing upstream samples or acoustic WER.
+The available English captions were automatic. Both local counts were
+reconciled against the Sherpa cancellation receipt and retained PCM length.
+
+The guest exposed `Microphone (High Definition Audio Device)`. The explicit
+speaker-to-microphone fixture could not complete native continuity. With a
+100 ms buffer WASAPI rejected packet 6 after 5 accepted packets, with 780
+samples captured and none published. With a 250 ms diagnostic buffer it
+rejected packet 36 after 35 accepted packets, with 5,656 captured and
+5,120 published and processed. The largest observed ingress gap was
+167.635 ms in the second run. Both receipts record zero queue drops; native
+loss size, physical host routing and microphone WER are unproven. No
+discontinuity rule or default buffer changed. The worker diagnostic now
+matches the trace's one-based packet sequence and distinguishes its cause.
+
+The separate file control passed all six original gates with the same
+runtime/model, including WER 0/10 (S/D/I 0/0/0, maximum 0.15) on the pinned
+playback phrase. This does not certify microphone or YouTube quality.
+Both microphone Extent reports retain the actual failures. The YouTube
+reports carry local transport comparisons as observations, without an
+acoustic verdict. All audio, profiles and reports remain in owned TMP.
+
+## 2026-11-08 — referenced YouTube window and guest trace
+
+The operator-selected [QA Teams video](https://www.youtube.com/watch?v=efFkyPJzO8w)
+provided automatic captions only. J3 replayed its first 35 s as a separate
+timing observation. The 16 s [NASA Video window](https://www.youtube.com/watch?v=xSdHina-fTk)
+used the publisher's original English caption track `en-Jyun0WSqg2k`. The
+first four cues and the audio window were hashed before inference. Only
+speaker labels were removed from the reference. Both windows were VOD.
+
+| Window | First text from replay start | Delay after the triggering frame was due | PCM read and acknowledged | WER |
+|---|---|---|---|---|
+| QA Teams, 0–35 s | 1,037.411 ms | 77.411 ms | 560,000, matching SHA-256 | unavailable |
+| NASA, 0–16 s | 2,313.796 ms | 73.796 ms | 256,000, matching SHA-256 | 45.45%, 10/5/0 S/D/I, 33 words |
+
+The first text and EOF tail are now measured on the same post-OPEN replay
+clock. The local tails were 157.028 and 92.573 ms, respectively. Both retained
+WebM files had a maximum observed packet timestamp gap of 1 ms and no
+overlap. These observations cover local files and replay. The upstream
+loss and broadcaster-to-text delay are still unmeasured. A separate
+punctuation-insensitive NASA diagnostic gave 40.63% over 32 words. The
+existing WER normalization remains the authority for the 45.45% result.
+Extent and fallback classify both WER observations as informational.
+
+The guest microphone E2E probe `b6107ccf-c2c6-4ea0-90c8-f1dd28920a02`
+rejected packet 20 after 19 accepted packets. The worker captured 3,056
+samples, published 2,560 and recorded zero queue drops. The largest
+observed ingress gap was 49.864 ms. The packet carried the native
+discontinuity flag. The probe produced a failure report and a
+metadata-only export of that exact capture. The Windows host and its
+VBox.log were inaccessible from this guest. The collector bundle and
+prebuilt guest launch were prepared, with no matching host ETL available
+for this invocation. Host attribution, native loss size, microphone WER
+and microphone-to-text latency remain unresolved.
+
+The worker lifecycle verification exposed a race in the STOP fixture. Its
+synthetic producer could continue after the intended fourth packet until the
+controller consumed STOP and could overflow its queue. The fixture now sends
+exactly four packets in that scenario. The explicit overflow and deadline
+fixtures still produce continuously.
+
+## 2026-11-08 — correlate microphone failures to the exact ASR session
+
+The stream port now exposes a diagnostic reference after OPEN. The live
+capture failure artifact links the ASR terminal receipt with the session ID,
+acknowledged sample count and SHA-256 when available. The guest export and
+report use the existing failure artifact. The primary capture error remains
+the thrown error.
+
+The VM microphone rejected packet 33 after 32 accepted packets. The largest
+observed guest ingress gap was 26.090 ms. The worker captured 5,169 samples,
+published 5,120 and recorded zero queue drops. The linked Sherpa receipt was
+CANCELLED and confirmed 5,120 samples. The ID and hash reconciled with the
+receipt on disk. The exported failure artifact matched the original bytes.
+Native loss size, microphone WER and host attribution remain unresolved.
+
+Controlled checks cover failure before the first frame and after an accepted
+partial. Both cases verify the exact receipt reference and original error,
+one cancellation and zero finalizations.

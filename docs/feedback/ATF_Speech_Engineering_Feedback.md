@@ -31,7 +31,7 @@ Inventarul relativ și protecția bypass-ului target rămân livrate.
   probe doar când un contract real cere extinderea; fără regex per propoziție.
 
 **Închidere:** contractele factuale rămase au probe negative legate la owner,
-fără fals PASS și fără extinderea artificială a catalogului de opt module.
+fără fals PASS și fără extinderea artificială a catalogului de patru module.
 
 ### Model artifact extensions — reproduced remaining coverage gap
 
@@ -65,7 +65,7 @@ recorded in the journal; the probe path and compiled-source context are retained
   cu dependențe injectabile la test. Main rămâne compoziție; JUnit rămâne în test.
 - [ ] Reevaluați muchia compile Core din POM-ul consumerului: source-ul său nu
   folosește direct Core. Eliminați dependența numai după build și comandă
-  verificate; catalogul de șapte module rămâne explicit.
+  verificate; catalogul de patru module rămâne explicit.
 
 Evaluarea unică, cauza primară, preview 240, refuzul overwrite și INFO
 operațional sunt contracte livrate de păstrat, nu TODO-uri de implementare.
@@ -77,20 +77,6 @@ fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clas
 
 [Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
 [performanță](../ATF_Speech_Performance.md) · [index](README.md).
-
-## Platforma comună — contracte livrate
-
-Core C2 este bibliotecă externă comună J1/J2/J3, cu implementarea și nativele
-în J0. Mock și Validation folosesc parserul complet comun; precizia numerică
-este probată local pe perechea binară nouă.
-
-- Documentele incomplete și duplicatele sunt refuzate pentru decizii; null păstrează politica fiecărui caller.
-- Matching-ul Mock păstrează decimalele exacte, nominalele și răspunsul original.
-- Reporting J9 păstrează tokenurile și multiplicitatea dovezilor JSON, fără schimbarea preview-ului 240.
-
-[Contractul distribuției](../ATF_Core_Consumer.md) deține regula stabilă.
-GOVERNANCE-02 păstrează numai fidelitatea factuală și limitele guard-urilor;
-aceste probe nu certifică implicit ASR sau un serviciu extern.
 
 ## SPEECH-DIAGNOSTICS-03 — retain failed script-contract evidence
 
@@ -123,14 +109,6 @@ Proof: preflight-build.log and diagnostics-classpath-fixed.log under
 j3-host-run-c79f1aaffbba in TMP. An earlier launcher classpath failure is an
 operator diagnostic, not a product test result. This review did not start real ETW/capture.
 
-### Documentation and governance follow-through
-
-- The ONNX source-inventory gap in GOVERNANCE-02 remains open; the current extension policy still omits the model type used by Sherpa.
-- Do not relist its already delivered relative-path fix as missing.
-- The governance README still has a current J8 hash-table label alongside the C2/J10 deployment contract.
-- Reconcile that current label without rewriting historical verification rows.
-- The feedback index and assessment should retain both the failed reactor and the later isolated pass; neither result overwrites the other.
-
 ### DIAGNOSTICS-03 — live selector update and bounded retest
 
 - A concurrent owner change corrects the WPR selector to .Light. This review's read-only profiledetails call accepts it; the old .Light.Memory selector is rejected. No ETW recording is started.
@@ -148,9 +126,7 @@ close these criteria.
 - J0 now owns distinct console-channel and upstream HTTP cancellation findings.
   Speech does not thereby acquire a demonstrated HTTP defect in its device path;
   those generic fixes cannot explain or close HDA discontinuity or ASR quality.
-- KIT-UNICODE-PREVIEW-127 reproduces invalid UTF-16 at the 240-unit boundary.
-  Adopt a future native Kit correction with a Speech component report, while
-  preserving complete evaluation inputs and the effective display limit.
+- The deployed Test Kit pair documents Unicode-safe preview in its [usage guide](../../lib/README.TestKit.md). Speech keeps the complete evaluation inputs and the configured display limit.
 - Keep JUnit property scope and failure-reference support in Kit. Native
   process ownership, PCM/ASR state, WPR policy and production checkpoint recovery
   remain in Speech/tools, without a production dependency on test support.

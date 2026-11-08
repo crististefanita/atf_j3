@@ -384,3 +384,44 @@ testChanges:
 Exemplele sunt extrase din README-uri și verificate pe JAR-urile fizice. Schimbarea păstrează perechile publicate și oracolele existente.
 
 </details>
+
+<details>
+<summary><strong>LIVE-INPUT-J3 — incremental preview, capture integrity and build facts</strong></summary>
+
+```yaml
+testChanges:
+  - id: LIVE-INPUT-J3
+    status: VERIFIED
+    base: 255e164fded548f72acabd5f9375dacc65b07562
+    expires: 2026-11-30
+    reason: Reject unconfirmed source completion before FINAL, verify PCM and failure receipt identity at the ASR boundary, and reconcile documented build facts with the POM.
+    proof: 'mvn -B -ntp -pl atf-test-speech,atf-tests -am -Dtest=LivePcmPipeTest,LiveSpeechTranscriberTest,LivePartialFeedComponentTest,LiveCaptureContractComponentTest,SpeechBuildFactsTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/media/live/LivePipeChild.java
+      - atf-speech/src/test/java/atf/speech/media/live/LivePcmPipeTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/LiveSpeechTranscriberTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/LivePartialFeedComponentTest.java
+      - atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java
+```
+
+The native decoder probe needs an explicit pinned FFmpeg profile via `atf.speech.live.decoder.config`. It uses local PCM. The component controls use neither a model nor a device.
+
+</details>
+
+<details>
+<summary><strong>LIVE-MEASUREMENT-J3 — pinned JS runtime and packet identity</strong></summary>
+
+```yaml
+testChanges:
+  - id: LIVE-MEASUREMENT-J3
+    status: VERIFIED
+    base: 255e164fded548f72acabd5f9375dacc65b07562
+    expires: 2026-11-30
+    reason: Reject a changed Deno pin before launch, reconcile the failing packet with the retained trace, and bound the STOP fixture to its intended four packets.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=LivePcmPipeTest,CaptureWorkerLifecycleTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/media/live/LivePcmPipeTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/CaptureWorkerLifecycleTest.java
+```
+
+</details>

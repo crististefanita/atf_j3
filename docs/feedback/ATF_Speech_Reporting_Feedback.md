@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-Biblioteca păstrează observațiile typed introduse în J7 pentru câmpuri, corpuri și referințe, în Extent și
+Biblioteca publică observații tipizate pentru câmpuri, corpuri și referințe în Extent și
 fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
 nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
 și [ghidul operațional](../ATF_Speech_Usage.md).
@@ -25,9 +25,7 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
 
 Completitudinea sumarului și inventarul auditului au acum contracte în
 [atlasul de referințe](../ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
-Nu mai sunt ToDo-uri: 48 / 22 / 26 rămâne INCOMPLETE, iar textele integrale
-arhivate au o referință locală URI/SHA, distinctă de preview-ul 240. Accesul
-portabil de mai sus rămâne un criteriu separat.
+Sumarul incomplet și referințele URI/SHA pentru textele integrale au contracte livrate. Criteriul deschis de mai sus privește accesul portabil la acele referințe.
 
 **Închidere:** fiecare verdict și măsurătoare se urmăresc până la input,
 configurație și expected independent, pe ramurile declarate. Un HTML existent
@@ -36,23 +34,10 @@ nu certifică singur randarea ori execuția.
 [Matrice observată](../ATF_Speech_Testing.md#matricea-observată) ·
 [jurnal](../ATF_Speech_Implementation_Journal.md).
 
-## Transcript nativ peste preview — probă livrată
-
-- EdAcc V1 a produs un transcript nativ de 527 de caractere din circa 42 s de audio integral, cu raw și final păstrate.
-- Extent/fallback pe J9 au preview exact 240 și disclosure până la ultimul caracter; gate-ul WER rămâne FAIL.
-- Proba închide existența acestui caz, fără a certifica ore de audio sau alinierea referinței.
-- J10 este livrat de owner pentru [display contract](../ATF_Platform_Libraries.md#reporting-evidence-contract); geometria și matricea erorilor rămân criterii separate.
-
-AUDIT-01's E2E label criterion remains a source-confirmed consumer issue:
-SpeechReportRun unconditionally publishes Component assertions. No real E2E
-or host/device run is claimed by this audit. Preserve the existing owner and
-prove category-specific labeling when implementation work resumes.
-
-The [display contract](../ATF_Platform_Libraries.md#reporting-evidence-contract) defines the adopted behavior; metadata și contrastul indexului nu mai sunt ToDo-uri. Geometria Warning și matricea erorilor rămân distincte.
-
-## Current library adoption
-
-The [navigation contract](../ATF_Large_Report_Navigation.md) defines current rendering behavior; previous release acceptance remains historical. The current flat pair and its independent consumer proof are in [current library provenance](../../library-provenance.json); acoustic ASR criteria remain separate.
+[Contractul de testare](../ATF_Speech_Testing.md#holdout-edacc-v1) păstrează proba
+pentru transcriptul complet și preview-ul de 240. Perechea activă și scope-ul
+acceptanței binare sunt în [proveniența consumerului](../../library-provenance.json).
+Geometria Warning și matricea erorilor au acceptanțe separate.
 
 ## DOC-REPORTING-HISTORY-01 — readable historical acceptance
 

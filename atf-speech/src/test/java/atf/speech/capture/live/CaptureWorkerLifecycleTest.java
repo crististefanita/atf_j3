@@ -23,13 +23,17 @@ class CaptureWorkerLifecycleTest {
     private static final class Device implements CaptureDevice {
         final String mode; final OutputStream controls; volatile int produced; int stops, closes; boolean available;
         Device(String mode, OutputStream controls) { this.mode = mode; this.controls = controls; }
-        @Override public CaptureEvidence.Device metadata() { return new CaptureEvidence.Device(new CaptureEndpoint("fixture", "No device / controlled worker boundary", CaptureSettings.Source.MICROPHONE), "fixture", "PCM_S16LE / 16000 Hz / mono", "fixture", 160, "fixture", "fixture"); }
+        @Override public CaptureEvidence.Device metadata() {
+            var endpoint = new CaptureEndpoint("fixture", "No device / controlled worker boundary", CaptureSettings.Source.MICROPHONE);
+            return new CaptureEvidence.Device(endpoint, "fixture", "PCM_S16LE / 16000 Hz / mono", "fixture", 160, "fixture", "fixture");
+        }
         @Override public void start() throws IOException { if (mode.equals("start-fail")) throw new IOException("native start failed"); }
         @Override public void awaitPacket() throws IOException {
             try { Thread.sleep(2); } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException(failure); }
-            available = true;
+            boolean continuous = mode.equals("overflow") || mode.equals("limit");
+            available = continuous || produced < 4;
             if (mode.equals("no-pcm")) { available = false; controls.write("STOP\n".getBytes(StandardCharsets.UTF_8)); controls.flush(); }
-            if (produced == 3 && !mode.equals("overflow") && !mode.equals("limit")) { controls.write((mode.equals("cancel") ? "CANCEL\n" : mode.equals("invalid") ? "RETRY\n" : "STOP\n").getBytes(StandardCharsets.UTF_8)); controls.flush(); }
+            if (produced == 3 && !continuous) { controls.write((mode.equals("cancel") ? "CANCEL\n" : mode.equals("invalid") ? "RETRY\n" : "STOP\n").getBytes(StandardCharsets.UTF_8)); controls.flush(); }
         }
         @Override public Optional<Packet> packet() {
             if (!available) return Optional.empty(); available = false;
@@ -45,7 +49,7 @@ class CaptureWorkerLifecycleTest {
             assertEquals(0, WindowsCaptureWorkerMain.capture(request(3200, 1000), output, controls, ignored -> device));
             var receipt = receipt(); assertEquals("STOPPED", receipt.status()); assertEquals(1, device.stops); assertEquals(1, device.closes);
             var input = new ByteArrayInputStream(output.toByteArray()); CaptureWire.readReady(input); byte[] pcm = input.readAllBytes();
-            assertEquals(device.produced * 202, pcm.length); assertEquals(device.produced * 101L, receipt.publishedSamples());
+            assertEquals(4 * 202, pcm.length); assertEquals(4 * 101L, receipt.publishedSamples());
             assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pcm)), receipt.pcmSha256());
         }
     }
@@ -127,6 +131,7 @@ class CaptureWorkerLifecycleTest {
             String trace = Files.readString(temporary.resolve("capture-packet-trace.tsv"));
             assertTrue(trace.contains("# observedPackets\t2\n"));
             assertTrue(trace.lines().anyMatch(line -> line.startsWith("2\t") && line.endsWith("\t101\t102\t1\t202\t-1\t-1\tREJECTED")));
+            assertTrue(receipt().diagnostic().contains("native discontinuity flag / packetSequence=2 / acceptedPackets=1"));
             assertFalse(Files.exists(temporary.resolve("capture-delivery.json")));
         }
     }

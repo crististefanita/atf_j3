@@ -13,7 +13,7 @@ J3 convertește local fișiere EN în text EN. Comanda operațională folosește
 | Sunet redat acum → subtitrări | Windows 11 Live captions | facilitate Windows separată; fără export TXT J3 |
 | Browser / Teams redat pe un output Windows → J3 | LiveSpeechCommand, SYSTEM_LOOPBACK explicit | prototip WASAPI; continuitatea și calitatea fizică rămân neacceptate |
 | Microfon → J3 | LiveSpeechCommand, MICROPHONE explicit | sursă separată; fără mix/echo cancellation sau calitate certificată |
-| YouTube URL / rețea live → J3 | backlog SOURCE-LIVE-03 | fără resolver, reconnect sau acceptanță live-edge |
+| YouTube watch URL → previzualizare live | YouTubeLiveCommand, extractor și FFmpeg pin-uite | PCM incremental și refuzul EOF neconfirmat; acceptanța pe un stream YouTube real rămâne deschisă |
 
 ## Fișier local
 
@@ -28,6 +28,73 @@ Folosește Java 21, Maven și PowerShell 7 existente. Pregătește runtime/model
 Rezultatele sunt `clip.txt`, `clip.speech.json` și `clip.extent.html` lângă sursă. Alege `-Output` pentru o altă destinație existentă. Nu se suprascrie output existent. Build-ul are TMP și cache Maven proprii. Raportul operațional este INFO: fără referință umană nu se inventează WER sau PASS acustic. Vezi [contractul comenzii](ATF_Speech_Usage.md).
 
 Bugetele actuale de fișier/sesiune sunt protecții explicite, nu o politică de trunchiere. Dacă un fișier lung depășește resursele configurate, comanda refuză; rotația adaptivă care păstrează tot audio-ul este încă [LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar). Nu promitem suport nelimitat prin creșterea oarbă a timeout-ului.
+
+## YouTube direct — preview incremental
+
+Pregătește separat `yt-dlp` cu solverul EJS inclus, Deno, FFmpeg și profilul
+Sherpa EN. Folosește un URL public canonic `https://www.youtube.com/watch?v=<id>`.
+Schema 2 cere calea și SHA-256 ale Deno; pentru migrarea unui profil schema 1
+adaugă câmpul `deno` și schimbă versiunea. Comanda nu caută un runtime
+JavaScript în PATH și nu descarcă binare sau componente remote. Vezi
+[cerințele extractorului pentru EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
+
+Într-un director extern, creează `youtube.yaml` cu aceste câmpuri
+(JSON este acceptat în profilurile J3). Completează URL-ul și SHA-256 real:
+
+```json
+{
+  "schemaVersion": 2,
+  "watchUrl": "https://www.youtube.com/watch?v=VIDEO_ID",
+  "extractor": { "path": "C:/ATF-runtime/yt-dlp.exe", "sha256": "<SHA-256>" },
+  "deno": { "path": "C:/ATF-runtime/deno.exe", "sha256": "<SHA-256>" },
+  "idleSeconds": 15,
+  "maximumDiagnosticBytes": 1048576
+}
+```
+
+```powershell
+java -cp $SpeechRuntimeClasspath atf.speech.media.live.YouTubeLiveCommand `
+  C:/ATF-runtime/youtube.yaml C:/ATF-runtime/media.yaml C:/ATF-runtime/sherpa.yaml
+```
+
+Pentru IntelliJ, selectează aceeași clasă main și cele trei argumente.
+Folosește classpath-ul rezolvat al modulului Speech din stage, ca la
+comanda de captură. Setează `workDirectory` din profilul Sherpa în afara checkout-ului.
+
+- `PARTIAL replace` înlocuiește revizia anterioară; nu concatena liniile.
+  Comanda afișează numai text nevid care diferă de ultima versiune afișată.
+- Enter sau EOF în consola operatorului anulează preview-ul. Directorul
+  extern păstrează `latest-partial.txt` dacă există text și receipt-ul
+  `youtube-live-receipt.json`. Întreruperea sursei produce `FAILED`; nici
+  terminarea extractorului cu exit 0 nu dovedește un transcript complet.
+- Bugetul idle limitează o citire PCM, nu durata URL-ului. Bugetele sesiunii
+  ASR rămân aplicate; reconnect, rotația și măsurarea live-edge sunt deschise.
+
+Receipt-ul separă inițializarea workerului, achiziția până la primul PCM,
+achiziția până la primul text și diferența dintre primul PCM și primul text.
+Toate intervalele sunt locale, monotone. `decodedMinusProcessedSamples`
+compară numai PCM citit de J3 cu confirmările motorului; nu numără audio
+pierdut înainte de decodare. `null` marchează o măsurătoare indisponibilă.
+Pentru un verdict WER este necesară o referință independentă pentru exact
+fereastra capturată; subtitrarea automată nu ține locul acelei referințe.
+
+Extractorul cere metadate de broadcast activ și alege doar o reprezentare
+HLS. FFmpeg pin-uit citește HLS și emite direct PCM16 mono la 16 kHz pe
+stdout, fără fișier media intermediar. Metadatele extractorului nu
+demonstrează apropierea de punctul live sau continuitatea.
+[Contractul yt-dlp](https://github.com/yt-dlp/yt-dlp#usage-and-options) descrie
+dependințele de extracție și comportamentul live de la poziția curentă.
+
+```mermaid
+flowchart LR
+    URL["YouTube watch URL"] --> Select["yt-dlp + pinned Deno: active HLS"]
+    Select --> Decode["Pinned FFmpeg: HLS to PCM"]
+    Decode --> Frames["Bounded PCM reads"]
+    Frames --> Sherpa["Sherpa session"]
+    Sherpa --> Partial["Replaceable PARTIAL"]
+    Frames -->|EOF or timeout| Stop["Cancel; preserve last partial"]
+    Operator["Enter or console EOF"] --> Stop
+```
 
 ## YouTube finit
 
@@ -60,7 +127,11 @@ java -cp $SpeechRuntimeClasspath atf.speech.capture.live.LiveSpeechCommand `
 
 `$SpeechRuntimeClasspath` trebuie să conțină clasele compilate în stage și dependențele rezolvate; nu este numele unui JAR livrat. Un launcher preconstruit rămâne UX-02. Pentru browser/Teams alege `SYSTEM_LOOPBACK` pe endpoint-ul unde se aude playback-ul; pentru vocea proprie alege separat `MICROPHONE`. Nu sunt capturate automat toate ieșirile sau ambele părți ale unui apel. Schimbarea device-ului nu produce un fallback ascuns.
 
-Enter cere STOP și drain; EOF/Ctrl+C/deadline anulează, fără transcript final din prefix. Consola publică `PARTIAL replace`, apoi `FINAL` numai după dovada completării sursei. Profilele capture/ASR trebuie să aibă bugete compatibile. Nu există în această comandă un export TXT/Extent automat ca în comanda de fișier; receipt-urile și inputul ASR rămân în directorul extern explicit, cu retenție la operator. [Probe, limite și opt-in-uri](ATF_Speech_Device_Capture.md).
+Enter cere STOP și drain; EOF/Ctrl+C/deadline anulează. Înainte de `FINAL`,
+J3 compară pozițiile, numărul și SHA-256 ale PCM acceptat cu dovada STOP.
+Profilele capture/ASR trebuie să aibă bugete compatibile. Receipt-urile
+și inputul ASR rămân în directorul extern, cu retenție la operator.
+[Probe, limite și opt-in-uri](ATF_Speech_Device_Capture.md).
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
@@ -85,4 +156,7 @@ flowchart LR
 
 </details>
 
-Prioritățile executabile sunt continuitatea fizică, apoi [STREAM-02 / SOURCE-LIVE-03](feedback/ATF_Speech_Live_Audio_Feedback.md) și [holdout-ul](ATF_Speech_Holdout.md). Calitatea conversațională a profilului actual nu este acceptată; implementarea unei noi surse nu corectează singură WER-ul.
+Prioritatea de integrare este YouTube direct, apoi microfonul; browserul cu
+loopback rămâne o rută separată. [Feedback-ul live](feedback/ATF_Speech_Live_Audio_Feedback.md)
+păstrează criteriile de acceptanță. Calitatea conversațională se măsoară
+separat prin [holdout](ATF_Speech_Holdout.md).

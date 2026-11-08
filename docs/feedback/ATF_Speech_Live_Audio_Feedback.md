@@ -57,7 +57,7 @@ FAIL. Captura fizică are criterii separate mai jos.
 
 ## SPEECH-MICROPHONE-01 — captură și transcript final fără pierderi ascunse
 
-**Priority:** 94/100 = impact 38 + gap 28 + actionable 20 + documentation 8.
+**Priority:** 98/100 = impact 40 + gap 29 + actionable 20 + documentation 9.
 **Owner:** production capture/ASR composition in Speech main; projection in
 consumer main; JUnit, device fixtures and independent oracles in test.
 
@@ -86,6 +86,17 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   deadlines, stop unrelated workloads or replay a prefix. The final matrix is
   recorded separately in the journal; isolated finite delivery is not steady
   continuity acceptance.
+  The 2026-11-08 microphone trials reproduced the native discontinuity at
+  buffers of 100 and 250 ms. The larger-buffer trial reached packet sequence
+  36 and rejected the prefix, even though queue drops were zero. Do not
+  promote that buffer change. Use the retained native packet positions and
+  clock values to align a new host/guest trace before attempting a fix.
+  A fresh guest-only probe rejected packet 20 with the default 100 ms
+  buffer. Its maximum observed ingress gap was 49.864 ms and queue drops
+  were zero. Its metadata export is prepared. Pair a fresh guest launch
+  with a host WPR window using the shared ID before collection ends, then
+  verify marker coverage and clock-offset uncertainty before attributing
+  the discontinuity or attempting a native fix.
 - [ ] Complete the parent preparation/native-open and host/guest scheduling
   comparison. The [packet timing atlas](../ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
   now owns Start entry/return, first packet delay, bounded raw rejected packet,
@@ -107,15 +118,12 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   READY_PUBLISHED alone does not prove timely parent receipt. Earlier polling,
   scheduling, timer and dispatcher-cache experiments established no general
   fix. A startup timeout is not measured PCM loss or a renderer defect.
-- [ ] Correlate a source failure with its ASR owner/session before the first
-  partial. Current source rejection retains live-speech-failure.txt and raw
-  source files, while the cancelled ASR session is retained separately without
-  a shared receipt link. The stream port exposes no OPEN diagnostic identity
-  before its first update. Add a renderer-neutral identity/reference contract,
-  then project both boundaries without parsing filenames or guessing by time.
-  Verify failure before first PCM and after a partial: exact references,
-  no FINISH/replay and both renderers auditable. This is an audit-chain gap,
-  not evidence that the already retained PCM or native error was lost.
+- [x] Correlate source failure with its ASR session before the first partial.
+  The live failure artifact now records the identity exposed after OPEN,
+  acknowledged samples, and the terminal receipt URI and SHA-256 when
+  available. Failure before PCM and after a partial both retain the original
+  source error and cancel the same session. The existing artifact links and
+  guest export carry the failure metadata.
 - [ ] Prove microphone acoustic quality with independent, attested speech,
   pauses/noise and complete-text comparison. Finite physical microphone
   delivery smoke has passed, but does not certify intelligibility. Controlled
@@ -174,25 +182,40 @@ quality, complete tail/cleanup and resource/latency gates together. A negative
 capture report demonstrates honest rejection, not accepted live transcription.
 The concurrent Kroko/native-text increment closed the former five smoke failures; capture does not reopen that resolved criterion.
 
-## SPEECH-SOURCE-LIVE-03 — achiziție de sursă live, increment condiționat
+## SPEECH-SOURCE-LIVE-03 — acceptanță YouTube live
 
-**Scope:** network URL acquisition remains conditional. Local media and explicit device adapters have separate contracts; audible browser loopback does not implement a URL resolver.
+**Prioritate:** 99/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 9.
 **Owner:** achiziția în Speech; referințe/replay în test; fără schimbări Reporting.
 
-Decodarea incrementală locală este livrată prin [atlasul media](../../atf-speech/src/main/java/atf/speech/media/streaming/README.md).
-Un URL YouTube watch necesită rezolvare separată; codec support sau un manifest
-HLS sintetic nu constituie acceptanță YouTube Live.
+Preview-ul direct folosește extractor pin-uit, FFmpeg pe pipe și o sesiune
+Sherpa. [Ghidul de lansare](../ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+deține contractul de cancel, EOF neconfirmat și receipt parțial. Proba locală
+cu metadate sintetice a demonstrat PCM înainte de ultimul segment HLS și
+refuzul unui input marcat ca nelive înaintea transferului media.
 
-- [ ] Fixați sursa autorizată, resolverul/protocolul și dependențele externe;
-  fără instalare, network fallback sau captură din testele implicite.
+- [ ] Repetați probele pe ferestre EN de vorbire delimitate și referențiate.
+  Primul broadcast public a produs preview; o a doua fereastră cu PCM
+  nevid nu a produs text. Deno și timpii locali sunt deja în contract.
+  Stabiliți dacă fereastra fără text conține vorbire înainte de a atribui
+  cauza modelului, selecției pistei sau conținutului.
 - [ ] Definiți identitatea segmentelor, expirarea URL-ului, reconnect și
   discontinuități. Fără replay după o acceptare incertă ori drop tăcut.
-- [ ] Măsurați întârzierea sursă–text și live edge, nu numai flush-ul local;
-  fixați backlog/timeout/retention înaintea probei.
-- [ ] Separați cancelul utilizatorului de EOF autorizat și de conexiunea
-  pierdută. Un prefix după pierderea sursei nu devine transcript complet.
-- [ ] Verificați fixture HLS controlat și apoi sursa reală aleasă, cu referință
-  independentă și verdicturile originale. Microfonul rămâne un alt boundary.
+- [ ] Corelați ceasul sursei cu PCM și textul pentru live edge și pierderile
+  din amonte. Timpii locali și confirmarea eșantioanelor nu acoperă această
+  măsură. Separați pornirea rece a workerului de resolver și testați
+  distribuțiile rece/cald pe mai multe ferestre.
+- [ ] Extindeți proba HLS la playlist glisant și segmente lipsă/duplicate.
+  Pentru WER, transcrieți independent exact PCM-ul ferestrei YouTube
+  înainte de a deschide ipoteza Sherpa. Sursa verificată oferea subtitrări
+  automate, fără o referință EN independentă pentru PCM-ul reținut.
+  Replay-ul controlat pentru arhiva NASA a oferit o referință publicată și
+  WER 45,45% pe 33 de cuvinte. Clipul QA selectat a oferit doar subtitrări
+  automate. Ferestrele VOD confirmă măsurarea locală și integritatea PCM.
+  Rămân deschise WER pe o fereastră live și cauza lipsei textului în a doua
+  fereastră de broadcast. Păstrați separat zgomotul și vorbirea modernă
+  într-un lot de referințe suficient pentru o decizie asupra modelului.
+- [ ] Definiți o limită de segment dovedită înaintea publicării unui FINAL.
+  Păstrați distincte STOP, pierderea transportului și sfârșitul sursei.
 
 **Închidere:** dovezi distincte de achiziție, continuitate, latență și calitate
 pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
@@ -208,7 +231,7 @@ pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 
 - [Pilotul EN](../ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este un ToDo să construim micro-WER sau să fixăm prima selecție.
 - Calitatea și alinierea oracle-ului rămân la CORPUS-01.
-- [Ghidul surselor](../ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows J3 explicit, transcrierea nativă Teams/Windows și viitoarea achiziție URL.
+- [Ghidul surselor](../ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows, transcrierea nativă Teams/Windows și preview-ul direct din URL.
 - Incrementul holdout nu a pornit capturi fizice/de ședință; probele agentului device sunt documentate separat.
 
 ### Review of the host improvement handoff — scope and missing evidence

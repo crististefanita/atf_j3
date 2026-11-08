@@ -15,6 +15,7 @@ final class SherpaStreamSession implements SpeechStreamSession {
     private final SherpaSettings settings;
     private final WorkerChannel channel;
     private final Path directory;
+    private final Path receiptPath;
     private final String id = UUID.randomUUID().toString(), profileSha256;
     private final OutputStream pcm;
     private final long began = System.nanoTime();
@@ -26,7 +27,11 @@ final class SherpaStreamSession implements SpeechStreamSession {
     SherpaStreamSession(SherpaStreamEngine engine, SherpaSettings settings, WorkerChannel channel, Path engineDirectory, String profileSha256) throws IOException {
         this.engine = engine; this.settings = settings; this.channel = channel; this.profileSha256 = profileSha256;
         directory = Files.createDirectory(engineDirectory.resolve("session-" + id));
+        receiptPath = directory.resolve("stream-receipt.json");
         pcm = Files.newOutputStream(directory.resolve("stream-input.pcm"), StandardOpenOption.CREATE_NEW);
+    }
+    @Override public Optional<DiagnosticReference> diagnosticReference() {
+        return Optional.of(new DiagnosticReference(id, receiptPath));
     }
     void begin() throws IOException {
         var reply = channel.exchange("OPEN", id, 0, "");
@@ -111,7 +116,7 @@ final class SherpaStreamSession implements SpeechStreamSession {
             value.put("readyWallNanos", evidence.readyWall().toNanos()); value.put("finalFlushNanos", evidence.finalFlushWall().toNanos());
             value.put("formattingNanos", evidence.formattingWall().toNanos()); value.put("firstPartialNanos", firstPartial == null ? null : firstPartial.toNanos());
         }
-        WorkerProtocol.mapper().writerWithDefaultPrettyPrinter().writeValue(directory.resolve("stream-receipt.json").toFile(), value);
+        WorkerProtocol.mapper().writerWithDefaultPrettyPrinter().writeValue(receiptPath.toFile(), value);
     }
     private Duration elapsed() { return Duration.ofNanos(System.nanoTime() - began); }
     private void budget(long extra) throws SpeechFailure {

@@ -189,7 +189,9 @@ vizibile separat de WER și assertions TEST BODY.
 
 [Atlasul holdout](ATF_Speech_Holdout.md) deține selecția preregistrată, licența, referințele, condițiile și rezultatele. `SpeechHoldoutSuite` are 102 scenarii: cinci componente/cadență, 96 cazuri audio și un summary derivat. Opt-in-urile și responsabilitățile sunt în [consumer](../atf-test-speech/README.md#holdout-en-explicit).
 
-Lansatorul `Invoke-SpeechHoldout.ps1` pregătește/rulează numai explicit, cu șapte module Maven plus Core binar și cache/build TMP proprii. El încearcă ambele renderere și păstrează exit non-zero pentru calitate FAIL. Probele structurale și cele de proiecție nu sunt inferență. Prima rulare nativă și orice timeout ulterior rămân în jurnal separat; nu se aleg numai rulările verzi.
+Lansatorul `Invoke-SpeechHoldout.ps1` se rulează explicit, cu reactorul declarat în POM, bibliotecile din `lib` și cache/build TMP proprii. El încearcă ambele renderere și păstrează exit non-zero pentru calitate FAIL. Prima rulare nativă și orice timeout ulterior rămân în jurnalul execuției.
+
+Proba de transcript lung verifică preview-ul de 240 și accesul până la ultimul caracter din corpul publicat. Rezultatul WER folosește referința independentă și transcriptul integral. [Martorul EdAcc V1](ATF_Speech_Implementation_Journal.md#2026-11-01--edacc-v1-micro-wer-și-surse-reale) păstrează transcriptul nativ și verdictul de calitate.
 
 ## Explicit device matrix
 
