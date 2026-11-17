@@ -89,6 +89,40 @@ limbă sunt suspendate momentan la cererea utilizatorului. Interfața publică
 rămâne EN-only; diacriticele păstrate nu transformă modelul EN într-un
 recognizer RO.
 
+### Cerințe viitoare: sesiuni cumulative și schimbarea vocii
+
+Aceste comportamente sunt cerințe deschise, nu controale deja livrate:
+
+- **Start** nu golește câmpul. Fiecare sesiune nouă adaugă textul final după
+  cel existent, separat vizibil. Partial-urile rescriu numai previzualizarea
+  segmentului activ; la **Oprește**, acel segment se adaugă o singură dată.
+- **Pauză** suspendă preluarea audio fără să șteargă textul sau să îl finalizeze.
+  **Continuă** reia captura; dacă motorul cere o sesiune ASR nouă, interfața
+  marchează delimitarea fără să piardă textul anterior.
+- **Curăță textul** golește câmpul și conținutul care va fi exportat ulterior.
+  Fișierele TXT deja salvate nu se șterg. Dacă există callbacks întârziate,
+  acestea nu pot restaura textul șters; vorbirea nouă poate produce text nou.
+- La schimbarea vocii, sistemul poate începe un segment nou de vorbitor.
+  Această limită nu dovedește o identitate și nu înseamnă automat punct sau
+  sfârșit de propoziție; punctuația rămâne o decizie separată.
+
+```mermaid
+flowchart LR
+    Start[Start · păstrează textul] --> Active[Segment activ · actualizează partial]
+    Active -->|Oprește| Final[Finalizează o singură dată]
+    Final --> Append[Adaugă după textul existent]
+    Append --> Start
+    Active --> Pause[Pauză · păstrează textul]
+    Pause --> Resume[Continuă captura]
+    Resume --> Active
+    Clear[Curăță textul] --> Empty[Câmp și export curent goale]
+    Voice[Schimbare de voce] --> Turn[Segment de vorbitor nou]
+    Turn --> Boundary[Nu implică punctuație]
+```
+
+Acceptanța și ownerii sunt urmăriți separat pentru [sesiunile Web](feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
+și [segmentarea vocii](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
+
 <a id="pornire-web"></a>
 
 ## Pornire HTTP locală opțională

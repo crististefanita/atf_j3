@@ -18,12 +18,14 @@ Contractele livrate sunt în README-urile ownerilor și în
 | 7 | [Distribuție și publicare](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | launcher preconstruit, eșec parțial, PTS și retenție |
 | 8 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | muzică, zgomote și false negative pe voci distincte |
 | 9 | [Performanță repetabilă](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | separarea costurilor și comparație sesiune/worker/proces |
-| 10 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | startup/phase diagnostics, proces izolat versus reactor, containment și concurență |
-| 11 | [Terminal process output](ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget) | 88 | recheck structured bytes at exit; retained counterexample, no threshold increase |
-| 12 | [Diagnostic script evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | retain phase/child result beyond temporary JUnit cleanup |
-| 13 | [Audit erori/timing](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | publicare/flush și erori simultane |
-| 14 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |
-| 15 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | fidelitate factuală, ONNX și ramuri de publicare; ancore/tabele/audit minim livrate |
+| 10 | [Sesiuni Web cumulative](ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite) | 89 | păstrare/concatenare fără duplicate, pauză/continuare și curățare explicită |
+| 11 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | startup/phase diagnostics, proces izolat versus reactor, containment și concurență |
+| 12 | [Terminal process output](ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget) | 88 | recheck structured bytes at exit; retained counterexample, no threshold increase |
+| 13 | [Diagnostic script evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | retain phase/child result beyond temporary JUnit cleanup |
+| 14 | [Schimbare de voce și segment nou](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | detector local EN, oracle multi-vorbitor, praguri și cost măsurate |
+| 15 | [Audit erori/timing](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | publicare/flush și erori simultane |
+| 16 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |
+| 17 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | fidelitate factuală, ONNX și ramuri de publicare; ancore/tabele/audit minim livrate |
 
 Prioritatea = impact /40 + lacună /30 + lucrabil /20 + documentare /10.
 Aceste valori nu sunt note de calitate sau acuratețe și nu trebuie crescute
@@ -51,6 +53,7 @@ Constatările despre Core, Reporting, Console, Mock și Test Kit se înregistrea
 - Ancorele/tabelele/disclosures și auditul minim TEST BODY au contractele la owner; GOVERNANCE-02 păstrează fidelitatea factuală și extensiile modelelor.
 - Validation strictă, CONFIG-02, MEDIA-AUDIT-03 și WER-02 au contractele la owner și acceptanțe distincte.
 - SILENCE-01, EVIDENCE-02 și comanda cerută în UX-01 au și ele contractele la owner; nu mai apar ca defecte active.
+- WEB-01 și SPEAKER-01 sunt cerințe deschise, nu funcționalitate pretinsă ca livrată; limita de vorbitor nu înlocuiește punctuația, iar pragurile de calitate rămân neschimbate.
 - Restanțele au ID-uri distincte, fără a redeschide API-ul J7 pentru o lipsă a adaptorului media.
 - Niciun fișier de feedback nu este eliminat cât timp păstrează criterii reale neînchise.
 - Referința către ownerul J0 nu cere copierea surselor ori a documentației sale în deployment-ul J3.

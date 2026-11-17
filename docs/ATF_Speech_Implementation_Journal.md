@@ -1710,3 +1710,23 @@ confirmată în această rundă. Replay-ul curent folosește WAV-ul MDN cu VTT
 public, nu captură live din playerul YouTube și nici offset-ul filmului
 integral. Gate-ul următor fixează aceeași fereastră YouTube/VOD și subtitrarea
 EN originală înainte de orice calibrare live; Tears of Steel rămâne candidat.
+
+## 2026-11-18 — sesiuni Web cumulative și schimbarea vocii
+
+WEB-01 și SPEAKER-01 au fost adăugate în cerințe și feedback-ul activ. La un
+Start ulterior, textul final anterior se păstrează; partial-urile rescriu doar
+segmentul activ, iar STOP îl concatenează exact o dată. Pauză/Continuă și
+Curăță textul au contracte distincte, inclusiv protecția împotriva callback-urilor
+întârziate. TXT-urile deja salvate nu se șterg la curățarea câmpului.
+
+Schimbarea vocii este un posibil început de segment de vorbitor, nu dovadă de
+identitate și nu semn de punctuație. Rămân separate probele component mocked
+și acceptanța acustică EN pe holdout cu adnotări independente; WER, metricile de
+limite, latența și resursele nu au praguri relaxate. Nu s-a antrenat un model
+și nu s-a adăugat cod sau un runtime; se compară numai candidați pretrained
+locali, conform regulii workspace-ului.
+
+Actualizarea documentației a trecut 20 verificări de ancore și 18 de structură
+Markdown într-un stage TMP. Nu s-au rulat probe de componentă/E2E pentru aceste
+cerințe, fiindcă implementarea rămâne deschisă. Ownerii sunt Web/lifecycle în
+Speech și compoziție/oracole în test; Reporting generic rămâne la J0.

@@ -15,6 +15,29 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 | 3 | Califică APK-ul pe telefon. | Adaugă și instalează clientul Android. Verifică certificatul și cheia, selectorul de fișiere, TalkBack și exportul TXT. Captura Android necesită propriile permisiuni și o probă fizică. |
 | 4 | Separă blocajul Whisper din fluxul de fișier. | Reproduce profilul fixat direct și prin HTTP. Închide cu un WAV de referință, un TXT real și limitele profilului curent. |
 
+## SPEECH-WEB-01 — sesiuni cumulative și controale explicite
+
+**Prioritate:** 89/100 = impact 36 + lacună 27 + lucrabilitate 18 + documentare 8.
+**Owner:** lifecycle-ul Web în `atf-speech`; compoziția și probele component/E2E
+în `atf-test-speech`. Cerința este deschisă; interfața curentă nu o implementează.
+
+- [ ] Start păstrează transcriptul existent. Fiecare partial actualizează
+  segmentul activ în loc să-l concateneze repetat; STOP finalizează acel
+  segment o singură dată, apoi îl adaugă separat de textul anterior.
+- [ ] Adaugă **Pauză/Continuă**. Pauza nu finalizează sesiunea și nu șterge
+  textul; nu mai acceptă audio nou până la reluare. Dacă motorul nu poate
+  continua aceeași sesiune ASR, delimitarea noii sesiuni trebuie să fie
+  explicită și fără pierderea textului finalizat.
+- [ ] Adaugă **Curăță textul**. Curăță editorul și bufferul exportului următor,
+  fără a șterge TXT-uri deja salvate. Callback-urile întârziate ale generației
+  vechi nu trebuie să refacă textul; vorbirea de după curățare poate fi afișată.
+- [ ] Componentează secvența Start → mai multe partial-uri → STOP → Start →
+  partial-uri → STOP; verifică exact o copie din fiecare text final și
+  separatorul dintre sesiuni. Probează și pauză, reluare, curățare, callback
+  întârziat și exportul TXT după curățare.
+- [ ] E2E-ul Web verifică interacțiunea și stările vizibile, nu calitatea
+  acustică. Calificarea microfonului real și WER-ul rămân porți separate.
+
 ## Limită de calibrare YouTube
 
 Recepțiile curente sunt replay incremental WASM al audio-ului MDN Sintel,

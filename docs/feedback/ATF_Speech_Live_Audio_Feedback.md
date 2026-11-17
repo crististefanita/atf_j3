@@ -182,6 +182,37 @@ quality, complete tail/cleanup and resource/latency gates together. A negative
 capture report demonstrates honest rejection, not accepted live transcription.
 The concurrent Kroko/native-text increment closed the former five smoke failures; capture does not reopen that resolved criterion.
 
+## SPEECH-SPEAKER-01 — schimbarea vocii și segment nou
+
+**Prioritate:** 86/100 = impact 37 + lacună 29 + lucrabilitate 12 + documentare 8.
+**Owner:** segmentarea locală în `atf-speech`; fixture-uri/oracole multi-vorbitor
+și probe component/E2E în `atf-test-speech/src/test`. Cerința este deschisă.
+
+Scopul este să detectăm o schimbare suficient de sigură a vocii și să începem
+un nou segment de vorbitor pentru textul incremental EN. Nu deducem identitatea
+reală a persoanei și nu tratăm limita de vorbitor drept punct sau final de
+propoziție. Acestea sunt decizii diferite. Păstrăm inferența locală; înainte
+de a adăuga un runtime, comparăm opțiuni pretrained existente și costul lor.
+Nu antrenăm un model nou în acest increment.
+
+- [ ] Separă regulile de segmentare de recunoașterea lexicală și de punctuație.
+  O decizie incertă nu inventează eticheta unei persoane și nu pierde cuvinte.
+- [ ] Component-test cu dovezi mocked: aceeași voce fără limită falsă;
+  schimbare clară cu limită nouă; apoi tăcere, vorbire scurtă, suprapunere,
+  zgomot și rezultate ambigue. Aceste probe validează logica, nu calitatea
+  acustică a detectorului.
+- [ ] Califică pe audio EN multi-vorbitor cu turnuri adnotate independent și
+  split orb disjunct. Înregistrează precision/recall/F1 pentru schimbări,
+  limite ratate și false, întârzierea limitei și WER pe segmente. Măsoară
+  latența, CPU și RAM împreună cu pragurile declarate înainte de test.
+- [ ] Include vorbitori non-nativi, timbre apropiate, pauze în mijlocul
+  propoziției, aceeași persoană cu intonație schimbată și vorbire simultană.
+  Nu relaxa pragurile după inspectarea blind-ului.
+
+**Închidere:** limita de vorbitor trece poarta pe holdout independent și nu
+degradează lexical WER, latența sau bugetele; jurnalul păstrează cazurile
+false-positive și false-negative.
+
 ## SPEECH-SOURCE-LIVE-03 — acceptanță YouTube live
 
 **Prioritate:** 99/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 9.

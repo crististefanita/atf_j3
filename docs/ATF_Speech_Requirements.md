@@ -21,6 +21,8 @@ Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 | LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
 | LIVE-01 | explicit microphone and selected Windows system-output capture | isolated WASAPI child, bounded PCM, STOP/cancel and count/hash proof; native/acoustic acceptance remains separate |
 | STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
+| WEB-01 | sesiuni cumulative și controale explicite pentru microfon | Start păstrează textul; partial-urile se actualizează în segmentul activ, finalul se concatenează o singură dată; Pauză/Continuă și Curăță au efecte distincte, probate în componentă/E2E |
+| SPEAKER-01 | detectarea locală a schimbării de voce în audio EN | o schimbare suficient de sigură începe un nou segment de vorbitor; nu atribuie identitate și nu decide punctuația; evaluare multi-vorbitor independentă |
 | STRUCTURE-01 | responsabilități și build izolat | șapte module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
 
 ## Fluxuri și coordonate
@@ -73,6 +75,11 @@ delimitează contractele livrate de device, endpointing și calitatea încă des
 [Decizia streaming](ATF_Speech_Streaming_Decision.md) fixează metoda de comparație,
 iar [STREAM-02](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
 deține adaptorul, auditul și criteriile de închidere. Microfonul nu pornește implicit.
+WEB-01 păstrează conținutul între porniri, oferă pauză/continuare și curățare
+explicită; SPEAKER-01 cere segmentarea schimbărilor de vorbitor fără a le
+confunda cu sfârșitul propoziției. Ambele sunt deschise, cu criterii în
+[feedback-ul de interfață](feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
+și [feedback-ul live](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
 Output-ul de agent/build rămâne în TMP; TXT-ul cerut explicit de utilizator și
 sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă sursă.
 
