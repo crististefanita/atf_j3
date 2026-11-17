@@ -7,7 +7,6 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 | Prioritate | Criteriu deschis | Dovadă necesară |
 |---:|---|---|
 | 1 | Închide calitatea fragmentului Sintel C, după auditul audio–referință. | Replay-ul WASM real are WER strict 12/29 = 41,38%, față de 13/29 pe baseline. Sunt prezente substituții, segmentarea `some one` și finalul `lonely` în loc de `lone hunter`. Separă alinierea ferestrei de decoder printr-o probă cu context fixată înaintea inferenței; păstrează cazul C și pragul 0,20. Owner: referințe în test, motor/endpoint în Speech. |
-| 1 | Livrează și califică recunoașterea RO, separat de interfața română. | Profilul Web actual este EN; nu publica RO ca funcțional doar pentru că formatterul păstrează diacriticele. Compară un model multilingv local pe audio RO independent, apoi verifică revizii, STOP, TXT, memorie și WER fără praguri relaxate. Reutilizează ecranul și porturile existente. |
 | 2 | Califică punctuația semantică și numele proprii. | Prezentarea cu litere mici, punctul la endpoint și păstrarea segmentelor sunt implementate. Sintel B rămâne 3/17 erori, inclusiv `travelling`/`traveling` și punctuație; Sintel C nu trece. Un model de punctuație trebuie să păstreze integritatea lexicală/numerică și să justifice costul, fără reguli dependente de referință. |
 | 1 | Califică traseul fizic VM și Web-ul găzduit. | Repetă pe URL-ul din README cu o frază identificabilă la intrarea microfonului real. Înregistrează dispozitivul, nivelul, prima revizie, STOP și TXT. Compară textul complet cu referința independentă prin evaluatorul Java. PCM livrat sau un motor deschis nu închid calitatea acustică. |
 | 2 | Verifică sesiuni lungi și întreruperi de conexiune. | Confirmă pozițiile PCM, oprirea imediat după vorbire, deschiderea unei a doua sesiuni și refuzul de a exporta un rezultat parțial după o întrerupere. |
@@ -15,6 +14,49 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 | 2 | Califică STOP sub încărcare și recuperarea după timeout. | O probă HTTP concurentă cu build-ul nu a ajuns la starea finală; repetarea izolată a trecut. Corelează starea AudioContext și flush-ul workletului, păstrând bugetele. Un worker închis după timeout cere acum reîncărcarea paginii; rezultatul parțial nu trebuie exportat ca final. |
 | 3 | Califică APK-ul pe telefon. | Adaugă și instalează clientul Android. Verifică certificatul și cheia, selectorul de fișiere, TalkBack și exportul TXT. Captura Android necesită propriile permisiuni și o probă fizică. |
 | 4 | Separă blocajul Whisper din fluxul de fișier. | Reproduce profilul fixat direct și prin HTTP. Închide cu un WAV de referință, un TXT real și limitele profilului curent. |
+
+## Limită de calibrare YouTube
+
+Recepțiile curente sunt replay incremental WASM al audio-ului MDN Sintel,
+comparat cu VTT-ul EN public. Nu reprezintă captură live din playerul YouTube
+și nu confirmă offsetul acelui excerpt în filmul întreg. Următorul gate trebuie
+să fixeze aceeași fereastră audio YouTube și subtitrarea umană originală,
+apoi să verifice alinierea cue-urilor înainte de a atribui o pauză sau o
+eroare decoderului. Offsetul reviziei este capătul blocului PCM confirmat
+când apare, nu o aliniere exactă pe cuvinte. Comanda YouTube Live acceptă broadcast-uri active; nu
+dovedește fluxul pentru un VOD. Până la acea probă, rezultatele rămân
+calibrare de replay, nu acceptanță YouTube live.
+
+## Scope și calibrare — 17 noiembrie 2026
+
+Recunoașterea Web rămâne EN-only. Profilul RO și selectorul de limbă sunt
+suspendate la cererea utilizatorului; diacriticele păstrate de formatter nu
+înseamnă recunoaștere română.
+
+Pentru punctuație s-a măsurat un candidat Sherpa Online Punctuation separat,
+fără a-l lega de produs. Folosind aceleași trei transcripturi reale și
+subtitrări publicate Sintel, cu WER strict și pragul 0,20 neschimbat:
+
+| Fragment | Formatter curent | Candidat pe segmente endpoint | Prag |
+|---|---:|---:|---:|
+| Sintel A | 0/12 | 0/12 | 0,20 |
+| Sintel B | 3/17 | 2/17 | 0,20 |
+| Sintel C | 12/29 | 12/29 | 0,20 |
+
+Câștigul este un token într-un singur fragment. Candidatul păstrează cuvintele,
+dar nu rezolvă elipsa din „So...”, întrebările retorice sau finalul omis din C.
+Procesarea transcriptului deja punctuat, ca text întreg, a degradat A la 1/12
+și C la 13/29; nu o folosim ca fallback. Nu adoptăm încă al doilea runtime de
+14,9 MB WebAssembly plus modelul de punctuație de 7,1 MB. Recalibrarea cere
+mai multe filme EN și comparații complete înainte de orice integrare.
+
+Gap-urile timestamp-urilor VTT sunt 1300 ms în A; 300/450 ms în B; și
+400/1200/500/1200/2850 ms în C. Energia PCM RMS mediană pe ferestre de 10 ms
+din aceste intervale variază între 0,00071 și 0,00290. Măsurarea nu este un
+VAD și nu stabilește un prag de tăcere; timestamp-urile subtitrării nu sunt
+granițe exacte ale fonemelor. Harness-ul nou leagă fiecare revizie de poziția
+PCM sursă, ca să putem compara timpul audio cu timpul de procesare fără a
+deduce pauza doar din text.
 
 În Chromium, audio-ul de referință livrat prin dispozitivul de test a
 trecut prin AudioWorklet, HTTP și Sherpa. Un test separat cu 70 de rânduri

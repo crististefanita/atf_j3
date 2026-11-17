@@ -57,6 +57,8 @@ public class CaptionInferenceEvidenceComponentTest {
         checks.equals("The accepted sample count excludes decoder padding", pcm.frames(), receipt.path("samples").asLong(-1));
         checks.equals("TXT preserves the full presented transcript", actual.text(), Files.readString(directory.resolve("transcriere.txt")));
         checks.isTrue("Real inference produced partial revisions", receipt.path("revisions").size() > 0);
+        checks.isTrue("Partial revisions map monotonically to acknowledged source audio",
+                sourceTimeline(receipt.path("revisions"), pcm.frames()));
         checks.isTrue("STOP respects the unchanged five-second decoder deadline", receipt.path("stopToFinalMs").asDouble(Double.MAX_VALUE) <= 5000);
         checks.equals("The development WER ceiling remains unchanged", 0.2, assessment.maximumWer());
         checks.isTrue("Strict WER " + assessment.edits().rate().orElseThrow() + "; S/D/I=" + assessment.edits().substitutions()
@@ -68,5 +70,18 @@ public class CaptionInferenceEvidenceComponentTest {
             if (bytes.length > 1_048_576) throw new IllegalArgumentException("Evidence byte budget exceeded");
             return new ObjectMapper().readTree(bytes);
         }
+    }
+
+    private static boolean sourceTimeline(JsonNode revisions, long frameCount) {
+        long previous = 0;
+        for (JsonNode revision : revisions) {
+            long position = revision.path("audioPositionSamples").asLong(-1);
+            double millis = revision.path("audioPositionMillis").asDouble(Double.NaN);
+            if (position <= previous || position > frameCount || !Double.isFinite(millis)
+                    || Math.abs(millis - position * 1000.0 / 16000) > 0.001
+                    || !revision.path("text").isTextual()) return false;
+            previous = position;
+        }
+        return !revisions.isEmpty();
     }
 }

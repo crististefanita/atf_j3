@@ -87,7 +87,11 @@ if (isMainThread) {
             const reply = call('accept', {id: session.id, offset, pcm: frame.buffer.slice(frame.byteOffset, frame.byteOffset + frame.length)});
             offset += frame.length / 2;
             if (reply.processedSamples !== offset) throw new Error('Invalid PCM acknowledgement');
-            if (reply.patch) { text = text.slice(0, reply.patch.keep) + reply.patch.tail; revisions.push({text, milliseconds: performance.now() - inferenceStart}); }
+            if (reply.patch) {
+                text = text.slice(0, reply.patch.keep) + reply.patch.tail;
+                revisions.push({text, milliseconds: performance.now() - inferenceStart,
+                    audioPositionSamples: offset, audioPositionMillis: offset * 1000 / 16000});
+            }
         }
         const beforeStop = performance.now();
         const final = call('finish', {id: session.id, offset});

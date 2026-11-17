@@ -1682,3 +1682,31 @@ FAIL pentru importul `assertAll` al testului lung paralel; este păstrat în
 feedback-ul de engineering. J24 din main și J25 din live au păstrat aceleași
 verdicturi pentru recepțiile Sintel; upgrade-ul binar paralel nu a fost publicat.
 Fixture-ul VTT este marcat `-text` pentru a păstra SHA-ul exact și pe Windows.
+
+## 2026-11-17 — pauze, punctuație și replay EN cu subtitrări
+
+Recunoașterea Web rămâne EN-only. Formatterul păstrează `...`, `…`, virgula,
+punctul și virgula, două puncte și liniuța de continuare la endpoint; nu mai
+adaugă un punct contradictoriu. Cele 18 teste Node verifică atât formatul,
+cât și commit-ul segmentelor. Cuvintele, numerele și evaluarea WER rămân
+neschimbate.
+
+Am legat opt gap-uri VTT Sintel de timeline-ul PCM: 1300 ms în A, 300/450 ms
+în B și 400/1200/500/1200/2850 ms în C. RMS median pe ferestre de 10 ms a
+variat între 0,00071 și 0,00290. Acestea sunt observații de energie, nu
+clasificare de tăcere; cue-urile nu marchează exact fonemele. Fiecare revizie
+WASM nouă păstrează indexul de eșantion al blocului PCM confirmat când apare,
+separat de timpul de procesare; nu este timestamp de aliniere a cuvântului.
+
+Comparația strictă rămâne A 0/12, B 3/17 și C 12/29, cu pragul 0,20.
+Experimentul de punctuație a redus un singur edit pe B, fără câștig pe A/C;
+nu integrăm runtime-ul suplimentar. Componenta Web/caption a trecut 13/13.
+Poarta pe recepțiile reale a dat două PASS și un FAIL păstrat pentru C
+(WER 41,38%); verdictul și pragul nu au fost relaxate.
+
+HTML-urile Extent și XML-urile Surefire au fost verificate structural; Browser
+MCP a refuzat URL-ul `file:` al raportului, deci randarea vizuală nu este
+confirmată în această rundă. Replay-ul curent folosește WAV-ul MDN cu VTT
+public, nu captură live din playerul YouTube și nici offset-ul filmului
+integral. Gate-ul următor fixează aceeași fereastră YouTube/VOD și subtitrarea
+EN originală înainte de orice calibrare live; Tears of Steel rămâne candidat.

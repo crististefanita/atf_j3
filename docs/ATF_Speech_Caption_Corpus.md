@@ -11,9 +11,9 @@ development, separată de V2 orb și de acceptanța microfonului fizic.
 |---|---|---|
 | [Sintel, Blender, 14:48](https://www.youtube.com/watch?v=eRsGyueVLvQ) | Transcript atașat accesat în Browser MCP; [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Adding_captions_and_subtitles_to_HTML5_video) publică un fragment de două minute și WebVTT EN | Trei ferestre EN fixate înainte de inferență; video și WAV în colecție externă |
 | [Tears of Steel](https://www.youtube.com/watch?v=R6MlUcmOul8) | [Autorul publică subtitrări SRT](https://mango.blender.org/download/) | Candidat următor; bytes, segment și aliniere audio încă necalificate |
-| [Easy Romanian 1, 4:21](https://www.youtube.com/watch?v=yhFsqUx2T-g) | Clip al canalului verificat Easy Languages; pista exportabilă nu a fost confirmată | Candidat RO, fără WER sau acceptanță inventate din traducerea EN |
 
-Filmele fără dialog nu sunt probe pozitive de recunoaștere. Pistele automate,
+Doar sursele EN intră acum în calibrare; cererea RO și selectorul de limbă
+sunt suspendate. Filmele fără dialog nu sunt probe pozitive de recunoaștere. Pistele automate,
 traducerile și subtitrările demonstrative fără legătură cu dialogul nu sunt
 oracole de calitate. Pentru RO trebuie întâi calificat un recognizer RO;
 profilul Web publicat în prezent este EN.
@@ -58,6 +58,27 @@ Nu tăiem textul la 240 înainte de evaluare. Normalizarea WER rămâne NFC,
 litere mici și spații; punctuația și diacriticele rămân semnificative.
 Pragul development rămâne 0,20, inclusiv pentru cazurile care eșuează.
 
+## Pauze și punctuație
+
+Componenta păstrează gap-urile dintre cue-urile VTT drept metadate de timeline:
+1300 ms în A, 300/450 ms în B și 400/1200/500/1200/2850 ms în C. Acestea nu
+sunt măsurători de tăcere. RMS-ul median PCM pe ferestre de 10 ms din aceste
+intervale a fost între 0,00071 și 0,00290. Muzica și timpii aproximativi ai
+subtitrării împiedică transformarea valorilor într-un prag VAD.
+
+Formatterul adaugă punct numai când textul complet nu conține deja semn de
+final sau semn de continuare. Păstrează `…`, `...`, virgulă, punct și
+virgulă, două puncte și liniuță finală. Nu deduce aceste semne doar din durata
+unei pauze. Fiecare revizie leagă textul de poziția PCM a blocului confirmat
+când workerul a publicat-o; nu este aliniere exactă pe cuvinte. Latența
+procesării rămâne separată.
+
+Un experiment cu modelul oficial Sherpa de punctuație pe A/B/C a schimbat
+WER-ul strict per fragmente din 0/12, 3/17, 12/29 în 0/12, 2/17, 12/29 când a
+primit segmentele endpoint. Pe transcriptul întreg deja punctuat a produs
+dublări; nu este integrat. O singură reducere de eroare nu justifică runtime
+suplimentar înainte de o comparație mai largă pe filme EN.
+
 ## Rulare pas cu pas
 
 Execută dintr-un snapshot TMP conform
@@ -94,10 +115,16 @@ original injectat. Nu deduce continuitate fizică doar din offseturile confirmat
 
 ## Criteriile incrementului următor
 
-Auditează audio–referință și ultimul cuvânt al fiecărei ferestre înainte de
-a atribui orice omisiune capturii ori decoderului. Păstrează cazurile deja
-eșuate și adaugă context ca probă separată, fără alegerea ferestrei după WER.
-Pentru al doilea film, fixează mai întâi pista EN originală, drepturile,
-bytes și timpii; abia apoi rulează modelul. Rezultatele actuale și prioritățile
-sunt în [jurnal](ATF_Speech_Implementation_Journal.md) și
-[feedback-ul interfeței](feedback/ATF_Speech_Interface_Feedback.md).
+Înainte de a atribui o omisiune capturii ori decoderului, auditează
+audio–referință și ultimul cuvânt al fiecărei ferestre. Recepțiile actuale
+sunt replay incremental WASM al WAV-urilor MDN; nu sunt captură din playerul
+YouTube și nu dovedesc alinierea la filmul integral.
+Păstrează cazurile deja eșuate și adaugă context ca probă separată, fără
+alegerea ferestrei după WER. Pentru un gate YouTube, fixează exact video-ul,
+excerptul EN și subtitrarea umană originală; verifică offsetul și cuvintele
+auzite înainte să compari poziția reviziei observate cu cue-urile. Aceasta nu
+este aliniere word-level. Comanda YouTube
+Live acceptă broadcast-uri active, nu VOD-uri. Pentru al doilea film, Tears of
+Steel este candidat; fixează mai întâi pista EN, drepturile, bytes și timpii.
+Rezultatele și prioritățile sunt în [jurnal](ATF_Speech_Implementation_Journal.md)
+și [feedback](feedback/ATF_Speech_Interface_Feedback.md).

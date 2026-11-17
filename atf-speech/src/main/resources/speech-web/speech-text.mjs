@@ -15,7 +15,9 @@ export function formatSpeechText(raw, {complete = false, language = 'en'} = {}) 
         const upper = letter.toLocaleUpperCase(language);
         return lexical(letter) === lexical(upper) ? start.slice(0, -letter.length) + upper : start;
     });
-    if (complete && !/[.!?]["'”»\])]*$/u.test(text)) text += '.';
+    const terminal = /(?:\.{3}|[.!?…])["'”»\])]*$/u.test(text);
+    const continuation = /[,;:—–]["'”»\])]*$/u.test(text);
+    if (complete && !terminal && !continuation) text += '.';
     if (lexical(text) !== lexical(raw) || JSON.stringify(quantities(text)) !== JSON.stringify(quantities(raw))) {
         throw new Error('MIC_PROTOCOL');
     }

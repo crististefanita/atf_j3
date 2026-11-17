@@ -39,6 +39,19 @@ public class CaptionReferenceComponentTest {
         checks.isTrue("A window without dialogue is rejected", rejects(() -> track.window(13000, 18000, "en")));
     }
 
+    @Test void keepsVariableSubtitleGapsAsTimelineEvidenceOnly(RecordedAssertions checks) throws Exception {
+        var track = fixture();
+        checks.equals("Sintel A / published cue gap in milliseconds", 1300L, track.gapBetweenCuesMillis("1", "2"));
+        checks.equals("Sintel B / short published cue gap in milliseconds", 300L, track.gapBetweenCuesMillis("3", "4"));
+        checks.equals("Sintel B / following published cue gap in milliseconds", 450L, track.gapBetweenCuesMillis("4", "5"));
+        checks.equals("Sintel C / first published cue gap in milliseconds", 400L, track.gapBetweenCuesMillis("6", "7"));
+        checks.equals("Sintel C / second published cue gap in milliseconds", 1200L, track.gapBetweenCuesMillis("7", "8"));
+        checks.equals("Sintel C / third published cue gap in milliseconds", 500L, track.gapBetweenCuesMillis("8", "9"));
+        checks.equals("Sintel C / fourth published cue gap in milliseconds", 1200L, track.gapBetweenCuesMillis("9", "10"));
+        checks.equals("Sintel C / fifth published cue gap in milliseconds", 2850L, track.gapBetweenCuesMillis("10", "11"));
+        checks.isTrue("A non-adjacent cue pair is not reported as one pause", rejects(() -> track.gapBetweenCuesMillis("1", "3")));
+    }
+
     @Test void requiresExactHashesAndRejectsGeneratedOrTranslatedReferences(RecordedAssertions checks) throws Exception {
         Path file = file("WEBVTT\n\n1\n00:00:00.000 --> 00:00:01.000\nA sentence.\n");
         checks.isTrue("Changed caption bytes invalidate the declared source",

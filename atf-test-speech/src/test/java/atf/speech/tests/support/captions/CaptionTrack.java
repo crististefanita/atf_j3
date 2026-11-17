@@ -66,6 +66,18 @@ public final class CaptionTrack {
                 String.join(" ", selected.stream().map(Cue::text).toList()));
     }
 
+    /** Subtitle timing gap only; it is not a measurement of acoustic silence. */
+    public long gapBetweenCuesMillis(String earlierId, String laterId) {
+        int earlier = cueIndex(earlierId), later = cueIndex(laterId);
+        if (earlier < 0 || later != earlier + 1) throw invalid();
+        return cues.get(later).startMillis() - cues.get(earlier).endMillis();
+    }
+
+    private int cueIndex(String id) {
+        for (int index = 0; index < cues.size(); index++) if (cues.get(index).id().equals(id)) return index;
+        return -1;
+    }
+
     private static long millis(String timestamp) {
         String[] values = timestamp.split("[:.]");
         long hours = Long.parseLong(values[0]), minutes = Long.parseLong(values[1]), seconds = Long.parseLong(values[2]);

@@ -15,6 +15,18 @@ test('finishes only a completed non-empty sentence and retains existing final pu
     assert.equal(formatSpeechText('   ', {complete: true}), '');
 });
 
+test('keeps ellipses and continuation marks instead of adding a contradictory full stop', () => {
+    for (const [raw, expected] of [
+        ['I AM NOT SURE…', 'I am not sure…'],
+        ['I AM NOT SURE...', 'I am not sure...'],
+        ['WE CAN PAUSE,', 'We can pause,'],
+        ['WE CAN CONTINUE;', 'We can continue;'],
+        ['THE QUESTION IS:', 'The question is:'],
+        ['AND THEN—', 'And then—'],
+    ]) assert.equal(formatSpeechText(raw, {complete: true}), expected);
+    assert.equal(formatSpeechText('THE ANSWER IS CLEAR', {complete: true}), 'The answer is clear.');
+});
+
 test('preserves Romanian diacritics and numeric values without a model or reference', () => {
     assert.equal(formatSpeechText('ASTĂZI ÎNCEPE O NOUĂ ZI', {language: 'ro', complete: true}), 'Astăzi începe o nouă zi.');
     assert.equal(formatSpeechText('SUMA ESTE -3.50 € ȘI ORA 12:30', {language: 'ro', complete: true}), 'Suma este -3.50 € și ora 12:30.');
@@ -29,4 +41,11 @@ test('keeps committed sentences, full text beyond the report preview and correct
     assert.ok(result.text.length > 240);
     assert.ok(result.text.endsWith('\nSecond sentence.'));
     assert.equal(text.render('SECOND SENTENCE REVISED').text.endsWith('Second sentence revised'), true);
+});
+
+test('retains uncertainty punctuation across completed endpoint segments', () => {
+    const text = new SpeechText();
+    text.commit('I MAY BE WRONG…');
+    text.commit('WE CAN WAIT,');
+    assert.equal(text.render('', true).text, 'I may be wrong…\nWe can wait,');
 });

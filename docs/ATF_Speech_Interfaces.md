@@ -84,8 +84,10 @@ Recepția de inferență reține și textul brut. Această prezentare este speci
 adaptorului WebAssembly; nu schimbă politica nativă a adaptorului HTTP.
 
 [Colecția cu subtitrări](ATF_Speech_Caption_Corpus.md) adaugă probe locale cu
-referință independentă și assertions Extent. RO este o cerință deschisă:
-formatarea diacriticelor nu transformă modelul EN într-un recognizer RO.
+referință independentă și assertions Extent. Recunoașterea RO și selectorul de
+limbă sunt suspendate momentan la cererea utilizatorului. Interfața publică
+rămâne EN-only; diacriticele păstrate nu transformă modelul EN într-un
+recognizer RO.
 
 <a id="pornire-web"></a>
 
