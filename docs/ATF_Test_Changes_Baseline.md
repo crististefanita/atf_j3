@@ -425,3 +425,24 @@ testChanges:
 ```
 
 </details>
+
+
+<details>
+<summary><strong>SPEECH-WEB-ADAPTER-J3 — contractul HTTP local</strong></summary>
+
+```yaml
+testChanges:
+  - id: SPEECH-WEB-ADAPTER-J3
+    status: VERIFIED
+    base: 57a822aa1756a29088a4df0710b191d76dd7582c
+    expires: 2026-11-30
+    reason: Verifică fișierele și microfonul prin HTTP, inclusiv originea, cheia, limitele, ordinea PCM, reviziile, oprirea și anularea.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=SpeechWebComponentTest,SpeechWebComponentSuite -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/web/SpeechWebComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java
+      - atf-test-speech/src/test/js/pcm-worklet.test.mjs
+      - atf-test-speech/src/test/js/browser-microphone-sanity.cjs
+```
+
+</details>

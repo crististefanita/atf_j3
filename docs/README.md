@@ -12,6 +12,7 @@ care încă necesită dovadă. Audio și textul sunt în engleză; procesarea es
 | [Decizia de motor](ATF_Speech_Engine_Decision.md) | Java fără Python sau Java + Python? |
 | [Prototip sherpa](ATF_Speech_Sherpa_Prototype.md) | sesiune implementată, decodare media incrementală, atlas și blocajul de calitate |
 | [Timp real](ATF_Speech_Streaming_Decision.md) | ce motor/sesiune evaluăm și cum măsurăm corect textul incremental? |
+| [Aplicația Web](ATF_Speech_Interfaces.md) | cum pornesc microfonul în browser și ce rămâne de verificat pentru APK? |
 | [Arhitectură](ATF_Speech_Architecture.md) | cine deține captura, inferența, evaluarea și raportul? |
 | [Performanță](ATF_Speech_Performance.md) | ce costuri există și ce trebuie măsurat pentru fișiere lungi? |
 | [Guvernanță Markdown/audit](../atf-tests/README.md) | ce verifică AST-ul, tabelele stricte și execuția TEST BODY? |

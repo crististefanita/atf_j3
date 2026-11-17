@@ -1,7 +1,6 @@
 package atf.speech.operation;
 
 import atf.speech.*;
-import atf.speech.audio.PcmWaveFile;
 import atf.speech.media.*;
 import atf.speech.whisper.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,11 +26,10 @@ public final class SpeechTranscriptionCommand {
         SpeechReportPublisher reporting=plan.report().isPresent()?reportPublisher():null;
         var settings=WhisperSettings.load(Path.of(required(options,"--configuration")));
         var media=options.containsKey("--media-configuration")?Optional.of(FfmpegSettings.load(Path.of(options.get("--media-configuration")))):Optional.<FfmpegSettings>empty();
-        long executionStarted=System.nanoTime();
-        var prepared=new LocalMediaPreparation(settings,media).prepare(input);
-        var actual=new WhisperCppTranscriber(settings).transcribe(new AudioFile(prepared.canonical()));
-        if(!actual.evidence().orElseThrow().audio().sha256().equals(prepared.canonicalSha256()))throw new SpeechFailure(SpeechFailure.Kind.AUDIO,"Canonical audio changed before recognition");
-        Duration execution=Duration.ofNanos(System.nanoTime()-executionStarted);
+        var result=new LocalSpeechTranscription(settings,media).transcribe(input);
+        var prepared=result.preparation();
+        var actual=result.transcript();
+        Duration execution=result.wall();
         var receipt=new LinkedHashMap<String,Object>();
         receipt.put("schemaVersion",2);receipt.put("createdAtUtc",Instant.now().toString());receipt.put("runKind","operational / no quality oracle");
         receipt.put("input",prepared);receipt.put("engine",actual.engine());receipt.put("language","en");receipt.put("task","transcribe");

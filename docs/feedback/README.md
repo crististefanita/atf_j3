@@ -33,6 +33,8 @@ Validation strictă are owner J0 și contract local în
 [README-ul Validation](../../atf-validation/README.md#contract-json-și-subset-de-schemă).
 Referința de mentenanță J0 nu este o dependență documentară a build-ului izolat.
 
+[Interfețe Web și Android](ATF_Speech_Interface_Feedback.md) urmărește progresul, anularea, microfonul și calificarea pe dispozitiv.
+
 ## Feedback pentru biblioteci
 
 Constatările despre Core, Reporting, Console, Mock și Test Kit se înregistrează la ownerul J0, conform [ghidului bibliotecilor](../../lib/README.md). Aici rămân problemele de transcriere și integrare locală, cu trimitere la criteriul comun.

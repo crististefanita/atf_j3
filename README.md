@@ -2,11 +2,18 @@
 
 [Bibliotecile comune](lib/README.md) au codul și feedback-ul în J0; aici păstrăm adaptoarele și acceptanța domeniului.
 
+## Aplicație
+
+- [Web](http://127.0.0.1:8765/)
+- [APK — ToDo](docs/ATF_Speech_Interfaces.md#apk-todo)
+
+Pornește serviciul Web local înainte de a deschide aplicația.
+
 ## Pe scurt
 
-- J3 implementează și testează local **audio EN → text EN**, fără UI de produs.
+- J3 transcrie local **audio EN → text EN**. Speech Lab oferă transcriere live din microfon în browser, cu interfață în română.
 - Java 21 controlează whisper.cpp; nu există Python la execuție.
-- File transcription remains the default.
+- CLI-ul pornește de la un fișier, iar Web deschide fluxul de microfon.
 - Explicit microphone and selected Windows system-output capture have a separate device contract and physical acceptance.
 
 - Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).

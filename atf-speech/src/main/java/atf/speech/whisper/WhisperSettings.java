@@ -36,6 +36,11 @@ public record WhisperSettings(int schemaVersion, String task, String language, S
                 || maxAudioBytes < 44 || maxAudioBytes > MAX_AUDIO_BYTES || maxAudioSeconds < 1 || maxAudioSeconds > MAX_AUDIO_SECONDS
                 || maxOutputBytes < 128 || maxOutputBytes > 8_000_000) throw new IllegalArgumentException("Invalid speech resource limits");
     }
+    public WhisperSettings withWorkDirectory(Path directory) {
+        return new WhisperSettings(schemaVersion, task, language, engineVersion, runtimeDirectory, executable,
+                runtimeSha256, model, modelName, modelSha256, vad, directory, timeoutSeconds, threads,
+                maxAudioBytes, maxAudioSeconds, maxOutputBytes);
+    }
     public static WhisperSettings load(Path yaml) throws IOException {
         return atf.speech.configuration.StrictProfileReader.read(yaml, WhisperSettings.class, "speech");
     }

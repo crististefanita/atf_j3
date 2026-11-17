@@ -1,0 +1,114 @@
+:root {
+    color-scheme: dark;
+    font: 100%/1.45 system-ui, sans-serif;
+    color: #f5f3ec;
+    background: #262522;
+    --group: #302e2a;
+    --primary: #414a36;
+    --accent: #e0efca;
+    --muted: #d0cfc4;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 42rem; margin-inline: auto; padding: 1.375rem clamp(.75rem, 4vw, 1.25rem); }
+h1 { margin: 0; font-size: 1.875rem; }
+h2 { margin: 1rem 0 .35rem; font-size: .95rem; color: var(--muted); }
+p { margin: .4rem 0; }
+header p, #formats, #summary { color: var(--muted); }
+.group {
+    display: grid;
+    gap: .55rem;
+    padding: .875rem;
+    border-radius: 14px;
+    background: var(--group);
+}
+.group input, .group textarea { display: block; width: 100%; min-width: 0; }
+input, textarea, button, .action { font: inherit; }
+textarea {
+    padding: .625rem;
+    color: inherit;
+    border: 1px solid #77756a;
+    border-radius: 8px;
+    background: #262522;
+    resize: vertical;
+}
+button, input[type=password], .action, summary { min-height: 48px; }
+.file-picker { position: relative; }
+.file-picker label { width: 100%; }
+.file-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-picker:focus-within label { outline: 2px solid var(--accent); outline-offset: 2px; }
+#file-name { overflow-wrap: anywhere; color: var(--muted); }
+button, .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #77756a;
+    border-radius: 10px;
+    padding: .55rem .875rem;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+}
+.primary { background: var(--primary); color: var(--accent); font-weight: 700; }
+button:enabled, a[href], summary { cursor: pointer; }
+button:disabled { opacity: .6; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+summary { align-content: center; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#error { color: #ffbcb0; }
+code { overflow-wrap: anywhere; }
+
+
+/* Same compact action groups as the Chess Lab home menu. */
+.home-menu h2 { margin-block: 1rem .3125rem; font-size: .875rem; font-weight: normal; color: #c0bfb4; }
+.home-group { display: grid; gap: 4px; padding: 4px; border-radius: 14px; background: var(--group); }
+.home-group button {
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 3rem;
+    padding: .45rem .875rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    text-align: start;
+}
+.home-group button.home-primary { color: var(--accent); background: var(--primary); font-weight: 700; }
+.home-group button:enabled:hover { background: var(--primary); }
+.home-group button:disabled { opacity: .58; }
+.home-tools { display: flex; flex-wrap: wrap; gap: .45rem; }
+.home-tools:has(> :not([hidden])) { margin-block-start: .4rem; }
+.access { margin-block-start: 1rem; }
+.microphone-controls { padding: 4px; gap: 0; }
+.mic-actions { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, auto); }
+.microphone-state {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: .875rem;
+    color: var(--muted);
+    min-height: 2.25rem;
+}
+#mic-status { display: inline-flex; align-items: center; gap: .55rem; }
+#mic-status::before { content: ""; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: currentColor; }
+#mic-status[data-state=listening], #mic-status[data-state=done] { color: var(--accent); }
+#mic-status[data-state=error], #mic-error, #load-error { color: #ffbcb0; }
+#mic-time { font-variant-numeric: tabular-nums; }
+#mic-error { margin: .5rem .875rem; }
+.live-result { gap: 0; padding: 4px; }
+#live-text {
+    display: block;
+    height: clamp(13rem, 42dvh, 25rem);
+    min-height: 10rem;
+    padding: .875rem;
+    border: 0;
+    border-radius: 10px;
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+#live-text:focus-visible { outline-offset: -3px; }
+.file-entry { margin-block-start: 1rem; }
+.file-entry > summary { color: var(--muted); }

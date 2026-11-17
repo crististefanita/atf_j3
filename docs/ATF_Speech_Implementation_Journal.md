@@ -1465,3 +1465,104 @@ Native loss size, microphone WER and host attribution remain unresolved.
 Controlled checks cover failure before the first frame and after an accepted
 partial. Both cases verify the exact receipt reference and original error,
 one cancellation and zero finalizations.
+
+
+## 2026-11-17 — Speech Lab Web și Android
+
+Chess Lab din J7, observat la baza `09ad5fb`, a furnizat modelul de
+adaptoare, gruparea acțiunilor și reperele vizuale. J3 păstrează
+validarea audio și inferența în Java. Lansarea din CLI și HTTP
+folosește aceeași operație de fișier. Browserul și APK-ul deschid
+aceeași pagină în română. Gradle rămâne separat de reactorul Maven.
+Vezi [fluxul și instrucțiunile](ATF_Speech_Interfaces.md).
+
+Buildurile au rulat în TMP. APK-ul de debug a fost verificat cu
+apksigner și a pornit în emulator. La transcrierea reală, serviciul
+a primit WAV-ul și motorul a confirmat versiunea 1.9.5, dar nu a
+produs transcript. Timeout-ul clientului a fost de 75 s; profilul
+motorului a rămas nemodificat. Invocarea nativă separată a blocat
+și cu unul, și cu patru fire. Nu există WER sau TXT real pentru
+această rulare. Acoperirea rămasă este în
+[feedback](feedback/ATF_Speech_Interface_Feedback.md).
+
+Probele de componentă verifică originea, autentificarea, dimensiunea,
+textul integral, accesul exclusiv și curățarea. Prima probă negativă a
+prins o cursă între răspuns și curățare. Răspunsul se scrie acum după
+eliberarea motorului. Raportul componentei are câte un grup colapsabil
+și limita 240 pentru previzualizarea fiecărui caz.
+
+
+În Chromium, proba cu motor controlat a verificat la 360 și 1120 px
+alegerea datelor, SHA-256, revenirea după un fișier invalid, focusul
+și descărcarea intactă a textului UTF-8, inclusiv finalurile de linie.
+`SpeechWebComponentTest` a trecut individual și prin
+`SpeechWebComponentSuite`. Au trecut 58 de verificări de guvernanță.
+Fluxul complet prin selectorul Android rămâne de calificat.
+
+
+## 2026-11-17 — Microfon și text live în browser
+
+Speech Lab folosește meniul compact Chess Lab drept reper pentru panourile
+de captură și transcriere. AudioWorklet trimite PCM16 mono la 16 kHz la
+adaptorul HTTP. Sesiunea Sherpa confirmă eșantioanele și publică revizii
+care înlocuiesc doar coada textului. Oprirea închide captura, trimite
+ultimul fragment și așteaptă rezultatul final înainte să ofere TXT.
+
+Chromium a primit WAV-ul JFK prin dispozitivul de microfon pentru test.
+Motorul Sherpa real a procesat 179 072 de eșantioane prin 70 de fragmente
+HTTP continue. Pe această rulare, primul text a apărut la 4,04 s după
+„Se ascultă”, iar rezultatul final la 0,56 s după oprire. Comparația cu
+referința independentă a dat 0 erori din 22 de cuvinte. TXT-ul descărcat
+coincide octet cu octet cu textul final. Prima pornire a expirat în etapa
+de încărcare nativă. Rerularea a păstrat limitele profilului.
+
+La 360 și 1120 px am verificat panourile și zona de transcriere. Cu 70
+de rânduri și patru actualizări consecutive, citirea într-o zonă mai
+veche a păstrat poziția. Butonul de revenire la final a funcționat de la
+tastatură. Testul de componentă acoperă și ordinea PCM, anularea,
+separarea textului parțial de rezultat și revizia la o limită Unicode.
+
+[Instrucțiunile Web](ATF_Speech_Interfaces.md#pornire-web) pornesc
+serviciul local. [Feedback-ul](feedback/ATF_Speech_Interface_Feedback.md)
+urmărește microfonul fizic, pornirea la rece și calificarea APK-ului.
+
+
+Prima probă pe portul implicit a pierdut începutul mostrei când browserul
+a deschis dispozitivul în timpul pornirii motorului. Pagina așteaptă acum
+confirmarea Sherpa înainte să ceară microfonul. În proba de regresie am
+întârziat cererea HTTP cu 4,2 s și am verificat că browserul încă nu
+ceruse dispozitivul. Cu un worker pornit la rece, au sosit 180 480
+de eșantioane prin 71 de fragmente. Primul text a apărut la 3,20 s după
+„Se ascultă”, iar finalul la 0,58 s după oprire. Textul final a coincis
+cu referința de 22 de cuvinte și cu cei 107 octeți din TXT. Verificarea
+folosește un dispozitiv audio de test Chromium.
+
+
+## 2026-11-17 — Sanity Web și regresii de componentă
+
+Revizia Web a reprodus pierderea transcrierii anterioare după refuzul
+permisiunii la o a doua pornire și pierderea focusului la schimbarea stării.
+Pagina păstrează acum rezultatul final și exportul până când captura
+următoare începe. Comenzile de pornire, oprire și export primesc focusul
+atunci când acțiunea a venit de la tastatură. Comanda activă folosește
+accentul din meniul Chess Lab.
+
+Au trecut șapte cazuri HTTP prin suita SpeechWebComponentSuite, opt
+regresii Sherpa, trei probe AudioWorklet și 58 de verificări de guvernanță.
+Sanity-ul browserului verifică trei porniri, refuzul permisiunii, păstrarea
+TXT, focusul și scroll-ul cu text nou. Lățimile verificate sunt 320, 390
+și 1180 px. Toate cele șapte cazuri Extent s-au expandat și au afișat
+ultima aserțiune cu limita 240 pentru previzualizare.
+
+În proba acustică scurtă, dispozitivul audio Chromium a livrat WAV-ul JFK
+motorului Sherpa real. Au fost confirmate 177 664 de eșantioane prin
+70 de fragmente. Primul text a apărut la 3,47 s după începerea capturii,
+iar finalizarea a durat 0,42 s. Comparația independentă a dat zero erori
+din 22 de cuvinte. TXT-ul a coincis cu rezultatul final. Au existat și
+porniri expirate înainte de READY și o rerulare fără text parțial în
+termenul probei. Stabilitatea fizică și pornirea la rece rămân deschise.
+
+Checkoutul de publicare a expus conversia CRLF a unor POM-uri livrate.
+Regula Git pentru lib păstrează octeții publicați. POM-urile au fost
+verificate față de exemplarele incluse în JAR-urile existente înainte
+de repetarea guvernanței. Toate output-urile rulărilor rămân în TMP.

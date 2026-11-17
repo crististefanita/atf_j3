@@ -10,6 +10,9 @@ Source modules: 4.
 
 Test Speech Kit scope: `test`.
 
+Speech Lab oferă o [interfață Web și un adaptor HTTP](ATF_Speech_Interfaces.md).
+HTTP și CLI folosesc cazul de utilizare comun din atf-speech. Contractul HTTP poate fi folosit și de un viitor client Android.
+
 ## Traseul contractelor
 
 ```mermaid
