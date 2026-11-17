@@ -136,3 +136,16 @@ close these criteria.
 The canonical maintenance reference is
 atf_j0/docs/feedback/ATF_Common_Test_Support_Feedback.md. It is not a local link
 or a new dependency of standalone J3 documentation. No binaries are changed.
+
+## SPEECH-AUDIT-LIVE-04 — compoziția auditului în probele lungi
+
+**Prioritate:** 90/100. **Owner:** autorul testului de performanță din consumer;
+Kit păstrează politica neutră și Reporting rămâne la J0.
+
+Snapshot-ul live din 17 noiembrie include un fișier paralel încă neversionat,
+`LongFilePerformanceE2eTest.java`, cu import direct JUnit `assertAll`.
+Guvernanța l-a respins: 80 de verificări, un FAIL și un SKIP. Nu relaxați
+regula și nu publicați întregul workspace drept verde. Compoziția trebuie
+să treacă prin assertions Kit auditate, păstrând toate cazurile și cauza
+originală. Revalidați fișierul autorului înaintea promovării lui; incrementul
+Web/caption nu îl suprascrie și nu îl include în publicare.

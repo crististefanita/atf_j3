@@ -1,3 +1,5 @@
+import {SpeechText} from './speech-text.mjs';
+
 // A browser adapter around the official decoder; PCM positions exclude decoder padding.
 export class BrowserSpeechSession {
     constructor(recognizer, sampleRate = 16000) {
@@ -9,6 +11,7 @@ export class BrowserSpeechSession {
         this.received = 0;
         this.frames = 0;
         this.previous = '';
+        this.text = new SpeechText();
         try {
             this.stream.acceptWaveform(sampleRate, new Float32Array(Math.round(sampleRate * .5)));
             this.decode();
@@ -55,18 +58,27 @@ export class BrowserSpeechSession {
     }
 
     reply(kind) {
-        const text = this.recognizer.getResult(this.stream).text;
-        if (typeof text !== 'string' || text.length > 65536) {
+        const raw = this.recognizer.getResult(this.stream).text;
+        if (typeof raw !== 'string') { this.cancel(); throw new Error('MIC_PROTOCOL'); }
+        const endpoint = kind === 'PARTIAL' && this.recognizer.isEndpoint(this.stream);
+        const rendered = this.text.render(raw, kind === 'FINAL' || endpoint);
+        const text = rendered.text;
+        if (text.length > 65536 || rendered.raw.length > 65536) {
             this.cancel();
             throw new Error('OUTPUT_LIMIT');
         }
         const value = {schemaVersion: 1, kind, processedSamples: this.received};
+        if (kind === 'FINAL') value.rawText = rendered.raw;
         if (text !== this.previous) {
             let keep = 0;
             while (keep < text.length && keep < this.previous.length && text[keep] === this.previous[keep]) keep++;
             if (keep && /[\uD800-\uDBFF]/.test(text[keep - 1])) keep--;
             value.patch = {keep, tail: text.slice(keep)};
             this.previous = text;
+        }
+        if (endpoint) {
+            this.text.commit(raw);
+            this.recognizer.reset(this.stream);
         }
         return value;
     }

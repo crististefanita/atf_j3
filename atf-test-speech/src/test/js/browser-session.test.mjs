@@ -5,7 +5,7 @@ import {BrowserMicrophone} from '../../../../atf-speech/src/main/resources/speec
 
 function decoder(sampleRate = 16000) {
     const input = [];
-    const state = {input, text: '', freed: 0, finished: 0};
+    const state = {input, text: '', freed: 0, finished: 0, endpoint: false, resets: 0};
     state.createStream = () => ({
         acceptWaveform(rate, samples) { assert.equal(rate, sampleRate); input.push([...samples]); },
         inputFinished() { state.finished++; },
@@ -13,6 +13,8 @@ function decoder(sampleRate = 16000) {
     });
     state.isReady = () => false;
     state.getResult = () => ({text: state.text});
+    state.isEndpoint = () => state.endpoint;
+    state.reset = () => { state.text = ''; state.endpoint = false; state.resets++; };
     return state;
 }
 
@@ -22,7 +24,7 @@ test('converts the exact signed PCM and excludes padding from the acknowledged s
     const bytes = Uint8Array.from([0, 128, 255, 127, 0, 64]).buffer;
     assert.equal(session.accept(0, bytes).processedSamples, 3);
     assert.deepEqual(engine.input[1], [-1, 32767 / 32768, .5]);
-    assert.deepEqual(session.finish(3), {schemaVersion: 1, kind: 'FINAL', processedSamples: 3});
+    assert.deepEqual(session.finish(3), {schemaVersion: 1, kind: 'FINAL', processedSamples: 3, rawText: ''});
     assert.equal(engine.input[0].length, 8000);
     assert.equal(engine.input[2].length, 12800);
     assert.equal(engine.finished, 1);
@@ -58,11 +60,11 @@ test('passes the real capture rate to Sherpa and keeps padding and duration at t
 test('keeps full revised UTF-16 text and never splits a surrogate pair in a patch', () => {
     const engine = decoder();
     const session = new BrowserSpeechSession(engine);
-    const previous = 'A'.repeat(300) + '🗣';
+    const previous = 'Aa'.repeat(150) + '🗣';
     engine.text = previous;
     const first = session.accept(0, new ArrayBuffer(2));
     assert.equal(first.patch.tail, previous);
-    engine.text = 'A'.repeat(300) + '🗡';
+    engine.text = 'Aa'.repeat(150) + '🗡';
     const next = session.accept(1, new ArrayBuffer(2));
     assert.equal(next.patch.keep, 300);
     assert.equal(previous.slice(0, next.patch.keep) + next.patch.tail, engine.text);
@@ -78,6 +80,23 @@ test('preserves the terminal decoder error and still releases the stream', () =>
     engine.isReady = () => { throw cause; };
     assert.throws(() => session.finish(1), error => error === cause);
     assert.equal(engine.freed, 1);
+});
+
+test('retains endpoint words across decoder resets and finalizes the remaining sentence', () => {
+    const engine = decoder();
+    const session = new BrowserSpeechSession(engine);
+    engine.text = 'PLEASE OPEN THE BLUE FOLDER'; engine.endpoint = true;
+    const first = session.accept(0, new ArrayBuffer(2));
+    assert.equal(first.patch.tail, 'Please open the blue folder.');
+    assert.equal(engine.resets, 1);
+    engine.text = 'THE WEATHER IS CLEAR TODAY';
+    const next = session.accept(1, new ArrayBuffer(2));
+    const text = first.patch.tail.slice(0, next.patch.keep) + next.patch.tail;
+    assert.equal(text, 'Please open the blue folder.\nThe weather is clear today');
+    const final = session.finish(2);
+    assert.equal(text.slice(0, final.patch.keep) + final.patch.tail, 'Please open the blue folder.\nThe weather is clear today.');
+    assert.equal(final.rawText, 'PLEASE OPEN THE BLUE FOLDER\nTHE WEATHER IS CLEAR TODAY');
+    assert.equal(final.processedSamples, 2);
 });
 
 test('retains the declared sample, frame and complete-text bounds', () => {

@@ -74,6 +74,19 @@ fragmente, 65.536 caractere și 5 s per cerere de decodare. Coada rămâne
 limitată la 5 s. Adaptorul HTTP local păstrează PCM16 la 16 kHz.
 Nu există fallback cloud.
 
+Textul uniform cu majuscule al modelului este prezentat cu inițială mare și
+litere mici; textul care conține deja nume cu majuscule/minuscule se păstrează.
+Pronumele EN `I`, diacriticele, cuvintele și valorile numerice sunt protejate.
+Un endpoint confirmat de Sherpa încheie segmentul și păstrează textul înainte
+de resetarea decoderului. STOP încheie ultimul segment. Adăugarea punctului
+nu deduce semantic întrebări, virgule sau nume proprii din output uniform.
+Recepția de inferență reține și textul brut. Această prezentare este specifică
+adaptorului WebAssembly; nu schimbă politica nativă a adaptorului HTTP.
+
+[Colecția cu subtitrări](ATF_Speech_Caption_Corpus.md) adaugă probe locale cu
+referință independentă și assertions Extent. RO este o cerință deschisă:
+formatarea diacriticelor nu transformă modelul EN într-un recognizer RO.
+
 <a id="pornire-web"></a>
 
 ## Pornire HTTP locală opțională

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "classification": "development-smoke; not blind holdout or physical acceptance",
+  "youtube": "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+  "media": {
+    "durationMillis": 120000,
+    "url": "https://raw.githubusercontent.com/iandevlin/iandevlin.github.io/56029769d8ff2acc3392ed0951192cfd9b5b3cc7/mdn/video-player-with-captions/video/sintel-short.mp4",
+    "sha256": "358447f332663e6f3794816e32b8072526fcba8bf8744dc7fb3387afb5b2fceb"
+  },
+  "captions": {
+    "qualification": "Independent published development reference. Human word-for-word alignment not yet certified; demo and partial cues excluded.",
+    "origin": "PUBLISHED_SUBTITLE",
+    "url": "https://developer.mozilla.org/shared-assets/misc/sintel-en.vtt",
+    "sha256": "82da8127b0620ec080d99b99f1954783389482add071a896c3251bb88a42c600",
+    "language": "en"
+  },
+  "attribution": "(c) Blender Foundation | durian.blender.org | Sintel, CC BY 3.0; excerpt and VTT via MDN and Ian Devlin.",
+  "ffmpegSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+  "cases": [
+    {
+      "startMillis": 18400,
+      "endMillis": 27200,
+      "id": "sintel-a",
+      "file": "sintel-a.wav",
+      "maximumWer": 0.2,
+      "sha256": "8f558587d027ac3c5c2c380a0b8458165635c464bf5d76f9ff3c92be13b78191"
+    },
+    {
+      "startMillis": 28600,
+      "endMillis": 37600,
+      "id": "sintel-b",
+      "file": "sintel-b.wav",
+      "maximumWer": 0.2,
+      "sha256": "e160bd55b5da41b6fbce5b335fa25c780042c8d808494fbf93db80ec47a0e1eb"
+    },
+    {
+      "startMillis": 38100,
+      "endMillis": 61950,
+      "id": "sintel-c",
+      "file": "sintel-c.wav",
+      "maximumWer": 0.2,
+      "sha256": "2a6ed7b7ff78602e30ef2fdf5f0ec7e77d63a122d7fe552da8e3e5b32e8700aa"
+    }
+  ]
+}

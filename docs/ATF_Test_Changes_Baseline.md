@@ -466,3 +466,28 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>SPEECH-CAPTION-WEB-J3 — referințe independente și endpoint</strong></summary>
+
+```yaml
+testChanges:
+  - id: SPEECH-CAPTION-WEB-J3
+    status: VERIFIED
+    base: 07389525751bad610a77e8067eef818fccfcda9e
+    expires: 2026-11-30
+    reason: Adaugă cinci componente pentru referințe și audit opt-in al inferenței WASM reale. WER și preview 240 rămân neschimbate; două recepții trec, C rămâne FAIL. Nu este acceptanță fizică sau RO.
+    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; mvn -pl atf-test-speech -am -Dtest=SpeechWebComponentSuite test; audit explicit CaptionInferenceEvidenceComponentTest: 2 PASS / 1 FAIL / 0 ERROR'
+    paths:
+      - atf-test-speech/src/test/js/browser-session.test.mjs
+      - atf-test-speech/src/test/js/speech-text.test.mjs
+      - atf-test-speech/src/test/js/offline-wasm-sanity.cjs
+      - atf-test-speech/src/test/java/atf/speech/tests/support/captions/CaptionTrack.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/CaptionReferenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/CaptionInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java
+      - atf-test-speech/src/test/resources/captions/sintel-en.vtt
+      - atf-test-speech/src/test/resources/captions/sintel-smoke.json
+```
+
+</details>

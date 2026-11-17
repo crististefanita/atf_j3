@@ -43,7 +43,7 @@ try {
     execFileSync('tar', ['-xjf', archive, '-C', scratch, ...supplied.map(name => `./${release}/${name}`)]);
     for (const name of supplied) await copyFile(join(scratch, release, name), join(vendor, name));
     const assets = ['app.css', 'microphone.mjs', 'pcm-worklet.mjs', 'browser-microphone.mjs',
-        'browser-session.mjs', 'sherpa-worker.js', 'hosted.mjs', 'SHERPA-LICENSE.txt'];
+        'browser-session.mjs', 'speech-text.mjs', 'sherpa-worker.js', 'hosted.mjs', 'SHERPA-LICENSE.txt'];
     const source = join(root, 'atf-speech/src/main/resources/speech-web');
     for (const name of assets) {
         const content = (await readFile(join(source, name), 'utf8')).replace(/\r\n/g, '\n');

@@ -19,7 +19,7 @@ self.Module = {
                 featConfig: {sampleRate: 16000, featureDim: 80},
                 modelConfig: {transducer: {encoder: './encoder.onnx', decoder: './decoder.onnx', joiner: './joiner.onnx'},
                     tokens: './tokens.txt', numThreads: 1, provider: 'cpu', debug: 0, modelType: 'zipformer'},
-                decodingMethod: 'greedy_search', maxActivePaths: 1, enableEndpoint: 0,
+                decodingMethod: 'greedy_search', maxActivePaths: 1, enableEndpoint: 1,
                 rule1MinTrailingSilence: 2.4, rule2MinTrailingSilence: 1.2, rule3MinUtteranceLength: 20,
                 hotwordsFile: '', hotwordsScore: 1.5, ctcFstDecoderConfig: {graph: '', maxActive: 3000},
                 ruleFsts: '', ruleFars: '',

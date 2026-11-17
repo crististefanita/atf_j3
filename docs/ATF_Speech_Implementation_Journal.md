@@ -1629,3 +1629,56 @@ permisiunii, păstrarea textului anterior, tastatura și scroll-ul la 70 de
 rânduri. O rulare concurentă cu build-ul nu ajunsese la final după STOP;
 nu o declarăm reparată prin simpla repetare. Feedback-ul cere trasare
 AudioContext/worklet sub încărcare și recuperare după timeout.
+## 2026-11-17 — subtitrări independente, litere și endpoint Web
+
+Corpusul development Sintel folosește video-ul MDN de 120 s, WebVTT EN public
+și trei ferestre selectate înainte de inferență. Source commit/SHA, FFmpeg și
+WAV-urile sunt fixate în manifest. Media rămâne în colecția externă
+C:/work/atf-j3-audio-collections; pregătirea explicită s-a reprodus cu aceleași
+hash-uri. Transcriptul public al filmului YouTube a fost accesat și exportat
+în Browser MCP. Timpii lui nu sunt cei ai excerptului; nu îi interschimbăm.
+
+Workerul de producție prezintă majusculele uniforme cu litere naturale,
+păstrează textul brut și integrează endpoint-ul oficial Sherpa cu reset care
+reține segmentele precedente. Nu deduce semantic toate întrebările sau
+virgulele. Prefixul, flush-ul, rata, decoderul și pragurile sunt neschimbate.
+
+| Probă locală | Baseline public | Candidat | Stare candidat |
+|---|---:|---:|---|
+| Sintel A · 8,8 s | WER 2/12 = 16,67% | 0/12 = 0%; STOP 416 ms | PASS |
+| Sintel B · 9 s | 5/17 = 29,41% | 3/17 = 17,65%; STOP 283 ms | PASS |
+| Sintel C · 23,85 s | 13/29 = 44,83% | 12/29 = 41,38%; STOP 309 ms | FAIL păstrat |
+
+Acestea sunt inferențe WASM reale, accelerate, prin workerul construit și
+verificat prin manifest, fără browser sau microfon. WER este recalculat de
+Java, cu punctuație și diacritice. Nu echivalăm recunoașterea lexicală cu
+îmbunătățirea punctelor adăugate de prezentare. Ultima omisiune din C cere
+audit audio–referință înainte de a fi atribuită unei pierderi PCM ori decoderului.
+
+16 componente Node și suita Java cu 12 cazuri au trecut. Cele cinci probe
+noi de referință verifică hash-uri, timeline, cue-uri tăiate/suprapuse,
+origin automat/tradus, text complet peste 240 și WER strict. Auditul explicit
+al celor trei recepții a produs două PASS, un FAIL, zero ERROR/SKIP și exit
+Maven non-zero. Extent păstrează aceeași stare, referința completă, S/D/I,
+TXT, assertions colapsabile și ultimul rând FAIL; a fost inspectat în Browser MCP.
+
+În proba fizică anterioară, URL-ul public a produs 22 revizii, TXT de 181 bytes
+și STOP de 454 ms pe microfon real HDA, fără referință independentă. Nu există
+WER fizic. Driverul extern vechi a eșuat la închiderea browserului; nu numim
+acea rulare test E2E complet reușit. Captura confirmată de 55,77 s pe o fereastră
+mai lungă cere în continuare trasare de ceas. TXT-ul sesiunii MCP a fost salvat
+local pe Windows; transcripturile private nu sunt publicate în repository.
+
+RO rămâne cerință activă, fără model RO calificat în pagina publică. Formatarea
+RO din componente nu dovedește recunoaștere RO. Ghidul nou de corpus deține
+pașii de rulare; feedback-ul interfeței păstrează calitatea C, punctuația
+semantică, profilul RO și acceptanța fizică deschise. Cele patru module și
+ownership-ul Reporting J0 se păstrează; sursele paralele și J25 nu intră în acest increment.
+
+Verificarea candidatului de publicare, izolat de schimbările paralele, a trecut
+79 de verificări de guvernanță, cu un SKIP de platformă, plus 12 componente
+Java și 16 teste Node. Pe snapshot-ul dirty live, guvernanța are separat un
+FAIL pentru importul `assertAll` al testului lung paralel; este păstrat în
+feedback-ul de engineering. J24 din main și J25 din live au păstrat aceleași
+verdicturi pentru recepțiile Sintel; upgrade-ul binar paralel nu a fost publicat.
+Fixture-ul VTT este marcat `-text` pentru a păstra SHA-ul exact și pe Windows.

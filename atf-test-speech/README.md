@@ -6,6 +6,12 @@ Main deține compoziția Reporting, observațiile speech și adaptorul opțional
 Test deține JUnit, colecția mică de WAV-uri, referințele și scenariile.
 Execuția motorului este explicită; testele implicite nu descarcă modele și nu deschid microfonul.
 
+[Clipurile scurte cu subtitrări](../docs/ATF_Speech_Caption_Corpus.md) adaugă
+referințe independente, ferestre pin-uite și replay offline al workerului Web
+real. `SpeechWebComponentSuite` combină cele șapte cazuri HTTP cu cinci probe
+pentru referințe. `CaptionInferenceEvidenceComponentTest` auditează explicit
+recepțiile locale și păstrează FAIL când WER depășește 0,20.
+
 [Comparația streaming](../docs/ATF_Speech_Streaming_Decision.md) definește
 replay-ul accelerat/ritmat, referințele și metricile de emitere. Experimentele
 comparative rămân distincte de testele adaptorului livrat.

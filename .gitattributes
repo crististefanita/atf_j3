@@ -1,3 +1,5 @@
 # Preserve the published library bytes used by provenance checks.
 lib/*.pom -text whitespace=cr-at-eol
 lib/*.jar -text
+# Caption SHA-256 pins refer to the exact published UTF-8 bytes on every OS.
+atf-test-speech/src/test/resources/captions/sintel-en.vtt -text
