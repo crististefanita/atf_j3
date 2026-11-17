@@ -22,7 +22,10 @@
         <div class="group microphone-controls">
             <div class="microphone-state">
                 <p id="mic-status" role="status" aria-atomic="true"></p>
-                <span id="mic-time" aria-label="Durată audio confirmată">00:00</span>
+                <div class="mic-readings">
+                    <meter id="mic-level" min="0" max="1" value="0" aria-label="Nivel microfon" title="Nivelul audio capturat"></meter>
+                    <span id="mic-time" aria-label="Durată audio confirmată">00:00</span>
+                </div>
             </div>
             <div class="home-group mic-actions">
                 <button id="mic-start" class="home-primary" type="button" disabled>Pornește microfonul</button>

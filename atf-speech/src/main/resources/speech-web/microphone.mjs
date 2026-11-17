@@ -10,6 +10,10 @@ const messages = {
     MIC_OFFSET: 'Fluxul audio a fost întrerupt. Textul rămas este parțial.',
     MIC_LAG: 'Transferul audio nu mai ține pasul. Textul rămas este parțial.',
     MIC_DEVICE: 'Microfonul a încetat să livreze audio.',
+    MIC_FAILED: 'Serviciul de transcriere nu a putut procesa captura. Poți încerca din nou.',
+    PROCESS_START: 'Motorul local nu a putut fi pornit. Verifică diagnosticul serviciului.',
+    AbortError: 'Browserul nu a putut porni microfonul. Verifică dacă dispozitivul este disponibil.',
+    NotSupportedError: 'Browserul sau dispozitivul audio nu acceptă formatul de captură.',
     NotAllowedError: 'Permite accesul la microfon din browser și încearcă din nou.',
     NotFoundError: 'Nu există un microfon disponibil în browser.',
     NotReadableError: 'Browserul nu poate citi microfonul selectat.',
@@ -28,6 +32,7 @@ export function mountMicrophone({headers}) {
     const follow = element('mic-follow');
     const save = element('mic-save');
     const clock = element('mic-time');
+    const level = element('mic-level');
     let current;
     let download;
 
@@ -150,6 +155,10 @@ export function mountMicrophone({headers}) {
     function enqueue(run, pcm) {
         run.lastFrame = performance.now();
         const samples = pcm.byteLength / 2;
+        const audio = new DataView(pcm);
+        let peak = 0;
+        for (let i = 0; i < pcm.byteLength; i += 2) peak = Math.max(peak, Math.abs(audio.getInt16(i, true)));
+        level.value = peak / 32768;
         if (run.pending + samples > maxQueuedSamples) {
             fail(run, new Error('MIC_LAG'));
             return;
@@ -226,6 +235,7 @@ export function mountMicrophone({headers}) {
 
     function release(run) {
         clearInterval(run.watchdog);
+        level.value = 0;
         run.stream?.getTracks().forEach(track => track.stop());
         if (run.context && run.context.state !== 'closed') void run.context.close().catch(() => {});
     }

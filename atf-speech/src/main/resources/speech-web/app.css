@@ -112,3 +112,9 @@ code { overflow-wrap: anywhere; }
 #live-text:focus-visible { outline-offset: -3px; }
 .file-entry { margin-block-start: 1rem; }
 .file-entry > summary { color: var(--muted); }
+
+
+.mic-readings { display: flex; flex: none; align-items: center; gap: .5rem; }
+#mic-level { inline-size: 3rem; block-size: .5rem; accent-color: var(--accent); }
+#mic-level::-webkit-meter-bar { background: #262522; border: 0; }
+#mic-level::-webkit-meter-optimum-value { background: #b8d88a; }

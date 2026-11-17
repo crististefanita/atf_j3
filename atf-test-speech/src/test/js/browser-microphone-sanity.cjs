@@ -80,11 +80,15 @@ async function provision(page) {
         while (!(await text.inputValue()).length && Date.now()<until) await shortWait(80);
         assert.ok((await text.inputValue()).startsWith('A complete'));
         assert.equal(await save.isHidden(),true);
+        let meterDeadline = Date.now()+5000;
+        while (!(await page.locator('#mic-level').evaluate(el => el.value > 0)) && Date.now()<meterDeadline) await shortWait(80);
+        assert.equal(await page.locator('#mic-level').evaluate(el => el.value > 0),true);
         if(fixed) assert.ok((await stop.getAttribute('class')).includes('home-primary'));
         await stop.press('Enter');
         await page.locator('#mic-status[data-state=done]').waitFor();
         const focusAfterStop=await focus();
         assert.equal(await text.inputValue(),sample);
+        assert.equal(await page.locator('#mic-level').evaluate(el => el.value),0);
         const oldHref=await save.getAttribute('href');
         await start.press('Enter');
         await page.getByText('Permite accesul la microfon din browser și încearcă din nou.').waitFor();

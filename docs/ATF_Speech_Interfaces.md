@@ -56,7 +56,7 @@ $profil = Join-Path $env:TEMP "speech-lab-sherpa-$([guid]::NewGuid().ToString('N
 
 1. Deschide adresa din `SPEECH_WEB_URL`. Implicit este `http://127.0.0.1:8765/`.
 2. Apasă **Pornește microfonul** și permite accesul în browser.
-3. Vorbește în engleză când apare **Se ascultă**. Textul intermediar se
+3. Vorbește în engleză când apare **Se ascultă**. Indicatorul de nivel urmărește semnalul capturat. Textul intermediar se
    actualizează în același câmp. Dacă derulezi în sus, pagina păstrează
    poziția. Butonul **La finalul textului** reia urmărirea.
 4. Apasă **Oprește**. După confirmarea textului final, folosește **Salvează TXT**.

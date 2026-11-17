@@ -1566,3 +1566,23 @@ Checkoutul de publicare a expus conversia CRLF a unor POM-uri livrate.
 Regula Git pentru lib păstrează octeții publicați. POM-urile au fost
 verificate față de exemplarele incluse în JAR-urile existente înainte
 de repetarea guvernanței. Toate output-urile rulărilor rămân în TMP.
+
+
+## 2026-11-17 — Probă Web live și nivelul microfonului
+
+Pagina deschisă din adresa Web a README-ului afișează acum nivelul PCM
+capturat. Indicatorul se resetează după oprire. Sanity-ul de browser
+verifică și variația sa, păstrarea rezultatului la refuzul permisiunii,
+focusul și scroll-ul. În captura video cu dispozitivul audio de test
+Chromium și Sherpa real au apărut nouă revizii înainte de oprire.
+Cu referința JFK și o coadă scurtă de liniște, au fost confirmate 211 072
+de eșantioane prin 83 de fragmente. Primul text a apărut în 3,54 s,
+finalizarea a durat 0,38 s, iar comparația a dat zero erori din
+22 de cuvinte. TXT-ul coincide cu textul final.
+
+Captura fizică prin Edge a livrat PCM și a încheiat sesiunea, dar nu a
+produs text din redarea la volum 1%. Proba B a activat reglajul automat
+de nivel și reducerea zgomotului. Rezultatul a rămas gol, inclusiv la
+reprocesarea acelei intrări cu amplificare fără clipping. Acceptanța
+fizică rămâne în feedback. Variantele A/B nu au schimbat profilul sau
+pragurile modelului, iar setările de captură ale produsului sunt păstrate.
