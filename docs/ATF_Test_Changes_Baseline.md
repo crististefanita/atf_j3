@@ -446,3 +446,23 @@ testChanges:
 ```
 
 </details>
+
+<details>
+<summary><strong>SPEECH-WEB-WASM-J3 — inferență în browser și auditul recepției</strong></summary>
+
+```yaml
+testChanges:
+  - id: SPEECH-WEB-WASM-J3
+    status: VERIFIED
+    base: 73e43ca3d8bf4d0029c9243450883a6dbe02074e
+    expires: 2026-11-30
+    reason: Adaugă componente pentru workerul Sherpa, sanity cu inferență WASM reală și audit Java pentru referință, WER, revizii, STOP și TXT. Microfonul fizic rămâne separat.
+    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; browser-wasm-sanity.cjs; mvn -pl atf-test-speech -am -Dtest=SpeechBrowserEvidenceComponentTest test cu recepție explicită'
+    paths:
+      - atf-test-speech/src/test/js/browser-session.test.mjs
+      - atf-test-speech/src/test/js/browser-wasm-sanity.cjs
+      - atf-test-speech/src/test/js/browser-microphone-sanity.cjs
+      - atf-test-speech/src/test/java/atf/speech/tests/component/SpeechBrowserEvidenceComponentTest.java
+```
+
+</details>

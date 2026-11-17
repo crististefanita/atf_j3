@@ -56,6 +56,17 @@ async function provision(page) {
     try {
         const context = await browser.newContext({viewport:{width:320,height:690},acceptDownloads:true,permissions:['microphone']});
         const page = await context.newPage();
+        page.on('console', message => {
+            if (['warning', 'error'].includes(message.type())) console.log('BROWSER_DIAGNOSTIC ' + message.text());
+        });
+        await page.addInitScript(() => {
+            document.addEventListener('DOMContentLoaded', () => {
+                const status = document.getElementById('mic-status');
+                new MutationObserver(() => {
+                    if (status.dataset.state === 'error') console.log('CAPTURE_ERROR ' + document.getElementById('mic-error').textContent);
+                }).observe(status, {attributes: true, childList: true});
+            });
+        });
         const errors=[];
         page.on('pageerror',e=>errors.push(e.message));
         const stats=await provision(page);

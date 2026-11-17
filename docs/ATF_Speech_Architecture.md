@@ -13,6 +13,12 @@ Test Speech Kit scope: `test`.
 Speech Lab oferă o [interfață Web și un adaptor HTTP](ATF_Speech_Interfaces.md).
 HTTP și CLI folosesc cazul de utilizare comun din atf-speech. Contractul HTTP poate fi folosit și de un viitor client Android.
 
+Varianta găzduită reutilizează ecranul și AudioWorklet din `atf-speech`,
+cu un adaptor către decoderul oficial Sherpa WebAssembly într-un worker.
+Acest flux nu cere JVM sau server pe VM. Java HTTP rămâne adaptorul pentru
+profiluri native și fișiere. Probele browserului și auditul recepției
+rămân în `atf-test-speech/src/test`; cele patru module nu se schimbă.
+
 ## Traseul contractelor
 
 ```mermaid

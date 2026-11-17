@@ -1,0 +1,42 @@
+name: Speech Lab Web
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'atf-speech/src/main/resources/speech-web/**'
+      - 'atf-test-speech/src/test/js/**'
+      - 'tools/speech/Build-SpeechBrowser.mjs'
+      - '.github/workflows/speech-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speech-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Component tests
+        run: node --test atf-test-speech/src/test/js/*.test.mjs
+      - name: Build pinned browser runtime outside source
+        run: node tools/speech/Build-SpeechBrowser.mjs --output "${{ runner.temp }}/speech-site"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: '${{ runner.temp }}/speech-site'
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

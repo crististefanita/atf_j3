@@ -6,8 +6,10 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 
 | Prioritate | Criteriu deschis | Dovadă necesară |
 |---:|---|---|
-| 1 | Califică microfonul fizic în browser și pornirea la rece. | Repetă cu o frază de referință pe un microfon real. Măsoară prima actualizare, timpul până la textul final și diferențele față de referință. Verifică pornirea sub același termen după ce workerul a fost închis. |
+| 1 | Califică traseul fizic VM și Web-ul găzduit. | Repetă pe URL-ul din README cu o frază identificabilă la intrarea microfonului real. Înregistrează dispozitivul, nivelul, prima revizie, STOP și TXT. Compară textul complet cu referința independentă prin evaluatorul Java. PCM livrat sau un motor deschis nu închid calitatea acustică. |
 | 2 | Verifică sesiuni lungi și întreruperi de conexiune. | Confirmă pozițiile PCM, oprirea imediat după vorbire, deschiderea unei a doua sesiuni și refuzul de a exporta un rezultat parțial după o întrerupere. |
+| 2 | Compară profilul Web cu Kroko și corpusul reprezentativ. | Pachetul oficial Web folosește modelul EN din 2023, distinct de Kroko din JVM. Rulează manifestul nemodificat, tăcere/zgomot și EN non-nativ. Publică WER Java, latența, memoria și costul primei descărcări; păstrează fiecare eșec explicit. |
+| 2 | Califică STOP sub încărcare și recuperarea după timeout. | O probă HTTP concurentă cu build-ul nu a ajuns la starea finală; repetarea izolată a trecut. Corelează starea AudioContext și flush-ul workletului, păstrând bugetele. Un worker închis după timeout cere acum reîncărcarea paginii; rezultatul parțial nu trebuie exportat ca final. |
 | 3 | Califică APK-ul pe telefon. | Adaugă și instalează clientul Android. Verifică certificatul și cheia, selectorul de fișiere, TalkBack și exportul TXT. Captura Android necesită propriile permisiuni și o probă fizică. |
 | 4 | Separă blocajul Whisper din fluxul de fișier. | Reproduce profilul fixat direct și prin HTTP. Închide cu un WAV de referință, un TXT real și limitele profilului curent. |
 
@@ -28,3 +30,35 @@ intrarea microfonului VM și aceeași referință independentă.
 Indicatorul din pagină arată nivelul PCM capturat, iar timerul arată
 audio-ul confirmat de server. Comparația HTTP cu motorul real a procesat
 80 de fragmente în 2256 ms, cu mediană 10 ms per fragment.
+
+## Găzduire și fidelitatea probelor
+
+Varianta statică folosește workerul oficial Sherpa WebAssembly și același
+ecran de microfon. Linkul găzduit nu depinde de serviciul Java al VM-ului.
+Modelul și runtime-ul se încarcă local în browser; permisiunea și comanda
+de captură rămân explicite. APK-ul este încă ToDo pentru acceptanță și
+descărcare publicată; un build debug local nu este un release calificat.
+
+A/B-ul dispozitivului Chromium de test a izolat `NotSupportedError` la
+lipsa opțiunii sale `--use-fake-ui-for-media-stream`. Cu aceeași captură,
+activarea acestei opțiuni deschide atât WAV-ul original, cât și o copie
+cu header simplificat. Produsul păstrează permisiunile reale ale browserului.
+Această problemă a harness-ului nu explică semnalul fizic slab al VM-ului.
+
+Proba WebAssembly pe JFK a produs 21 de revizii, prima la 921 ms și
+STOP la 519 ms. WER contractual este 3/22, adică 13,64%, cu pragul original
+20%. Punctuația se păstrează în comparație. Nota anterioară de zero erori
+pentru proba JVM/Web a folosit o comparație exploratorie fără punctuație;
+nu trebuie citată ca WER canonic. `SpeechBrowserEvidenceComponentTest`
+reevaluează recepția Web cu evaluatorul Java și publică assertions Extent.
+
+Repetarea calificării la AudioContext forțat la 16 kHz a dat și un eșec:
+6/22 = 27,27%, cu final de frază incomplet la 13 s confirmate. Acest rezultat
+nu este ascuns de proba anterioară reușită. Varianta cu rata nativă 44,1 kHz
+și resamplerul oficial Sherpa a păstrat fraza completă: 3/22 = 13,64%,
+20 de revizii și STOP 347 ms, cu 590.976 eșantioane trimise și confirmate.
+Este o probă A/B favorabilă, nu demonstrarea cauzei unice a tuturor
+discontinuităților VM. Capturile PCM și offseturile per fragment rămân
+externe. Cere repetări la 44,1/48 kHz și fraze fizice independente înainte
+de închiderea robusteții. Nu crește timpul de captură până trece WER și nu
+elimina punctuația din evaluator.

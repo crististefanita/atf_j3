@@ -1,6 +1,5 @@
 const api = '/api/v1/microphone';
 const rate = 16_000;
-const maxQueuedSamples = 5 * rate;
 
 const messages = {
     KEY_REQUIRED: 'Introdu cheia de acces corectă.',
@@ -22,7 +21,7 @@ const messages = {
     OUTPUT_LIMIT: 'Sesiunea a atins limita profilului de streaming.',
 };
 
-export function mountMicrophone({headers}) {
+export function mountMicrophone({headers, transport, nativeCapture = false}) {
     const element = id => document.getElementById(id);
     const start = element('mic-start');
     const stop = element('mic-stop');
@@ -80,13 +79,18 @@ export function mountMicrophone({headers}) {
         follow.hidden = atEnd();
     }
 
-    function displayTime(samples) {
-        const seconds = Math.floor(samples / rate);
+    function displayTime(samples, sampleRate = rate) {
+        const seconds = Math.floor(samples / sampleRate);
         const value = [Math.floor(seconds / 60), seconds % 60].map(x => String(x).padStart(2, '0')).join(':');
         if (clock.textContent !== value) clock.textContent = value;
     }
 
     async function request(run, path, audio, offset) {
+        if (transport) {
+            const options = {id: run.id, offset, pcm: audio, signal: run.abort.signal, sampleRate: run.sampleRate};
+            const method = path === api ? 'start' : audio ? 'accept' : 'finish';
+            return transport[method](options);
+        }
         const fields = {...run.headers};
         if (offset !== undefined) fields['X-Audio-Offset'] = String(offset);
         if (audio) fields['Content-Type'] = 'application/octet-stream';
@@ -109,14 +113,16 @@ export function mountMicrophone({headers}) {
         error.hidden = true;
         setStatus('opening', 'Se pregătește microfonul…');
         try {
-            run.context = new AudioContext({sampleRate: rate});
-            if (run.context.sampleRate !== rate) throw new Error('MIC_PROTOCOL');
-            await run.context.audioWorklet.addModule('/pcm-worklet.mjs');
+            run.context = new AudioContext(nativeCapture ? {} : {sampleRate: rate});
+            run.sampleRate = run.context.sampleRate;
+            if (!nativeCapture && run.sampleRate !== rate) throw new Error('MIC_PROTOCOL');
+            await run.context.audioWorklet.addModule(new URL('./pcm-worklet.mjs', import.meta.url));
             const opened = await request(run, api);
+            run.id = opened.id;
             if (typeof opened.id === 'string' && /^[a-f0-9-]{36}$/.test(opened.id)) run.path = api + '/' + opened.id;
             if (current !== run) { abandon(run); return; }
-            if (!run.path || opened.sampleRate !== rate || !Number.isInteger(opened.frameSamples) ||
-                opened.frameSamples < 1 || opened.frameSamples > 3200) throw new Error('MIC_PROTOCOL');
+            if (!run.path || opened.sampleRate !== run.sampleRate || !Number.isInteger(opened.frameSamples) ||
+                opened.frameSamples < 1 || opened.frameSamples > run.sampleRate / 5) throw new Error('MIC_PROTOCOL');
             await run.context.resume();
             run.node = new AudioWorkletNode(run.context, 'speech-pcm', {
                 channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1],
@@ -148,6 +154,7 @@ export function mountMicrophone({headers}) {
             setStatus('listening', 'Se ascultă');
             transferFocus(run.trigger, stop);
         } catch (problem) {
+            console.warn('Speech Lab microphone:', problem.stack ?? problem.message);
             fail(run, problem);
         }
     }
@@ -159,7 +166,7 @@ export function mountMicrophone({headers}) {
         let peak = 0;
         for (let i = 0; i < pcm.byteLength; i += 2) peak = Math.max(peak, Math.abs(audio.getInt16(i, true)));
         level.value = peak / 32768;
-        if (run.pending + samples > maxQueuedSamples) {
+        if (run.pending + samples > 5 * run.sampleRate) {
             fail(run, new Error('MIC_LAG'));
             return;
         }
@@ -175,7 +182,7 @@ export function mountMicrophone({headers}) {
     function apply(run, reply, expected, kind) {
         if (reply.kind !== kind || reply.processedSamples !== expected) throw new Error('MIC_PROTOCOL');
         run.offset = expected;
-        displayTime(expected);
+        displayTime(expected, run.sampleRate);
         if (reply.patch) {
             const {keep, tail} = reply.patch;
             if (!Number.isInteger(keep) || keep < 0 || keep > run.text.length || typeof tail !== 'string') {
@@ -242,6 +249,7 @@ export function mountMicrophone({headers}) {
 
     function abandon(run) {
         run.abort.abort();
+        if (transport) { transport.cancel({id: run.id}); return; }
         if (run.path) void fetch(run.path, {method: 'DELETE', headers: run.headers, keepalive: true}).catch(() => {});
     }
 

@@ -4,17 +4,18 @@
 
 ## Aplicație
 
-- [Web](http://127.0.0.1:8765/)
-- [APK — ToDo](docs/ATF_Speech_Interfaces.md#apk-todo)
+- [Descarcă APK — ToDo](docs/ATF_Speech_Interfaces.md#apk-todo)
+- [Deschide aplicația Web](https://crististefanita.github.io/atf_j3/)
 
-Pornește serviciul Web local înainte de a deschide aplicația.
+Aplicația Web este găzduită permanent, ca Chess Lab. Motorul EN se încarcă
+în browser; pornești microfonul din interfață și salvezi textul după STOP.
 
 ## Pe scurt
 
 - J3 transcrie local **audio EN → text EN**. Speech Lab oferă transcriere live din microfon în browser, cu interfață în română.
 - Java 21 controlează whisper.cpp; nu există Python la execuție.
 - CLI-ul pornește de la un fișier, iar Web deschide fluxul de microfon.
-- Explicit microphone and selected Windows system-output capture have a separate device contract and physical acceptance.
+- Captura fizică de microfon sau de sunet Windows are contract și acceptanță separate.
 
 - Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
 - Prototipul [sherpa](docs/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
@@ -53,13 +54,13 @@ flowchart LR
 
 | Zonă | Owner |
 |---|---|
-| platformă comună | Kit and Validation source; Core, Reporting, Console and Mock JARs from J0 |
+| platformă comună | Validation sursă; Core, Reporting, Console, Mock și Test Kit ca JAR-uri din J0 |
 | audio, motor și evaluare | [atf-speech](atf-speech/README.md) |
 | acceptanță și corpus mic | [atf-test-speech](atf-test-speech/README.md) |
 | guvernanță J3 | [atf-tests](atf-tests/README.md) |
-| Reporting | JAR/POM J20 în `lib`; implementarea și regresiile generice rămân în J0 |
+| Reporting | perechea JAR/POM declarată în POM și proveniență; implementarea și regresiile generice rămân în J0 |
 
-Catalogul rămâne la **four source modules and five binary libraries**. Modelele, binarele native și output-urile
+Catalogul păstrează **patru module sursă și cinci biblioteci binare**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
 
 Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).

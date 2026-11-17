@@ -8,6 +8,11 @@ dependențe externe, plus un fixture sintetic.
 Nu sunt legate de lifecycle-ul Maven și nu instalează software, voce sau
 modele în checkout. Windows x64 CPU este profilul verificat.
 
+[Aplicația Web găzduită](https://crististefanita.github.io/atf_j3/) folosește
+Sherpa WebAssembly în browser. `Build-SpeechBrowser.mjs --output <dosar-extern-nou>`
+verifică arhiva fixată și construiește pachetul static în afara sursei.
+Workflow-ul dedicat publică în GitHub Pages. [Folosire și verificare](../../docs/ATF_Speech_Interfaces.md#folosire-web)
+
 ## Runtime nativ
 
 Din staging TMP, cu PowerShell și acces HTTPS:

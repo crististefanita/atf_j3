@@ -2,8 +2,11 @@
 
 Speech Lab transcrie vorbire din engleză în engleză. În browser pornești
 microfonul, urmărești transcrierea în timp real și salvezi TXT după oprire.
-Motorul rulează local pe calculator, cu profilul Sherpa pregătit în afara
-checkoutului. Un profil Whisper separat activează și transcrierea fișierelor.
+[Aplicația Web găzduită](https://crististefanita.github.io/atf_j3/) încarcă
+Sherpa WebAssembly și modelul EN în browser. Nu cere pornirea unui server pe
+VM. Pagina este disponibilă și când VM-ul este oprit; microfonul pornește
+numai la comandă. Adaptorul Java HTTP rămâne disponibil separat pentru
+profiluri native și transcriere de fișiere.
 
 ## Ce preluăm din Chess Lab
 
@@ -16,17 +19,18 @@ Am verificat sursa locală J7 la baza Git `09ad5fb`, inclusiv adaptorul Web
 | Meniul compact grupează comenzile în panouri și evidențiază acțiunea principală. | Panourile de microfon și transcriere folosesc paleta, gruparea și comenzile de 48 px ale meniului Chess. |
 | J7 publică starea prin contracte versionate și probează separat transportul și ecranul. | HTTP are schema 1. Proba de componentă injectează un motor. Calificarea separă rezultatul controlat în client de inferența nativă, verificată cu un WAV de referință. |
 | Clientul Android și browserul au contracte echivalente. | Viitorul APK poate apela același contract HTTP și poate adăuga selectorul de documente și permisiunile sistemului. |
-| TeaVM permite regulilor Chess să ruleze în browser. | Speech folosește procese native, modele și profiluri locale. HTTP le păstrează în motorul JVM; browserul și APK-ul trimit fișierul către serviciul ales. |
+| TeaVM permite regulilor Chess să ruleze în browser. | Adaptorul Sherpa WebAssembly permite inferența în workerul browserului. Profilurile native Java păstrează adaptorul HTTP separat. |
 
 ```mermaid
 flowchart LR
-    Browser["Browser"] --> Page["Interfață română"]
+    Pages["GitHub Pages · HTTPS"] --> Page["Interfață română"]
+    Page --> Capture["Microfon și AudioWorklet"]
+    Capture --> Wasm["Worker Sherpa WebAssembly"]
+    Wasm --> LiveText["Revizii de text și TXT final"]
+    Browser["Client local opțional"] --> Http
     Apk["Viitorul client Android"] -. contract HTTP .-> Http
-    Page --> Http["HTTP v1"]
-    Browser --> Capture["Microfon și AudioWorklet"]
-    Capture --> Http
-    Http --> Sherpa["Sesiune Sherpa"]
-    Sherpa --> LiveText["Revizii de text și TXT final"]
+    Http["HTTP v1"] --> Sherpa["Sesiune Sherpa nativă"]
+    Sherpa --> LiveText
     Cli["Comandă PowerShell"] --> File["Transcriere de fișier Java"]
     Http --> File
     File --> Motor["Whisper + pregătire PCM"]
@@ -36,14 +40,43 @@ flowchart LR
 <details>
 <summary><strong>Legendă — responsabilități</strong></summary>
 
-- Java deține validarea fișierului, verificarea binarelor și inferența.
+- Java deține validarea fișierului, verificarea binarelor și inferența nativă.
+- Workerul Web folosește decoderul oficial Sherpa; audio-ul microfonului nu este încărcat pe server.
 - Web deține afișarea stării, a textului și exportul în browser.
 - Viitorul client Android va media accesul la documente și microfon.
 - Testele de contract publică aserțiunile în Extent. Textul exportat păstrează toate caracterele.
 
 </details>
 
-## Pornire Web
+## Folosire Web
+
+1. Deschide linkul Web din README. La prima accesare se descarcă aproximativ
+   204 MB de runtime și model. Pagina arată progresul; apoi afișează **Pregătit**.
+2. Apasă **Pornește microfonul**, permite accesul și vorbește în engleză după
+   **Se ascultă**. Textul se actualizează în câmpul cu scroll.
+3. Apasă **Oprește**, apoi **Salvează TXT** după confirmarea rezultatului final.
+
+Inferența rulează local în worker. Închiderea paginii închide motorul și
+captura. Găzduirea permanentă înseamnă că linkul nu depinde de VM; nu
+înseamnă captură permanentă. Browserul păstrează fișierele descărcate după
+politica sa de cache. Prima încărcare cere conexiune la găzduire.
+
+Profilul Web este Sherpa 1.13.5 SIMD cu `zipformer-en-2023-06-21`, din
+[pachetul oficial](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.5).
+Este un profil distinct de Kroko din JVM. Calificarea folosește aceleași
+referințe și praguri din corpus. WebAssembly primește rata nativă a
+AudioContext, iar resamplerul oficial Sherpa o convertește la 16 kHz.
+Nu forțăm simultan conversia browserului la 16 kHz și conversia ieșirii
+audio înapoi la rata dispozitivului. Prefixul de 500 ms și flush-ul de
+800 ms au aceeași rată ca intrarea și nu se adaugă la durata confirmată.
+Bugetele rămân 160 ms per fragment, 30 minute per sesiune, 20.000 de
+fragmente, 65.536 caractere și 5 s per cerere de decodare. Coada rămâne
+limitată la 5 s. Adaptorul HTTP local păstrează PCM16 la 16 kHz.
+Nu există fallback cloud.
+
+<a id="pornire-web"></a>
+
+## Pornire HTTP locală opțională
 
 Ai nevoie de JDK 21, Maven și un profil Sherpa. Poți folosi un profil
 pregătit anterior sau poți crea unul nou într-un director extern.
@@ -113,6 +146,25 @@ Salvează TXT înainte să închizi pagina. Cheia de acces rămâne în formular
 poate continua până la terminare sau până la termenul profilului.
 
 ## Verificare și limite
+
+`Build-SpeechBrowser.mjs` construiește pachetul static într-un director extern
+nou. Verifică SHA-256 al arhivei oficiale înaintea extragerii. Interfața este
+aceeași ca în adaptorul Java. Fișierele runtime au adrese
+`runtime/<SHA-256>/`, iar `manifest.json` leagă fiecare fișier de conținut.
+Workflow-ul `Speech Lab Web` verifică componentele, construiește în TMP și
+publică artifactul prin GitHub Pages. Modelele și WebAssembly nu intră în Git.
+
+~~~powershell
+node --test atf-test-speech/src/test/js/*.test.mjs
+node tools/speech/Build-SpeechBrowser.mjs --output C:/cale/externa/speech-site-nou
+~~~
+
+`browser-wasm-sanity.cjs` verifică explicit pachetul servit sub `/atf_j3/`,
+inferența Sherpa reală, actualizările vizibile, STOP, TXT și ecranele înguste.
+Dispozitivul audio de test livrează WAV-ul fixat; aceasta este acceptanță
+de inferență în browser și nu certifică traseul microfonului fizic din VM.
+Referința independentă și pragul provin din manifestul corpusului. WER
+păstrează politica Java NFC, litere mici și spații, inclusiv punctuația.
 
 `SpeechWebComponentTest` și `SpeechWebComponentSuite` verifică HTTP,
 păstrarea textului complet, limitele și respingerea comenzilor concurente.

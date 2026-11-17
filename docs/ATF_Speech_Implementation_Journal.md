@@ -1586,3 +1586,46 @@ de nivel și reducerea zgomotului. Rezultatul a rămas gol, inclusiv la
 reprocesarea acelei intrări cu amplificare fără clipping. Acceptanța
 fizică rămâne în feedback. Variantele A/B nu au schimbat profilul sau
 pragurile modelului, iar setările de captură ale produsului sunt păstrate.
+
+## 2026-11-17 — Web găzduit și inferență în browser
+
+Linkul Web din README se mută la GitHub Pages, după linkul APK ToDo.
+Adaptorul static reutilizează interfața existentă și decoderul oficial
+Sherpa 1.13.5 WebAssembly, cu modelul EN 2023-06-21. Microfonul rămâne o
+comandă explicită. AudioWorklet transmite PCM workerului local; nu există
+încărcare audio pe un server și nu este necesar un proces Java pornit pe VM.
+Build-ul verifică arhiva oficială prin SHA-256, extrage numai patru fișiere
+runtime și produce un manifest cu adrese runtime/<SHA-256>. Modelele și
+compilarea rămân în TMP. Cele patru module Maven sunt păstrate.
+
+Componentele JS verifică pozițiile PCM, conversia, textul Unicode complet,
+padding-ul exclus din durată, eliberarea sesiunii și termenul de 5 s.
+Proba de browser execută inferență reală pe fixture-ul verificat prin SHA,
+cu referința și pragul independente din corpus. Auditul recepției se face
+în Java și publică assertions Extent, cu preview de 240 de caractere.
+Această probă nu este acceptanță pentru microfonul fizic.
+
+A/B-ul Chromium a separat eroarea de harness: fără opțiunea dedicată
+fake UI, getUserMedia refuză captura cu NotSupportedError; cu ea, atât
+fixture-ul original cât și varianta cu header simplificat se deschid.
+Nu s-au modificat pragurile ASR și nici permisiunile produsului.
+
+Corecție de evaluare: zero erori din nota exploratorie precedentă a
+însemnat comparare fără punctuație. WER contractual folosește NFC, litere
+mici și spații, păstrând punctuația. Nu folosim acea valoare exploratorie
+pentru a închide calitatea. Proba WASM inițială a dat 3/22 = 13,64%, sub
+pragul existent de 20%, 21 de revizii, primul text la 921 ms și STOP la
+519 ms. Rezultatele finale și limitele rămân în feedback-ul interfeței.
+Proba A/B de resampling a păstrat explicit eșecul 16 kHz, WER 6/22.
+Web-ul găzduit folosește acum rata nativă AudioContext, cu conversia
+oficială Sherpa la rata modelului. Padding-ul și pozițiile folosesc aceeași
+rată. Cele 11 componente JS includ 44,1/48 kHz. Două probe native 44,1 kHz
+au păstrat fraza JFK completă și WER 3/22; cea pe pachetul a272df97 a dat
+21 de revizii, primul text la 1757 ms și STOP la 567 ms. Aceasta nu
+certifică microfonul fizic și nu elimină necesitatea probelor lungi.
+Pe pachetul nativ a272df97, proba de tăcere a dat zero cuvinte și STOP
+481 ms. Sanity-ul HTTP izolat a trecut cele trei sesiuni, refuzul
+permisiunii, păstrarea textului anterior, tastatura și scroll-ul la 70 de
+rânduri. O rulare concurentă cu build-ul nu ajunsese la final după STOP;
+nu o declarăm reparată prin simpla repetare. Feedback-ul cere trasare
+AudioContext/worklet sub încărcare și recuperare după timeout.
