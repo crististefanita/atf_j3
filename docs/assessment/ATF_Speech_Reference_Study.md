@@ -18,7 +18,7 @@ acceptat pentru engleză conversațională generală; pragul rămâne 0,15.
 înregistrările, textul, intervalele și speaker bindings. Am extras numai
 metadatele test din primii 8 MiB ai arhivei, printr-o cerere HTTP Range,
 fără descărcarea arhivei de aproximativ 5,5 GiB. Hash-urile sunt fixate în
-[autoritatea locală](../atf-test-speech/src/test/resources/study/edacc-original-authority.json).
+[autoritatea locală](../../atf-test-speech/src/test/resources/study/edacc-original-authority.json).
 
 | Nivel verificat | Rezultat | Ce nu certifică |
 |---|---|---|
@@ -41,8 +41,8 @@ tokenurilor în gate. Nu confundăm metadatele L1 cu nivelul individual de engle
 
 ## Selecția preregistrată
 
-[Planul](../atf-test-speech/src/test/resources/study/edacc-study-v2.json) și
-[pinurile](../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json)
+[Planul](../../atf-test-speech/src/test/resources/study/edacc-study-v2.json) și
+[pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json)
 sunt în test resources; cele 84 de WAV-uri sunt externe. Selecția s-a făcut
 din 5.900 de rânduri metadata disponibile, înainte de audio/inferență nouă,
 prin SHA-ranking în rosterul declarat, cu 12–40 cuvinte per sursă.
@@ -198,9 +198,9 @@ Aceste profiluri externe păstrează aceleași șase hashes și bugete; diferă 
 Încercarea completă implicită a oprit în `NativeProcessTest` cu patru FAIL
 și un ERROR; clasa nemodificată a trecut separat 14/14. Gate-ul tehnic final
 este o selecție explicită, nu un reactor complet declarat verde. Aceste
-diferențe și startup-ul Sherpa au criterii în [feedback-ul engine](feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
+diferențe și startup-ul Sherpa au criterii în [feedback-ul engine](../feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
 Rulările/repetările se suprapun; numerele din tabel nu sunt însumate ca acoperire unică.
 
-[Feedback rămas](feedback/ATF_Speech_Quality_Feedback.md) ·
-[V1 și rezultatele originale](ATF_Speech_Holdout.md) ·
-[Jurnal](ATF_Speech_Implementation_Journal.md).
+[Feedback rămas](../feedback/ATF_Speech_Quality_Feedback.md) ·
+[V1 și rezultatele originale](../audio/ATF_Speech_Holdout.md) ·
+[Jurnal](../execution/ATF_Speech_Implementation_Journal.md).

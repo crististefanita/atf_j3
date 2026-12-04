@@ -8,7 +8,7 @@ and consumed Core C2 and J10 Reporting pairs. Production source, controls and pr
 containment belong to Speech; observation projection belongs to consumer main.
 JUnit, physical-device smoke, fixtures and oracles remain in test.
 
-The [device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
 is the context map for settings, native ownership, queue/pipe, STOP/cancel,
 receipts and CLI. The ASR quality gate remains independent and unchanged.
 
@@ -126,9 +126,9 @@ physical acceptance remain separate probes. Sherpa's bounded native termination
 wait now also uses a dedicated daemon platform thread, consistently with its
 stdout/stderr owners and the other Windows process boundaries.
 
-[Active feedback](feedback/ATF_Speech_Live_Audio_Feedback.md) ·
-[test workflow](ATF_Speech_Testing.md) ·
-[implementation journal](ATF_Speech_Implementation_Journal.md).
+[Active feedback](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
+[test workflow](../execution/ATF_Speech_Testing.md) ·
+[implementation journal](../execution/ATF_Speech_Implementation_Journal.md).
 
 The [OBS native loopback implementation](https://github.com/obsproject/obs-studio/blob/master/plugins/win-wasapi/win-wasapi.cpp)
 provides a primary-source comparison for native-mix zero render buffers. This
@@ -174,9 +174,9 @@ microphone probes and the concurrent Kroko smoke remain labeled separately.
 Both fresh J9 renderers were inspected in a browser: collapsed assertions,
 five-row tails, keyboard, complete capture JSON, persistent request references
 and actual failure diagnostics. Effective preview remains 240. Common System
-metadata is asymmetric (six Extent fields versus one fallback field), recorded historically at J0; [display contract](ATF_Platform_Libraries.md#reporting-evidence-contract) fixes the common defaults.
+metadata is asymmetric (six Extent fields versus one fallback field), recorded historically at J0; [display contract](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) fixes the common defaults.
 Reporting source, binaries, root catalog and provenance are not rewritten by
-this device increment. The [journal](ATF_Speech_Implementation_Journal.md)
+this device increment. The [journal](../execution/ATF_Speech_Implementation_Journal.md)
 keeps the precise run scopes, prior failed checkpoints and current result.
 
 ## Current J10 delivery
@@ -233,7 +233,7 @@ readiness; parent profile/audit preparation is outside that existing metric.
 No end-to-end CLI-start SLA is claimed. Later discontinuity remains fatal even
 when published PCM is a valid prefix. A timeout without a terminal receipt is
 not reclassified as measured sample loss. See the fresh run matrix in the
-[implementation journal](ATF_Speech_Implementation_Journal.md).
+[implementation journal](../execution/ATF_Speech_Implementation_Journal.md).
 
 ## Guest continuity evidence beyond Java scheduling
 
@@ -355,7 +355,7 @@ exercise the final parent and diagnostic projection on fresh sources.
 
 ## Prepared host collection workflow
 
-The [portable host/guest atlas](../tools/speech/diagnostics/README.md) now owns
+The [portable host/guest atlas](../../tools/speech/diagnostics/README.md) now owns
 ready-to-run scripts: bounded-memory WPR audio/scheduling/DPC/ISR collection,
 read-only VBox.log/rotation snapshots, unique-instance markers/status/cleanup,
 interrupted-controller recovery and an explicit guest metadata export.

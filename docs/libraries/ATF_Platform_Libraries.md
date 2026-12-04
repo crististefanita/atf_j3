@@ -1,6 +1,6 @@
 # ATF — platform library consumption
 
-[Owner, feedback și sincronizare](../lib/README.md) descrie fluxul comun cu J0; această pagină detaliază integrarea tehnică.
+[Owner, feedback și sincronizare](../../lib/README.md) descrie fluxul comun cu J0; această pagină detaliază integrarea tehnică.
 
 ## Pe scurt
 
@@ -67,7 +67,7 @@ Native library commands run at J0 only. Acceptance against a published JAR compi
 - Builds, caches, recovery copies and the latest package verification note stay in the owned producer TMP stage. Official docs describe contracts rather than iterative release history.
 - Changes start at J0, preserve the 240-character default preview and auditable collapsible assertions, then receive separate component acceptance in every affected consumer. No device, external broker or ASR acceptance is inferred from offline checks.
 
-See [workspace synchronization](ATF_Workspace_Synchronization.md) and [isolated execution](ATF_Build_And_Execution_Safety.md). Source implementation and native tests are maintained in J0 at atf-console and atf-mock; this consumer contract remains readable without the sibling checkout.
+See [workspace synchronization](../execution/ATF_Workspace_Synchronization.md) and [isolated execution](../execution/ATF_Build_And_Execution_Safety.md). Source implementation and native tests are maintained in J0 at atf-console and atf-mock; this consumer contract remains readable without the sibling checkout.
 
 
 ## Reporting evidence contract
@@ -81,4 +81,4 @@ The consumer supplies the original action/observation phase, setup facts and ind
 
 ## Maintenance ownership
 
-J0 deține implementarea, testele native, împachetarea și feedback-ul tuturor celor cinci biblioteci. [Ghidul bibliotecilor](../lib/README.md) indică destinațiile canonice și acceptanța proprie J3, fără un backlog local duplicat.
+J0 deține implementarea, testele native, împachetarea și feedback-ul tuturor celor cinci biblioteci. [Ghidul bibliotecilor](../../lib/README.md) indică destinațiile canonice și acceptanța proprie J3, fără un backlog local duplicat.

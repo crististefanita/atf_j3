@@ -46,7 +46,7 @@ flowchart LR
 
 ## Colecția Sintel
 
-[Manifestul](../atf-test-speech/src/test/resources/captions/sintel-smoke.json)
+[Manifestul](../../atf-test-speech/src/test/resources/captions/sintel-smoke.json)
 fixează trei ferestre din fragmentul MDN: 18,400–27,200 s,
 28,600–37,600 s și 38,100–61,950 s. Timpii sunt ai fișierului de două minute,
 nu ai filmului YouTube integral. Nu se aplică un offset presupus între ele.
@@ -82,7 +82,7 @@ suplimentar înainte de o comparație mai largă pe filme EN.
 ## Rulare pas cu pas
 
 Execută dintr-un snapshot TMP conform
-[procesului de build](ATF_Build_And_Execution_Safety.md). Testele implicite
+[procesului de build](../execution/ATF_Build_And_Execution_Safety.md). Testele implicite
 nu descarcă modele, nu accesează YouTube și nu pornesc microfonul.
 
 ```powershell
@@ -126,5 +126,5 @@ auzite înainte să compari poziția reviziei observate cu cue-urile. Aceasta nu
 este aliniere word-level. Comanda YouTube
 Live acceptă broadcast-uri active, nu VOD-uri. Pentru al doilea film, Tears of
 Steel este candidat; fixează mai întâi pista EN, drepturile, bytes și timpii.
-Rezultatele și prioritățile sunt în [jurnal](ATF_Speech_Implementation_Journal.md)
-și [feedback](feedback/ATF_Speech_Interface_Feedback.md).
+Rezultatele și prioritățile sunt în [jurnal](../execution/ATF_Speech_Implementation_Journal.md)
+și [feedback](../feedback/ATF_Speech_Interface_Feedback.md).

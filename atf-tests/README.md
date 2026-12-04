@@ -19,7 +19,7 @@ JUnit și fixture-urile rămân în test; politicile layout/Markdown/source sunt
 ## Inventarul surselor și al documentației
 
 Guard-ul factual adaptează modelul J0 `DocumentedBuildContracts` la Speech.
-Verifică numai afirmațiile declarate în [arhitectură](../docs/ATF_Speech_Architecture.md).
+Verifică numai afirmațiile declarate în [arhitectură](../docs/architecture/ATF_Speech_Architecture.md).
 Nu interpretează întreaga proză și nu construiește modelul Maven efectiv.
 
 [SpeechWorkspaceInventory](src/main/java/atf/speech/governance/SpeechWorkspaceInventory.java)
@@ -97,7 +97,7 @@ Auditul runtime cere minimum o comparație, nu dovedește acoperirea fiecărei
 ramuri sau înregistrarea oricărei biblioteci terțe de assertions.
 
 [Feedback rămas](../docs/feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) ·
-[Jurnal](../docs/ATF_Speech_Implementation_Journal.md) · [evaluare](../docs/ATF_Speech_Assessment.md).
+[Jurnal](../docs/execution/ATF_Speech_Implementation_Journal.md) · [evaluare](../docs/assessment/ATF_Speech_Assessment.md).
 
 ## Host diagnostic script contracts
 

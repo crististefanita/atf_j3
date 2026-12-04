@@ -5,7 +5,7 @@
 Biblioteca publică observații tipizate pentru câmpuri, corpuri și referințe în Extent și
 fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
 nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
-și [ghidul operațional](../ATF_Speech_Usage.md).
+și [ghidul operațional](../execution/ATF_Speech_Usage.md).
 
 ## SPEECH-AUDIT-01 — robustețe și măsurare dincolo de smoke
 
@@ -24,17 +24,17 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
   structura standard pentru componentă și probați ambele categorii.
 
 Completitudinea sumarului și inventarul auditului au acum contracte în
-[atlasul de referințe](../ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
+[atlasul de referințe](../assessment/ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
 Sumarul incomplet și referințele URI/SHA pentru textele integrale au contracte livrate. Criteriul deschis de mai sus privește accesul portabil la acele referințe.
 
 **Închidere:** fiecare verdict și măsurătoare se urmăresc până la input,
 configurație și expected independent, pe ramurile declarate. Un HTML existent
 nu certifică singur randarea ori execuția.
 
-[Matrice observată](../ATF_Speech_Testing.md#matricea-observată) ·
-[jurnal](../ATF_Speech_Implementation_Journal.md).
+[Matrice observată](../execution/ATF_Speech_Testing.md#matricea-observată) ·
+[jurnal](../execution/ATF_Speech_Implementation_Journal.md).
 
-[Contractul de testare](../ATF_Speech_Testing.md#holdout-edacc-v1) păstrează proba
+[Contractul de testare](../execution/ATF_Speech_Testing.md#holdout-edacc-v1) păstrează proba
 pentru transcriptul complet și preview-ul de 240. Perechea activă și scope-ul
 acceptanței binare sunt în [proveniența consumerului](../../library-provenance.json).
 Geometria Warning și matricea erorilor au acceptanțe separate.
@@ -43,7 +43,7 @@ Geometria Warning și matricea erorilor au acceptanțe separate.
 
 The release-note cleanup exposed pre-existing prose-governance findings in historical Speech documents and their owner README files. Their dated execution facts remain valid records; narrative cleanup is a J3 documentation task, separate from Reporting library publication.
 
-- [ ] Refine [assessment](../ATF_Speech_Assessment.md), [device capture](../ATF_Speech_Device_Capture.md) and the [implementation journal](../ATF_Speech_Implementation_Journal.md) and their linked owner README files using the existing prose rules: at most three sentences per rapid-scan paragraph and no consecutive dense narrative blocks.
+- [ ] Refine [assessment](../assessment/ATF_Speech_Assessment.md), [device capture](../audio/ATF_Speech_Device_Capture.md) and the [implementation journal](../execution/ATF_Speech_Implementation_Journal.md) and their linked owner README files using the existing prose rules: at most three sentences per rapid-scan paragraph and no consecutive dense narrative blocks.
 - [ ] Restore missing README orientation and canonical Mermaid edge/legend formatting while retaining the original meaning.
 - [ ] Keep dates, unsuccessful attempts, original limits and independent device/ASR acceptance; move durable requirements to owner contracts and place detailed history under explicit disclosure.
 - [ ] Verify the affected documents with the unchanged prose, style, link and anchor governance in TMP; do not recreate per-release Reporting notes in docs or claim a fresh runtime execution.

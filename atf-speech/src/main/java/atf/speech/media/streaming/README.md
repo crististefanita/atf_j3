@@ -74,4 +74,4 @@ is not a local file or a ready media stream; no resolver or network access
 is enabled by this package.
 
 [Public session API](../../streaming/README.md) ·
-[prototype, tests and quality gate](../../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+[prototype, tests and quality gate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md).

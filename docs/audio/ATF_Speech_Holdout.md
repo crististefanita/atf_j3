@@ -22,7 +22,7 @@ Atribuire: Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ond
 | Drepturi | CC-BY-SA 4.0, conform cardului; atribuirea și proveniența derivatelor se păstrează |
 | Overlap de antrenare | necunoscut; held-out pentru proiect, fără dovadă train-disjoint față de Kroko |
 
-[Selecția](../atf-test-speech/src/test/resources/holdout/edacc-en-v1.json) și [pinurile](../atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json) rămân în test resources; audio-ul este extern. Nu se descarcă din Maven sau din teste implicite.
+[Selecția](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1.json) și [pinurile](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json) rămân în test resources; audio-ul este extern. Nu se descarcă din Maven sau din teste implicite.
 
 Selecția a precedat inferența: pool de 1.600 de rânduri, 12–40 de cuvinte originale, clasare SHA-256 deterministă în straturi fixe, două utterance-uri per vorbitor. Seed-ul este în manifest. Sunt 12 vorbitori cu L1 diferită de engleză, 11 familii L1, și patru controale English-L1; metadatele au opt female și opt male. L1 nu este o măsură individuală de competență. Nu s-a selectat audio după ascultare sau WER.
 
@@ -71,7 +71,7 @@ Setul este un pilot stratificat de apeluri adulte, cu zgomot sintetic staționar
 
 ## Lansare reproductibilă
 
-PowerShell 7, Java 21 și Maven sunt prerequisite existente. Pregătește explicit profilurile externe prin [tools](../tools/speech/README.md); build-urile lansatorului au checkout și cache Maven TMP proprii. Alege corpus nou la pregătire:
+PowerShell 7, Java 21 și Maven sunt prerequisite existente. Pregătește explicit profilurile externe prin [tools](../../tools/speech/README.md); build-urile lansatorului au checkout și cache Maven TMP proprii. Alege corpus nou la pregătire:
 
 ```powershell
 .\tools\speech\Invoke-SpeechHoldout.ps1 -PrepareCorpus -PrepareOnly `
@@ -85,12 +85,12 @@ PowerShell 7, Java 21 și Maven sunt prerequisite existente. Pregătește explic
 
 Cu `-SourceCache C:\ATF-cache\edacc-source`, cele 32 de WAV-uri originale sunt numai citite și verificate; cache lipsă/corupt refuză fără fallback de rețea. Fără cache, pregătirea explicită reia metadata viewer, verifică revizia/textul/metadatele și bytes pin-uiți. Dacă upstream schimbă serializarea, operația refuză; nu acceptă automat hash-uri noi.
 
-Runnerul listează căile absolute la corpus, loguri, HTML și summary; încearcă ambele renderere chiar dacă primul gate de calitate este roșu. Exit 1 rămâne obligatoriu când calitatea eșuează. IntelliJ poate lansa `SpeechHoldoutSuite` cu aceleași opt-in-uri din [consumer](../atf-test-speech/README.md). Nu există instalare de modele sau microfon implicit.
+Runnerul listează căile absolute la corpus, loguri, HTML și summary; încearcă ambele renderere chiar dacă primul gate de calitate este roșu. Exit 1 rămâne obligatoriu când calitatea eșuează. IntelliJ poate lansa `SpeechHoldoutSuite` cu aceleași opt-in-uri din [consumer](../../atf-test-speech/README.md). Nu există instalare de modele sau microfon implicit.
 
 ## Regula incrementului următor
 
-V1 a fost văzut. Pentru alegerea modelului/parametrilor folosim speakeri de development separați; apoi fixăm V2 orb înainte de inferență, după audit audio–referință independent. V1 devine regresie. Fără filtrare retrospectivă, reference repair prin ASR sau relaxarea pragurilor. [CORPUS-01](feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) păstrează criteriile rămase.
+V1 a fost văzut. Pentru alegerea modelului/parametrilor folosim speakeri de development separați; apoi fixăm V2 orb înainte de inferență, după audit audio–referință independent. V1 devine regresie. Fără filtrare retrospectivă, reference repair prin ASR sau relaxarea pragurilor. [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) păstrează criteriile rămase.
 
 ## Audit ulterior fără rescriere V1
 
-[Auditul STM/PCM și study-ul disjunct](ATF_Speech_Reference_Study.md) păstrează întregul V1. Cazul 06607 este semantic neconfirmat, cu intervalul original upstream; nu este utilizat pentru alegerea parametrilor. Controlul JFK are referință separată și nu înlocuiește retrospectiv cazul. Development și V2 au alte conversații.
+[Auditul STM/PCM și study-ul disjunct](../assessment/ATF_Speech_Reference_Study.md) păstrează întregul V1. Cazul 06607 este semantic neconfirmat, cu intervalul original upstream; nu este utilizat pentru alegerea parametrilor. Controlul JFK are referință separată și nu înlocuiește retrospectiv cazul. Development și V2 au alte conversații.

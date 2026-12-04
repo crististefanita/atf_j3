@@ -23,7 +23,7 @@ Structura acceptată este **șapte module Maven plus Core C2 binar, opt componen
 | Revalidare fallback | toate cele 96 evaluate, 95 quality/summary FAIL și un ERROR de cleanup separat |
 | Comanda Whisper, înaintea sync process | build izolat reușit; prima probă operațională expiră în version probe înainte de ASR; nu este PASS operațional pe implementarea ulterioară |
 
-[Holdout-ul](ATF_Speech_Holdout.md) fixează selecția, drepturile, pinurile și rezultatele; [jurnalul](ATF_Speech_Implementation_Journal.md) păstrează rulările și incidentele. Corpusul V1 este held-out pentru proiect; overlap-ul de antrenare al modelului este necunoscut. Anomalia de durată/referință edacc-06607 cere audit independent; procentul observat nu este o măsurare curată a erorii acustice a modelului.
+[Holdout-ul](../audio/ATF_Speech_Holdout.md) fixează selecția, drepturile, pinurile și rezultatele; [jurnalul](../execution/ATF_Speech_Implementation_Journal.md) păstrează rulările și incidentele. Corpusul V1 este held-out pentru proiect; overlap-ul de antrenare al modelului este necunoscut. Anomalia de durată/referință edacc-06607 cere audit independent; procentul observat nu este o măsurare curată a erorii acustice a modelului.
 
 ## Note pe componente
 
@@ -31,26 +31,26 @@ Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de eva
 
 | Componentă / owner | Notă /100 | Dovezi și ce lipsește pentru 93 |
 |---|---:|---|
-| [Test Kit](../lib/README.TestKit.md#scope-și-integrare) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
-| [Core C2 binar](ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
-| [Mock](ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
-| [Validation](../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
-| [Console](ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
-| [Speech](../atf-speech/README.md) | 90 | contracte typed, engine bounded și micro-WER exact; cleanup sub presiune și rotație lungă deschise |
-| [Test Speech](../atf-test-speech/README.md) | 93 | holdout preregistrat, probe negative, audit corpus și gate roșu fidel; oracle-ul audio și extinderea populației rămân deschise |
-| [Governance](../atf-tests/README.md) | 92 | AST și audit de corp executabile; ONNX și fidelitatea prozei au limite declarate |
+| [Test Kit](../../lib/README.TestKit.md#scope-și-integrare) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
+| [Core C2 binar](../libraries/ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
+| [Mock](../libraries/ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
+| [Validation](../../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
+| [Console](../libraries/ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
+| [Speech](../../atf-speech/README.md) | 90 | contracte typed, engine bounded și micro-WER exact; cleanup sub presiune și rotație lungă deschise |
+| [Test Speech](../../atf-test-speech/README.md) | 93 | holdout preregistrat, probe negative, audit corpus și gate roșu fidel; oracle-ul audio și extinderea populației rămân deschise |
+| [Governance](../../atf-tests/README.md) | 92 | AST și audit de corp executabile; ONNX și fidelitatea prozei au limite declarate |
 
 ## Axe și ponderi
 
 | Axă | Notă /100 | Pondere | Criteriul constructiv rămas |
 |---|---:|---:|---|
-| Arhitectură și OOP | 92 | 15% | [OOP-02](feedback/ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking): orchestrare injectabilă înainte de chunking |
+| Arhitectură și OOP | 92 | 15% | [OOP-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking): orchestrare injectabilă înainte de chunking |
 | Contracte și configurație | 94 | 15% | C2 strict și manifests fixate; extinderile source păstrează refuzurile |
-| Calitate ASR demonstrată | 65 | 15% | [CORPUS-01](feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă): audit oracle, development disjunct și V2 orb, fără prag relaxat |
-| Performanță și fișiere lungi | 78 | 10% | [LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar): RSS, continuitate și rotație în funcție de resurse |
-| Audit și raportare | 93 | 15% | [AUDIT-01](feedback/ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke): ramuri de publicare/flush și acceptanță pe artifactul fizic |
-| Robustețe operațională | 84 | 10% | [STREAM-02](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil): deadline/cleanup și presiune măsurată |
-| Testare și guvernanță | 93 | 10% | [GOVERNANCE-02](feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis): probe factuale și delimitarea extensiilor |
+| Calitate ASR demonstrată | 65 | 15% | [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă): audit oracle, development disjunct și V2 orb, fără prag relaxat |
+| Performanță și fișiere lungi | 78 | 10% | [LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar): RSS, continuitate și rotație în funcție de resurse |
+| Audit și raportare | 93 | 15% | [AUDIT-01](../feedback/ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke): ramuri de publicare/flush și acceptanță pe artifactul fizic |
+| Robustețe operațională | 84 | 10% | [STREAM-02](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil): deadline/cleanup și presiune măsurată |
+| Testare și guvernanță | 93 | 10% | [GOVERNANCE-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis): probe factuale și delimitarea extensiilor |
 | Documentație | 93 | 10% | fidelitate 18/20, ownership 19/20, navigare 19/20, lizibilitate 18/20, verificabilitate 19/20; AST nu certifică proza sau Mermaid |
 
 ## Incremental prototype — separate readiness scores
@@ -76,7 +76,7 @@ Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de eva
 | Ghid surse | 92 | pași practici și limite sincere; achiziția reală YouTube/Teams nu a fost executată |
 | Tools | 93 | pregătire explicită și cache verificat; distribuția preconstruită rămâne UX-02 |
 
-Micro-WER, înghețarea pilotului și metadata corpus sunt mutate în contractele ownerilor. Feedback-ul păstrează auditul audio–referință, V2 orb, erorile critice, resursele, publicarea și captura live. Nu ștergem README-uri cu criterii reale deschise și nu rebazăm controalele istorice. [Indexul activ](feedback/README.md) deține prioritățile, care nu sunt aceste note.
+Micro-WER, înghețarea pilotului și metadata corpus sunt mutate în contractele ownerilor. Feedback-ul păstrează auditul audio–referință, V2 orb, erorile critice, resursele, publicarea și captura live. Nu ștergem README-uri cu criterii reale deschise și nu rebazăm controalele istorice. [Indexul activ](../feedback/README.md) deține prioritățile, care nu sunt aceste note.
 
 ## Device increment — scoped engineering and readiness
 
@@ -122,7 +122,7 @@ Browser inspection confirms collapsed defaults, five complete assertion rows,
 keyboard operation, raw capture JSON and source diagnostics. Both System
 tables show effective preview 240, but common host metadata differs: six rows
 in Extent versus one in fallback. That separate common-owner gap is
-[display contract](ATF_Platform_Libraries.md#reporting-evidence-contract).
+[display contract](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract).
 
 ### Current C2/J10 consumer
 

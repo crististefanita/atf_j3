@@ -20,5 +20,5 @@ traduse și markup ambiguu. Cue-ul demonstrativ `[Test]` nu este dialog.
 Cititorul acceptă doar subsetul WebVTT folosit de această colecție; alte
 constructe cer un adaptor și probe proprii.
 
-[Ghidul de rulare](../../../../../docs/ATF_Speech_Caption_Corpus.md)
+[Ghidul de rulare](../../../../../docs/audio/ATF_Speech_Caption_Corpus.md)
 separă verificarea referinței, inferența reală și acceptanța fizică.

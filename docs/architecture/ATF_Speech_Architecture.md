@@ -4,7 +4,7 @@
 
 `atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
-JUnit și fixture-urile rămân în source-set-ul de test. Bibliotecile comune sunt descrise în [lib](../lib/README.md).
+JUnit și fixture-urile rămân în source-set-ul de test. Bibliotecile comune sunt descrise în [lib](../../lib/README.md).
 
 Source modules: 4.
 
@@ -68,7 +68,7 @@ The separate device path requires verified capture bytes before ASR finalization
 `StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor
 profiluri. `PreparationEvidence` și `MediaPreparationReceipt` aparțin Speech;
 proiecția Reporting și persistența observației aparțin main-ului consumerului.
-Pregătirea nu depinde de un rezultat ASR. [Performanța](ATF_Speech_Performance.md)
+Pregătirea nu depinde de un rezultat ASR. [Performanța](../assessment/ATF_Speech_Performance.md)
 separă costurile existente de planificarea adaptivă propusă.
 
 ## Lifecycle și timp
@@ -99,20 +99,20 @@ Pragurile originale nu au fost relaxate. Parserul păstrează intervalele în
 timeline-ul intrării și cuantizarea nativă de 10 ms, fără clamp ori regex.
 
 [Cerințele](ATF_Speech_Requirements.md) separă fluxurile operațional și de
-acceptanță. [Feedback-ul](feedback/README.md) păstrează corpusul reprezentativ,
+acceptanță. [Feedback-ul](../feedback/README.md) păstrează corpusul reprezentativ,
 containment-ul, fișierele lungi și capturarea fizică drept limite deschise.
 
-Pentru cererea de timp real, [harta sesiunii](ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul)
+Pentru cererea de timp real, [harta sesiunii](../assessment/ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul)
 separă sursa PCM, lifecycle-ul ASR și proiecția Reporting. Prototipul sherpa livrează acum sesiune incrementală izolată; captura fizică
 rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaugă stare de sesiune în renderer.
 
 ## Incremental implementation
 
-The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
+The [prototype atlas](../assessment/ATF_Speech_Sherpa_Prototype.md) owns the persistent child,
 partial/final lifecycle, strict formatter and local media-to-PCM pipe.
 FFmpeg decoding and ASR completion have distinct evidence. Renderer/JUnit
-remain outside production Speech; see [library provenance](../library-provenance.json)
-for the current Reporting pair. The [YouTube preview](ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+remain outside production Speech; see [library provenance](../../library-provenance.json)
+for the current Reporting pair. The [YouTube preview](../execution/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
 uses the same incremental session through a network-specific PCM source.
 Quality adoption, long-stream rotation and real broadcast acceptance remain open.
 
@@ -127,7 +127,7 @@ Nu se adaugă un recognizer ascuns sau o regulă lexicală dependentă de fixtur
 
 ## Device boundary
 
-The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+The [capture atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
 adds a source family beside finite media. Worker-internal `CaptureDevice`
 separates COM ownership from queue/control/receipt lifecycle; its factory is
 not a runtime fake-device selector. Parent and child independently hash/count
@@ -136,7 +136,7 @@ verdicts only. Native source loss cancels ASR without final or replay.
 
 ## Device startup and publication ownership
 
-The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+The [capture atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
 separates native STA reads, bounded ingress and the blocking READY/PCM writer.
 Successful native Start releases the writer gate; it does not move packet
 reads onto the pipe or ASR thread. The isolated child uses a strict JDK-only
@@ -149,11 +149,11 @@ continuity and acoustic acceptance require their own evidence.
 
 SpeechCorpusCoverage și proiecția completitudinii aparțin main-ului Test Speech; nu modifică rendererul J0. UNKNOWN păstrează lipsa unui expected la callerii legacy. Comparările și verdicturile rămân independente de observațiile descriptive.
 
-OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy și BlindStudyGate sunt oracole/fixture-uri în test. Pregătirea și review-ul nu sunt noi componente Maven sau un recognizer. [Atlasul](ATF_Speech_Reference_Study.md) separă corespondența structurală de validarea semantică a sunetului.
+OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy și BlindStudyGate sunt oracole/fixture-uri în test. Pregătirea și review-ul nu sunt noi componente Maven sau un recognizer. [Atlasul](../assessment/ATF_Speech_Reference_Study.md) separă corespondența structurală de validarea semantică a sunetului.
 
 ## Native model selection and startup diagnostics
 
-The [Sherpa atlas](../atf-speech/src/main/java/atf/speech/sherpa/README.md) owns
+The [Sherpa atlas](../../atf-speech/src/main/java/atf/speech/sherpa/README.md) owns
 schema-3 explicit model selection, canonical child JSON and all runtime pins.
 Schemas 1/2 and old Java constructors retain AUTO; no type is inferred from a
 model name. StreamEvidence carries the selected policy to consumer metadata.
@@ -167,13 +167,13 @@ Speech owns CapturePacketTrace and the worker-internal timing getters on
 CaptureDevice. WasapiDevice measures its event wait and optional render-clock
 service; a controlled adapter defaults to unknown rather than inheriting
 invented native timings. The fixed ring is written only at termination.
-The [capture atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+The [capture atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
 defines row scope and the unchanged completion protocol. Consumer projection
 retains bounded complete text and references without adding renderer state.
 
 ## Host diagnostic tooling boundary
 
-The [diagnostic bundle](../tools/speech/diagnostics/README.md) belongs to tools,
+The [diagnostic bundle](../../tools/speech/diagnostics/README.md) belongs to tools,
 beside runtime preparation. It does not enter Speech, Kit, the Reporting JAR
 or the Maven module catalog. Host and guest entry points share read-only
 snapshot/clock/hash helpers; WPR lifecycle and recovery own their exact trace

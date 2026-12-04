@@ -77,7 +77,7 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
 - [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
 
-- [Development-ul disjunct](../ATF_Speech_Reference_Study.md) este pregătit și executat pentru trei valori EOF.
+- [Development-ul disjunct](../assessment/ATF_Speech_Reference_Study.md) este pregătit și executat pentru trei valori EOF.
 - Niciuna nu justifică adoptarea: două au 48/48 quality FAIL, a treia pierde 26 evaluări după deadline.
 - Păstrați aceste rezultate respinse; nu comparați o rată 22/48 cu una 48/48.
 - Nu mai este un ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
@@ -93,7 +93,7 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Abia după review-ul referințelor fixați profilul și evidence-ul ales,
   apoi deschideți V2 prin gate-ul explicit. Nu folosiți V2 ca development.
 
-- Pentru cererea streaming, [comparația locală](../ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare) separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI.
+- Pentru cererea streaming, [comparația locală](../assessment/ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare) separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI.
 - Candidatele inițiale nu închideau pragurile smoke.
 - Profilul Kroko EN le trece acum; [CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) deține oracle-ul și V2; STREAM-02 deține acceptanța continuă, fără a dubla aici implementarea.
 - Un profil cu mai puține erori lexicale poate avea latență mai mare sau un protocol neacceptabil.
@@ -108,8 +108,8 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - [ ] Dacă avantajul justifică Python, fixați Python/CTranslate2/PyAV și distribuțiile cu hash-uri într-un mediu izolat.
 - [ ] Probați protocolul versionat, crash/restart, cancel, rezultat străin/trunchiat și bugetul de output; workerul nu decide verdictul.
 
-[Decizia de motor](../ATF_Speech_Engine_Decision.md) și
-[jurnalul](../ATF_Speech_Implementation_Journal.md) păstrează recomandarea și proba actuală.
+[Decizia de motor](../assessment/ATF_Speech_Engine_Decision.md) și
+[jurnalul](../execution/ATF_Speech_Implementation_Journal.md) păstrează recomandarea și proba actuală.
 
 ## SPEECH-PERFORMANCE-02 — cost repetat și măsurători comparabile
 
@@ -120,11 +120,11 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 - Audio-ul poate fi inspectat/hash-uit în pregătire, recognizer și snapshot.
 - Raportul nu include costul Maven din launcher.
 - Aceste operații sunt reale; nu sunt încă un benchmark cold/warm.
-- Sherpa are acum [worker persistent și replay ritmat](../ATF_Speech_Sherpa_Prototype.md), cu intervale măsurate separat.
+- Sherpa are acum [worker persistent și replay ritmat](../assessment/ATF_Speech_Sherpa_Prototype.md), cu intervale măsurate separat.
 - Comparația robustă și calitatea integrală rămân deschise; nu mai este un ToDo de simplă existență a workerului.
 
 - [ ] Măsurați separat integritatea, I/O, load, decoder, evaluare, publicare și
-  flush conform [metodologiei](../ATF_Speech_Performance.md); declarați cache-ul OS.
+  flush conform [metodologiei](../assessment/ATF_Speech_Performance.md); declarați cache-ul OS.
 - [ ] Comparați sesiune verificată/worker persistent cu proces per apel,
   păstrând identitatea fișierelor, invalidarea și refuzul modificărilor. Nu
   înlocuiți SHA cu mtime și nu rehash-uiți întregul input per fereastră.

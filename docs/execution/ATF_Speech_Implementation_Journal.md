@@ -4,7 +4,7 @@
 
 Jurnalul păstrează deciziile și probele incrementelor. Contractele stabile
 aparțin README-urilor ownerilor; lacunele active aparțin
-[feedback-ului](feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
+[feedback-ului](../feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
 
 ## 2026-10-31 — fișier real, proces nativ și colecție component
 
@@ -262,7 +262,7 @@ Fișierele de probă au fost eliminate numai din stage-ul propriu. Defectul
 filtrului substring rămâne explicit în GOVERNANCE-02; testul nominal verde
 nu îl închide. Nu a fost activat microfonul și nu a fost transcris un video YouTube.
 
-[Decizia pentru timp real](ATF_Speech_Streaming_Decision.md) recomandă sherpa
+[Decizia pentru timp real](../assessment/ATF_Speech_Streaming_Decision.md) recomandă sherpa
 ca următorul prototip CPU, condiționat de sesiune, formatare și acceptanță.
 Niciun default, expected sau prag nu a fost schimbat. STREAM-02, corpusul
 reprezentativ și device-ul fizic rămân deschise, cu responsabilități distincte.
@@ -380,7 +380,7 @@ cu verificare de hash, fără output de build copiat în checkout.
 
 ## Revizie 2026-11-01 — note, documentație și backlog actual
 
-[Evaluarea](ATF_Speech_Assessment.md) fixează 86/100 pentru fluxul implementat
+[Evaluarea](../assessment/ATF_Speech_Assessment.md) fixează 86/100 pentru fluxul implementat
 pe fișiere: 85,85 ponderat. Opt module și Java fără Python nu scad nota;
 streaming-ul și microfonul au readiness separat, fără certificare implicită.
 
@@ -396,7 +396,7 @@ operațională 2 este distinctă de receipt-ul de acceptanță 3. Contractele de
 livrate au fost retrase din checklist-ul OOP; criteriile reale rămân deschise.
 
 Probele externe Core/Mock și cele două bypass-uri ale guvernanței sunt în
-[feedback-ul engineering](feedback/ATF_Speech_Engineering_Feedback.md). Scorul
+[feedback-ul engineering](../feedback/ATF_Speech_Engineering_Feedback.md). Scorul
 nu declară întregul ATF verde: feedback-urile concurente J0 Core/Mock și
 Reporting sunt păstrate. Nu există modificare nouă de renderer ori JAR.
 
@@ -427,7 +427,7 @@ Referințele consumerului sunt acum locale, cu owner J0 păstrat în text. Nu s-
 relaxat guard-ul pentru a permite ținte absente. Binarele J8 sunt aceleași
 ca în live; implementarea Reporting și cea Speech nu au fost modificate.
 
-[Evaluarea](ATF_Speech_Assessment.md) păstrează nota globală 86, cu 86,30
+[Evaluarea](../assessment/ATF_Speech_Assessment.md) păstrează nota globală 86, cu 86,30
 ponderat; Governance crește 77 → 83 prin dovadă. Auditul crește la 92 și
 documentația la 91. Rămân ancore/tabele, auditul metodelor, holdout, fișiere
 lungi și publicare/flush; nu declarăm pragul 93 atins prin numărul testelor.
@@ -502,7 +502,7 @@ Evidence, staged builds, models and reports remain under
 `audit/default-final.log`, `audit/native-final-extent.log`,
 `audit/native-final-fallback.log`, `audit/native-observations-summary.json`
 and `audit/prepare-negative-controls.json` delimit the measured claims.
-The [prototype atlas](ATF_Speech_Sherpa_Prototype.md) owns implementation and
+The [prototype atlas](../assessment/ATF_Speech_Sherpa_Prototype.md) owns implementation and
 operating contracts; STREAM-02 retains quality, endpointing, long-stream
 continuity and joint representative acceptance as active criteria.
 
@@ -542,7 +542,7 @@ hallucinations from external diagnostics were not hidden by filtering.
 
 The source is finite and local. HTTPS/HLS/YouTube Live is a separate conditional
 acquisition increment, with no download, resolver or capture in default tests.
-The [assessment](ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores)
+The [assessment](../assessment/ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores)
 separates code/documentation scores from the still-rejected model readiness.
 
 Final evidence is in the owned TMP root already recorded above:
@@ -699,7 +699,7 @@ Selecția EdAcc V1 a fost fixată la 08:52:24 UTC înainte de inferență: 32 de
 utterance-uri, 16 voci, 12 non-English L1 și patru controale, 11 familii L1
 non-English. Pool 1.600, două utterance-uri per speaker, ordonare hash fixată.
 Clean și white noise 20/10 dB produc 96 de variante corelate, fără crop.
-Proveniența/licența, referințele și hashes sunt în [atlas](ATF_Speech_Holdout.md).
+Proveniența/licența, referințele și hashes sunt în [atlas](../audio/ATF_Speech_Holdout.md).
 Overlap-ul de antrenare este necunoscut; nu pretindem train-disjoint.
 
 Speech deține noul CorpusWordErrorRate: contoare long exacte, denominator
@@ -826,7 +826,7 @@ Owned staging: `j3-devices-adc0676a2639` under TMP, with a private Maven cache,
 external runtime/model references, run directories and fresh reports. The live
 baseline contained 502 source/deployment files. This initial stage used eight modules/J8. Concurrent live migrated to seven modules with Core C2, Reporting J9 and Kroko/native text; the device increment was subsequently rebased without restoring old sources, binaries or resolved quality TODOs.
 
-The [device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
 records explicit source/role/ID, isolated JNA 5.19.1 child, shared conversion,
 STA/MMCSS ownership, native zero render keepalive, bounded producer/pipe,
 STOP/cancel and independent count/hash delivery. Source proof precedes ASR
@@ -861,7 +861,7 @@ comparisons. Overview still shows the effective 240-character preview.
 The old-profile synthetic failures in this historical stage do not reopen the concurrent Kroko/native-text fix.
 
 Physical continuity and joint quality/latency remain open in
-[active feedback](feedback/ATF_Speech_Live_Audio_Feedback.md). No native loss
+[active feedback](../feedback/ATF_Speech_Live_Audio_Feedback.md). No native loss
 was hidden, no capture prefix replayed and no default/background recording
 or volume/privacy-setting change introduced.
 
@@ -924,7 +924,7 @@ microphone scenario preserve the system scenario's expanded body and final
 assertion; AX state and rendered geometry were checked. Native fallback
 disclosures remain independent and keyboard operable. Both show effective
 preview 240. The common System asymmetry remains six fields versus one,
-raised historically as METADATA-05 at J0; the [display contract](ATF_Platform_Libraries.md#reporting-evidence-contract) defines the subsequently adopted behavior; the existing navigation-contrast gap remains separate.
+raised historically as METADATA-05 at J0; the [display contract](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) defines the subsequently adopted behavior; the existing navigation-contrast gap remains separate.
 
 The next acceptance priority is stable declared microphone/loopback operation
 with independent speech, complete tail, startup and source-to-caption budgets
@@ -1215,7 +1215,7 @@ Start entry/return, first observed packet, event/clock-service calls,
 read/ingress and the rejected original flags/position/QPC remain distinct.
 Only terminal persistence touches disk; no waveform is added. Consumer main
 projects a bounded complete text body and SHA reference in both renderers.
-The [atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+The [atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
 defines UNKNOWN, omitted diagnostic rows, UTC bracket and per-packet ACCEPTED.
 The source completion protocol and PCM queue policy are unchanged.
 
@@ -1273,7 +1273,7 @@ The increment changes operational tools, test-only script contracts and
 documentation. Core C2, Reporting J10, seven modules, speech implementation,
 audio fixtures, native profiles and all existing acceptance gates are intact.
 
-The [diagnostic atlas](../tools/speech/diagnostics/README.md) owns the portable
+The [diagnostic atlas](../../tools/speech/diagnostics/README.md) owns the portable
 collector, WPR profile, interruption recovery and explicit guest metadata
 export. Host commands always include their ID-derived named instance. A
 controller lease refuses concurrent recovery; manifest/profile tampering,
@@ -1356,7 +1356,7 @@ După corectarea selectorului WPR la .Light, selecția izolată a trecut 2/2 în
 
 Componentele WAV au publicat șapte invocări cu aserțiuni în fiecare renderer. Verificarea de atunci a urmărit disclosure-ul și ultima comparație negativă. Domeniul a fost raportarea de componentă, fără inferență sau dispozitiv.
 
-Retenția dovezii la eșec este urmărită în [DIAGNOSTICS-03](feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence). Corelarea fizică rămâne la [MICROPHONE-01](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse).
+Retenția dovezii la eșec este urmărită în [DIAGNOSTICS-03](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence). Corelarea fizică rămâne la [MICROPHONE-01](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse).
 
 ## 2026-11-08 — YouTube direct preview, device PCM identity and J0 build facts
 
@@ -1366,7 +1366,7 @@ The factual documentation check adapts the secure direct-child POM reader and in
 
 The isolated TMP reactor passed 13 transport/capture tests, four audited component invocations with Extent J24, and 80 governance/library checks. The same four component invocations passed with fallback. A real pinned FFmpeg process decoded a local 4,097-sample WAV and retained its last partial frame. With synthetic metadata on loopback, yt-dlp 2026.10.26 blocked non-live before the first HTTP request and returned 2,048 PCM samples before release of the HLS tail. The total was 193,536 samples. This exercises transport with real binaries and bypasses the YouTube resolver.
 
-HTML structure retained the collapsed assertion groups and expected/actual values for no FINAL, cancellation and no replay. The checks used no broadcast, model inference or physical device. The real-source proof remains in [live audio feedback](feedback/ATF_Speech_Live_Audio_Feedback.md).
+HTML structure retained the collapsed assertion groups and expected/actual values for no FINAL, cancellation and no replay. The checks used no broadcast, model inference or physical device. The real-source proof remains in [live audio feedback](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
 ## 2026-11-08 — public YouTube EN and microphone evidence
 
@@ -1474,7 +1474,7 @@ adaptoare, gruparea acțiunilor și reperele vizuale. J3 păstrează
 validarea audio și inferența în Java. Lansarea din CLI și HTTP
 folosește aceeași operație de fișier. Browserul și APK-ul deschid
 aceeași pagină în română. Gradle rămâne separat de reactorul Maven.
-Vezi [fluxul și instrucțiunile](ATF_Speech_Interfaces.md).
+Vezi [fluxul și instrucțiunile](../architecture/ATF_Speech_Interfaces.md).
 
 Buildurile au rulat în TMP. APK-ul de debug a fost verificat cu
 apksigner și a pornit în emulator. La transcrierea reală, serviciul
@@ -1483,7 +1483,7 @@ produs transcript. Timeout-ul clientului a fost de 75 s; profilul
 motorului a rămas nemodificat. Invocarea nativă separată a blocat
 și cu unul, și cu patru fire. Nu există WER sau TXT real pentru
 această rulare. Acoperirea rămasă este în
-[feedback](feedback/ATF_Speech_Interface_Feedback.md).
+[feedback](../feedback/ATF_Speech_Interface_Feedback.md).
 
 Probele de componentă verifică originea, autentificarea, dimensiunea,
 textul integral, accesul exclusiv și curățarea. Prima probă negativă a
@@ -1522,8 +1522,8 @@ veche a păstrat poziția. Butonul de revenire la final a funcționat de la
 tastatură. Testul de componentă acoperă și ordinea PCM, anularea,
 separarea textului parțial de rezultat și revizia la o limită Unicode.
 
-[Instrucțiunile Web](ATF_Speech_Interfaces.md#pornire-web) pornesc
-serviciul local. [Feedback-ul](feedback/ATF_Speech_Interface_Feedback.md)
+[Instrucțiunile Web](../architecture/ATF_Speech_Interfaces.md#pornire-web) pornesc
+serviciul local. [Feedback-ul](../feedback/ATF_Speech_Interface_Feedback.md)
 urmărește microfonul fizic, pornirea la rece și calificarea APK-ului.
 
 

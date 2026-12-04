@@ -1,6 +1,6 @@
 # Speech Lab — feedback pentru interfețe
 
-[Contractul Web și Android](../ATF_Speech_Interfaces.md) descrie captura din
+[Contractul Web și Android](../architecture/ATF_Speech_Interfaces.md) descrie captura din
 browser, transcrierea de fișier și criteriile pentru Android. Proba Web folosește
 aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 
@@ -84,7 +84,7 @@ deduce pauza doar din text.
 În Chromium, audio-ul de referință livrat prin dispozitivul de test a
 trecut prin AudioWorklet, HTTP și Sherpa. Un test separat cu 70 de rânduri
 a verificat poziția de scroll în timpul actualizărilor și revenirea la
-final de la tastatură. Vezi [jurnalul](../ATF_Speech_Implementation_Journal.md).
+final de la tastatură. Vezi [jurnalul](../execution/ATF_Speech_Implementation_Journal.md).
 
 
 Proba fizică Web a deschis microfonul High Definition Audio al VM-ului și

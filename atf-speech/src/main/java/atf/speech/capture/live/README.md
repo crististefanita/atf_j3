@@ -148,7 +148,7 @@ emulated High Definition Audio endpoint. Native API probes in this guest are
 real device attempts, but do not attest a physical microphone path through
 the host. Successful file inference is a separate baseline. Neither a mature
 comparison binding nor a fixture pass repairs a reported native glitch.
-[Measured guest results and rejected experiments](../../../../../../../../docs/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation).
+[Measured guest results and rejected experiments](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation).
 
 ## Limits and failure ownership
 
@@ -167,9 +167,9 @@ owned child and terminated after bounded deadlines; cleanup preserves the
 primary error and the caller's interrupt. No Windows Job Object containment
 for arbitrary detached descendants is claimed.
 
-[Live verification and remaining criteria](../../../../../../../../docs/ATF_Speech_Device_Capture.md) ·
+[Live verification and remaining criteria](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md) ·
 [ASR session atlas](../../streaming/README.md) ·
-[streaming quality gate](../../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+[streaming quality gate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md).
 
 ## Bounded packet timing diagnostics
 

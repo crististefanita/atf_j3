@@ -44,7 +44,7 @@ on a session cancels an unfinished prefix. No device thread may assume this
 synchronous API is itself a non-blocking microphone buffer.
 
 [Sherpa implementation](../sherpa/README.md) ·
-[operating profile and limits](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+[operating profile and limits](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md).
 
 ## Native selection evidence
 

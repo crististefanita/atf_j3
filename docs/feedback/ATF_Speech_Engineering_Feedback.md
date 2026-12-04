@@ -76,7 +76,7 @@ muchia compile este justificată sau retrasă prin probă, iar extensia pentru
 fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clase doar pentru a crește numărul lor.
 
 [Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
-[performanță](../ATF_Speech_Performance.md) · [index](README.md).
+[performanță](../assessment/ATF_Speech_Performance.md) · [index](README.md).
 
 ## SPEECH-DIAGNOSTICS-03 — retain failed script-contract evidence
 

@@ -85,18 +85,18 @@ nu anulează TXT-ul deja salvat; păstrarea diagnosticului este explicită.
 Bugetele profilului limitează durata și dimensiunea; fișierele lungi nu sunt
 tăiate pentru a produce un rezultat aparent complet. Limba rămâne EN.
 Sesiunea Sherpa persistentă, partial/final și replay-ul sunt implementate separat
-în [atlas](ATF_Speech_Sherpa_Prototype.md). Sursele Windows explicite sunt implementate separat; acceptanța lor fizică, rotația continuă
+în [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md). Sursele Windows explicite sunt implementate separat; acceptanța lor fizică, rotația continuă
 și sursele de rețea rămân deschise. [Ghidul surselor](ATF_Speech_Source_Workflows.md)
 distinge funcțiile J3 de subtitrările Teams/Windows disponibile extern.
 
-[Cerințe](ATF_Speech_Requirements.md) · [testare](ATF_Speech_Testing.md) ·
-[feedback UX](feedback/ATF_Speech_Usability_Feedback.md) ·
-[microfon](feedback/ATF_Speech_Live_Audio_Feedback.md).
+[Cerințe](../architecture/ATF_Speech_Requirements.md) · [testare](ATF_Speech_Testing.md) ·
+[feedback UX](../feedback/ATF_Speech_Usability_Feedback.md) ·
+[microfon](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
 ## Explicit live Windows sources
 
 Use `LiveSpeechCommand <capture.yaml> <sherpa.yaml>` with the resolved Java
-runtime classpath and external work directories. The [device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+runtime classpath and external work directories. The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
 contains the full profile and controls. Enter stops; EOF/shutdown cancels.
 The existing file PowerShell command keeps its own behavior. Sources are
 separate: no implicit mixing, all-output claim, URL resolver, background

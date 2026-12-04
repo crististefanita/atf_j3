@@ -17,7 +17,7 @@ J3 convertește local fișiere EN în text EN. Comanda operațională folosește
 
 ## Fișier local
 
-Folosește Java 21, Maven și PowerShell 7 existente. Pregătește runtime/model/FFmpeg în afara checkout-ului, numai explicit, conform [tools](../tools/speech/README.md). Nu se descarcă modele la lansarea testelor implicite.
+Folosește Java 21, Maven și PowerShell 7 existente. Pregătește runtime/model/FFmpeg în afara checkout-ului, numai explicit, conform [tools](../../tools/speech/README.md). Nu se descarcă modele la lansarea testelor implicite.
 
 ```powershell
 .\tools\speech\Transcribe-Speech.ps1 -Input C:\Audio\clip.mp4 `
@@ -27,7 +27,7 @@ Folosește Java 21, Maven și PowerShell 7 existente. Pregătește runtime/model
 
 Rezultatele sunt `clip.txt`, `clip.speech.json` și `clip.extent.html` lângă sursă. Alege `-Output` pentru o altă destinație existentă. Nu se suprascrie output existent. Build-ul are TMP și cache Maven proprii. Raportul operațional este INFO: fără referință umană nu se inventează WER sau PASS acustic. Vezi [contractul comenzii](ATF_Speech_Usage.md).
 
-Bugetele actuale de fișier/sesiune sunt protecții explicite, nu o politică de trunchiere. Dacă un fișier lung depășește resursele configurate, comanda refuză; rotația adaptivă care păstrează tot audio-ul este încă [LONGFILE-01](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar). Nu promitem suport nelimitat prin creșterea oarbă a timeout-ului.
+Bugetele actuale de fișier/sesiune sunt protecții explicite, nu o politică de trunchiere. Dacă un fișier lung depășește resursele configurate, comanda refuză; rotația adaptivă care păstrează tot audio-ul este încă [LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar). Nu promitem suport nelimitat prin creșterea oarbă a timeout-ului.
 
 ## YouTube direct — preview incremental
 
@@ -118,7 +118,7 @@ Pentru a citi imediat sunetul redat în Windows 11, `Win+Ctrl+L` deschide Live c
 
 ## Prototipul J3 live — lansare explicită
 
-Nu porni captura din testele implicite. Pregătește separat profilul Sherpa pin-uit și un profil capture extern, după [atlasul device](../atf-speech/src/main/java/atf/speech/capture/live/README.md#explicit-profile-and-operation). În IntelliJ selectează main class `atf.speech.capture.live.LiveSpeechCommand`, classpath-ul modulului Speech cu dependențele sale și argumentele `C:/ATF-runtime/capture.yaml C:/ATF-runtime/sherpa.yaml`. Build-ul agentului rămâne în TMP. Echivalentul pe un classpath deja rezolvat este:
+Nu porni captura din testele implicite. Pregătește separat profilul Sherpa pin-uit și un profil capture extern, după [atlasul device](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#explicit-profile-and-operation). În IntelliJ selectează main class `atf.speech.capture.live.LiveSpeechCommand`, classpath-ul modulului Speech cu dependențele sale și argumentele `C:/ATF-runtime/capture.yaml C:/ATF-runtime/sherpa.yaml`. Build-ul agentului rămâne în TMP. Echivalentul pe un classpath deja rezolvat este:
 
 ```powershell
 java -cp $SpeechRuntimeClasspath atf.speech.capture.live.LiveSpeechCommand `
@@ -131,7 +131,7 @@ Enter cere STOP și drain; EOF/Ctrl+C/deadline anulează. Înainte de `FINAL`,
 J3 compară pozițiile, numărul și SHA-256 ale PCM acceptat cu dovada STOP.
 Profilele capture/ASR trebuie să aibă bugete compatibile. Receipt-urile
 și inputul ASR rămân în directorul extern, cu retenție la operator.
-[Probe, limite și opt-in-uri](ATF_Speech_Device_Capture.md).
+[Probe, limite și opt-in-uri](../audio/ATF_Speech_Device_Capture.md).
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
@@ -157,6 +157,6 @@ flowchart LR
 </details>
 
 Prioritatea de integrare este YouTube direct, apoi microfonul; browserul cu
-loopback rămâne o rută separată. [Feedback-ul live](feedback/ATF_Speech_Live_Audio_Feedback.md)
+loopback rămâne o rută separată. [Feedback-ul live](../feedback/ATF_Speech_Live_Audio_Feedback.md)
 păstrează criteriile de acceptanță. Calitatea conversațională se măsoară
-separat prin [holdout](ATF_Speech_Holdout.md).
+separat prin [holdout](../audio/ATF_Speech_Holdout.md).

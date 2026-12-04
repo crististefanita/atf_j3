@@ -41,8 +41,8 @@ măsurat justifică riscul de ABI și propagarea crash-urilor native în JVM.
 
 Candidatul upstream observat este [v1.9.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.5).
 J3 verifică acum pachetul Windows x64 CPU b5454, versiunea 1.9.5, cu hash-uri
-pentru executabil, DLL-uri și model. [Pregătirea explicită](../tools/speech/README.md)
-nu certifică toate cazurile ASR; [jurnalul](ATF_Speech_Implementation_Journal.md)
+pentru executabil, DLL-uri și model. [Pregătirea explicită](../../tools/speech/README.md)
+nu certifică toate cazurile ASR; [jurnalul](../execution/ATF_Speech_Implementation_Journal.md)
 păstrează limita smoke și probele de robustețe VAD rămase.
 
 ### faster-whisper
@@ -128,8 +128,8 @@ direct cu un worker Python deja încălzit fără delimitarea costurilor.
 - JVM păstrează scenariile, evaluarea, auditul și raportarea; workerul face numai inferența.
 - Mediul Python este izolat și blocat pe versiuni/hash-uri; testele implicite rămân fără download sau rețea.
 
-Documentul [de testare](ATF_Speech_Testing.md) definește oracle-ul și limitele
-dovezilor. [Feedback-ul engine](feedback/ATF_Speech_Engine_Feedback.md) deține
+Documentul [de testare](../execution/ATF_Speech_Testing.md) definește oracle-ul și limitele
+dovezilor. [Feedback-ul engine](../feedback/ATF_Speech_Engine_Feedback.md) deține
 implementarea rămasă și condiția de revizuire a acestei decizii.
 
 ## Increment sherpa implementat

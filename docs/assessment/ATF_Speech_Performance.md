@@ -80,9 +80,9 @@ flowchart LR
 
 </details>
 
-[Fișiere lungi](feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) ·
-[cost repetat](feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) ·
-[contract WER](../atf-speech/README.md#refuzuri-și-evidence).
+[Fișiere lungi](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) ·
+[cost repetat](../feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) ·
+[contract WER](../../atf-speech/README.md#refuzuri-și-evidence).
 
 ## Persistent sherpa smoke
 

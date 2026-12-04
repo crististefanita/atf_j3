@@ -4,7 +4,7 @@
 
 ## Aplicație
 
-- [Descarcă APK — ToDo](docs/ATF_Speech_Interfaces.md#apk-todo)
+- [Descarcă APK — ToDo](docs/architecture/ATF_Speech_Interfaces.md#apk-todo)
 - [Deschide aplicația Web](https://crististefanita.github.io/atf_j3/)
 
 Aplicația Web este găzduită permanent, ca Chess Lab. Motorul EN se încarcă
@@ -17,8 +17,8 @@ Aplicația Web este găzduită permanent, ca Chess Lab. Motorul EN se încarcă
 - CLI-ul pornește de la un fișier, iar Web deschide fluxul de microfon.
 - Captura fizică de microfon sau de sunet Windows are contract și acceptanță separate.
 
-- Transcrierea în timp real are acum [decizie și protocol de comparație](docs/ATF_Speech_Streaming_Decision.md).
-- Prototipul [sherpa](docs/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
+- Transcrierea în timp real are acum [decizie și protocol de comparație](docs/assessment/ATF_Speech_Streaming_Decision.md).
+- Prototipul [sherpa](docs/assessment/ATF_Speech_Sherpa_Prototype.md) implementează sesiune persistentă, partial/final și formatter EN.
 - Conversia media incrementală este opt-in; profilul Kroko EN cu text nativ trece cele cinci cazuri anterior refuzate, sub pragurile originale.
 - Baza Whisper rămâne default, iar captura fizică este separată.
 
@@ -63,44 +63,44 @@ flowchart LR
 Catalogul păstrează **patru module sursă și cinci biblioteci binare**. Modelele, binarele native și output-urile
 operaționale sunt externe; doar fixture-urile mici de test sunt versionate.
 
-Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/ATF_Speech_Requirements.md).
+Durata totală fără plafon arbitrar este cerința [LONGFILE-01](docs/architecture/ATF_Speech_Requirements.md).
 Segmentarea adaptată resurselor rămâne deschisă; limitele curente sunt vizibile
 în [feedback-ul prioritar](docs/feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar).
 
 ## Cum verifici
 
-[Selecțiile Maven/IntelliJ](docs/ATF_Speech_Testing.md) separă componentele
+[Selecțiile Maven/IntelliJ](docs/execution/ATF_Speech_Testing.md) separă componentele
 fără model de E2E-ul explicit. [Pregătirea runtime-ului](tools/speech/README.md)
 descarcă și verifică dependențele numai la lansarea manuală a scriptului.
 
-- [Decizia Java / Python](docs/ATF_Speech_Engine_Decision.md) păstrează comparația de calitate deschisă.
+- [Decizia Java / Python](docs/assessment/ATF_Speech_Engine_Decision.md) păstrează comparația de calitate deschisă.
 - `base.en` este profilul smoke, iar `small.en`, Distil și ceilalți candidați necesită benchmark comparabil.
 
 Configurația strictă și auditul pregătirii fără ASR sunt livrate și probate.
-[Evaluarea curentă](docs/ATF_Speech_Assessment.md) separă notele de calitate de
-[feedback-ul rămas](docs/feedback/README.md). [Politica de performanță](docs/ATF_Speech_Performance.md)
+[Evaluarea curentă](docs/assessment/ATF_Speech_Assessment.md) separă notele de calitate de
+[feedback-ul rămas](docs/feedback/README.md). [Politica de performanță](docs/assessment/ATF_Speech_Performance.md)
 separă costul comenzii de ASR și alocările de memoria rezidentă.
 
 ## Documentație și continuitate
 
-[Index](docs/README.md) · [arhitectură](docs/ATF_Speech_Architecture.md) ·
-[jurnal](docs/ATF_Speech_Implementation_Journal.md) · [feedback](docs/feedback/README.md) ·
-[proces TMP](docs/ATF_Build_And_Execution_Safety.md) · [sync](docs/ATF_Workspace_Synchronization.md).
+[Index](docs/README.md) · [arhitectură](docs/architecture/ATF_Speech_Architecture.md) ·
+[jurnal](docs/execution/ATF_Speech_Implementation_Journal.md) · [feedback](docs/feedback/README.md) ·
+[proces TMP](docs/execution/ATF_Build_And_Execution_Safety.md) · [sync](docs/execution/ATF_Workspace_Synchronization.md).
 
 `bootstrap-provenance.json` descrie preluarea surselor comune, nu readiness-ul
 curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J6/J7/J8 păstrat.
-[Cerințele](docs/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
+[Cerințele](docs/architecture/ATF_Speech_Requirements.md) disting transcrierea operațională de acceptanța cu oracle.
 
-[Acceptanța JSON C2/J9](docs/ATF_JSON_Binary_Verification.md) separă probele sursă/JAR de acceptanța modelelor.
+[Acceptanța JSON C2/J9](docs/libraries/ATF_JSON_Binary_Verification.md) separă probele sursă/JAR de acceptanța modelelor.
 
 ## Holdout și utilizări reale
 
-- [Pilotul EN EdAcc](docs/ATF_Speech_Holdout.md) extinde smoke-ul cu 16 voci și zgomot controlat.
+- [Pilotul EN EdAcc](docs/audio/ATF_Speech_Holdout.md) extinde smoke-ul cu 16 voci și zgomot controlat.
 - Prima rulare are 94/96 clipuri FAIL; candidatul nu este acceptat pentru engleză conversațională generală.
 - Pragurile și referințele rămân fixate.
 - Lansatorul și sursele au build TMP explicit.
 
-[Ghidul practic](docs/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **four Maven source modules and five binary libraries**; Reporting rămâne bibliotecă externă.
+[Ghidul practic](docs/execution/ATF_Speech_Source_Workflows.md) separă fișierul local, YouTube finit, transcrierea nativă Teams și prototipul explicit de captură Windows J3. Structura acceptată este **four Maven source modules and five binary libraries**; Reporting rămâne bibliotecă externă.
 
 ## Explicit microphone and system audio
 
@@ -111,11 +111,11 @@ curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J
 
 ## Audit EN după V1
 
-[Auditul referințelor și study-ul disjunct](docs/ATF_Speech_Reference_Study.md) păstrează cele 94 de eșecuri V1, verifică sursele/PCM și separă development-ul de V2 încă orb. Experimentul EOF nu justifică un profil nou. Controlul JFK și oracolele corpus au scope separat; testele structurale verzi nu certifică engleza conversațională.
+[Auditul referințelor și study-ul disjunct](docs/assessment/ATF_Speech_Reference_Study.md) păstrează cele 94 de eșecuri V1, verifică sursele/PCM și separă development-ul de V2 încă orb. Experimentul EOF nu justifică un profil nou. Controlul JFK și oracolele corpus au scope separat; testele structurale verzi nu certifică engleza conversațională.
 
 ## Core — contract consolidat
 
-[Verificarea Core](docs/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
+[Verificarea Core](docs/libraries/ATF_Core_C3_Verification.md) leagă noua pereche JAR/POM de nativele sursă/JAR și de acceptanța fiecărui consumer. Acceptanța C3 a folosit Reporting; livrarea curentă Reporting este consemnată separat mai jos, cu preview 240 și oracole independente.
 
 ## Reporting library and audit contracts
 
@@ -123,9 +123,9 @@ curent ASR. `library-provenance.json` descrie Core și Reporting, cu istoricul J
 
 | Topic | Current owner contract |
 |---|---|
-| neutral ACTION/OBSERVE, failures and assertion ownership | [Reporting API](docs/ATF_Platform_Libraries.md#reporting-evidence-contract) |
-| complete PNG, redacted inline evidence and preview 240 | [Inline audit](docs/ATF_Platform_Libraries.md#reporting-evidence-contract) |
-| incremental navigation, cold readiness and original deadlines | [Navigation](docs/ATF_Large_Report_Navigation.md) |
-| latest verification note beside the producer package | [Evidence retention](docs/ATF_Workspace_Synchronization.md#release-evidence-retention) |
+| neutral ACTION/OBSERVE, failures and assertion ownership | [Reporting API](docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) |
+| complete PNG, redacted inline evidence and preview 240 | [Inline audit](docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) |
+| incremental navigation, cold readiness and original deadlines | [Navigation](docs/libraries/ATF_Large_Report_Navigation.md) |
+| latest verification note beside the producer package | [Evidence retention](docs/execution/ATF_Workspace_Synchronization.md#release-evidence-retention) |
 
 Library publication/rendering acceptance is separate from new business, device, broker or acoustic ASR execution. Release notes are not stored in project documentation or consumer `lib`.

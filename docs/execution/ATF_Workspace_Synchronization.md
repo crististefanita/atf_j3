@@ -1,6 +1,6 @@
 # ATF J3 — reutilizare selectivă
 
-[Owner, feedback și sincronizare](../lib/README.md) descrie contractul celor cinci biblioteci; această pagină păstrează protocolul workspace-urilor.
+[Owner, feedback și sincronizare](../../lib/README.md) descrie contractul celor cinci biblioteci; această pagină păstrează protocolul workspace-urilor.
 
 ## Pe scurt
 
@@ -50,7 +50,7 @@ J0; adaptorul și testele speech rămân în J3.
 
 ## Current navigation library
 
-[current library provenance](../library-provenance.json) separates the delivered
+[current library provenance](../../library-provenance.json) separates the delivered
 binary, local PCM/component checks and acoustic/device execution. The flat
 Core pair and this checkout's speech scope are preserved.
 

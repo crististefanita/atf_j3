@@ -13,7 +13,7 @@ clipuri mici generate din corpusul fixat, fără a pretinde rerularea acelui fi�
 **Owner:** normalizare, comandă și TXT/JSON în `atf-speech`; adaptorul
 Reporting opțional în `atf-test-speech/src/main`; launcher în `tools/speech`.
 
-Comanda cerută în SPEECH-UX-01 este livrată în [ghidul operațional](../ATF_Speech_Usage.md).
+Comanda cerută în SPEECH-UX-01 este livrată în [ghidul operațional](../execution/ATF_Speech_Usage.md).
 Aici rămân distribuția, publicarea și operarea dincolo de acel smoke.
 
 ### Restanțe care nu trebuie mascate de un smoke verde
@@ -56,7 +56,7 @@ vizibile, fără afirmații de streaming sau acuratețe generală.
 **Închidere:** o durată lungă nu produce singură refuz, trunchiere ori pierderi;
 planul se adaptează resurselor, îmbinarea păstrează conținutul/timpul, iar
 benchmark-ul documentează alegerea și costurile. Până atunci, limitarea actuală
-este vizibilă în [cerințe](../ATF_Speech_Requirements.md), nu declarată rezolvată.
+este vizibilă în [cerințe](../architecture/ATF_Speech_Requirements.md), nu declarată rezolvată.
 
 ## Pregătire media pentru prototipul incremental
 
@@ -106,5 +106,5 @@ works, but the execution directory dominates the contract a reader must assess.
       the report stays readable and the unchanged independent oracle still fails.
 
 This concerns caller-supplied evidence, not table widths in the Reporting JAR.
-The [navigation contract](../ATF_Large_Report_Navigation.md) separates this finding
+The [navigation contract](../libraries/ATF_Large_Report_Navigation.md) separates this finding
 from PCM acceptance and acoustic recognition.

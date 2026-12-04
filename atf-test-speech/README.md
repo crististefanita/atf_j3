@@ -6,18 +6,18 @@ Main deține compoziția Reporting, observațiile speech și adaptorul opțional
 Test deține JUnit, colecția mică de WAV-uri, referințele și scenariile.
 Execuția motorului este explicită; testele implicite nu descarcă modele și nu deschid microfonul.
 
-[Clipurile scurte cu subtitrări](../docs/ATF_Speech_Caption_Corpus.md) adaugă
+[Clipurile scurte cu subtitrări](../docs/audio/ATF_Speech_Caption_Corpus.md) adaugă
 referințe independente, ferestre pin-uite și replay offline al workerului Web
 real. `SpeechWebComponentSuite` combină cele șapte cazuri HTTP cu cinci probe
 pentru referințe. `CaptionInferenceEvidenceComponentTest` auditează explicit
 recepțiile locale și păstrează FAIL când WER depășește 0,20.
 
-[Comparația streaming](../docs/ATF_Speech_Streaming_Decision.md) definește
+[Comparația streaming](../docs/assessment/ATF_Speech_Streaming_Decision.md) definește
 replay-ul accelerat/ritmat, referințele și metricile de emitere. Experimentele
 comparative rămân distincte de testele adaptorului livrat.
 `SherpaSessionComponentTest` verifică nativ lifecycle/latență, iar
 `SherpaFileE2eSuite` aplică aceleași șase oracole și praguri: profilul Kroko
-EN cu text nativ le trece, inclusiv cele trei variante sintetice. [Prototipul](../docs/ATF_Speech_Sherpa_Prototype.md) explică
+EN cu text nativ le trece, inclusiv cele trei variante sintetice. [Prototipul](../docs/assessment/ATF_Speech_Sherpa_Prototype.md) explică
 opt-in-ul și artifactele; nu este acceptanță de device. Compoziția auditului
 rămâne în main, cu [atlas propriu](src/main/java/atf/speech/acceptance/reporting/README.md).
 
@@ -41,7 +41,7 @@ rămâne în main, cu [atlas propriu](src/main/java/atf/speech/acceptance/report
 [Corpusul](src/test/resources/audio/README.md) conține referințe fixate înaintea
 inferenței. Clipul SAPI nu este voce umană ori holdout de generalizare.
 
-[Instrucțiunile Maven/IntelliJ](../docs/ATF_Speech_Testing.md) fixează
+[Instrucțiunile Maven/IntelliJ](../docs/execution/ATF_Speech_Testing.md) fixează
 `atf.speech.native=true`, configurația externă și output-ul propriu.
 Extensia Kit păstrează scope class/suite și verdicturile și este reutilizată
 și pentru E2E-ul pe fișiere; nu introduce un lifecycle de browser.
@@ -90,7 +90,7 @@ pinned to the original test WAV and tool; no recognizer produces the oracle.
 
 The reporting projection retains source/PCM/tool hashes, decoder exit and
 distinct clocks. [Media atlas](../atf-speech/src/main/java/atf/speech/media/streaming/README.md)
-and [prototype instructions](../docs/ATF_Speech_Sherpa_Prototype.md) define the
+and [prototype instructions](../docs/assessment/ATF_Speech_Sherpa_Prototype.md) define the
 finite-file scope. The default command and microphone behavior are unchanged.
 
 ### Proba adaptorului de assertions
@@ -111,7 +111,7 @@ Opt-in-uri IntelliJ/Maven: `atf.speech.holdout=true`, `atf.speech.holdout.direct
 
 Referințele, selecția și pinurile JSON rămân în test resources, iar corpusul audio extern. Fixture-urile/adaptorii JUnit rămân în test; main-ul consumerului deține `SpeechCorpusContext` și proiecția de summary. Metadata per caz păstrează L1, speaker, condiție, source ID și SHA manifest. Summary-ul indică dovezi derivate, cu JSON integral și fără transcript/quality PASS inventat. Assertions de corp rămân colapsabile și separate de observații.
 
-Prima rulare are 94/96 clipuri FAIL, fără ERROR/SKIP. Repetările pentru renderere sunt regresii ale acelorași intrări, nu holdout nou. [Design, rezultate și reproducere](../docs/ATF_Speech_Holdout.md) · [lansator TMP](../tools/speech/Invoke-SpeechHoldout.ps1).
+Prima rulare are 94/96 clipuri FAIL, fără ERROR/SKIP. Repetările pentru renderere sunt regresii ale acelorași intrări, nu holdout nou. [Design, rezultate și reproducere](../docs/audio/ATF_Speech_Holdout.md) · [lansator TMP](../tools/speech/Invoke-SpeechHoldout.ps1).
 
 Cohort summary-ul are panouri separate ALL/CLEAN/SNR20/SNR10, sub limita
 J3 de 12.000 de caractere per corp. Proba permanentă verifică toate cele
@@ -135,7 +135,7 @@ playback gate and the unchanged independent synthetic reference/WER limit.
 `CaptureObservationProjection` in main publishes source/endpoint, effective
 formats, request budgets, clocks, queue loss and native scheduling. Rejection
 keeps its typed category and external diagnostics; none becomes default PASS.
-[Native setup and limits](../docs/ATF_Speech_Device_Capture.md) ·
+[Native setup and limits](../docs/audio/ATF_Speech_Device_Capture.md) ·
 [production device atlas](../atf-speech/src/main/java/atf/speech/capture/live/README.md).
 
 ## Guest capture verification
@@ -144,14 +144,14 @@ keeps its typed category and external diagnostics; none becomes default PASS.
 STOP; `LiveCaptureE2eTest` composes that source with the persistent ASR owner.
 Both source types remain separate and opt-in. On the requested VirtualBox
 guest, retain startup TIMEOUT separately from later native DISCONTINUITY;
-neither is an acoustic-quality PASS. The [device investigation](../docs/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation)
+neither is an acoustic-quality PASS. The [device investigation](../docs/audio/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation)
 records the native comparison, rejected tuning and producer/writer correction.
 Default runs never open an endpoint. Fresh Extent/fallback probes and their
 limits belong to the implementation journal, without Reporting source changes.
 
 ## Audit de referințe și partiții independente
 
-[Atlasul study](../docs/ATF_Speech_Reference_Study.md) separă auditul celor 96 de receipt-uri V1, development-ul disjunct și V2 încă orb. Oracolele, selecția și gate-ul blind sunt în test; pachetele de review nu afișează ipoteze ASR și nu emit aprobări.
+[Atlasul study](../docs/assessment/ATF_Speech_Reference_Study.md) separă auditul celor 96 de receipt-uri V1, development-ul disjunct și V2 încă orb. Oracolele, selecția și gate-ul blind sunt în test; pachetele de review nu afișează ipoteze ASR și nu emit aprobări.
 
 SpeechCorpusCoverage din main proiectează expected/evaluated/missing și COMPLETE/INCOMPLETE/UNKNOWN, independent de calitate. Un sumar parțial nu devine o acceptanță completă. Preview-ul rămâne 240. SpeechStudyAuditSuite are cinci scenarii fără ASR; SpeechReferenceControlComponentTest folosește separat JFK pin-uit la prag 0,15, numai cu opt-in.
 
@@ -167,12 +167,12 @@ cases and explicit device probes. Effective model selection is an auditable
 comparison and observation field. Legacy evidence stays explicitly unknown;
 no fixture verdict certifies native audio. Preparation uses a fresh external
 destination and the same pinned cache; default tests do not prepare/download
-or record. [Startup measurements and compatibility](../docs/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).
+or record. [Startup measurements and compatibility](../docs/assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).
 
 ## Native continuity diagnostics
 
 Explicit device tests retain the worker's bounded packet timing tail in the
 report, including the rejected raw flag/position/QPC. Fixtures remain labeled
 separately; no diagnostic or finite technical delivery certifies acoustic
-quality. The [device atlas](../docs/ATF_Speech_Device_Capture.md) records the
+quality. The [device atlas](../docs/audio/ATF_Speech_Device_Capture.md) records the
 actual guest results and the unavailable host/ETW evidence.

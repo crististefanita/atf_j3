@@ -64,7 +64,7 @@ here. Test-only worker/channel doubles remain under `src/test` and do not
 certify native recognition.
 
 [Public session port](../streaming/README.md) ·
-[profile, preparation and native tests](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+[profile, preparation and native tests](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md).
 
 ## Explicit model family and owned startup
 
@@ -109,4 +109,4 @@ observed readiness. Exchanges share one deadline across JSON encoding, pipe
 write and reply parsing; receiving a late reply cannot restart that budget.
 Parent profile verification/preparation is a separate interval. CLOSE retains
 late diagnostic overflow and unconfirmed cleanup instead of returning success.
-[Measured guest investigation](../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).
+[Measured guest investigation](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation).

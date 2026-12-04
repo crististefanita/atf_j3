@@ -42,7 +42,7 @@ display budget; complete raw text and events are external artifacts. There
 is no node per PCM frame. Renderer fixes/regressions belong to J0.
 
 [Module contract](../../../../../../../README.md) ·
-[prototype and remaining quality gate](../../../../../../../../docs/ATF_Speech_Sherpa_Prototype.md).
+[prototype and remaining quality gate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md).
 
 Native model selection is projected from StreamEvidence, including AUTO or an
 explicit unspecified legacy value; no family is guessed by the report.

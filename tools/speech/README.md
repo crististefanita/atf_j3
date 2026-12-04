@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-[Comanda audio/video](../../docs/ATF_Speech_Usage.md) salvează TXT lângă sursă,
+[Comanda audio/video](../../docs/execution/ATF_Speech_Usage.md) salvează TXT lângă sursă,
 cu JSON/Extent opționale și build izolat. Aceste scripturi pregătesc și
 dependențe externe, plus un fixture sintetic.
 Nu sunt legate de lifecycle-ul Maven și nu instalează software, voce sau
@@ -11,7 +11,7 @@ modele în checkout. Windows x64 CPU este profilul verificat.
 [Aplicația Web găzduită](https://crististefanita.github.io/atf_j3/) folosește
 Sherpa WebAssembly în browser. `Build-SpeechBrowser.mjs --output <dosar-extern-nou>`
 verifică arhiva fixată și construiește pachetul static în afara sursei.
-Workflow-ul dedicat publică în GitHub Pages. [Folosire și verificare](../../docs/ATF_Speech_Interfaces.md#folosire-web)
+Workflow-ul dedicat publică în GitHub Pages. [Folosire și verificare](../../docs/architecture/ATF_Speech_Interfaces.md#folosire-web)
 
 ## Runtime nativ
 
@@ -59,7 +59,7 @@ nu descarcă acel formatter.
 ./tools/speech/Prepare-SherpaRuntime.ps1 -Destination "$env:TEMP/atf-sherpa-new"
 ```
 
-[Atlasul și lansarea](../../docs/ATF_Speech_Sherpa_Prototype.md) descriu public
+[Atlasul și lansarea](../../docs/assessment/ATF_Speech_Sherpa_Prototype.md) descriu public
 API-ul partial/final și Maven/IntelliJ. Smoke-ul Kroko trece; pilotul
 EdAcc rămâne roșu sub pragurile originale.
 Comanda `Transcribe-Speech.ps1` rămâne pe baza Whisper; scriptul sherpa nu
@@ -72,7 +72,7 @@ Kroko EN 2025-08-06 with six pins and separate model-license provenance.
 It loads no extra punctuation model and requires no tar in this branch.
 Invalid cache is refused without network fallback. Schemas 1/2 retain their
 compatible AUTO selection; historical pins/results are not rewritten.
-[Contract și licență](../../docs/ATF_Speech_Sherpa_Prototype.md#prepare-explicitly).
+[Contract și licență](../../docs/assessment/ATF_Speech_Sherpa_Prototype.md#prepare-explicitly).
 
 ## Holdout EN și surse reale
 
@@ -81,8 +81,8 @@ Extent/fallback în TMP și cache Maven proprii. Fără opt-in nu descarcă nimi
 Cache-ul de WAV-uri originale este read-only; pin lipsă sau corupt refuză
 fără fallback de rețea. Referințele și pragurile nu sunt parametri de relaxat.
 
-[Comenzi și autoritate](../../docs/ATF_Speech_Holdout.md#lansare-reproductibilă) ·
-[YouTube, Teams și Windows](../../docs/ATF_Speech_Source_Workflows.md).
+[Comenzi și autoritate](../../docs/audio/ATF_Speech_Holdout.md#lansare-reproductibilă) ·
+[YouTube, Teams și Windows](../../docs/execution/ATF_Speech_Source_Workflows.md).
 
 Comanda Whisper și runnerul holdout copiază numai catalogul curent declarat
 în reactor, cu Core consumat ca binar.
@@ -90,12 +90,12 @@ Comanda Whisper și runnerul holdout copiază numai catalogul curent declarat
 ## Device command boundary
 
 `Transcribe-Speech.ps1` remains the finite-file command. The separate explicit
-Java `LiveSpeechCommand` and [device profiles](../../docs/ATF_Speech_Device_Capture.md)
+Java `LiveSpeechCommand` and [device profiles](../../docs/audio/ATF_Speech_Device_Capture.md)
 use the prepared sherpa model plus Windows microphone or selected render mix.
 Capture does not prepare/download a model, change volume/privacy settings or
 start from default tests. A packaged reusable launcher remains UX-02 work.
 
-Use [YouTube direct preview](../../docs/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+Use [YouTube direct preview](../../docs/execution/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
 for a watch URL and pinned extractor. This route produces provisional text
 and does not open a capture device.
 
@@ -103,7 +103,7 @@ and does not open a capture device.
 
 Prepare-SpeechStudy.ps1 pregătește numai explicit cele 84 de variante înghețate, cu build/cache TMP, FFmpeg pin-uit și cache de originale read-only. Cache lipsă/corupt nu declanșează fallback de rețea. Nu pornește ASR sau device-uri și nu aprobă referințe.
 
-[Comenzi, autoritate și limite](../../docs/ATF_Speech_Reference_Study.md#pregătire-și-review-independent). Pachetul review păstrează surse complete, fără autoplay ori ipoteze ASR. Pregătirea verifică valorile tuturor pinurilor și copiază bytes ai autorității originale; ordinea Map per JVM nu poate crea un manifest nou.
+[Comenzi, autoritate și limite](../../docs/assessment/ATF_Speech_Reference_Study.md#pregătire-și-review-independent). Pachetul review păstrează surse complete, fără autoplay ori ipoteze ASR. Pregătirea verifică valorile tuturor pinurilor și copiază bytes ai autorității originale; ordinea Map per JVM nu poate crea un manifest nou.
 
 ## Host and guest diagnostic bundle
 

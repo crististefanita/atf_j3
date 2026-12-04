@@ -84,7 +84,7 @@ class SpeechBuildFactsTest {
         return result;
     }
     private static String value(Element element) { return element == null ? "" : element.getTextContent().strip(); }
-    private static String document(Path root) throws Exception { return Files.readString(root.resolve("docs/ATF_Speech_Architecture.md")); }
+    private static String document(Path root) throws Exception { return Files.readString(root.resolve("docs/architecture/ATF_Speech_Architecture.md")); }
     private static Path root() {
         Path directory = Path.of("").toAbsolutePath();
         while (directory != null && !Files.isRegularFile(directory.resolve("atf-speech/pom.xml"))) directory = directory.getParent();

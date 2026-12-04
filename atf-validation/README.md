@@ -15,8 +15,8 @@ sunt reconciliate la owner și verificate separat în acest deployment.
 Modulul nu primește modele audio, decoder ASR sau logică de transcriere
 pentru a evita ownerul Speech.
 
-[Arhitectura J3](../docs/ATF_Speech_Architecture.md) delimitează consumerul.
-[Sync-ul selectiv](../docs/ATF_Workspace_Synchronization.md) păstrează
+[Arhitectura J3](../docs/architecture/ATF_Speech_Architecture.md) delimitează consumerul.
+[Sync-ul selectiv](../docs/execution/ATF_Workspace_Synchronization.md) păstrează
 diferențele locale și interzice mirror-ul altui deployment.
 
 ## Contract JSON și subset de schemă

@@ -83,7 +83,7 @@ nu deduce semantic întrebări, virgule sau nume proprii din output uniform.
 Recepția de inferență reține și textul brut. Această prezentare este specifică
 adaptorului WebAssembly; nu schimbă politica nativă a adaptorului HTTP.
 
-[Colecția cu subtitrări](ATF_Speech_Caption_Corpus.md) adaugă probe locale cu
+[Colecția cu subtitrări](../audio/ATF_Speech_Caption_Corpus.md) adaugă probe locale cu
 referință independentă și assertions Extent. Recunoașterea RO și selectorul de
 limbă sunt suspendate momentan la cererea utilizatorului. Interfața publică
 rămâne EN-only; diacriticele păstrate nu transformă modelul EN într-un
@@ -120,8 +120,8 @@ flowchart LR
     Turn --> Boundary[Nu implică punctuație]
 ```
 
-Acceptanța și ownerii sunt urmăriți separat pentru [sesiunile Web](feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
-și [segmentarea vocii](feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
+Acceptanța și ownerii sunt urmăriți separat pentru [sesiunile Web](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
+și [segmentarea vocii](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
 
 <a id="pornire-web"></a>
 
@@ -174,7 +174,7 @@ Oprește serviciul cu Ctrl+C în terminalul lui.
 Viitorul client Android va putea apela același contract HTTP. Mai trebuie
 verificate permisiunea de microfon, selectorul de fișiere, exportul TXT,
 TalkBack și conectarea prin HTTPS cu certificat valid. Detaliile de
-calificare sunt în [feedback](feedback/ATF_Speech_Interface_Feedback.md).
+calificare sunt în [feedback](../feedback/ATF_Speech_Interface_Feedback.md).
 
 ## Contractul operațional
 
@@ -243,5 +243,5 @@ separată, cu unul și cu patru fire. Nu trata pornirea serverului sau
 instalarea APK-ului ca probă de transcriere reală.
 
 Fluxul Web de microfon folosește Sherpa independent de profilul de
-fișier. [Feedback pentru interfețe](feedback/ATF_Speech_Interface_Feedback.md)
+fișier. [Feedback pentru interfețe](../feedback/ATF_Speech_Interface_Feedback.md)
 păstrează probele deschise pentru microfonul fizic și APK.

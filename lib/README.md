@@ -19,7 +19,7 @@ Java 21 și Maven; cinci JAR-uri, cu dependențele tranzitive declarate în POM.
 3. IntelliJ folosește același JDK și repository Maven; reîncărcați POM-ul rădăcină.
 
 <details>
-<summary>Consumer nou, fără reactor ATF</summary>
+<summary><strong>Consumer nou, fără reactor ATF</strong></summary>
 
 Copiați perechile JAR/POM în lib; din proiectul nou, în TMP:
 

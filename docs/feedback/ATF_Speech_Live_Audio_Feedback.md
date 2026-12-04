@@ -3,7 +3,7 @@
 ## Pe scurt
 
 - Microphone and selected Windows system output have an explicit isolated WASAPI adapter and persistent-session composition.
-- The [device atlas](../ATF_Speech_Device_Capture.md) owns implemented contracts.
+- The [device atlas](../audio/ATF_Speech_Device_Capture.md) owns implemented contracts.
 - Physical continuity, independent acoustic quality and sustained latency remain separate acceptance criteria.
 - Default tests do not touch devices; failed capture never becomes a complete transcript.
 
@@ -13,17 +13,17 @@
 **Owner:** sesiunea/adaptorul în `atf-speech/src/main`; compoziția auditului în
 main-ul consumerului; replay, oracole și JUnit în test.
 
-Contractele implementate sunt în [atlasul sherpa](../ATF_Speech_Sherpa_Prototype.md):
+Contractele implementate sunt în [atlasul sherpa](../assessment/ATF_Speech_Sherpa_Prototype.md):
 worker persistent izolat, sesiuni independente, partial/final, EOF/cancel,
 proveniență, replay accelerat/ritmat și audit Extent/fallback. CONFIG-02 este
 rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
 
 - Cele cinci eșecuri corelate ale profilului vechi sunt închise în smoke: Kroko EN 2025-08-06 recunoaște corect cuvintele, iar politica nativă păstrează capitalizarea/punctuația fără un al doilea formatter.
 - Raw-ul, referințele, pragurile, politica WER și integritatea granițelor rămân neschimbate.
-- Contractele și reproducerea vechi/nou sunt în [atlas](../ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
+- Contractele și reproducerea vechi/nou sunt în [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
 - Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
 
-- The [startup atlas](../ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) owns the implemented schema-3 model family, canonical child JSON, absolute exchange deadline and shared bounded phase trace.
+- The [startup atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) owns the implemented schema-3 model family, canonical child JSON, absolute exchange deadline and shared bounded phase trace.
 - Functional adversaries prepare their real control codec before READY; no disposable warmup or retry is delivered.
 - Fourteen connection regressions cover typed startup/requests, no replay and late diagnostic overflow during CLOSE.
 - Those code gaps are no longer separate implementation ToDos.
@@ -76,7 +76,7 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   Java Sound zero-render/preroll experiment still rejects both sources and is
   not delivered. The new bounded trace measures Start entry/return and first observed packet;
   host/backend timing remains unmeasured.
-  The [guest atlas](../ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
+  The [guest atlas](../audio/ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
   defines the next host/guest-correlated Audio/HDA/timing trace. The operator
   confirms host Windows 11 Home 10.0.26300, WASAPI/HostAudioWas, Realtek output,
   Intel Smart Sound input and HDA/STAC9221. Rates/buffers and correlated host
@@ -98,7 +98,7 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   verify marker coverage and clock-offset uncertainty before attributing
   the discontinuity or attempting a native fix.
 - [ ] Complete the parent preparation/native-open and host/guest scheduling
-  comparison. The [packet timing atlas](../ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
+  comparison. The [packet timing atlas](../audio/ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
   now owns Start entry/return, first packet delay, bounded raw rejected packet,
   split event/clock-service calls and inline Extent/fallback diagnostics.
   These are delivered mechanisms, not open implementation ToDos. The split
@@ -175,7 +175,7 @@ continuitatea sau cauza audio din VM.
   de pierderi verificat, snapshot-uri VBox înainte/după și probă guest exportată
   pe același ID. Abia apoi se evaluează offsetul/driftul ceasurilor și cauzalitatea.
 
-Detaliile și hash-ul ETL-ului recuperat sunt în [jurnalul implementării](../ATF_Speech_Implementation_Journal.md).
+Detaliile și hash-ul ETL-ului recuperat sunt în [jurnalul implementării](../execution/ATF_Speech_Implementation_Journal.md).
 
 **Closure:** the same declared profiles pass physical continuity, independent
 quality, complete tail/cleanup and resource/latency gates together. A negative
@@ -219,7 +219,7 @@ false-positive și false-negative.
 **Owner:** achiziția în Speech; referințe/replay în test; fără schimbări Reporting.
 
 Preview-ul direct folosește extractor pin-uit, FFmpeg pe pipe și o sesiune
-Sherpa. [Ghidul de lansare](../ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
+Sherpa. [Ghidul de lansare](../execution/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
 deține contractul de cancel, EOF neconfirmat și receipt parțial. Proba locală
 cu metadate sintetice a demonstrat PCM înainte de ultimul segment HLS și
 refuzul unui input marcat ca nelive înaintea transferului media.
@@ -260,9 +260,9 @@ pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 
 ## Holdout și folosire practică
 
-- [Pilotul EN](../ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este un ToDo să construim micro-WER sau să fixăm prima selecție.
+- [Pilotul EN](../audio/ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este un ToDo să construim micro-WER sau să fixăm prima selecție.
 - Calitatea și alinierea oracle-ului rămân la CORPUS-01.
-- [Ghidul surselor](../ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows, transcrierea nativă Teams/Windows și preview-ul direct din URL.
+- [Ghidul surselor](../execution/ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows, transcrierea nativă Teams/Windows și preview-ul direct din URL.
 - Incrementul holdout nu a pornit capturi fizice/de ședință; probele agentului device sunt documentate separat.
 
 ### Review of the host improvement handoff — scope and missing evidence

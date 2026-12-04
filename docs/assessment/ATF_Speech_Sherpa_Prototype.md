@@ -18,12 +18,12 @@ to the default Whisper file command.
 
 | Responsibility | Entry point | Authority / boundary |
 |---|---|---|
-| PCM and public lifecycle | [streaming package](../atf-speech/src/main/java/atf/speech/streaming/README.md) | sample coordinates, revisions, explicit finish/cancel |
-| Persistent worker and final-text policy | [sherpa package](../atf-speech/src/main/java/atf/speech/sherpa/README.md) | pinned SDK/JNI/models; native text or a separate punctuation model; no reference |
+| PCM and public lifecycle | [streaming package](../../atf-speech/src/main/java/atf/speech/streaming/README.md) | sample coordinates, revisions, explicit finish/cancel |
+| Persistent worker and final-text policy | [sherpa package](../../atf-speech/src/main/java/atf/speech/sherpa/README.md) | pinned SDK/JNI/models; native text or a separate punctuation model; no reference |
 | Strict profile | `StrictProfileReader` / `SherpaSettings` | one bounded typed document; every runtime/model file pinned |
 | File replay | `StreamingFileTranscriber` | verified bounded snapshot, exact final fragment; accelerated or paced |
 | Complete-text assessment | `TranscriptAssessment` | existing WER policy and independent corpus thresholds |
-| Audit composition | [consumer reporting package](../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observations and existing verdicts projected through J10 |
+| Audit composition | [consumer reporting package](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observations and existing verdicts projected through J10 |
 | Native tests | `SherpaSessionComponentTest`, `SherpaFileE2eSuite` | lifecycle/latency and acoustic quality are separate claims |
 
 ```mermaid
@@ -159,7 +159,7 @@ retain offered versus acknowledged samples and never return `Transcript`.
 
 The caller owns the engine and serializes session use. One active session is
 allowed; concurrent audio callers, multiplexing, VAD endpointing, word-time
-alignment and bounded long-running rotation remain outside the ASR prototype. The separate [device adapter](ATF_Speech_Device_Capture.md) owns explicit microphone/loopback acquisition and backpressure, with its own acceptance. The file adapter's immutable
+alignment and bounded long-running rotation remain outside the ASR prototype. The separate [device adapter](../audio/ATF_Speech_Device_Capture.md) owns explicit microphone/loopback acquisition and backpressure, with its own acceptance. The file adapter's immutable
 snapshot is external; it does not modify or delete the input.
 
 Full transcripts/events stay external. Report bodies have their existing
@@ -167,13 +167,13 @@ display budget, assertions keep the effective 240-character default, and WER
 uses complete text before projection. The renderer never runs ASR or changes
 a verdict. The fallback contrast issue remains owned by J0.
 
-[Testing](ATF_Speech_Testing.md) · [streaming decision](ATF_Speech_Streaming_Decision.md) ·
-[remaining criteria](feedback/ATF_Speech_Live_Audio_Feedback.md) ·
-[implementation journal](ATF_Speech_Implementation_Journal.md).
+[Testing](../execution/ATF_Speech_Testing.md) · [streaming decision](ATF_Speech_Streaming_Decision.md) ·
+[remaining criteria](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
+[implementation journal](../execution/ATF_Speech_Implementation_Journal.md).
 
 ## Incremental conversion of local media
 
-The [media decoder atlas](../atf-speech/src/main/java/atf/speech/media/streaming/README.md)
+The [media decoder atlas](../../atf-speech/src/main/java/atf/speech/media/streaming/README.md)
 documents `StreamingMediaTranscriber`: WAV, MP3, MP4, M4A, FLAC, OGG, AAC and
 WebM to canonical PCM through a pipe, with partial callbacks before completion.
 The source snapshot is bounded/verified; no full canonical WAV is generated.

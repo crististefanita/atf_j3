@@ -10,7 +10,7 @@ native copiate în live. Reporting are publicare și acceptanță separate.
 |---|---|
 | runtime | Java 21; Jackson Databind și YAML 2.17.2 |
 | independență | POM fără parent de reactor; zero dependențe ATF/JUnit/Extent de producție |
-| layout consumer | `lib/atf-core-${atf.core.version}.jar` și `.pom`; [lib](../lib/README.md) păstrează câte o pereche per bibliotecă |
+| layout consumer | `lib/atf-core-${atf.core.version}.jar` și `.pom`; [lib](../../lib/README.md) păstrează câte o pereche per bibliotecă |
 | proveniență | `coreLibrary` în `library-provenance.json`; hash JAR/POM, intrări și catalog native; istoricul build-urilor rămâne distinct |
 | sursă și teste | ownerul sursei J0; niciun Core shadow în consumer |
 
@@ -49,8 +49,8 @@ J0; consumerul păstrează probele binare și testele propriei integrări.
 
 Împachetarea nu schimbă preview-ul de 240 de caractere, aserțiunile
 colapsabile, ownership-ul business ori backlog-ul funcțional existent.
-Procedura completă este în [sincronizare](ATF_Workspace_Synchronization.md)
-și [build izolat](ATF_Build_And_Execution_Safety.md).
+Procedura completă este în [sincronizare](../execution/ATF_Workspace_Synchronization.md)
+și [build izolat](../execution/ATF_Build_And_Execution_Safety.md).
 
 ## Harta livrării Core
 

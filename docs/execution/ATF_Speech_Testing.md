@@ -105,7 +105,7 @@ nu devin timp pur de inferență. PTS-ul video nu este mapat înapoi din WAV.
 
 ## Comparații pentru timp real
 
-[Protocolul streaming](ATF_Speech_Streaming_Decision.md#protocol-de-comparație-reutilizabil)
+[Protocolul streaming](../assessment/ATF_Speech_Streaming_Decision.md#protocol-de-comparație-reutilizabil)
 separă replay-ul accelerat de cel ritmat. Corpusul și referințele se fixează
 înaintea inferenței; primirea unui rezultat final după trimiterea întregului
 fișier nu certifică latența live. Măsurăm emiterea, backlog-ul și flush-ul,
@@ -116,8 +116,8 @@ sunt selectate. Ele nu sunt teste JUnit/Extent integrate în produs și nu
 închid STREAM-02. [Jurnalul](ATF_Speech_Implementation_Journal.md) păstrează
 numărul de clipuri, repetițiile, rezultatele negative și calea dovezilor.
 
-[Corpus](../atf-test-speech/src/test/resources/audio/README.md) ·
-[jurnal](ATF_Speech_Implementation_Journal.md) · [feedback](feedback/README.md).
+[Corpus](../../atf-test-speech/src/test/resources/audio/README.md) ·
+[jurnal](ATF_Speech_Implementation_Journal.md) · [feedback](../feedback/README.md).
 
 ## Reacceptanță focalizată pe J8
 
@@ -136,7 +136,7 @@ păstrează logurile, hash-urile și retenția raw.
 
 ## Prototip sherpa explicit
 
-[Profilul și comenzile Maven/IntelliJ](ATF_Speech_Sherpa_Prototype.md#run-quality-and-latency-separately)
+[Profilul și comenzile Maven/IntelliJ](../assessment/ATF_Speech_Sherpa_Prototype.md#run-quality-and-latency-separately)
 separă `atf.speech.sherpa=true` / `atf.speech.sherpa.config` de opt-in-ul Whisper.
 `SherpaSessionComponentTest` are patru cazuri native de lifecycle/latență;
 `SherpaFileE2eSuite` aplică aceleași șase referințe și praguri.
@@ -153,7 +153,7 @@ bugetul smoke de 1000 ms este fixat înaintea rulării și nu devine SLA.
 `StreamingMediaSuite` are 11 cazuri tehnice și două quality gates: opt formate,
 un partial real înaintea ieșirii decodorului, două refuzuri și MP3/MP4 cu
 referința/pragul originale. Opt-in-ul este `atf.speech.media.streaming=true`,
-cu profil sherpa, profil FFmpeg și manifest extern. [Atlasul](ATF_Speech_Sherpa_Prototype.md#incremental-conversion-of-local-media)
+cu profil sherpa, profil FFmpeg și manifest extern. [Atlasul](../assessment/ATF_Speech_Sherpa_Prototype.md#incremental-conversion-of-local-media)
 păstrează comenzile Maven/IntelliJ. Clasele se pot selecta și individual.
 
 ASR quality FAIL rămâne FAIL în ambele renderere, chiar când integritatea PCM
@@ -187,7 +187,7 @@ vizibile separat de WER și assertions TEST BODY.
 
 ## Holdout EdAcc V1
 
-[Atlasul holdout](ATF_Speech_Holdout.md) deține selecția preregistrată, licența, referințele, condițiile și rezultatele. `SpeechHoldoutSuite` are 102 scenarii: cinci componente/cadență, 96 cazuri audio și un summary derivat. Opt-in-urile și responsabilitățile sunt în [consumer](../atf-test-speech/README.md#holdout-en-explicit).
+[Atlasul holdout](../audio/ATF_Speech_Holdout.md) deține selecția preregistrată, licența, referințele, condițiile și rezultatele. `SpeechHoldoutSuite` are 102 scenarii: cinci componente/cadență, 96 cazuri audio și un summary derivat. Opt-in-urile și responsabilitățile sunt în [consumer](../../atf-test-speech/README.md#holdout-en-explicit).
 
 Lansatorul `Invoke-SpeechHoldout.ps1` se rulează explicit, cu reactorul declarat în POM, bibliotecile din `lib` și cache/build TMP proprii. El încearcă ambele renderere și păstrează exit non-zero pentru calitate FAIL. Prima rulare nativă și orice timeout ulterior rămân în jurnalul execuției.
 
@@ -201,7 +201,7 @@ allows upstream reactor modules without those classes; it must not turn an
 empty consumer selection into acceptance. Prefer exact class names for a
 focused handoff and retain the log when correcting a selector.
 
-[Device capture](ATF_Speech_Device_Capture.md) defines microphone/system profiles,
+[Device capture](../audio/ATF_Speech_Device_Capture.md) defines microphone/system profiles,
 separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`.
 Default runs never touch devices. Unit tests use an injected worker boundary or
 controlled child only; their PASS is not native capture. Component/E2E keeps
@@ -209,6 +209,6 @@ the standard collapsed Kit assertions and original outcome in both renderers.
 
 ## Audit sursă și control independent
 
-[Atlasul study](ATF_Speech_Reference_Study.md) deține opt-in-urile și limitele. SpeechStudyAuditSuite agregă trei audituri V1 și două contracte de partiție, fără inferență. SpeechReferenceControlComponentTest execută separat trei variante EOF pe JFK, cu prag 0,15; nu înlocuiește cele 94 de FAIL-uri V1.
+[Atlasul study](../assessment/ATF_Speech_Reference_Study.md) deține opt-in-urile și limitele. SpeechStudyAuditSuite agregă trei audituri V1 și două contracte de partiție, fără inferență. SpeechReferenceControlComponentTest execută separat trei variante EOF pe JFK, cu prag 0,15; nu înlocuiește cele 94 de FAIL-uri V1.
 
 SpeechStudyE2eTest păstrează referințele și pragurile originale. V2 cere release-ul candidatului și referințelor înaintea engine-ului. Binding-ul unui DTO fixture nu atestă ascultare reală. Eșecul înainte de engine și corpusul incomplet nu autorizează verdict PASS; summary-ul publică expected/evaluated/missing.

@@ -4,7 +4,7 @@
 
 Scope **EN → EN, local, patru module Maven și bibliotecile comune din `lib`**, cu transcriere de fișiere și prototipuri device activate explicit.
 Contractele livrate sunt în README-urile ownerilor și în
-[cerințe](../ATF_Speech_Requirements.md). Aici rămân diferențele reproductibile
+[cerințe](../architecture/ATF_Speech_Requirements.md). Aici rămân diferențele reproductibile
 și criteriile încă nedemonstrate, în ordinea impactului.
 
 | Ordine | Criteriu / owner | Prioritate /100 | Dovada rămasă |
@@ -58,10 +58,10 @@ Constatările despre Core, Reporting, Console, Mock și Test Kit se înregistrea
 - Niciun fișier de feedback nu este eliminat cât timp păstrează criterii reale neînchise.
 - Referința către ownerul J0 nu cere copierea surselor ori a documentației sale în deployment-ul J3.
 
-[Jurnal](../ATF_Speech_Implementation_Journal.md) ·
-[testare](../ATF_Speech_Testing.md) · [folosire](../ATF_Speech_Usage.md) ·
-[performanță](../ATF_Speech_Performance.md).
+[Jurnal](../execution/ATF_Speech_Implementation_Journal.md) ·
+[testare](../execution/ATF_Speech_Testing.md) · [folosire](../execution/ATF_Speech_Usage.md) ·
+[performanță](../assessment/ATF_Speech_Performance.md).
 
 ## Istoric și limite
 
-[Evaluarea](../ATF_Speech_Assessment.md) păstrează scorurile și scope-ul lor. [Jurnalul](../ATF_Speech_Implementation_Journal.md#reconcilierea-probelor-de-diagnostic-și-raportare) păstrează selecția cu timeout, proba izolată ulterioară și limita corelării host–guest. Criteriile încă deschise sunt indexate mai sus.
+[Evaluarea](../assessment/ATF_Speech_Assessment.md) păstrează scorurile și scope-ul lor. [Jurnalul](../execution/ATF_Speech_Implementation_Journal.md#reconcilierea-probelor-de-diagnostic-și-raportare) păstrează selecția cu timeout, proba izolată ulterioară și limita corelării host–guest. Criteriile încă deschise sunt indexate mai sus.

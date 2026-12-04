@@ -66,16 +66,16 @@ celule; limita de cuvinte rămâne aplicată. `AlignmentBudget` permite resurse
 explicite pe apel, fără text trunchiat sau prag relaxat. DP-ul folosește două
 rânduri cu șase array-uri primitive reutilizate, fără obiecte per celulă.
 [Oracle-ul independent](src/test/java/atf/speech/quality/WordErrorRateOracleTest.java)
-compară distanța și S/D/I prin matrice completă și backtracking. [Performanța](../docs/ATF_Speech_Performance.md)
+compară distanța și S/D/I prin matrice completă și backtracking. [Performanța](../docs/assessment/ATF_Speech_Performance.md)
 separă memoria rezidentă de churn-ul de alocare și benchmark de smoke.
 
 [Unitățile](src/test/java/atf/speech) probează refuzurile și lifecycle-ul;
-[testarea](../docs/ATF_Speech_Testing.md) explică nivelurile.
+[testarea](../docs/execution/ATF_Speech_Testing.md) explică nivelurile.
 [Feedback-ul activ](../docs/feedback/ATF_Speech_Engine_Feedback.md) păstrează
 extinderile de corpus, timing și hardening. `capture` oferă frame-uri imuabile,
 replay și buffer bounded cu overflow explicit; `capture.live` owns explicit Windows devices, without default/background capture. Niciun fallback cloud nu este implementat.
 
-[Prototipul sherpa](../docs/ATF_Speech_Sherpa_Prototype.md) are un port incremental
+[Prototipul sherpa](../docs/assessment/ATF_Speech_Sherpa_Prototype.md) are un port incremental
 distinct de `SpeechTranscriber`: worker persistent, partial revizuibil, final
 doar prin finish, cancel și coordonate originale. Pachetele
 [streaming](src/main/java/atf/speech/streaming/README.md) și
@@ -102,7 +102,7 @@ conversia; aceste intervale nu se adună. Serializarea comună aparține
 
 Receipt-ul comenzii operaționale este schema 2; succesul tehnic rămâne INFO,
 fără WER inventat. Limitele native ale profilului și LONGFILE-01 rămân deschise
-în [cerințe](../docs/ATF_Speech_Requirements.md#limite-deschise).
+în [cerințe](../docs/architecture/ATF_Speech_Requirements.md#limite-deschise).
 
 ## Incremental local media
 
@@ -119,14 +119,14 @@ Quality still uses independent original references and unchanged thresholds.
 Profilul pregătit folosește Kroko EN 2025-08-06 cu punctuație/capitalizare
 native. `SherpaTextFormatter` nu reaplică modelul vechi pe text deja punctuat;
 `FinalTextIntegrity` păstrează granițele și cantitățile. Schema 2 are mod explicit
-și pinuri exacte; schema 1 rămâne compatibilă. [Atlasul](../docs/ATF_Speech_Sherpa_Prototype.md)
+și pinuri exacte; schema 1 rămâne compatibilă. [Atlasul](../docs/assessment/ATF_Speech_Sherpa_Prototype.md)
 separă smoke-ul trecut de holdout și de sursele continue încă necertificate.
 
 ## Micro-WER pe corpus
 
 `CorpusWordErrorRate` agregă rezultate WER deja evaluate, cu contoare long și overflow refuzat. Rata este suma S/D/I împărțită la suma cuvintelor referinței; nu este media procentelor. Empty-reference nu capătă denominator artificial, iar inserțiile pe tăcere rămân separate. Totalul nu înlocuiește gate-ul fiecărui clip.
 
-Probe: ponderare 101 cuvinte versus media simplă, empty-reference, totaluri peste int și contoare imposibile/overflow. Selecția și augmentarea sunt numai în test-ul consumerului; rendererul primește proiecții. [Pilotul EN](../docs/ATF_Speech_Holdout.md) păstrează rezultatele roșii și limitele de interpretare.
+Probe: ponderare 101 cuvinte versus media simplă, empty-reference, totaluri peste int și contoare imposibile/overflow. Selecția și augmentarea sunt numai în test-ul consumerului; rendererul primește proiecții. [Pilotul EN](../docs/audio/ATF_Speech_Holdout.md) păstrează rezultatele roșii și limitele de interpretare.
 
 ## Explicit Windows device sources
 
@@ -137,7 +137,7 @@ delivery receipts. `LiveSpeechTranscriber` verifies source proof before finish
 and writes composite FINAL only after cleanup. A worker-internal device port
 separates COM from control/queue lifecycle, without a runtime fake-device switch.
 Renderer, JUnit, oracle and cloud fallback remain outside this boundary.
-[Native acceptance](../docs/ATF_Speech_Device_Capture.md) has separate limits.
+[Native acceptance](../docs/audio/ATF_Speech_Device_Capture.md) has separate limits.
 
 ## Device capture boundary
 

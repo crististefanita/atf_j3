@@ -153,7 +153,7 @@ expected erorile lexicale. Nu adăugăm automat un al doilea recognizer pentru a
 Controlul NeMo cu batching dezactivat nu a emis finalul și a încheiat prin
 timeout de keepalive. Este un refuz al acelei configurații experimentale;
 cauza exactă în runtime/protocol nu este izolată. Nu îl declarăm defect J3
-și nu eliminăm timeout-ul ca să obținem succes. [Jurnalul](ATF_Speech_Implementation_Journal.md)
+și nu eliminăm timeout-ul ca să obținem succes. [Jurnalul](../execution/ATF_Speech_Implementation_Journal.md)
 păstrează profilurile fixate, probele și artifactele externe.
 
 ## Protocol de comparație reutilizabil
@@ -210,9 +210,9 @@ Același replay probează ambele motoare și ultimul fragment înaintea microfon
 Un smoke real pe device închide numai integrarea de captură, nu acuratețea
 generală sau latența pe alte calculatoare.
 
-[Restanțe streaming](feedback/ATF_Speech_Live_Audio_Feedback.md) ·
-[calitate](feedback/ATF_Speech_Quality_Feedback.md) ·
-[performanță](ATF_Speech_Performance.md) · [jurnalul probelor](ATF_Speech_Implementation_Journal.md).
+[Restanțe streaming](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
+[calitate](../feedback/ATF_Speech_Quality_Feedback.md) ·
+[performanță](ATF_Speech_Performance.md) · [jurnalul probelor](../execution/ATF_Speech_Implementation_Journal.md).
 
 ## Profilul Sherpa remediat ulterior
 
