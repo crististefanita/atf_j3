@@ -127,17 +127,20 @@ Acceptanța și ownerii sunt urmăriți separat pentru [sesiunile Web](../feedba
 
 ### Stop și Clear text
 
-**Stop** finalizează captura și păstrează textul în textarea pentru citire
-și **Save TXT**. **Clear text**, sub textarea, golește editorul și elimină
-exportul curent. Fișierele TXT deja salvate rămân pe disc.
+**Stop** închide captura și păstrează textul în textarea pentru citire
+și **Save TXT**. Dacă motorul încheie cu text gol după ce a afișat text live,
+se păstrează ultima versiune afișată. Următorul **Start microphone** adaugă
+textul de la o nouă captură. **Clear text**, sub textarea, golește editorul
+și elimină exportul curent. Fișierele TXT deja salvate rămân pe disc.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Gol
     Gol --> Captura : Start microphone
-    Captura --> Final : Stop
-    Final --> Final : Save TXT
-    Final --> Gol : Clear text
+    Captura --> Pastrat : Stop
+    Pastrat --> Captura : Start microphone continuă textul
+    Pastrat --> Pastrat : Save TXT
+    Pastrat --> Gol : Clear text
 ```
 
 <details>
@@ -145,7 +148,7 @@ stateDiagram-v2
 
 - În captură, textul se actualizează din reviziile motorului, iar Clear text este dezactivat.
 - Cu text afișat între sesiuni, Clear text devine disponibil. După ștergere, focusul revine la Start microphone.
-- Save TXT exportă rezultatul finalizat. O captură întreruptă poate lăsa text parțial vizibil, fără export final.
+- Save TXT exportă textul păstrat după Stop. O eroare de captură poate lăsa text parțial vizibil, fără export final.
 
 </details>
 

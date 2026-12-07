@@ -200,7 +200,8 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
                 throw new Error('MIC_PROTOCOL');
             }
             run.text = run.text.slice(0, keep) + tail;
-            showText(joinTranscript(run.baseText, run.text));
+            if (run.stopping && run.text.trim()) run.stopText = run.text;
+            showText(joinTranscript(run.baseText, run.stopText ?? run.text));
         }
     }
 
@@ -209,6 +210,8 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
         if (!run?.node || run.stopping) return;
         run.trigger = document.activeElement === stop ? stop : null;
         run.stopping = true;
+        // Keep usable text visible while draining audio and applying the final revision.
+        run.stopText = run.text;
         stop.disabled = true;
         setStatus('finishing', 'Finishing…');
         try {
@@ -223,6 +226,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
             const reply = await request(run, run.path + '/finish', undefined, run.offset);
             if (current !== run) return;
             apply(run, reply, run.offset, 'FINAL');
+            run.text = run.stopText;
             transcript = joinTranscript(run.baseText, run.text);
             if (transcript.trim()) {
                 download = URL.createObjectURL(new Blob([transcript], {type: 'text/plain;charset=utf-8'}));
@@ -230,7 +234,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
                 save.hidden = false;
             }
             settle(run);
-            setStatus('done', transcript.trim() ? 'Final transcript' : 'Capture finished · no speech detected');
+            setStatus('done', transcript.trim() ? 'Stopped · transcript kept' : 'Stopped · no speech detected');
             transferFocus(run.trigger, save.hidden ? start : save);
         } catch (problem) {
             fail(run, problem);

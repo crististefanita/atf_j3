@@ -15,7 +15,10 @@ test('STOP retains the completed transcript, and Clear removes only the current 
     let node;
     class Worklet {
         constructor() { node = this; }
-        port = {postMessage: () => this.port.onmessage({data: 'flushed'})};
+        port = {postMessage: () => {
+            if (this.flushAudio) this.port.onmessage({data: new ArrayBuffer(2)});
+            this.port.onmessage({data: 'flushed'});
+        }};
         connect() {}
     }
     class Context {
@@ -43,11 +46,13 @@ test('STOP retains the completed transcript, and Clear removes only the current 
     t.mock.method(URL, 'createObjectURL', blob => { urls.push(blob); return 'blob:speech-' + urls.length; });
     t.mock.method(URL, 'revokeObjectURL', url => revoked.push(url));
     let runs = 0;
-    const finalText = ['First sentence.', 'Second sentence.', 'Third sentence.'];
+    const finalText = ['First sentence.', 'Second sentence.', 'Third sentence.', '', 'Fifth sentence.'];
     const reply = (kind, processedSamples, tail) => ({kind, processedSamples, patch:{keep:0, tail}});
     mountMicrophone({headers: () => ({}), transport: {
         async start() { runs++; return {id:'abcdef01-0101-0101-0101-010101010101',sampleRate:16000,frameSamples:2560}; },
-        async accept({offset}) { return reply('PARTIAL', offset + 1, 'Partial ' + runs); },
+        async accept({offset}) {
+            return reply('PARTIAL', offset + 1, runs === 4 && offset > 0 ? '' : 'Partial ' + runs);
+        },
         async finish({offset}) { return reply('FINAL', offset, finalText[runs - 1]); },
         cancel() {},
     }});
@@ -101,5 +106,24 @@ test('STOP retains the completed transcript, and Clear removes only the current 
         await tick();
         assert.equal(text.value, finalText[1] + '\n' + finalText[2]);
         assert.equal(await urls[2].text(), text.value);
+        const previous = text.value;
+        await listen();
+        assert.equal(text.value, previous + '\nPartial 4');
+        node.flushAudio = true;
+        stop.dispatchEvent(new Event('click'));
+        await tick();
+        assert.equal(status(), 'done');
+        assert.equal(text.value, previous + '\nPartial 4', 'An empty FINAL must keep the visible partial');
+        const stopped = text.value;
+        assert.equal(await urls[3].text(), stopped);
+        assert.equal(clear.disabled, false);
+        await listen();
+        assert.equal(text.value, stopped + '\nPartial 5');
+        stop.dispatchEvent(new Event('click'));
+        await tick();
+        assert.equal(text.value, stopped + '\n' + finalText[4]);
+        assert.equal(await urls[4].text(), text.value);
+        clear.dispatchEvent(new Event('click'));
+        assert.equal(text.value, '');
     } finally { window.dispatchEvent(new Event('pagehide')); }
 });
