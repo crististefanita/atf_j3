@@ -175,7 +175,10 @@ Oprește serviciul cu Ctrl+C în terminalul lui.
 
 [Descarcă APK](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk) · [SHA-256](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk.sha256)
 
-Versiunea preliminară a trecut build-ul și verificarea semnăturii. Emulatorul a instalat build-ul de test și a lansat Activity, apoi conectarea WebView a eșuat. Captura fizică, STOP, TXT și WER sunt în calificare.
+APK-ul semnat a fost descărcat și instalat pe emulatorul API 35. Activity
+a pornit, iar pagina WebView a afișat interfața EN. În captura de audit
+motorul era în încărcare. Microfonul, STOP, TXT și WER rămân în calificare.
+[Recepția emulatorului](https://github.com/crististefanita/atf_j3/actions/runs/47885917088)
 
 ```mermaid
 flowchart TD

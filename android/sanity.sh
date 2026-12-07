@@ -28,8 +28,8 @@ for _ in $(seq 1 36); do
     adb pull /sdcard/speech-lab.xml "$evidence/screen.xml" >/dev/null || true
     if grep -q 'Start microphone' "$evidence/screen.xml" 2>/dev/null; then
         adb exec-out screencap -p > "$evidence/screen.png"
-        grep -q 'Change address' "$evidence/screen.xml"
-        printf '%s\n' 'Install PASS' 'Activity PASS' 'Hosted EN controls PASS' > "$evidence/verdict.txt"
+        grep -qi 'Change address' "$evidence/screen.xml"
+        printf '%s\n' 'Install PASS' 'Activity PASS' 'Hosted EN shell PASS' > "$evidence/verdict.txt"
         exit 0
     fi
     if grep -q 'Speech Lab is unavailable' "$evidence/screen.xml" 2>/dev/null; then

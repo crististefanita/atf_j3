@@ -134,7 +134,9 @@ elimina punctuația din evaluator.
 
 - Califică WebView pe Android cu conectivitate confirmată înainte de lansare.
   Sanity-ul inițial a instalat build-ul de test și a pornit Activity. WebView
-  nu a încărcat pagina publică. Păstrează captura, SDK-ul și hash-ul APK.
+  nu a încărcat pagina în prima rulare. Repetarea cu APK-ul public a afișat
+  interfața EN la Loading local engine. Verifică READY și urmărește
+  descărcarea modelului și callback-urile Worker dacă motorul nu pornește.
 - Califică pe telefon acordarea și refuzul microfonului, STOP, TXT în
   directorul ales și WER cu referință independentă.
 - Verifică regăsirea lexicală RAG pe parafraze independente și măsoară relevanța.
