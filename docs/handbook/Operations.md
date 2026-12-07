@@ -34,12 +34,11 @@ The command checks requested destinations before inference. If report publicatio
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Start["Start microphone"] -->|permission and startup| Listen["Listening"]
-    Listen -->|drains accepted audio| Paused["Pause"]
-    Paused -->|same ASR session| Listen
+    Listen["Listening"] -->|Pause| Paused["Paused"]
+    Paused -->|Resume| Listen
     Listen -->|Stop| Final["FINAL"]
     Paused -->|Stop| Final
-    Final -->|exports completed sessions| Save["Save TXT"]
+    Final --> Save["Save TXT"]
 ```
 
 <details>

@@ -9,10 +9,10 @@ Acoustic acceptance compares what the engine recognized with independently prepa
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Audio["Identified audio window"] -->|run a pinned profile| Output["Complete hypothesis"]
-    Reference["Independent reference"] -->|normalize and tokenize| Score["Alignment and WER"]
-    Output -->|same scoring rules| Score
-    Score -->|compare with declared limits| Result["Acceptance decision"]
+    Audio["Audio window"] -->|infer| Output["Hypothesis"]
+    Reference["Reference"] -->|align| Score["WER"]
+    Output -->|compare| Score
+    Score -->|threshold| Result["Verdict"]
 ```
 
 <details>

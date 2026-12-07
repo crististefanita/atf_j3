@@ -22,12 +22,11 @@ J0 owns changes to shared libraries and generic Reporting regressions. J3 owns S
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Live["Live checkout"] -->|capture paths and hashes| Manifest["Baseline manifest"]
-    Manifest -->|isolate| Stage["Owned TMP stage"]
-    Stage -->|checks and review| Proof["Reviewed evidence"]
-    Proof -->|approved paths| Guard["AtfPromotionGuard"]
-    Guard -->|baseline matches| Promoted["Promote and recheck"]
-    Guard -.->|live drift| Reconcile["Reconcile"]
+    Live["Live checkout"] -->|pins| Manifest["Manifest"]
+    Manifest -->|baseline| Guard["Core guard"]
+    Stage["TMP stage"] -->|reviewed paths| Guard
+    Guard -->|match| Promoted["Promote"]
+    Guard -.->|drift| Reconcile["Reconcile"]
 ```
 
 <details>

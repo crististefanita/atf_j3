@@ -18,11 +18,11 @@ ATF J3 turns **English audio → English text** locally. The command transcribes
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    File["EN file"] -->|prepares| Batch["whisper.cpp + Silero VAD"]
-    Mic["Web microphone"] -->|sends PCM| Web["Sherpa WASM"]
-    Batch -->|finalizes| Text["English text"]
+    File["EN file"] --> Batch["Whisper + VAD"]
+    Mic["Web mic"] --> Web["Sherpa WASM"]
+    Batch -->|final| Text["EN text"]
     Web -->|revises| Text
-    Text -->|saves| Txt["TXT export"]
+    Text -->|saves| Txt["TXT"]
 ```
 
 <details>

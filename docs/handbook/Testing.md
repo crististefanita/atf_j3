@@ -43,12 +43,12 @@ Native inference and physical capture use explicit profiles and isolated output 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Run["Identified invocation"] -->|records phases| Native["Native test outcome"]
-    Run -->|emits speech evidence| Obs["Typed observation"]
-    Ref["Independent expectation"] -->|compares| Body["TEST BODY"]
-    Obs -->|supplies actual value| Body
-    Native -->|projects| Report["Extent"]
-    Body -->|audits| Report
+    Run["Invocation"] -->|JUnit| Native["Native verdict"]
+    Run -->|evidence| Obs["Observation"]
+    Ref["Reference"] -->|expected| Body["TEST BODY"]
+    Obs -->|actual| Body
+    Native --> Report["Extent"]
+    Body --> Report
 ```
 
 <details>

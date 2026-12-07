@@ -10,10 +10,10 @@ The Speech review CLI answers a focused documentation query with exact excerpts 
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
     Start(["START"]) --> Retrieve["retrieve"]
-    Retrieve -->|citations found| Verify["verify"]
-    Retrieve -->|no citations| Abstain["abstain"]
-    Verify -->|source verified| Publish["publish"]
-    Verify -.->|throws on mismatch| Invalid["REVIEW_CITATION"]
+    Retrieve -->|citations| Verify["verify"]
+    Retrieve -->|none| Abstain["abstain"]
+    Verify -->|valid| Publish["publish"]
+    Verify -.->|mismatch| Invalid["REVIEW_CITATION"]
     Publish --> End(["END"])
     Abstain --> End
 ```
