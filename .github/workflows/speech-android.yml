@@ -24,6 +24,13 @@ jobs:
           cp -a android "$RUNNER_TEMP/speech-android"
           cd "$RUNNER_TEMP/speech-android"
           bash gradlew --no-daemon :app:assembleDebug
+      - name: Download signed 0.1.0 preview
+        env:
+          SHA: dc66494f0a1790bc2ae26ed7c4042f8e6234656a3e0c9d46fcd9d1b0ecca7bad
+        run: |
+          set -euo pipefail
+          curl --retry 3 --fail --location --output "$RUNNER_TEMP/SpeechLab-0.1.0.apk" https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk
+          echo "$SHA  $RUNNER_TEMP/SpeechLab-0.1.0.apk" | sha256sum --check
       - name: Allow emulator access to KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

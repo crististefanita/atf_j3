@@ -4,13 +4,15 @@
 
 ## Aplicație
 
-- [Descarcă APK — ToDo](docs/architecture/ATF_Speech_Interfaces.md#apk-todo)
+- [Descarcă Speech Lab 0.1.0 pentru Android](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk)
 - [Deschide aplicația Web](https://crististefanita.github.io/atf_j3/)
 
 Aplicația Web este găzduită permanent, ca Chess Lab. Motorul EN se încarcă
 în browser; pornești microfonul din interfață și salvezi textul după STOP.
 
 [Review RAG și strategie de testare](docs/ATF_Speech_Rag_Review.md)
+
+APK-ul este o versiune preliminară semnată pentru Android 8.0+. Starea probelor este în [ghidul Android](docs/architecture/ATF_Speech_Interfaces.md#aplicația-android).
 
 ## Pe scurt
 
