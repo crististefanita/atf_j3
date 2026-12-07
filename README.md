@@ -1,63 +1,63 @@
-# ATF J3 · English speech transcription
+# ATF J3 · Transcriere audio în engleză
 
-ATF J3 turns **English audio → English text** locally. The command transcribes files. Speech Lab shows text as you speak and lets you save it as TXT.
+ATF J3 transformă local **audio în engleză → text în engleză**. Comanda transcrie fișiere. Speech Lab afișează textul pe măsură ce vorbești și permite salvarea lui în format TXT.
 
-[Open Speech Lab Web](https://crististefanita.github.io/atf_j3/) · [Speech Lab 0.1.0 APK](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk) · [Handbook](docs/README.md)
+[Deschide Speech Lab Web](https://crististefanita.github.io/atf_j3/) · [Speech Lab 0.1.0 APK](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk) · [Manual](docs/README.md)
 
-## Choose a route by audio source
+## Alege traseul după sursa audio
 
-| Need | Route | Result |
+| Necesitate | Traseu | Rezultat |
 |---|---|---|
-| Transcribe a WAV, MP3 or MP4 | [PowerShell command](docs/handbook/Operations.md#file) | TXT beside the input. Optional JSON and Extent report. |
-| Dictate from a microphone | [Speech Lab Web](docs/handbook/Operations.md#browser) | Revisable session text and TXT export after stopping. |
-| Use the Android app | [Android client](docs/handbook/Operations.md#android) | Preview APK and platform verification route. |
-| Windows system audio or a live source | [Explicit capture](docs/handbook/Operations.md#live) | Prototypes with a stop contract and their own acceptance criteria. |
+| Transcrierea unui WAV, MP3 sau MP4 | [Comanda PowerShell](docs/handbook/Operations.md#file) | TXT lângă fișier. JSON și raport Extent opționale. |
+| Dictare din microfon | [Speech Lab Web](docs/handbook/Operations.md#browser) | Text revizuibil în sesiune și export TXT după oprire. |
+| Folosirea aplicației Android | [Clientul Android](docs/handbook/Operations.md#android) | APK preliminar și traseu de verificare pe platformă. |
+| Sunet de sistem Windows sau sursă live | [Captură explicită](docs/handbook/Operations.md#live) | Prototipuri cu contract de oprire și criterii proprii de acceptanță. |
 
-## Transcription flow
+## Fluxul transcrierii
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    File["EN file"] -->|prepares| Batch["whisper.cpp + Silero VAD"]
-    Mic["Web microphone"] -->|sends PCM| Web["Sherpa WASM"]
-    Batch -->|finalizes| Text["English text"]
-    Web -->|revises| Text
-    Text -->|saves| Txt["TXT export"]
+    File["Fișier EN"] -->|pregătește| Batch["whisper.cpp + Silero VAD"]
+    Mic["Microfon Web"] -->|trimite PCM| Web["Sherpa WASM"]
+    Batch -->|finalizează| Text["Text în engleză"]
+    Web -->|revizuiește| Text
+    Text -->|salvează| Txt["Export TXT"]
 ```
 
 <details>
-<summary><strong>Legend — transcription routes</strong></summary>
+<summary><strong>Legendă — trasee de transcriere</strong></summary>
 
-- The file route prepares PCM and verifies engine identity before inference.
-- The browser runs Sherpa WebAssembly in a worker and updates text throughout the session.
-- Accuracy evaluation requires the complete transcript and an independent reference.
+- Fișierul trece prin pregătirea PCM și verificarea identității motorului înainte de inferență.
+- Browserul rulează Sherpa WebAssembly într-un worker și actualizează textul pe parcursul sesiunii.
+- Evaluarea acurateței cere textul complet și o referință independentă.
 
 </details>
 
 <details>
-<summary><strong>References — entry points and contracts</strong></summary>
+<summary><strong>Referințe — puncte de intrare și contracte</strong></summary>
 
-- [PowerShell launcher](tools/speech/Transcribe-Speech.ps1)
-- [Sherpa browser build](tools/speech/Build-SpeechBrowser.mjs)
-- [Architecture and ownership](docs/handbook/Architecture.md)
+- [Lansator PowerShell](tools/speech/Transcribe-Speech.ps1)
+- [Build-ul Sherpa pentru browser](tools/speech/Build-SpeechBrowser.mjs)
+- [Arhitectură și proprietari](docs/handbook/Architecture.md)
 
 </details>
 
-## Ownership
+## Responsabilități
 
-| Owner | Responsibility |
+| Proprietar | Responsabilitate |
 |---|---|
-| [atf-validation](atf-validation/README.md) | Shared validation shipped as source. |
-| [atf-speech](atf-speech/README.md) | Audio, inference, evaluation and adapters. |
-| [atf-test-speech](atf-test-speech/README.md) | Speech acceptance, reporting and test corpus. |
-| [atf-tests](atf-tests/README.md) | J3 governance. |
-| [J0 / lib](lib/README.md) | Core, Reporting, Console, Mock and Test Kit, delivered as JAR/POM pairs. |
+| [atf-validation](atf-validation/README.md) | Validare comună distribuită ca sursă. |
+| [atf-speech](atf-speech/README.md) | Audio, inferență, evaluare și adaptoare. |
+| [atf-test-speech](atf-test-speech/README.md) | Acceptanță Speech, raportare și corpus de test. |
+| [atf-tests](atf-tests/README.md) | Guvernanța J3. |
+| [J0 / lib](lib/README.md) | Core, Reporting, Console, Mock și Test Kit, livrate ca JAR/POM. |
 
-The Maven reactor declares four source modules. Provenance records the identity of the five binary libraries. [POM](pom.xml) · [Provenance](library-provenance.json)
+Reactorul Maven declară patru module sursă. Identitatea celor cinci biblioteci binare este consemnată în proveniență. [POM](pom.xml) · [Proveniență](library-provenance.json)
 
-## Verification and maintenance
+## Verificare și mentenanță
 
-- Choose among component checks, real inference and physical capture. [Testing and reporting](docs/handbook/Testing.md)
-- Trace WER, reference sources and open acceptance criteria. [Transcript quality](docs/handbook/Quality.md)
-- Trace cited retrieval and test selection in the LangGraph workflow. [RAG review](docs/handbook/Review.md)
-- Verify provenance and promote a change from an isolated staging directory. [Maintenance](docs/handbook/Maintenance.md)
+- Alege între probe de componentă, inferență reală și captură fizică. [Testare și raportare](docs/handbook/Testing.md)
+- Urmărește WER, sursele referințelor și criteriile încă deschise. [Calitatea transcriptului](docs/handbook/Quality.md)
+- Urmărește căutarea cu citări și selecția probelor în graful LangGraph. [Revizie RAG](docs/handbook/Review.md)
+- Verifică proveniența și promovarea unei schimbări dintr-un director izolat. [Mentenanță](docs/handbook/Maintenance.md)
