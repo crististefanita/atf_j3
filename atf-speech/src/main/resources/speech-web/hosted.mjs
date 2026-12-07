@@ -12,25 +12,25 @@ async function prepare() {
     start.disabled = true;
     element('mic-error').hidden = true;
     status.dataset.state = 'opening';
-    status.textContent = 'Se încarcă motorul local…';
+    status.textContent = 'Loading local engine…';
     let transport;
     const close = () => transport?.close();
     try {
         transport = new BrowserMicrophone(percent => {
-            status.textContent = percent < 100 ? `Se descarcă modelul EN · ${percent}%` : 'Se pregătește motorul local…';
+            status.textContent = percent < 100 ? `Downloading English model · ${percent}%` : 'Preparing local engine…';
         });
         window.addEventListener('pagehide', close, {once: true});
         await transport.ready;
-        start.textContent = 'Pornește microfonul';
+        start.textContent = 'Start microphone';
         mountMicrophone({headers: () => ({}), transport, nativeCapture: true});
     } catch {
         transport?.close();
         window.removeEventListener('pagehide', close);
         status.dataset.state = 'error';
-        status.textContent = 'Motor indisponibil';
-        element('mic-error').textContent = 'Motorul nu s-a putut încărca. Verifică conexiunea și încearcă din nou.';
+        status.textContent = 'Engine unavailable';
+        element('mic-error').textContent = 'The engine could not be loaded. Check your connection and try again.';
         element('mic-error').hidden = false;
-        start.textContent = 'Reîncarcă motorul';
+        start.textContent = 'Reload engine';
         start.disabled = false;
         start.addEventListener('click', prepare);
     }

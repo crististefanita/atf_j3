@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,67 +11,67 @@
 <main class="home-menu">
     <header>
         <h1>Speech Lab</h1>
-        <p>Transcriere în engleză</p>
+        <p>English transcription</p>
     </header>
     <div id="access" class="group access" hidden>
-        <label for="access-key">Cheia de acces</label>
+        <label for="access-key">Access key</label>
         <input id="access-key" type="password" autocomplete="off" maxlength="128">
     </div>
     <section id="microphone" aria-labelledby="mic-title" hidden>
-        <h2 id="mic-title">Microfon</h2>
+        <h2 id="mic-title">Microphone</h2>
         <div class="group microphone-controls">
             <div class="microphone-state">
                 <p id="mic-status" role="status" aria-atomic="true"></p>
                 <div class="mic-readings">
-                    <meter id="mic-level" min="0" max="1" value="0" aria-label="Nivel microfon" title="Nivelul audio capturat"></meter>
-                    <span id="mic-time" aria-label="Durată audio confirmată">00:00</span>
+                    <meter id="mic-level" min="0" max="1" value="0" aria-label="Microphone level" title="Captured audio level"></meter>
+                    <span id="mic-time" aria-label="Acknowledged audio duration">00:00</span>
                 </div>
             </div>
             <div class="home-group mic-actions">
-                <button id="mic-start" class="home-primary" type="button" disabled>Pornește microfonul</button>
-                <button id="mic-stop" type="button" disabled>Oprește</button>
+                <button id="mic-start" class="home-primary" type="button" disabled>Start microphone</button>
+                <button id="mic-stop" type="button" disabled>Stop</button>
             </div>
             <p id="mic-error" role="alert" hidden></p>
         </div>
     </section>
     <section id="live-output" aria-labelledby="live-title" hidden>
-        <h2 id="live-title"><label for="live-text">Transcriere live</label></h2>
+        <h2 id="live-title"><label for="live-text">Live transcript</label></h2>
         <div class="group live-result">
             <textarea id="live-text" rows="10" readonly lang="en" spellcheck="false"
                       aria-describedby="mic-status"></textarea>
             <div class="home-tools">
-                <button id="mic-follow" type="button" hidden>La finalul textului</button>
-                <a id="mic-save" class="action primary" download="transcriere.txt" hidden>Salvează TXT</a>
+                <button id="mic-follow" type="button" hidden>Jump to latest text</button>
+                <a id="mic-save" class="action primary" download="transcriere.txt" hidden>Save TXT</a>
             </div>
         </div>
     </section>
     <p id="load-error" role="alert" hidden></p>
     <details id="file-entry" class="file-entry" open hidden>
-        <summary>Transcrie un fișier</summary>
+        <summary>Transcribe a file</summary>
         <form id="transcription" class="group">
             <div class="file-picker">
-                <label class="action" for="media">Alege fișierul</label>
+                <label class="action" for="media">Choose file</label>
                 <input id="media" type="file" aria-describedby="file-name formats" disabled required>
             </div>
-            <p id="file-name" aria-live="polite">Niciun fișier ales.</p>
-            <p id="formats">Se încarcă opțiunile motorului.</p>
-            <button id="start" class="primary" type="submit" disabled>Transcrie</button>
+            <p id="file-name" aria-live="polite">No file selected.</p>
+            <p id="formats">Loading engine options.</p>
+            <button id="start" class="primary" type="submit" disabled>Transcribe</button>
         </form>
         <p id="status" role="status" aria-atomic="true"></p>
         <p id="error" role="alert" hidden></p>
         <section id="output" aria-labelledby="output-title" hidden>
-            <h2 id="output-title">Rezultat</h2>
+            <h2 id="output-title">Result</h2>
             <div class="group">
                 <p id="summary"></p>
-                <label for="text">Transcriere completă</label>
+                <label for="text">Full transcript</label>
                 <textarea id="text" rows="9" readonly lang="en"></textarea>
                 <div class="actions">
-                    <a id="save" class="primary action" download="transcriere.txt">Salvează TXT</a>
-                    <button id="clear" type="button">Șterge rezultatul</button>
+                    <a id="save" class="primary action" download="transcriere.txt">Save TXT</a>
+                    <button id="clear" type="button">Clear result</button>
                 </div>
                 <details>
-                    <summary>Detalii despre fișier</summary>
-                    <p>SHA-256 al fișierului trimis</p>
+                    <summary>File details</summary>
+                    <p>SHA-256 of the uploaded file</p>
                     <code id="digest"></code>
                 </details>
             </div>

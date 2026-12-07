@@ -14,15 +14,15 @@ let capabilities;
 let download;
 
 const errors = {
-    KEY_REQUIRED: 'Cheia de acces lipsește sau este incorectă.',
-    SERVER_BUSY: 'Motorul transcrie deja un fișier. Încearcă din nou după finalizare.',
-    AUDIO: 'Fișierul audio nu a putut fi citit. Verifică formatul și conținutul.',
-    UPLOAD_TOO_LARGE: 'Fișierul depășește limita profilului.',
-    UPLOAD_EMPTY: 'Fișierul ales este gol.',
-    FORMAT_UNSUPPORTED: 'Alege un fișier într-unul dintre formatele afișate.',
-    TIMEOUT: 'Transcrierea a depășit termenul configurat.',
-    OUTPUT_LIMIT: 'Fișierul sau rezultatul depășește o limită a profilului.',
-    CONFIGURATION: 'Profilul motorului are nevoie de o corecție pe calculator.',
+    KEY_REQUIRED: 'The access key is missing or incorrect.',
+    SERVER_BUSY: 'The engine is already transcribing a file. Try again when it finishes.',
+    AUDIO: 'The audio file could not be read. Check the format and contents.',
+    UPLOAD_TOO_LARGE: 'The file exceeds the profile limit.',
+    UPLOAD_EMPTY: 'The selected file is empty.',
+    FORMAT_UNSUPPORTED: 'Choose a file in one of the listed formats.',
+    TIMEOUT: 'Transcription exceeded its configured deadline.',
+    OUTPUT_LIMIT: 'The file or result exceeds a profile limit.',
+    CONFIGURATION: 'Correct the engine profile on this computer.',
 };
 
 function showError(message) {
@@ -59,7 +59,7 @@ async function initialize() {
         capabilities = await response.json();
         if (capabilities.schemaVersion !== 1 || !Array.isArray(capabilities.formats)) throw new Error('Unsupported capabilities');
         media.accept = capabilities.formats.map(format => '.' + format).join(',');
-        const size = new Intl.NumberFormat('ro', { maximumFractionDigits: 1 }).format(capabilities.maxUploadBytes / 1_048_576);
+        const size = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(capabilities.maxUploadBytes / 1_048_576);
         element('formats').textContent = capabilities.formats.join(', ').toUpperCase() + ' · maximum ' + size + ' MiB';
         element('access').hidden = !capabilities.requiresKey;
         const microphone = capabilities.microphone && !android;
@@ -68,15 +68,15 @@ async function initialize() {
         fileEntry.open = !microphone;
         media.disabled = start.disabled = !capabilities.formats.length;
         if (microphone) mountMicrophone({headers: requestHeaders});
-        if (!microphone && fileEntry.hidden) showLoadError('Acest serviciu are activă doar captura din browser.');
+        if (!microphone && fileEntry.hidden) showLoadError('This service supports browser capture only.');
     } catch {
-        element('formats').textContent = 'Motor indisponibil.';
-        showLoadError('Verifică dacă serviciul Speech Lab este pornit și redeschide pagina.');
+        element('formats').textContent = 'Engine unavailable.';
+        showLoadError('Check that Speech Lab is running, then reopen the page.');
     }
 }
 
 media.addEventListener('change', () => {
-    element('file-name').textContent = media.files[0]?.name ?? 'Niciun fișier ales.';
+    element('file-name').textContent = media.files[0]?.name ?? 'No file selected.';
 });
 
 form.addEventListener('submit', async event => {
@@ -92,20 +92,20 @@ form.addEventListener('submit', async event => {
     if (file.size > capabilities.maxUploadBytes) return showError(errors.UPLOAD_TOO_LARGE);
 
     media.disabled = start.disabled = true;
-    status.textContent = 'Se transcrie fișierul…';
+    status.textContent = 'Transcribing file…';
     try {
         const headers = { ...requestHeaders(), 'Content-Type': 'application/octet-stream', 'X-Audio-Format': format };
         const response = await fetch('/api/v1/transcriptions', { method: 'POST', headers, body: file });
         const result = await response.json();
         if (!response.ok || result.schemaVersion !== 1 || typeof result.text !== 'string') {
-            return showError(errors[result.error] ?? 'Transcrierea a eșuat. Verifică diagnosticul pe calculator.');
+            return showError(errors[result.error] ?? 'Transcription failed. Check the local diagnostics.');
         }
         text.value = result.text;
         element('digest').textContent = result.inputSha256;
-        const duration = new Intl.NumberFormat('ro', { maximumFractionDigits: 1 }).format(result.audioMillis / 1000);
+        const duration = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(result.audioMillis / 1000);
         element('summary').textContent = result.text.trim()
-            ? 'Audio în engleză · ' + duration + ' s'
-            : 'Motorul a încheiat analiza și nu a returnat text.';
+            ? 'English audio · ' + duration + ' s'
+            : 'The engine finished processing but returned no text.';
         if (android) {
             text.dataset.transcript = result.text;
             save.href = 'speech-lab://save';
@@ -115,9 +115,9 @@ form.addEventListener('submit', async event => {
             save.href = download;
         }
         output.hidden = false;
-        status.textContent = 'Transcriere încheiată.';
+        status.textContent = 'Transcription complete.';
     } catch {
-        showError('Conexiunea cu motorul a fost întreruptă.');
+        showError('The connection to the engine was interrupted.');
     } finally {
         if (output.hidden) status.textContent = '';
         media.disabled = start.disabled = false;
@@ -126,7 +126,7 @@ form.addEventListener('submit', async event => {
 
 element('clear').addEventListener('click', () => {
     clearResult();
-    status.textContent = 'Rezultatul a fost șters.';
+    status.textContent = 'Result cleared.';
     media.focus();
 });
 

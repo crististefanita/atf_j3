@@ -2,23 +2,23 @@ const api = '/api/v1/microphone';
 const rate = 16_000;
 
 const messages = {
-    KEY_REQUIRED: 'Introdu cheia de acces corectă.',
-    MIC_BUSY: 'Microfonul este folosit într-o altă sesiune.',
-    MIC_NO_AUDIO: 'Nu a sosit audio. Pornește din nou și vorbește după ce apare „Se ascultă”.',
-    MIC_SESSION: 'Sesiunea a expirat. Poți porni o captură nouă.',
-    MIC_OFFSET: 'Fluxul audio a fost întrerupt. Textul rămas este parțial.',
-    MIC_LAG: 'Transferul audio nu mai ține pasul. Textul rămas este parțial.',
-    MIC_DEVICE: 'Microfonul a încetat să livreze audio.',
-    MIC_FAILED: 'Serviciul de transcriere nu a putut procesa captura. Poți încerca din nou.',
-    PROCESS_START: 'Motorul local nu a putut fi pornit. Verifică diagnosticul serviciului.',
-    AbortError: 'Browserul nu a putut porni microfonul. Verifică dacă dispozitivul este disponibil.',
-    NotSupportedError: 'Browserul sau dispozitivul audio nu acceptă formatul de captură.',
-    NotAllowedError: 'Permite accesul la microfon din browser și încearcă din nou.',
-    NotFoundError: 'Nu există un microfon disponibil în browser.',
-    NotReadableError: 'Browserul nu poate citi microfonul selectat.',
-    TIMEOUT: 'Motorul nu a răspuns în timp util.',
-    TimeoutError: 'Serviciul sau microfonul nu a răspuns în timp util.',
-    OUTPUT_LIMIT: 'Sesiunea a atins limita profilului de streaming.',
+    KEY_REQUIRED: 'Enter the correct access key.',
+    MIC_BUSY: 'The microphone is in use by another session.',
+    MIC_NO_AUDIO: 'No audio was received. Start again and speak after “Listening” appears.',
+    MIC_SESSION: 'The session expired. Start a new capture.',
+    MIC_OFFSET: 'The audio stream was interrupted. The remaining text is partial.',
+    MIC_LAG: 'Audio processing fell behind. The remaining text is partial.',
+    MIC_DEVICE: 'The microphone stopped delivering audio.',
+    MIC_FAILED: 'The transcription service could not process the recording. Try again.',
+    PROCESS_START: 'The local engine could not start. Check the service diagnostics.',
+    AbortError: 'The browser could not start the microphone. Check whether the device is available.',
+    NotSupportedError: 'The browser or audio device does not support the capture format.',
+    NotAllowedError: 'Allow microphone access in your browser and try again.',
+    NotFoundError: 'The browser could not find a microphone.',
+    NotReadableError: 'The browser cannot read the selected microphone.',
+    TIMEOUT: 'The engine did not respond in time.',
+    TimeoutError: 'The service or microphone did not respond in time.',
+    OUTPUT_LIMIT: 'The session reached the streaming profile limit.',
 };
 
 export function mountMicrophone({headers, transport, nativeCapture = false}) {
@@ -37,9 +37,9 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
 
     element('microphone').hidden = false;
     element('live-output').hidden = false;
-    setStatus('ready', 'Pregătit');
+    setStatus('ready', 'Ready');
     start.disabled = !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode;
-    if (start.disabled) setStatus('error', 'Microfon indisponibil la această adresă.');
+    if (start.disabled) setStatus('error', 'Microphone unavailable at this address.');
 
     start.addEventListener('click', begin);
     stop.addEventListener('click', finish);
@@ -53,8 +53,8 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
             const run = current;
             settle(run);
             abandon(run);
-            setStatus('ready', run.started && run.text ? 'Text parțial · sesiune închisă' :
-                download ? 'Transcriere anterioară păstrată' : 'Pregătit');
+            setStatus('ready', run.started && run.text ? 'Partial transcript · session closed' :
+                download ? 'Previous transcript kept' : 'Ready');
         }
     });
 
@@ -111,7 +111,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
         current = run;
         start.disabled = true;
         error.hidden = true;
-        setStatus('opening', 'Se pregătește microfonul…');
+        setStatus('opening', 'Preparing microphone…');
         try {
             run.context = new AudioContext(nativeCapture ? {} : {sampleRate: rate});
             run.sampleRate = run.context.sampleRate;
@@ -134,7 +134,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
                 else if (data instanceof ArrayBuffer) enqueue(run, data);
             };
             run.node.onprocessorerror = () => fail(run, new Error('MIC_DEVICE'));
-            setStatus('opening', 'Permite accesul la microfon…');
+            setStatus('opening', 'Allow microphone access…');
             run.stream = await navigator.mediaDevices.getUserMedia({
                 audio: {channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false}, video: false,
             });
@@ -151,7 +151,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
             run.started = true;
             clearPreviousResult();
             stop.disabled = false;
-            setStatus('listening', 'Se ascultă');
+            setStatus('listening', 'Listening');
             transferFocus(run.trigger, stop);
         } catch (problem) {
             console.warn('Speech Lab microphone:', problem.stack ?? problem.message);
@@ -199,7 +199,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
         run.trigger = document.activeElement === stop ? stop : null;
         run.stopping = true;
         stop.disabled = true;
-        setStatus('finishing', 'Se finalizează…');
+        setStatus('finishing', 'Finishing…');
         try {
             await new Promise((resolve, reject) => {
                 const timer = setTimeout(() => reject(new Error('MIC_DEVICE')), 3000);
@@ -218,7 +218,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
                 save.hidden = false;
             }
             settle(run);
-            setStatus('done', run.text.trim() ? 'Transcriere finală' : 'Captură încheiată · fără vorbire detectată');
+            setStatus('done', run.text.trim() ? 'Final transcript' : 'Capture finished · no speech detected');
             transferFocus(run.trigger, save.hidden ? start : save);
         } catch (problem) {
             fail(run, problem);
@@ -265,10 +265,10 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
         const from = document.activeElement === stop ? stop : run.trigger;
         settle(run);
         abandon(run);
-        error.textContent = messages[problem.message] ?? messages[problem.name] ?? 'Captura s-a întrerupt. Încearcă din nou.';
+        error.textContent = messages[problem.message] ?? messages[problem.name] ?? 'Capture was interrupted. Try again.';
         error.hidden = false;
-        const label = run.text ? 'Text parțial · sesiune întreruptă' : 'Captură întreruptă';
-        setStatus('error', !run.started && download ? 'Transcriere anterioară păstrată' : label);
+        const label = run.text ? 'Partial transcript · session interrupted' : 'Capture interrupted';
+        setStatus('error', !run.started && download ? 'Previous transcript kept' : label);
         transferFocus(from, start);
     }
 }

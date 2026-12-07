@@ -40,7 +40,7 @@ public class SpeechWebComponentTest {
     private static final String TEXT = "Ready.\n" + "A complete sentence. ".repeat(20) + "🗣";
     @TempDir Path work;
 
-    @Test void servesTheRomanianPageAndReturnsTheCompleteText(RecordedAssertions checks) throws Exception {
+    @Test void servesTheEnglishPageAndReturnsTheCompleteText(RecordedAssertions checks) throws Exception {
         try (var client = new Client(work, "", 64, (input, scratch) -> {
             Files.writeString(scratch.resolve("trace.txt"), "temporary");
             return new SpeechWebServer.Result(TEXT, PcmWaveFile.sha256(input), 1500);
@@ -49,8 +49,8 @@ public class SpeechWebComponentTest {
             var capabilities = client.json.readTree(client.get("/api/v1/capabilities").body());
             var reply = client.upload("1", "wav", client.origin, "", "application/octet-stream", "wav-content");
             var result = client.json.readTree(reply.body());
-            checks.equals("The browser loads the Romanian language shell", 200, index.statusCode());
-            checks.isTrue("The response identifies the Romanian interface", index.body().contains("lang=\"ro\""));
+            checks.equals("The browser loads the English language shell", 200, index.statusCode());
+            checks.isTrue("The response identifies the English interface", index.body().contains("lang=\"en\""));
             checks.equals("The same-origin result is not cached", "no-store", reply.headers().firstValue("Cache-Control").orElse(""));
             checks.equals("The capabilities identify the speech language", "en", capabilities.path("language").asText());
             checks.equals("A successful upload returns HTTP OK", 200, reply.statusCode());
