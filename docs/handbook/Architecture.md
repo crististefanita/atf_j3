@@ -50,11 +50,10 @@ flowchart LR
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    File["WAV / MP3 / MP4"] -->|validează sau decodifică| Pcm["PCM canonic"]
-    Pcm -->|verifică identitatea| Profile["Profil fixat"]
-    Profile -->|lansează| Native["whisper.cpp + Silero"]
-    Native -->|validează JSON| Result["Transcript și dovezi"]
-    Result -->|scrie| Output["TXT / JSON / Extent"]
+    File["WAV / MP3 / MP4"] -->|pregătește| Pcm["PCM"]
+    Pcm -->|alimentează| Native["whisper.cpp + VAD"]
+    Profile["Profil fixat"] -->|verifică| Native
+    Native -->|JSON validat| Output["TXT / JSON / Extent"]
 ```
 
 <details>

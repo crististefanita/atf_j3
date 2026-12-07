@@ -18,11 +18,11 @@ ATF J3 transformă local **audio în engleză → text în engleză**. Comanda t
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    File["Fișier EN"] -->|pregătește| Batch["whisper.cpp + Silero VAD"]
-    Mic["Microfon Web"] -->|trimite PCM| Web["Sherpa WASM"]
-    Batch -->|finalizează| Text["Text în engleză"]
+    File["Fișier EN"] --> Batch["Whisper + VAD"]
+    Mic["Microfon Web"] --> Web["Sherpa WASM"]
+    Batch -->|final| Text["Text EN"]
     Web -->|revizuiește| Text
-    Text -->|salvează| Txt["Export TXT"]
+    Text -->|salvează| Txt["TXT"]
 ```
 
 <details>

@@ -22,12 +22,11 @@ J0 deține schimbările bibliotecilor comune și regresiile generale de Reportin
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Live["Checkout live"] -->|fixează căi și amprente| Manifest["Manifest de referință"]
-    Manifest -->|izolează| Stage["Staging TMP propriu"]
-    Stage -->|probe și revizie| Proof["Dovezi revizuite"]
-    Proof -->|căi aprobate| Guard["AtfPromotionGuard"]
-    Guard -->|starea de referință corespunde| Promoted["Promovează și reverifică"]
-    Guard -.->|modificări concurente| Reconcile["Reconciliază"]
+    Live["Checkout live"] -->|fixează| Manifest["Manifest"]
+    Manifest -->|referință| Guard["Guard Core"]
+    Stage["Staging TMP"] -->|căi verificate| Guard
+    Guard -->|coincide| Promoted["Promovare"]
+    Guard -.->|diferențe| Reconcile["Reconciliere"]
 ```
 
 <details>

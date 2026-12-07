@@ -34,12 +34,11 @@ Comanda verifică destinațiile cerute înaintea inferenței. Dacă publicarea r
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Start["Start microphone"] -->|permisiune și pornire| Listen["Listening"]
-    Listen -->|procesează audio acceptat| Paused["Pause"]
-    Paused -->|aceeași sesiune ASR| Listen
+    Listen["Listening"] -->|Pause| Paused["Paused"]
+    Paused -->|Resume| Listen
     Listen -->|Stop| Final["FINAL"]
     Paused -->|Stop| Final
-    Final -->|exportă sesiunile finalizate| Save["Save TXT"]
+    Final --> Save["Save TXT"]
 ```
 
 <details>

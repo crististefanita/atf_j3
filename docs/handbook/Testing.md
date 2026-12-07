@@ -43,12 +43,12 @@ Inferența nativă și captura fizică folosesc profiluri explicite și directoa
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Run["Invocare identificată"] -->|înregistrează faze| Native["Rezultatul nativ al testului"]
-    Run -->|emite dovezi Speech| Obs["Observație tipizată"]
-    Ref["Așteptare independentă"] -->|compară| Body["TEST BODY"]
-    Obs -->|furnizează valoarea observată| Body
-    Native -->|proiectează| Report["Extent"]
-    Body -->|auditează| Report
+    Run["Invocare"] -->|JUnit| Native["Verdict nativ"]
+    Run -->|dovezi| Obs["Observație"]
+    Ref["Referință"] -->|așteptat| Body["TEST BODY"]
+    Obs -->|observat| Body
+    Native --> Report["Extent"]
+    Body --> Report
 ```
 
 <details>

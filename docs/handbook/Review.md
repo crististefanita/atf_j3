@@ -10,10 +10,10 @@ CLI-ul de revizie Speech răspunde la o întrebare punctuală cu extrase exacte 
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
     Start(["START"]) --> Retrieve["retrieve"]
-    Retrieve -->|citări găsite| Verify["verify"]
-    Retrieve -->|fără citări| Abstain["abstain"]
-    Verify -->|sursă verificată| Publish["publish"]
-    Verify -.->|eroare la nepotrivire| Invalid["REVIEW_CITATION"]
+    Retrieve -->|citări| Verify["verify"]
+    Retrieve -->|zero| Abstain["abstain"]
+    Verify -->|valid| Publish["publish"]
+    Verify -.->|nepotrivire| Invalid["REVIEW_CITATION"]
     Publish --> End(["END"])
     Abstain --> End
 ```

@@ -9,10 +9,10 @@ Acceptanța acustică compară ce a recunoscut motorul cu un text englez de refe
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Audio["Fereastră audio identificată"] -->|rulează un profil fixat| Output["Ipoteză completă"]
-    Reference["Referință independentă"] -->|normalizează și împarte în cuvinte| Score["Aliniere și WER"]
-    Output -->|aceleași reguli de evaluare| Score
-    Score -->|compară cu pragurile declarate| Result["Decizie de acceptanță"]
+    Audio["Fereastră audio"] -->|inferență| Output["Ipoteză"]
+    Reference["Referință"] -->|aliniază| Score["WER"]
+    Output -->|compară| Score
+    Score -->|prag| Result["Verdict"]
 ```
 
 <details>
