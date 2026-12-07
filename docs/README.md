@@ -1,40 +1,40 @@
-# ATF J3 — documentație
+# ATF J3 handbook
 
-## Pe scurt
+Choose a chapter by the decision you need to make. Each diagram has its own legend and links to the contracts or implementation behind its relationships.
 
-Documentele separă starea implementată, recomandarea de motor și criteriile
-care încă necesită dovadă. Audio și textul sunt în engleză; procesarea este locală.
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    Question["Reader question"] -->|operate| Run["Architecture and operations"]
+    Question -->|verify| Evidence["Quality and testing"]
+    Question -->|maintain| Review["Review and promotion"]
+```
 
-| Intrare | Întrebarea rezolvată |
-|---|---|
-| [Cerințe](ATF_Speech_Requirements.md) | ce trebuie să facă transcrierea și cum separăm operaționalul de test? |
-| [Comanda](ATF_Speech_Usage.md) | cum transcriem WAV/MP3/MP4 într-un singur pas? |
-| [Decizia de motor](ATF_Speech_Engine_Decision.md) | Java fără Python sau Java + Python? |
-| [Prototip sherpa](ATF_Speech_Sherpa_Prototype.md) | sesiune implementată, decodare media incrementală, atlas și blocajul de calitate |
-| [Timp real](ATF_Speech_Streaming_Decision.md) | ce motor/sesiune evaluăm și cum măsurăm corect textul incremental? |
-| [Aplicația Web](ATF_Speech_Interfaces.md) | cum pornesc microfonul în browser și ce rămâne de verificat pentru APK? |
-| [Clipuri cu subtitrare](ATF_Speech_Caption_Corpus.md) | cum fixăm referința independentă și verificăm workerul Web pe fragmente scurte? |
-| [Arhitectură](ATF_Speech_Architecture.md) | cine deține captura, inferența, evaluarea și raportul? |
-| [Performanță](ATF_Speech_Performance.md) | ce costuri există și ce trebuie măsurat pentru fișiere lungi? |
-| [Guvernanță Markdown/audit](../atf-tests/README.md) | ce verifică AST-ul, tabelele stricte și execuția TEST BODY? |
-| [Testare](ATF_Speech_Testing.md) | ce probează bootstrap-ul și cum certificăm audio real? |
-| [Audit referințe și study disjunct](ATF_Speech_Reference_Study.md) | ce confirmă STM/PCM, ce rămâne review uman și cum păstrăm V2 orb? |
-| [Evaluare 1–100](ATF_Speech_Assessment.md) | ce calitate este demonstrată și ce dovezi o pot crește? |
-| [Jurnal](ATF_Speech_Implementation_Journal.md) | ce s-a implementat, măsurat și ce rămâne nedemonstrat? |
-| [Controale verificate](ATF_Test_Changes_Baseline.md) | ce bază și perimetru au modificările de teste demonstrate? |
-| [Feedback](feedback/README.md) | ce rămâne, în ce ordine și cu ce închidere? |
-| [Build sigur](ATF_Build_And_Execution_Safety.md) | unde rulează build-ul și cum se promovează? |
-| [Sync](ATF_Workspace_Synchronization.md) | ce se reutilizează din J0/J2? |
+<details>
+<summary><strong>Legend — reading routes</strong></summary>
 
-Contractele livrate aparțin README-ului ownerului. Restanțele rămân în feedback,
-iar rapoartele, benchmark-urile și măsurătorile unui run rămân în TMP.
+- Operations starts with the audio source and the expected output.
+- Verification starts from the claim the check needs to establish.
+- Review ties a change to its contract. Promotion checks the live state separately.
 
-## Device context atlas
+</details>
 
-[Microphone and Windows loopback](ATF_Speech_Device_Capture.md) ·
-[native/source ownership](../atf-speech/src/main/java/atf/speech/capture/live/README.md) ·
-[remaining physical criteria](feedback/ATF_Speech_Live_Audio_Feedback.md).
+<details>
+<summary><strong>References — project and ownership</strong></summary>
 
-## Library identity and release evidence
+- [Project overview](../README.md)
+- [Maven reactor](../pom.xml)
+- [J3 governance](../atf-tests/README.md)
 
-The [current library provenance](../library-provenance.json) records the delivered pair and its dated acceptance. The latest Reporting verification stays beside the producer package under [evidence retention](ATF_Workspace_Synchronization.md#release-evidence-retention); project documentation retains stable contracts.
+</details>
+
+| Question | Chapter | What it explains |
+|---|---|---|
+| Where does each module's responsibility end? | [Architecture](handbook/Architecture.md) | Modules, formats, process boundaries and terminal states. |
+| How do I run it and read the output? | [Operations](handbook/Operations.md) | File, Web microphone, Android, HTTP and explicit live sources. |
+| How do I compare a result with its ground truth? | [Quality](handbook/Quality.md) | WER, corpus, negative controls, holdout and performance. |
+| Which check should I run for a change? | [Testing](handbook/Testing.md) | Selections, evidence admission, Extent and verdict scope. |
+| How do I verify citations and impact? | [RAG review](handbook/Review.md) | The LangGraph workflow, retrieval, verification and terminal responses. |
+| How do I keep sources and editions in sync? | [Maintenance](handbook/Maintenance.md) | Provenance, isolated builds, promotion and EN/RO parity. |
+
+Chapters link to reference guides where readers need them. The journal records historical runs, and feedback tracks open criteria. [Journal](ATF_Speech_Implementation_Journal.md) · [Feedback](feedback/README.md)
