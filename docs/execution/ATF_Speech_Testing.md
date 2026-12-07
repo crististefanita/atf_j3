@@ -36,6 +36,18 @@ Pentru clasă individuală selectează `PcmFileComponentTest`,
 Suitele folosesc `atf.test.run.scope=suite` și execuție serială. Ownerul este
 partajat între clase, iar observația rămâne izolată per invocare parametrizată.
 
+## Dialoguri de film și recepții WASM
+
+Referințele independente și pragurile sunt definite în
+[corpusul de dialoguri](../audio/ATF_Speech_Caption_Corpus.md).
+Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
+
+## Dialog live ritmat și întreruperi Web
+
+Sanity-ul de UI verifică textul incremental, STOP și TXT într-un browser
+headless cu intrare controlată. Calitatea acustică rămâne o probă distinctă.
+[Selecție și audit RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+
 ## Inferență reală, explicită
 
 [Pregătește profilul](ATF_Speech_Usage.md) extern, apoi selectează motorul:

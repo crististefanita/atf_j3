@@ -17,6 +17,7 @@ care încă necesită dovadă. Audio și textul sunt în engleză; procesarea es
 | [Arhitectură](architecture/ATF_Speech_Architecture.md) | cine deține captura, inferența, evaluarea și raportul? |
 | [Performanță](assessment/ATF_Speech_Performance.md) | ce costuri există și ce trebuie măsurat pentru fișiere lungi? |
 | [Guvernanță Markdown/audit](../atf-tests/README.md) | ce verifică AST-ul, tabelele stricte și execuția TEST BODY? |
+| [Review RAG](ATF_Speech_Rag_Review.md) | ce ghid și ce probă corespund unei întrebări sau schimbări? |
 | [Testare](execution/ATF_Speech_Testing.md) | ce probează bootstrap-ul și cum certificăm audio real? |
 | [Audit referințe și study disjunct](assessment/ATF_Speech_Reference_Study.md) | ce confirmă STM/PCM, ce rămâne review uman și cum păstrăm V2 orb? |
 | [Evaluare 1–100](assessment/ATF_Speech_Assessment.md) | ce calitate este demonstrată și ce dovezi o pot crește? |

@@ -169,12 +169,39 @@ ocupat primește o eroare explicită. Prima pornire poate avea nevoie de
 dependințele Maven. Folosește `-Offline` când depozitul Maven local este complet.
 Oprește serviciul cu Ctrl+C în terminalul lui.
 
-## APK ToDo
+<a id="apk-todo"></a>
 
-Viitorul client Android va putea apela același contract HTTP. Mai trebuie
-verificate permisiunea de microfon, selectorul de fișiere, exportul TXT,
-TalkBack și conectarea prin HTTPS cu certificat valid. Detaliile de
-calificare sunt în [feedback](../feedback/ATF_Speech_Interface_Feedback.md).
+## Aplicația Android
+
+```mermaid
+flowchart TD
+    APK[APK Android] --> W[WebView HTTPS]
+    W --> M[Permisiune microfon]
+    M --> D[Sherpa WASM]
+    D --> T[Text după STOP]
+    T --> S[Selector Android pentru TXT]
+```
+
+<details>
+<summary><strong>Legendă — adaptor și motor</strong></summary>
+
+- Android gestionează permisiunea, originea WebView și salvarea prin selectorul de documente.
+- Pagina HTTPS și modelul EN sunt aceleași ca în browser. Modelul se descarcă înainte de prima sesiune.
+- Proba cu un emulator demonstrează instalarea și UI-ul observat. WER și microfonul fizic necesită o referință separată.
+
+</details>
+
+
+Android 8.0 sau mai nou deschide Speech Lab în WebView. Pentru prima
+sesiune, folosește un WebView actualizat și lasă modelul EN să se descarce.
+Apasă Start microphone, acordă permisiunea Audio, apoi folosește Stop și
+Save TXT. Android alege destinația prin selectorul de documente.
+
+Change address schimbă serviciul pentru fluxul Java HTTP, inclusiv selectorul
+de fișiere. Adresa preconfigurată este site-ul HTTPS al proiectului. Proba
+de acceptanță Android urmărește instalarea APK, Activity, permisiunea,
+textul dinamic și exportul. Starea fiecărei probe este în feedback.
+[Criterii de calificare](../feedback/ATF_Speech_Interface_Feedback.md)
 
 ## Contractul operațional
 

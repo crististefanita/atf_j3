@@ -10,9 +10,11 @@
 Aplicația Web este găzduită permanent, ca Chess Lab. Motorul EN se încarcă
 în browser; pornești microfonul din interfață și salvezi textul după STOP.
 
+[Review RAG și strategie de testare](docs/ATF_Speech_Rag_Review.md)
+
 ## Pe scurt
 
-- J3 transcrie local **audio EN → text EN**. Speech Lab oferă transcriere live din microfon în browser, cu interfață în română.
+- J3 transcrie local **audio EN → text EN**. Speech Lab oferă transcriere live din microfon în browser, cu interfață în engleză.
 - Java 21 controlează whisper.cpp; nu există Python la execuție.
 - CLI-ul pornește de la un fișier, iar Web deschide fluxul de microfon.
 - Captura fizică de microfon sau de sunet Windows are contract și acceptanță separate.
