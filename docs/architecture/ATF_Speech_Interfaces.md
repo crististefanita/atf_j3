@@ -178,7 +178,7 @@ Oprește serviciul cu Ctrl+C în terminalul lui.
 APK-ul semnat a fost descărcat și instalat pe emulatorul API 35. Activity
 a pornit, iar pagina WebView a afișat interfața EN. În captura de audit
 motorul era în încărcare. Microfonul, STOP, TXT și WER rămân în calificare.
-[Recepția emulatorului](https://github.com/crististefanita/atf_j3/actions/runs/47885917088)
+[Recepția emulatorului](https://github.com/crististefanita/atf_j3/actions/runs/47887140151)
 
 ```mermaid
 flowchart TD
