@@ -21,10 +21,15 @@ const messages = {
     OUTPUT_LIMIT: 'The session reached the streaming profile limit.',
 };
 
+function joinTranscript(previous, current) {
+    return [previous.trim(), current.trim()].filter(Boolean).join('\n');
+}
+
 export function mountMicrophone({headers, transport, nativeCapture = false}) {
     const element = id => document.getElementById(id);
     const start = element('mic-start');
     const stop = element('mic-stop');
+    const clear = element('mic-clear');
     const status = element('mic-status');
     const error = element('mic-error');
     const text = element('live-text');
@@ -34,6 +39,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
     const level = element('mic-level');
     let current;
     let download;
+    let transcript = '';
 
     element('microphone').hidden = false;
     element('live-output').hidden = false;
@@ -43,6 +49,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
 
     start.addEventListener('click', begin);
     stop.addEventListener('click', finish);
+    clear.addEventListener('click', clearTranscript);
     text.addEventListener('scroll', () => { follow.hidden = atEnd(); });
     follow.addEventListener('click', () => {
         text.scrollTop = text.scrollHeight;
@@ -74,6 +81,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
         const position = text.scrollTop;
         const selection = [text.selectionStart, text.selectionEnd];
         text.value = value;
+        clear.disabled = Boolean(current) || !value;
         if (!stick) text.setSelectionRange(...selection);
         text.scrollTop = stick ? text.scrollHeight : position;
         follow.hidden = atEnd();
@@ -106,9 +114,10 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
 
     async function begin() {
         if (current) return;
-        const run = {headers: headers(), abort: new AbortController(), offset: 0, pending: 0, queue: Promise.resolve(), text: ''};
+        const run = {headers: headers(), abort: new AbortController(), offset: 0, pending: 0, queue: Promise.resolve(), text: '', baseText: transcript};
         run.trigger = document.activeElement === start ? start : null;
         current = run;
+        clear.disabled = true;
         start.disabled = true;
         error.hidden = true;
         setStatus('opening', 'Preparing microphone…');
@@ -149,7 +158,9 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
             }, 1000);
             source.connect(run.node).connect(run.context.destination);
             run.started = true;
-            clearPreviousResult();
+            clearDownload();
+            showText(run.baseText);
+            displayTime(0);
             stop.disabled = false;
             setStatus('listening', 'Listening');
             transferFocus(run.trigger, stop);
@@ -189,7 +200,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
                 throw new Error('MIC_PROTOCOL');
             }
             run.text = run.text.slice(0, keep) + tail;
-            showText(run.text);
+            showText(joinTranscript(run.baseText, run.text));
         }
     }
 
@@ -212,26 +223,36 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
             const reply = await request(run, run.path + '/finish', undefined, run.offset);
             if (current !== run) return;
             apply(run, reply, run.offset, 'FINAL');
-            if (run.text.trim()) {
-                download = URL.createObjectURL(new Blob([run.text], {type: 'text/plain;charset=utf-8'}));
+            transcript = joinTranscript(run.baseText, run.text);
+            if (transcript.trim()) {
+                download = URL.createObjectURL(new Blob([transcript], {type: 'text/plain;charset=utf-8'}));
                 save.href = download;
                 save.hidden = false;
             }
             settle(run);
-            setStatus('done', run.text.trim() ? 'Final transcript' : 'Capture finished · no speech detected');
+            setStatus('done', transcript.trim() ? 'Final transcript' : 'Capture finished · no speech detected');
             transferFocus(run.trigger, save.hidden ? start : save);
         } catch (problem) {
             fail(run, problem);
         }
     }
 
-    function clearPreviousResult() {
+    function clearTranscript() {
+        if (current || !text.value) return;
+        transcript = '';
+        clearDownload();
+        showText('');
+        displayTime(0);
+        error.hidden = true;
+        setStatus('ready', 'Transcript cleared');
+        transferFocus(clear, start);
+    }
+
+    function clearDownload() {
         if (download) URL.revokeObjectURL(download);
         download = undefined;
         save.hidden = true;
         save.removeAttribute('href');
-        showText('');
-        displayTime(0);
     }
 
     function transferFocus(from, to) {
@@ -255,6 +276,7 @@ export function mountMicrophone({headers, transport, nativeCapture = false}) {
 
     function settle(run) {
         current = undefined;
+        clear.disabled = !text.value;
         release(run);
         start.disabled = false;
         stop.disabled = true;

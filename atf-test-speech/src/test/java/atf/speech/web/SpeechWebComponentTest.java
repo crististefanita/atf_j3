@@ -62,6 +62,25 @@ public class SpeechWebComponentTest {
         }
     }
 
+    @Test void placesClearTextBelowTheLiveTranscript(RecordedAssertions checks) throws Exception {
+        try (var client = new Client(work, "", 64, (input, scratch) ->
+                new SpeechWebServer.Result("unused", PcmWaveFile.sha256(input), 0))) {
+            var page = client.get("/");
+            var html = page.body();
+            var transcript = html.indexOf("id=\"live-text\"");
+            var toolbar = html.indexOf("class=\"home-tools\"", transcript);
+            var clear = html.indexOf("id=\"mic-clear\"", toolbar);
+            var liveEnd = html.indexOf("</section>", transcript);
+            checks.equals("The speech shell is available", 200, page.statusCode());
+            checks.isTrue("The live toolbar follows the read-only transcript", transcript >= 0 && toolbar > transcript);
+            checks.isTrue("Clear text belongs to the toolbar below the live textarea", clear > toolbar && clear < liveEnd);
+            checks.isTrue("Clear text is a disabled native button before there is a result",
+                    html.contains("<button id=\"mic-clear\" type=\"button\" disabled>Clear text</button>"));
+            checks.isTrue("Stop and Clear text have separate button identities",
+                    html.contains("<button id=\"mic-stop\" type=\"button\" disabled>Stop</button>") && clear > 0);
+        }
+    }
+
     @Test void gatesOriginKeyFormatAndSizeBeforeInvokingTheEngine(RecordedAssertions checks) throws Exception {
         var calls = new AtomicInteger();
         try (var client = new Client(work, "fixture-key", 4, (input, scratch) -> {

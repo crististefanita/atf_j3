@@ -125,6 +125,30 @@ Acceptanța și ownerii sunt urmăriți separat pentru [sesiunile Web](../feedba
 
 <a id="pornire-web"></a>
 
+### Stop și Clear text
+
+**Stop** finalizează captura și păstrează textul în textarea pentru citire
+și **Save TXT**. **Clear text**, sub textarea, golește editorul și elimină
+exportul curent. Fișierele TXT deja salvate rămân pe disc.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Gol
+    Gol --> Captura : Start microphone
+    Captura --> Final : Stop
+    Final --> Final : Save TXT
+    Final --> Gol : Clear text
+```
+
+<details>
+<summary><strong>Legendă — editor și export</strong></summary>
+
+- În captură, textul se actualizează din reviziile motorului, iar Clear text este dezactivat.
+- Cu text afișat între sesiuni, Clear text devine disponibil. După ștergere, focusul revine la Start microphone.
+- Save TXT exportă rezultatul finalizat. O captură întreruptă poate lăsa text parțial vizibil, fără export final.
+
+</details>
+
 ## Pornire HTTP locală opțională
 
 Ai nevoie de JDK 21, Maven și un profil Sherpa. Poți folosi un profil

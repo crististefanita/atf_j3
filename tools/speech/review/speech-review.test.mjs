@@ -64,15 +64,15 @@ test('rejects altered excerpt and line range for a valid digest', async t => {
 
 test('selects Web and Android evidence, exposes uncovered paths and deduplicates routes', async t => {
     const {sources, root} = await fixture(t);
-    await writeFile(join(root,'docs','ATF_Speech_Testing.md'), '# Tests\n## Dialog live ritmat și întreruperi Web\n');
+    await writeFile(join(root,'docs','ATF_Speech_Testing.md'), '# Tests\n### Verificarea pentru Stop și Clear text\n## Dialog live ritmat și întreruperi Web\n');
     await writeFile(join(root,'docs','ATF_Speech_Interfaces.md'), '# Interfaces\n## Aplicația Android\n');
     const paths = ['android/app/src/main/AndroidManifest.xml', 'atf-speech/src/main/resources/speech-web/microphone.mjs',
         'pom.xml', 'android/app/build.gradle'];
     const result = await reviewChanges(sources, paths);
     assert.deepEqual(result.covered, [paths[0], paths[1], paths[3]]);
     assert.deepEqual(result.needsReview, ['pom.xml']);
-    assert.deepEqual(result.citations.map(citation => citation.firstLine), [2,2]);
-    assert.deepEqual(result.answer.map(citation => citation.check), ['Proba APK pe emulator sau telefon','browser-microphone-sanity.cjs']);
+    assert.deepEqual(result.citations.map(citation => citation.firstLine), [2,2,3]);
+    assert.deepEqual(result.answer.map(citation => citation.check), ['Proba APK pe emulator sau telefon','browser-clear-sanity.cjs','browser-microphone-sanity.cjs']);
 });
 
 test('rejects a missing or ambiguous route heading and invalid paths', async t => {

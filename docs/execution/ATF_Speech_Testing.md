@@ -44,6 +44,19 @@ Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
 
 ## Dialog live ritmat și întreruperi Web
 
+### Verificarea pentru Stop și Clear text
+
+| Nivel | Probă | Dovadă |
+|---|---|---|
+| Componentă Node | `microphone-clear.test.mjs` | PARTIAL protejat, STOP cu text final, revocarea URL-ului TXT și următoarea sesiune fără textul șters. |
+| Componentă HTTP | `SpeechWebComponentTest#placesClearTextBelowTheLiveTranscript` | Ordinea textarea–toolbar, butonul nativ și identități distincte Stop/Clear. |
+| UI headless | `browser-clear-sanity.cjs` | Poziție la 320/390/1180 px, tastatură, TXT identic și fișierul salvat păstrat. |
+| RAG | `speech-review.mjs --changed` pe controllerul Web | Citarea secțiunii și selecția probei de browser, cu SHA-256 și linii. |
+
+Proba UI folosește un motor simulat sau o intrare audio controlată, conform
+recepției. Acceptarea microfonului fizic și WER au probe separate.
+
+
 Sanity-ul de UI verifică textul incremental, STOP și TXT într-un browser
 headless cu intrare controlată. Calitatea acustică rămâne o probă distinctă.
 [Selecție și audit RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)

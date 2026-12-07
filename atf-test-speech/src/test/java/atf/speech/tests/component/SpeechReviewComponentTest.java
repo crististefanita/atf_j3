@@ -43,9 +43,9 @@ class SpeechReviewComponentTest {
         checks.equals("The impact review returns a grounded selection", "GROUNDED_EXCERPTS", result.path("disposition").asText());
         checks.equals("Web controller and Android manifest are covered", 2, result.path("covered").size());
         checks.equals("The unmapped build descriptor needs manual review", "pom.xml", result.path("needsReview").path(0).asText());
-        checks.equals("The result contains exactly one citation per selected contract", 2, result.path("citations").size());
-        checks.equals("The Web choice identifies the browser sanity", "browser-microphone-sanity.cjs", result.path("answer").path(0).path("check").asText());
-        checks.equals("The Android choice requires a native install probe", "Proba APK pe emulator sau telefon", result.path("answer").path(1).path("check").asText());
+        checks.equals("The result contains exactly one citation per selected contract", 3, result.path("citations").size());
+        checks.equals("The Web choice identifies the browser sanity", "browser-clear-sanity.cjs", result.path("answer").path(0).path("check").asText());
+        checks.equals("The Android choice requires a native install probe", "Proba APK pe emulator sau telefon", result.path("answer").path(2).path("check").asText());
         for (int index = 0; index < result.path("citations").size(); index++) {
             verifyCitation(checks, root, result.path("citations").get(index), result.path("answer").path(index));
         }

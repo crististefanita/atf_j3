@@ -3,6 +3,8 @@ const INTERFACES = 'docs/ATF_Speech_Interfaces.md';
 const RAG = 'docs/ATF_Speech_Rag_Review.md';
 
 const routes = Object.freeze([
+    {prefix:'atf-speech/src/main/resources/speech-web/microphone.mjs', document:TESTING,
+        heading:'### Verificarea pentru Stop și Clear text', check:'browser-clear-sanity.cjs'},
     {prefix:'atf-speech/src/main/resources/speech-web/', document:TESTING,
         heading:'## Dialog live ritmat și întreruperi Web', check:'browser-microphone-sanity.cjs'},
     {prefix:'atf-speech/src/main/java/atf/speech/quality/', document:TESTING,
@@ -24,7 +26,7 @@ export function selectImpact(paths) {
                 || input.split('/').some(part => part === '.' || part === '..')) {
             throw new Error('REVIEW_CHANGE: Supply repository-relative paths with forward slashes.');
         }
-        const matches = routes.filter(route => input.startsWith(route.prefix));
+        const matches = routes.filter(({prefix}) => prefix.endsWith('/') ? input.startsWith(prefix) : input === prefix);
         (matches.length ? covered : needsReview).push(input);
         for (const match of matches) selected.add(match);
     }
