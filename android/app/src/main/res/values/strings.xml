@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Speech Lab</string>
+    <string name="address">Speech Lab service address</string>
+    <string name="connect">Connect</string>
+    <string name="change_address">Change address</string>
+    <string name="invalid_address">Enter the Speech Lab address, an HTTPS origin or a loopback URL.</string>
+    <string name="connection_error">Speech Lab is unavailable. Check your connection or change the address.</string>
+    <string name="picker_error">Android could not open the document picker.</string>
+    <string name="save_error">The TXT file could not be saved.</string>
+    <string name="saved">TXT file saved.</string>
+    <string name="transcript_name">transcriere.txt</string>
+</resources>
