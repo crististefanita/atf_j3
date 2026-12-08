@@ -55,7 +55,7 @@ flowchart LR
 
 ## Mentenanța edițiilor engleză și română
 
-Manualul englez este pe `main`, iar ediția română este pe `main_RO`. Ediția include README-ul repo-ului, indexul documentației și toate capitolele din `docs/handbook`. Aceste căi coincid între cele două ramuri.
+Edițiile în engleză și română sunt pe `main` și `main_RO`. Au în corespondență 1:1 toate README-urile proiectului și capitolele din `docs/handbook`. Catalogul README-urilor este în index.
 
 | Când schimbi | Verifică în ambele ediții |
 | --- | --- |

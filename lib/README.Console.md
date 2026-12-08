@@ -1,12 +1,11 @@
-# Console — diagnostic pentru execuție
+# Console · Diagnostic de execuție
 
-## Pe scurt
-
-`atf-console` proiectează evenimentele ATF în stdout/stderr: lifecycle, durate și detalii configurabile. Este util pentru urmărirea unei rulări Maven sau IntelliJ; artifactul HTML este produs de [Reporting](README.Reporting.md).
+Console proiectează ciclul de viață, duratele și detaliile configurabile în stdout/stderr. Consultă-l la rulările Maven sau IntelliJ. Artefactul HTML vine din Reporting. [Reporting](README.Reporting.md)
 
 ## Exemplu minim
 
-Fragment într-o metodă; politica este explicită, iar stream-ul rămâne în adaptor:
+<details>
+<summary><strong>Exemple — Java și YAML</strong></summary>
 
 ```java
 import atf.console.AtfConsoleReporter;
@@ -17,8 +16,6 @@ var console = AtfConsoleReporter.configuredStdout(
 console.info("Catalogul de scenarii a fost încărcat");
 ```
 
-`configuredStdout()` citește `atf.report.config` → `ATF_REPORT_CONFIG` → `atf.yaml/yml`; opțiunile sunt:
-
 ```yaml
 reporting:
   console:
@@ -26,20 +23,23 @@ reporting:
     detailsEnabled: false
 ```
 
-## Integrare și opțiuni
+</details>
 
-| Intenție | Alegere |
-|---|---|
-| Mesaj independent de detalii | `info(...)` |
-| Evenimente typed, cu lifecycle și durată | `publish(AtfConsoleEvent)` prin portul Core `AtfConsoleSink` |
-| Consolă complet oprită | `enabled: false` sau `ConsoleSettings.disabled()` |
-| Calea raportului final în consolă | Constructorul cu `reportPathEnabled: true` și evenimentul `REPORT_PUBLISHED` |
-| Politică JUnit per clasă | Adaptorul JUnit Console și adnotările Test Kit; declarați Kit explicit |
+| Intenție | API sau setare |
+| --- | --- |
+| Mesaj informativ | `info(...)` |
+| Ciclu de viață și durată tipizate | `publish(AtfConsoleEvent)` · `AtfConsoleSink` |
+| Oprește consola | `enabled: false` · `ConsoleSettings.disabled()` |
+| Calea HTML finală | `reportPathEnabled: true` · `REPORT_PUBLISHED` |
+| Politică JUnit per clasă | Adaptor Console și dependență Test Kit explicită |
 
-Calea cere opt-in, consolă activă și eveniment cu artifact confirmat; `detailsEnabled` controlează doar detaliile.
+Publicarea căii cere activare explicită, consolă activă și artefact confirmat. detailsEnabled controlează detaliile de diagnostic. Testul deține comparațiile și verdictul.
 
-Console depinde de Core; Kit este opțional pentru legătura JUnit. Proiecția rămâne diagnostică: comparația și verdictul aparțin testului.
+Descoperirea din Core verifică atf.report.config, apoi ATF_REPORT_CONFIG, apoi atf.yaml/yml, inclusiv config/atf.yaml/yml. Console depinde de Core. Kit este opțional pentru integrarea cu JUnit.
 
----
+[Mentenanță și feedback](README.md#mentenanță-și-feedback)
 
-Mentenanța codului și testelor Console aparține proiectului separat `atf_j0/atf-console`; [feedback-ul și sincronizarea](README.md#mentenanță-și-feedback) pornesc de la J0.
+<a id="shared-library-source"></a>
+
+> Sursa bibliotecii · [Console · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Console.md).
+> POM-ul, proveniența și testele consumatorului stabilesc pachetul local și acceptanța.

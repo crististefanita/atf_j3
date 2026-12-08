@@ -1,27 +1,46 @@
 # Biblioteci ATF
 
-## Pe scurt
+J3 folosește Java 21 și Maven. Consumă cinci perechi locale JAR/POM deținute de J0. POM-ul rădăcină selectează versiunile, iar manifestul de proveniență consemnează identitățile.
 
-Java 21 și Maven; cinci JAR-uri thin, cu tranzitivele din POM. Ghidurile sunt autonome față de sursele producătorului.
+```mermaid
+flowchart LR
+    Pom["POM Maven"] -->|selectează| Pair["JAR/POM local"]
+    Pair -->|fixează| Proof["Proveniență"]
+    Pair -->|folosit de| J3["Consumatorul J3"]
+```
 
-| Ghid | Artefact, grup `atf.api` | Utilizare |
-|---|---|---|
-| [Core](README.Core.md) | `atf-core` | HTTP, configurație, JSON și lifecycle. |
+<details>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
+
+- Maven instalează binarele declarate în depozitul selectat.
+- Testele consumatorului verifică pachetul pe classpath-ul J3. Dovezile producătorului acoperă binarul livrat.
+
+</details>
+
+<details>
+<summary><strong>Referințe — surse și probe</strong></summary>
+
+- [Build și bootstrap](../pom.xml)
+- [Proveniența pachetelor](../library-provenance.json)
+
+</details>
+
+| Ghid | Artefact în atf.api | Utilizare |
+| --- | --- | --- |
+| [Core](README.Core.md) | `atf-core` | HTTP, configurare, JSON și ciclu de viață. |
 | [Reporting](README.Reporting.md) | `atf-reporting` | Extent/fallback și dovezi auditabile. |
 | [Console](README.Console.md) | `atf-console` | Diagnostic Maven și IntelliJ. |
-| [Mock](README.Mock.md) | `atf-mock` | Componente și contracte HTTP offline. |
-| [Test Kit](README.TestKit.md) | `atf-test-kit` · audit și lifecycle JUnit neutru | Clasificare, comparații și suportul testelor. |
+| [Mock](README.Mock.md) | `atf-mock` | Probe de componentă HTTP offline. |
+| [Test Kit](README.TestKit.md) | `atf-test-kit` | Clasificare, audit și ciclu de viață JUnit neutru. |
 
 ## Integrare
 
-1. Într-o copie TMP a unui consumer ATF, `mvn -B -ntp -N validate` instalează perechile din lib în repository-ul Maven selectat.
-2. Declarați dependența în modulul apelant; coordonatele și versiunea sunt în POM-ul alăturat JAR-ului.
-3. IntelliJ folosește același JDK și repository Maven; reîncărcați POM-ul rădăcină.
+Dintr-o copie TMP proprie a unui consumator ATF, rulează `mvn -B -ntp -N validate` pentru a instala perechile în depozitul Maven selectat. Folosește același JDK și depozit Maven în IntelliJ, apoi reîncarcă POM-ul rădăcină.
 
 <details>
-<summary>Consumer nou, fără reactor ATF</summary>
+<summary><strong>Comenzi — consumator fără reactorul ATF</strong></summary>
 
-Copiați perechile JAR/POM în lib; din proiectul nou, în TMP:
+Din proiectul nou în TMP, după copierea perechilor în lib:
 
 ```powershell
 Get-ChildItem lib\*.pom | ForEach-Object {
@@ -30,16 +49,17 @@ Get-ChildItem lib\*.pom | ForEach-Object {
 }
 ```
 
-Declarați, de exemplu, `atf.api:atf-reporting:<versiunea din POM>` în dependențe. Folosiți scope `compile` pentru support în src/main și `test` doar în src/test; Maven rezolvă tranzitivele.
-
 </details>
 
-## Identitate și verificare
+Citește coordonatele și versiunea din POM-ul de lângă fiecare JAR. Folosește scope compile pentru dependențele codului main și test pentru utilizare exclusivă în teste. Maven rezolvă dependențele tranzitive.
 
-- O singură pereche JAR/POM per bibliotecă, indexul și cele cinci ghiduri, direct în lib.
-- În ATF, pom.xml selectează versiunile; library-provenance.json păstrează hash-urile și originea.
-- Guvernanța și acceptanța rulează în TMP; fiecare consumer verifică propriul profil și classpath.
+<a id="mentenanță-și-feedback"></a>
 
-## Mentenanță și feedback
+## Întreținere și feedback
 
-Codul, testele native și feedback-ul bibliotecilor aparțin `atf_j0` (`atf_j0/docs/feedback/README.md`). Remedierea și regresia în J0 preced sincronizarea și acceptanța locală; feedback-ul include JAR/hash, reproducere și așteptat/observat.
+- Păstrează în lib o pereche per bibliotecă, acest index și cele cinci ghiduri. Verifică profilul selectat și classpath-ul în staging-ul consumatorului.
+- Pentru o incompatibilitate, consemnează coordonatele, hash-urile JAR și POM, o reproducere minimă și comportamentul așteptat și observat.
+
+<a id="shared-library-source"></a>
+
+> [Manifestul local de proveniență](../library-provenance.json)
