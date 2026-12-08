@@ -1,43 +1,43 @@
-# J3 · host and guest diagnostics
+# J3 · diagnostic host și guest
 
-Use an already elevated 64-bit PowerShell on the Windows host for real WPR collection. Use the guest exporter after one selected probe. Plan, collection, export, packet continuity and acoustic acceptance have distinct outcomes.
+Folosește pe hostul Windows un PowerShell pe 64 de biți deja elevat pentru colectare WPR reală. Folosește exportatorul din guest după proba selectată. Planul, colectarea, exportul, continuitatea pachetelor și acceptanța acustică au rezultate distincte.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Wpr["Named WPR"] --> Host["Host evidence"]
-    VBox["VBox.log"] -->|bounded prefix| Host
-    Guest["One guest probe"] -->|same ID| Review["Local correlation"]
+    Wpr["WPR numit"] --> Host["Dovezi host"]
+    VBox["VBox.log"] -->|prefix limitat| Host
+    Guest["O probă guest"] -->|același ID| Review["Corelare locală"]
     Host --> Review
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Each WPR action uses the exact ATFJ3Host_<GUID> instance. Recovery is scoped to the same owner.
-- Correlation IDs select the experiment. Host and guest clock offsets and uncertainty require independent evidence.
+- Fiecare acțiune WPR folosește exact instanța ATFJ3Host_<GUID>. Recuperarea se limitează la același proprietar.
+- ID-urile de corelare selectează experimentul. Diferențele dintre ceasurile host și guest și incertitudinea cer dovezi independente.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Host collector](Collect-HostAudioTrace.ps1)
-- [Guest exporter](Export-GuestProbeEvidence.ps1)
-- [WPR profile](HostAudio.wprp)
+- [Colector host](Collect-HostAudioTrace.ps1)
+- [Exportator guest](Export-GuestProbeEvidence.ps1)
+- [Profil WPR](HostAudio.wprp)
 
 </details>
 
-| Owner | Output |
+| Proprietar | Ieșire |
 | --- | --- |
-| [Collector composition](SpeechDiagnostics.psm1) | Collection, recovery and export. |
-| [Evidence helpers](DiagnosticEvidence.ps1) | Local paths, read-only snapshots, hashes and bounded native operations. |
-| [WPR profile](HostAudio.wprp) | Audio/glitch events, process/thread/image context, CSwitch, ReadyThread, DPC and ISR. |
+| [Compoziția colectării](SpeechDiagnostics.psm1) | Colectare, recuperare și export. |
+| [Funcții pentru dovezi](DiagnosticEvidence.ps1) | Căi locale, snapshot-uri read-only, hash-uri și operații native mărginite. |
+| [Profil WPR](HostAudio.wprp) | Evenimente audio/glitch, context proces/fir/imagine, CSwitch, ReadyThread, DPC și ISR. |
 
-## Host preparation and collection
+## Pregătire și colectare pe host
 
 <details>
-<summary><strong>Commands — plan and collect one window</strong></summary>
+<summary><strong>Comenzi — plan și colectarea unei ferestre</strong></summary>
 
 ```powershell
 $vbox = 'C:\Users\Cristi\Documents\Codex\Windows 11 VM Clean\Windows 11 VM Clean\Logs\VBox.log'
@@ -52,15 +52,15 @@ $run = Join-Path $env:TEMP ('ATF-J3-host-' + [Guid]::NewGuid())
 
 </details>
 
-- Keep all five scripts/profile files together. Use fresh fixed-drive directories outside checkout, bundle and VM/source paths. Reparse paths are rejected. PlanOnly needs no elevation or log read and starts no ETW.
-- Prebuild J3 in TMP. The host window defaults to 60 seconds and accepts 5–180 seconds. Wait for ATF_HOST_TRACE_READY, retain ATF_CORRELATION_ID, then run one explicit guest input.
-- Snapshots cover VBox.log and rotations .1/.2/.3 before and after the window, copying the initial open-handle length up to 64 MiB per file. Missing, shortened and oversized inputs are observable.
-- The WPR memory profile requests 64 MiB system buffers and 8 MiB event buffers plus overhead. Preserve coverage and loss evidence. Control commands keep a 60-second deadline, raw stdout/stderr and the WPR binary identity.
+- Păstrează împreună cele cinci fișiere de script și profil. Folosește directoare noi pe disc fix în afara checkout-ului, pachetului și căilor VM/sursă. Căile reparse sunt refuzate. PlanOnly nu cere elevare, nu citește logul și nu pornește ETW.
+- Construiește J3 în TMP înaintea probei. Fereastra host este implicit de 60 de secunde și acceptă 5–180 de secunde. Așteaptă ATF_HOST_TRACE_READY, păstrează ATF_CORRELATION_ID, apoi rulează o singură intrare guest explicită.
+- Snapshot-urile acoperă VBox.log și rotațiile .1/.2/.3 înainte și după fereastră, cu lungimea inițială a handle-ului deschis, până la 64 MiB per fișier. Intrările lipsă, scurtate ori supradimensionate sunt vizibile.
+- Profilul WPR în memorie cere 64 MiB pentru bufferele de sistem și 8 MiB pentru evenimente, plus overhead. Păstrează dovezile de acoperire și pierderi. Comenzile de control au termen de 60 de secunde, stdout/stderr brute și identitatea binarului WPR.
 
-## Guest export and interrupted runs
+## Export guest și rulări întrerupte
 
 <details>
-<summary><strong>Commands — exact guest attempt and scoped recovery</strong></summary>
+<summary><strong>Comenzi — proba exactă din guest și recuperare limitată</strong></summary>
 
 ```powershell
 $id = 'PASTE-THE-HOST-CORRELATION-GUID'
@@ -75,14 +75,14 @@ $export = Join-Path $env:TEMP ('ATF-J3-guest-' + [Guid]::NewGuid())
 
 </details>
 
-- Give the exporter the exact artifact directory. It whitelists request/command, wire/JSON receipts, packet trace, stderr and failure facts. PCM, recordings, transcripts and models stay outside the export.
-- Recovery checks receipt type/schema, original directory, instance and profile hash. The exclusive lease rejects recovery while the collector is active. Only an eligible incomplete run can be stopped.
-- RECOVERED_PARTIAL retains prior logs and a fresh ETL. A failed stop attempts cancellation only on the owned instance. Unconfirmed cleanup remains an error.
+- Furnizează exportatorului directorul exact al artefactelor. Lista permisă include cererea/comanda, dovezi wire/JSON, trasarea pachetelor, stderr și datele eșecului. PCM, înregistrările, transcripturile și modelele rămân în afara exportului.
+- Recuperarea verifică tipul și schema dovezii, directorul original, instanța și hash-ul profilului. Lease-ul exclusiv refuză recuperarea cât timp colectorul e activ. Se poate opri doar o rulare incompletă eligibilă.
+- RECOVERED_PARTIAL păstrează logurile anterioare și un ETL nou. O oprire eșuată încearcă anularea doar pe instanța proprie. Eliberarea neconfirmată rămâne eroare.
 
-## Correlation and qualification
+## Corelare și calificare
 
-- Check hashes and IDs, then identify the VM instance and boot. Treat VBox elapsed time, UTC, host QPC and guest QPC as separate domains.
-- In WPA, inspect marker coverage, event/buffer loss and bounded-ring history before scheduling and audio events. Preserve the guest packet's original flags, positions, QPC and error.
-- Actual elevated collection, clock calibration and causal analysis require evidence from the intended host/guest pair. Controlled fixtures establish preparation and script contracts.
+- Verifică hash-urile și ID-urile, apoi identifică instanța și pornirea VM. Tratează timpul relativ VBox, UTC, QPC host și QPC guest drept domenii distincte.
+- În WPA, inspectează acoperirea prin markeri, pierderile și istoricul bufferului circular înaintea planificării și evenimentelor audio. Păstrează flagurile, pozițiile, QPC și cauza originală a pachetului guest.
+- Colectarea elevată reală, calibrarea ceasurilor și analiza cauzală cer dovezi de la perechea host/guest vizată. Fixture-urile controlate stabilesc pregătirea și contractele scripturilor.
 
-[WPR commands](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) · [VirtualBox log location](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Troubleshooting.html)
+[Comenzile WPR](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) · [Locația logului VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Troubleshooting.html)

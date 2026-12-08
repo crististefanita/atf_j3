@@ -1,54 +1,54 @@
-# ATF J3 · workspace governance
+# ATF J3 · guvernanța workspace-ului
 
-The policy validates the four-module catalog, source and binary boundaries, corpus identity, local documentation and audited assertions. Main owns inspectable policy. Test owns JUnit and counterexamples.
+Politica verifică inventarul celor patru module, granițele sursă și binar, identitatea corpusului, documentația locală și aserțiunile auditate. Main deține politica inspectabilă. Test deține JUnit și contraexemplele.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Inventory["Relative inventory"] -->|parses| AST["CommonMark + GFM"]
-    AST -->|checks| Docs["Links and structure"]
-    Test["Component / E2E"] -->|evaluates| Audit["Kit TEST BODY"]
+    Inventory["Inventar relativ"] -->|parsează| AST["CommonMark + GFM"]
+    AST -->|verifică| Docs["Legături și structură"]
+    Test["Componentă / E2E"] -->|evaluează| Audit["Kit TEST BODY"]
     Audit --> Report["JUnit + Extent"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Source locations identify malformed Markdown with file and line.
-- Source analysis and runtime checks protect separate assertion boundaries. Reporting publishes the already evaluated result.
+- Pozițiile sursă identifică Markdown-ul invalid cu fișier și linie.
+- Analiza sursă și verificarea la execuție protejează granițe distincte ale aserțiunilor. Reporting publică rezultatul deja evaluat.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Inventory](src/main/java/atf/speech/governance/SpeechWorkspaceInventory.java)
-- [Markdown inspection](src/main/java/atf/speech/governance/documentation/SpeechMarkdownGovernance.java)
+- [Inventar](src/main/java/atf/speech/governance/SpeechWorkspaceInventory.java)
+- [Inspecția Markdown](src/main/java/atf/speech/governance/documentation/SpeechMarkdownGovernance.java)
 
 </details>
 
-## Executable contracts
+## Contracte executabile
 
-| Owner | Checked scope |
+| Proprietar | Domeniu verificat |
 | --- | --- |
-| `SpeechWorkspaceGovernanceTest` | Four Maven source modules, dependency boundaries, physical JAR/POM hashes and local Markdown. |
-| `SpeechCorpusGovernanceTest` | Pinned WAV provenance, native opt-in and direct assertion rules. |
-| `SpeechWorkspaceInventory` | Core AtfFileTree with project-relative selection. Skip declared module/root output, retain nested source target and output-like names. |
-| `SpeechMarkdownGovernance` | CommonMark Java 0.29.0, GFM nodes and Jsoup 1.23.2. Exact-case paths, UTF-8 fragments, source cardinality and balanced details/summary. |
-| `SpeechAssertionSourceRules` | Direct JUnit import, fully qualified calls, method references and Java assert in selected test lanes. Comments and literals are ignored. |
-| `SpeechBuildFactsTest` | Declared Maven catalog and Kit scope versus documented facts. Reject missing, duplicate and wrong statements. |
+| `SpeechWorkspaceGovernanceTest` | Patru module sursă Maven, granițele dependențelor, hash-urile perechilor JAR/POM fizice și Markdown local. |
+| `SpeechCorpusGovernanceTest` | Proveniența WAV fixate, opt-in nativ și regulile aserțiunilor directe. |
+| `SpeechWorkspaceInventory` | AtfFileTree din Core cu selecție relativă la proiect. Exclude ieșirile declarate, păstrează target din surse și numele asemănătoare ieșirilor. |
+| `SpeechMarkdownGovernance` | CommonMark Java 0.29.0, noduri GFM și Jsoup 1.23.2. Căi cu capitalizare exactă, fragmente UTF-8, cardinalitatea celulelor și details/summary echilibrate. |
+| `SpeechAssertionSourceRules` | Import JUnit direct, apeluri calificate, referințe de metodă și assert Java în zonele de test selectate. Comentariile și literalii sunt ignorați. |
+| `SpeechBuildFactsTest` | Inventarul Maven declarat și scope-ul Kit față de afirmațiile din documentație. Refuză afirmațiile lipsă, duplicate sau greșite. |
 
 <a id="ancore-tabele-și-disclosures"></a>
 
-## Reading a failure
+## Citirea unui eșec
 
-- Governed local anchors include ATX/Setext, Unicode, duplicate suffixes and HTML id/name. Check UTF-8, exact case and fragment existence. Local paths must stay inside the workspace.
-- Keep table header, separator and rows contiguous with the same cell count. Escape literal pipes. Keep a direct visible summary in balanced details and close all fences.
-- Code examples and comments are opaque. The parser reads strict UTF-8 up to 1 MiB per document. External URL availability and Mermaid rendering require separate checks.
-- At runtime, a passing component or E2E invocation needs a comparison in TEST BODY. This checks minimum audit presence. Evaluate business coverage against the selected contract.
+- Ancorele locale guvernate includ ATX/Setext, Unicode, sufixe duplicate și id/name HTML. Verifică UTF-8, capitalizarea exactă și existența fragmentului. Căile locale trebuie să rămână în workspace.
+- Păstrează antetul, separatorul și rândurile tabelului contigue, cu același număr de celule. Escape pentru bare verticale literale. Păstrează un summary direct și vizibil în details echilibrat și închide toate fence-urile.
+- Exemplele de cod și comentariile sunt opace. Parserul citește UTF-8 strict până la 1 MiB per document. Disponibilitatea URL-urilor externe și randarea Mermaid cer verificări separate.
+- La execuție, o invocare de componentă sau E2E trecută are nevoie de o comparație în TEST BODY. Proba verifică prezența minimă a auditului. Evaluează acoperirea de business față de contractul selectat.
 
-## Diagnostic scripts
+## Scripturi de diagnostic
 
-SpeechDiagnosticScriptsTest checks the syntax of four scripts in Windows PowerShell 5.1. Functional checks need a permitted executable supplied with `-Datf.speech.diagnostics.powershell=<absolute executable path>`. Without it, the functional invocation records SKIP.
+SpeechDiagnosticScriptsTest verifică sintaxa a patru scripturi în Windows PowerShell 5.1. Probele funcționale cer un executabil permis, transmis cu `-Datf.speech.diagnostics.powershell=<absolute executable path>`. În lipsa lui, invocarea funcțională înregistrează SKIP.
 
-The controlled runner mocks the private host boundary and exercises files, leases, receipts and bounded helper processes. ETW, physical devices and host VM logs have separate acceptance. [Tool atlas](../tools/speech/diagnostics/README.md) · [Review baseline](../docs/governance/ATF_Test_Changes_Baseline.md)
+Runnerul controlat simulează granița privată a hostului și probează fișiere, lease-uri, dovezi și procese auxiliare mărginite. ETW, dispozitivele fizice și logurile VM de pe host au acceptanță separată. [Atlasul instrumentelor](../tools/speech/diagnostics/README.md) · [Baza de revizie](../docs/governance/ATF_Test_Changes_Baseline.md)

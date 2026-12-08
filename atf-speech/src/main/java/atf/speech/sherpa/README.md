@@ -1,52 +1,52 @@
-# Sherpa · persistent native worker
+# Sherpa · worker nativ persistent
 
-SherpaStreamEngine owns an external JVM with pinned EN recognizer and formatting resources. It keeps models loaded and creates a fresh native stream for each serial session. The native-text profile passed the original smoke gate. Representative holdout remains open.
+SherpaStreamEngine deține o JVM externă cu motorul EN și resursele de formatare fixate. Păstrează modelele încărcate și creează un flux nativ nou pentru fiecare sesiune serială. Profilul de text nativ a trecut smoke-ul inițial. Holdout-ul reprezentativ rămâne deschis.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Open["OPEN"] -->|PCM / revision| Open
-    Open -->|validated finish| Final["FINAL"]
-    Open -->|cancel or close| Cancel["Cancelled"]
-    Open -.->|exchange failure| Failed["Failed"]
+    Open["OPEN"] -->|PCM / revizie| Open
+    Open -->|finish validat| Final["FINAL"]
+    Open -->|anulare sau close| Cancel["Anulat"]
+    Open -.->|schimb eșuat| Failed["Eșuat"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Finish validates terminal text and its receipt. Cancellation releases the native stream without publishing a prefix.
-- An uncertain exchange invalidates the owner. Cleanup preserves the original failure and bounded diagnostics.
+- Finish validează textul terminal și dovada. Anularea eliberează fluxul nativ fără publicarea prefixului.
+- Un schimb incert invalidează proprietarul. Eliberarea păstrează eroarea originală și diagnosticul mărginit.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Engine](SherpaStreamEngine.java)
-- [Session](SherpaStreamSession.java)
+- [Motor](SherpaStreamEngine.java)
+- [Sesiune](SherpaStreamSession.java)
 - [Protocol](WorkerProtocol.java)
 
 </details>
 
-| Class | Responsibility |
+| Clasă | Responsabilitate |
 | --- | --- |
-| `SherpaSettings` · `PinnedSpeechFile` | Typed profiles, compatibility, paths, hashes and budgets. |
-| `SherpaStreamEngine` · `SherpaStreamSession` | Loaded owner, session exclusion, contiguous PCM, revisions, artifact budget and receipt. |
-| `SherpaWorkerConnection` · `WorkerProtocol` | Process, bounded pipes, deadlines and strict UTF-8 JSONL request/reply. |
-| `SherpaWorkerMain` | SDK/JNI startup and release of native resources. |
-| `SherpaTextFormatter` · `FinalTextIntegrity` | Native/restoration mode and casing/punctuation with word boundaries preserved. |
+| `SherpaSettings` · `PinnedSpeechFile` | Profiluri tipizate, compatibilitate, căi, hash-uri și bugete. |
+| `SherpaStreamEngine` · `SherpaStreamSession` | Proprietar încărcat, excluderea sesiunilor concurente, PCM contiguu, revizii, buget de artefacte și dovadă. |
+| `SherpaWorkerConnection` · `WorkerProtocol` | Proces, pipe-uri mărginite, termene și cereri/răspunsuri JSONL UTF-8 stricte. |
+| `SherpaWorkerMain` | Pornire SDK/JNI și eliberarea resurselor native. |
+| `SherpaTextFormatter` · `FinalTextIntegrity` | Mod nativ/restaurare și capitalizare/punctuație cu granițele cuvintelor păstrate. |
 
-## Model selection and startup
+## Selecția modelului și pornirea
 
-| Profile | Native selection |
+| Profil | Selecție nativă |
 | --- | --- |
-| 1 / 2 | Legacy AUTO. Missing modelType migrates to AUTO prior to strict binding. |
-| 3 | Exact modelType required. Reject AUTO, null, ordinal numbers, unknown or whitespace-altered names. |
+| 1 / 2 | AUTO moștenit. modelType absent migrează la AUTO înaintea mapării stricte. |
+| 3 | modelType exact obligatoriu. Refuză AUTO, null, numere ordinale, nume necunoscute sau cu spațiere alterată. |
 
-- Kroko declares ZIPFORMER2. Both JVMs verify each pin. Metadata records the declaration. Legacy Java constructors use AUTO or explicitly unspecified evidence.
-- The child receives bounded canonical JSON up to 65536 bytes. Duplicate and unknown fields, scalar coercion, missing or null fields, truncation and trailing tokens are refused. YAML migration stays in the parent.
-- READY confirms startup under one monotonic budget. Exchanges share one deadline for encoding, pipe write and reply parsing. Dedicated Java 21 platform threads isolate blocking Windows pipes.
-- WorkerStartupTrace records bounded phases and worker-relative nanoseconds. A last phase supplies diagnostics. CLOSE retains late overflow or uncertain cleanup.
-- Schema 2 uses native text. Schema 1 retains the eight-pin restoration policy. Formatting preserves raw text and word boundaries. Beam search was rejected after insertions in non-speech.
+- Kroko declară ZIPFORMER2. Ambele JVM verifică fiecare pin. Metadatele consemnează declarația. Constructorii Java vechi folosesc AUTO sau dovezi explicit nespecificate.
+- Copilul primește JSON canonic mărginit la 65536 de octeți. Câmpurile duplicate sau necunoscute, coerciția scalară, câmpurile lipsă sau null, trunchierea și tokenurile suplimentare sunt refuzate. Migrarea YAML rămâne la părinte.
+- READY confirmă pornirea într-un singur buget monoton. Schimburile folosesc același termen pentru codare, scriere în pipe și parsarea răspunsului. Firele platformă dedicate din Java 21 izolează pipe-urile Windows blocante.
+- WorkerStartupTrace consemnează faze mărginite și nanosecunde relative la worker. Ultima fază oferă diagnostic. CLOSE reține overflow-ul tardiv sau eliberarea incertă.
+- Schema 2 folosește text nativ. Schema 1 păstrează politica de restaurare cu opt pinuri. Formatarea păstrează textul brut și granițele cuvintelor. Beam search a fost respins după inserții pe audio fără vorbire.
 
-[Session port](../streaming/README.md) · [Profile, tests and guest timing](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation)
+[Portul sesiunii](../streaming/README.md) · [Profil, probe și timpi în VM](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation)

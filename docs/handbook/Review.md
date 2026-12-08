@@ -1,68 +1,68 @@
-# Local RAG review with LangGraph
+# Revizie RAG locală cu LangGraph
 
-The Speech review CLI answers a focused documentation query with exact excerpts or maps changed paths to documented checks. Both inputs use the same local LangGraph state graph.
+CLI-ul de revizie Speech răspunde la o întrebare punctuală cu extrase exacte sau asociază fișierele schimbate cu probe documentate. Ambele intrări folosesc același graf de stare LangGraph, rulat local.
 
 <a id="langgraph"></a>
 
-## Runtime graph and dispositions
+## Graful la execuție și rezultate
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
     Start(["START"]) --> Retrieve["retrieve"]
-    Retrieve -->|citations| Verify["verify"]
-    Retrieve -->|none| Abstain["abstain"]
+    Retrieve -->|citări| Verify["verify"]
+    Retrieve -->|zero| Abstain["abstain"]
     Verify -->|valid| Publish["publish"]
-    Verify -.->|mismatch| Invalid["REVIEW_CITATION"]
+    Verify -.->|nepotrivire| Invalid["REVIEW_CITATION"]
     Publish --> End(["END"])
     Abstain --> End
 ```
 
 <details>
-<summary><strong>Legend — retrieval, verification and termination</strong></summary>
+<summary><strong>Legendă — regăsire, verificare și terminare</strong></summary>
 
-- Both input modes populate citations through retrieve. No citations route directly to abstain.
-- Verify reads the original bytes again and checks SHA-256, the inclusive line range and the excerpt.
-- The dashed arrow shows an exception leaving the graph. The error stops publication.
-- Publish returns groundable excerpts. Abstain returns an empty answer and retains impact fields if present.
+- Ambele moduri de intrare completează citările prin retrieve. Când nu există citări, execuția merge direct la abstain.
+- Verify recitește octeții originali și verifică SHA-256, intervalul inclusiv de linii și extrasul.
+- Săgeata punctată arată o excepție care iese din graf. Eroarea oprește publicarea.
+- Publish întoarce extrase susținute de surse. Abstain întoarce un răspuns gol și păstrează câmpurile de impact dacă sunt prezente.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [StateGraph nodes and transitions](../../tools/speech/review/speech-review.mjs)
-- [Declared sources and citation guards](../../tools/speech/review/speech-sources.mjs)
-- [Impact routes](../../tools/speech/review/speech-impact.mjs)
+- [Noduri și tranziții StateGraph](../../tools/speech/review/speech-review.mjs)
+- [Surse declarate și verificarea citărilor](../../tools/speech/review/speech-sources.mjs)
+- [Regulile de impact](../../tools/speech/review/speech-impact.mjs)
 
 </details>
 
-| Outcome | Review meaning |
+| Rezultat | Semnificație pentru revizie |
 | --- | --- |
-| `GROUNDED_EXCERPTS` | The CLI verified the cited bytes, lines and excerpts. Read the source and verify the proposed test independently. |
-| `INSUFFICIENT_SOURCE` | No route produced a citation. In changed-path mode, inspect `needsReview` for manual review. |
-| `REVIEW_CITATION` | Source changed or a citation failed line or excerpt checks. Retrieval needs to run again. |
-| `REVIEW_ROUTE` | A mapped heading is either missing or duplicated. Reconcile the route with its document. |
+| `GROUNDED_EXCERPTS` | CLI-ul a verificat octeții, liniile și extrasele citate. Citește sursa și verifică independent proba propusă. |
+| `INSUFFICIENT_SOURCE` | Niciun traseu nu a produs o citare. În modul pentru fișiere schimbate, verifică `needsReview` pentru revizie manuală. |
+| `REVIEW_CITATION` | Sursa s-a schimbat sau citarea a eșuat la verificarea liniilor ori a extrasului. Regăsirea trebuie rulată din nou. |
+| `REVIEW_ROUTE` | Un titlu asociat lipsește ori este duplicat. Reconciliază regula de selecție cu documentul ei. |
 
 <a id="inputs"></a>
 
-## Query and impact modes
+## Modurile întrebare și impact
 
-| Input | Selection | Output |
+| Intrare | Selecție | Ieșire |
 | --- | --- | --- |
-| `--query` | Lexical retrieval over a declared Markdown corpus. Ranked windows contain up to 16 lines. | Up to three citations with path, inclusive lines, SHA-256 and exact text. |
-| `--changed` | Rule matching over repository-relative paths. Each selected rule must resolve to one exact heading. | Covered paths, manual-review paths and citations with the selected checks. |
+| `--query` | Regăsire lexicală într-un corpus Markdown declarat. Ferestrele ordonate conțin cel mult 16 linii. | Cel mult trei citări cu cale, linii inclusive, SHA-256 și text exact. |
+| `--changed` | Asociere după reguli pe căi relative la repo. Fiecare regulă selectată trebuie să găsească un singur titlu exact. | Căi acoperite, căi pentru revizie manuală și citări cu probele selectate. |
 
-The graph compiles and invokes one in-process review. Retrieval uses the declared local sources. The CLI disables LangSmith tracing. Audio and transcripts belong to Speech processing and stay outside this corpus.
+Graful compilează și execută o revizie în același proces. Regăsirea folosește sursele locale declarate. CLI-ul dezactivează trasarea LangSmith. Audio-ul și transcripturile țin de procesarea Speech și rămân în afara acestui corpus.
 
 <a id="run"></a>
 
-## Run and review a receipt
+## Rularea și verificarea unei dovezi
 
-Use Node.js 22 or later. Run from a staged checkout containing the review CLI. Copy the CLI into a fresh TMP directory before installing its locked dependencies.
+Folosește Node.js 22 sau ulterior. Rulează dintr-un checkout de staging care conține CLI-ul de revizie. Copiază CLI-ul într-un director TMP nou înainte să instalezi dependențele fixate.
 
 <details>
-<summary><strong>Commands — test the graph and select review evidence</strong></summary>
+<summary><strong>Comenzi — testarea grafului și selectarea dovezilor</strong></summary>
 
 ```powershell
 $checkout = (Get-Location).Path
@@ -81,10 +81,10 @@ try {
 
 </details>
 
-- In a grounded result, confirm the relative path, inclusive line range, SHA-256 and excerpt against the same checkout.
-- Inspect paths without a rule manually. A selected check states what to run. The native result establishes whether it passed.
-- Use the Node component checks for grounded retrieval, abstention, tampered excerpts and altered sources. The JUnit component independently recalculates citation identity from JSON receipts.
+- La un rezultat cu surse, confirmă calea relativă, intervalul inclusiv de linii, SHA-256 și extrasul față de același checkout.
+- Verifică manual căile fără regulă. Proba selectată indică ce să rulezi. Rezultatul nativ stabilește dacă a trecut.
+- Folosește probele de componentă Node pentru regăsire cu surse, abținere, extrase falsificate și surse modificate. Componenta JUnit recalculează independent identitatea citărilor din dovezile JSON.
 
-[Review component tests](../../tools/speech/review/speech-review.test.mjs) · [Reference guide and JUnit receipt setup](../ATF_Speech_Rag_Review.md) · [Verification boundaries](Testing.md)
+[Probele de componentă ale reviziei](../../tools/speech/review/speech-review.test.mjs) · [Ghidul de referință și pregătirea dovezilor JUnit](../ATF_Speech_Rag_Review.md) · [Granițele verificării](Testing.md)
 
-[Handbook](../README.md) · [Project overview](../../README.md)
+[Manual](../README.md) · [Prezentarea proiectului](../../README.md)

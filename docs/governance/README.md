@@ -1,10 +1,10 @@
-# Governance and evidence ownership
+# Guvernanță și responsabilități pentru dovezi
 
-| Guide | What it explains |
+| Ghid | Ce explică |
 |---|---|
-| [Change controls](ATF_Test_Changes_Baseline.md) | Account for protected test changes and their evidence. |
-| [J3 workspace governance](../../atf-tests/README.md) | Executable ownership, documentation, corpus and audit rules. |
-| [Corpus and fixture governance](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) | Verify source inventory, pinned bytes and native opt-in. |
-| [Documented build facts](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Check the module catalog and dependency scope against Maven. |
+| [Controale de schimbare](ATF_Test_Changes_Baseline.md) | Consemnează schimbările de teste protejate și dovezile lor. |
+| [Guvernanța workspace-ului J3](../../atf-tests/README.md) | Reguli executabile pentru responsabilități, documentație, corpus și audit. |
+| [Guvernanța corpusului și fixture-urilor](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) | Verifică inventarul sursei, octeții fixați și opt-in-ul nativ. |
+| [Afirmații documentate despre build](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Verifică inventarul de module și scope-ul dependențelor față de Maven. |
 
-[Documentation index](../README.md)
+[Indexul documentației](../README.md)

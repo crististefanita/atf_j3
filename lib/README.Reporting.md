@@ -1,20 +1,20 @@
-# Reporting · Auditable evidence and reports
+# Reporting · Dovezi și rapoarte auditabile
 
-Reporting publishes the caller's data, comparisons and verdict to Extent or fallback. Core and Test Kit are independent of this renderer.
+Reporting publică datele, comparațiile și verdictul apelantului în Extent sau fallback. Core și Test Kit sunt independente de acest renderer.
 
 <a id="scope-și-integrare"></a>
 
-## Scope and integration
+## Domeniu și integrare
 
-| Responsibility | API and close behavior |
+| Responsabilitate | API și închidere |
 | --- | --- |
-| Run or suite | AssertionAuditRun owns the session and closes the final HTML. |
-| Invocation | run.open(identity) borrows the session and closes the invocation scenario. The dedicated constructor closes its own session. |
-| Ports and fallback | `AtfReportPorts` · `HtmlReportSession` |
-| HTTP and capture | `ReportExecutionEvidence` · `ReportResponse` · `UiExtentReportSession` |
+| Rulare sau suită | AssertionAuditRun deține sesiunea și închide HTML-ul final. |
+| Invocare | run.open(identity) împrumută sesiunea și închide scenariul invocării. Constructorul dedicat închide sesiunea proprie. |
+| Porturi și fallback | `AtfReportPorts` · `HtmlReportSession` |
+| HTTP și captură | `ReportExecutionEvidence` · `ReportResponse` · `UiExtentReportSession` |
 
 <details>
-<summary><strong>Example — open a run and publish one invocation</strong></summary>
+<summary><strong>Exemplu — deschiderea rulării și publicarea unei invocări</strong></summary>
 
 ```java
 import atf.reporting.audit.AssertionAuditRun;
@@ -47,17 +47,17 @@ public static void publish(AssertionAuditRun run, String actual) {
 
 </details>
 
-- Share settings and redactor. Evaluations use complete values. The default preview is 240 characters. AssertionAuditRun.extent(...) serializes concurrent publication.
-- The caller retains original outcome, cause and timing. Fails links to the terminal ACTION or OBSERVE, while Tests retains expandable comparisons and diagnostics.
-- Use full PNG frames. Duplicate images in a step retain the first caption. The caller owns capture, zoom and browser lifecycle, including context cleanup before browser close.
-- After close, inspect inventory and embedded resources with `ReportArtifactInspector.inspect(path, profile)`. Verify browser rendering separately.
-- `ReportResponse.duration()` carries HTTP duration. `detail(...)` preserves caller text as diagnostic context.
+- Partajează setările și redactorul. Evaluarea folosește valorile complete. Previzualizarea implicită are 240 de caractere. AssertionAuditRun.extent(...) serializează publicarea concurentă.
+- Apelantul păstrează rezultatul original, cauza și timpii. Fails trimite la ACTION sau OBSERVE terminal, iar Tests păstrează comparațiile și diagnosticele pliante.
+- Folosește cadre PNG integrale. Imaginile duplicate într-un pas păstrează prima legendă. Apelantul deține captura, zoom-ul și ciclul browserului, inclusiv închiderea contextului înaintea browserului.
+- După închidere, verifică inventarul și resursele încorporate cu `ReportArtifactInspector.inspect(path, profile)`. Verifică separat randarea în browser.
+- `ReportResponse.duration()` conține durata HTTP. `detail(...)` păstrează textul apelantului drept context de diagnostic.
 
-Use the [platform library contract](../docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) for evidence boundaries. Verify the selected Reporting package in the local POM.
+Consultă [contractul bibliotecii](../docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) pentru limitele dovezilor. Verifică pachetul Reporting selectat în POM-ul local.
 
-[Maintenance and feedback](README.md#mentenanță-și-feedback)
+[Mentenanță și feedback](README.md#mentenanță-și-feedback)
 
 <a id="shared-library-source"></a>
 
-> Library source · [Reporting · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Reporting.md).
-> The consumer POM, provenance and tests establish the local package and acceptance.
+> Sursa bibliotecii · [Reporting · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Reporting.md).
+> POM-ul, proveniența și testele consumatorului stabilesc pachetul local și acceptanța.

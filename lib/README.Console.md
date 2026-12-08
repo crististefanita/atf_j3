@@ -1,11 +1,11 @@
-# Console · Execution diagnostics
+# Console · Diagnostic de execuție
 
-Console projects lifecycle, durations and configurable details to stdout/stderr. Read it during Maven or IntelliJ runs. The HTML artifact comes from Reporting. [Reporting](README.Reporting.md)
+Console proiectează ciclul de viață, duratele și detaliile configurabile în stdout/stderr. Consultă-l la rulările Maven sau IntelliJ. Artefactul HTML vine din Reporting. [Reporting](README.Reporting.md)
 
-## Minimal example
+## Exemplu minim
 
 <details>
-<summary><strong>Examples — Java and YAML</strong></summary>
+<summary><strong>Exemple — Java și YAML</strong></summary>
 
 ```java
 import atf.console.AtfConsoleReporter;
@@ -25,21 +25,21 @@ reporting:
 
 </details>
 
-| Intent | API or setting |
+| Intenție | API sau setare |
 | --- | --- |
-| Informational message | `info(...)` |
-| Typed lifecycle and duration | `publish(AtfConsoleEvent)` · `AtfConsoleSink` |
-| Disable console | `enabled: false` · `ConsoleSettings.disabled()` |
-| Final HTML path | `reportPathEnabled: true` · `REPORT_PUBLISHED` |
-| Per-class JUnit policy | Console adapter and explicit Test Kit dependency |
+| Mesaj informativ | `info(...)` |
+| Ciclu de viață și durată tipizate | `publish(AtfConsoleEvent)` · `AtfConsoleSink` |
+| Oprește consola | `enabled: false` · `ConsoleSettings.disabled()` |
+| Calea HTML finală | `reportPathEnabled: true` · `REPORT_PUBLISHED` |
+| Politică JUnit per clasă | Adaptor Console și dependență Test Kit explicită |
 
-Path publication requires opt-in, an enabled console and a confirmed artifact. detailsEnabled controls diagnostic details. The test owns its comparisons and verdict.
+Publicarea căii cere activare explicită, consolă activă și artefact confirmat. detailsEnabled controlează detaliile de diagnostic. Testul deține comparațiile și verdictul.
 
-`configuredStdout()` checks `atf.report.config`, then `ATF_REPORT_CONFIG`, then `atf.yaml/yml`. Console depends on Core. Kit is optional for JUnit integration.
+`configuredStdout()` verifică `atf.report.config`, apoi `ATF_REPORT_CONFIG`, apoi `atf.yaml/yml`. Console depinde de Core. Kit este opțional pentru integrarea cu JUnit.
 
-[Maintenance and feedback](README.md#mentenanță-și-feedback)
+[Mentenanță și feedback](README.md#mentenanță-și-feedback)
 
 <a id="shared-library-source"></a>
 
-> Library source · [Console · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Console.md).
-> The consumer POM, provenance and tests establish the local package and acceptance.
+> Sursa bibliotecii · [Console · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Console.md).
+> POM-ul, proveniența și testele consumatorului stabilesc pachetul local și acceptanța.

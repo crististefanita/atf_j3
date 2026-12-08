@@ -1,44 +1,44 @@
-# Incremental media decoding
+# Decodarea incrementală a fișierelor media
 
-The explicit local route decodes WAV, MP3, MP4, M4A, FLAC, OGG, AAC and WebM to PCM16 mono at 16 kHz. A persistent ASR session receives frames while FFmpeg is still decoding.
+Traseul local explicit decodifică WAV, MP3, MP4, M4A, FLAC, OGG, AAC și WebM în PCM16 mono la 16 kHz. Sesiunea ASR persistentă primește cadre cât timp FFmpeg încă decodează.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    File["Verified snapshot"] --> Pipe["FFmpeg PCM"]
-    Pipe -->|frames| Session["ASR session"]
-    Pipe -->|verified EOF| Finish["Explicit finish"]
-    Finish --> Final["Transcript + receipt"]
+    File["Snapshot verificat"] --> Pipe["PCM FFmpeg"]
+    Pipe -->|cadre| Session["Sesiune ASR"]
+    Pipe -->|EOF verificat| Finish["Finish explicit"]
+    Finish --> Final["Transcript și dovadă"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- A zero exit and complete PCM are required before finish. Decoder or callback failure cancels the session.
-- DECODER_COMPLETE belongs to the decoder. A returned composite result additionally requires ASR finalization.
+- Înainte de finish sunt obligatorii un exit zero și PCM complet. O eroare de decodare sau callback anulează sesiunea.
+- DECODER_COMPLETE aparține decodorului. Rezultatul compus cere și finalizarea ASR.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Decoder boundary](FfmpegPcmSource.java)
-- [Composition](StreamingMediaTranscriber.java)
+- [Granița decodorului](FfmpegPcmSource.java)
+- [Compoziție](StreamingMediaTranscriber.java)
 
 </details>
 
-| Owner | Contract |
+| Proprietar | Contract |
 | --- | --- |
-| `MediaStreamSettings` · `FfmpegSettings` | Configured budgets and pinned decoder. |
-| `MediaInputSnapshot` | Supported demuxer, version pin and bounded verified snapshot. |
-| `FfmpegPcmSource` | Exact frames, bounded stderr, deadline and verified process exit. |
-| `StreamingMediaTranscriber` | Partial callback, decoder EOF, explicit finish and cancellation on failure. |
-| `MediaStreamEvidence` · `StreamingMediaResult` | Source, tool and PCM identity with distinct clocks. |
+| `MediaStreamSettings` · `FfmpegSettings` | Bugete configurate și decodor fixat. |
+| `MediaInputSnapshot` | Demuxer acceptat, versiune fixată și snapshot verificat în limite. |
+| `FfmpegPcmSource` | Cadre exacte, stderr mărginit, termen și terminare verificată. |
+| `StreamingMediaTranscriber` | Callback parțial, EOF de la decodor, finish explicit și anulare la eșec. |
+| `MediaStreamEvidence` · `StreamingMediaResult` | Identitatea sursei, instrumentului și PCM-ului, cu ceasuri distincte. |
 
-## Call the session port
+## Apelarea portului de sesiune
 
 <details>
-<summary><strong>Example — stream a finite local input</strong></summary>
+<summary><strong>Exemplu — streaming dintr-o intrare locală finită</strong></summary>
 
 ```java
 var options = new MediaStreamSettings(externalRuns, 2560, 28_800_000, 1_048_576, true);
@@ -52,9 +52,9 @@ try (var engine = new SherpaStreamEngine(speechProfile)) {
 
 </details>
 
-- The first audio track is explicit. No audio, corrupt or odd PCM, missing output, nonzero exit, timeout and overflow all block finalization. PCM count and hash must match the ASR receipt.
-- Partials replace older snapshots. The return value carries the final. With paced=true, FFmpeg uses -readrate 1. The caller retains the engine after errors.
-- Decoder EOF, first partial, session duration and EOF-to-final are distinct. EOF-to-final includes ASR finish and receipt. Original PTS, codec priming and network arrival timing stay outside the measured interval.
-- Snapshot and hash setup precedes decoding. Pipe backpressure bounds finite-file memory. Only file,pipe protocols are enabled. Device capture, long-file rotation and network acquisition have separate contracts.
+- Prima pistă audio este explicită. Lipsa pistei, PCM corupt sau impar, lipsa ieșirii, exit nenul, timeout-ul și overflow-ul blochează finalizarea. Numărul și hash-ul PCM trebuie să corespundă dovezii ASR.
+- Rezultatele parțiale înlocuiesc snapshot-urile vechi. Valoarea returnată conține finalul. Cu paced=true, FFmpeg folosește -readrate 1. Apelantul păstrează motorul după erori.
+- EOF-ul decodorului, primul text parțial, durata sesiunii și EOF până la final sunt distincte. Intervalul EOF–final include finish și dovada ASR. PTS original, inițializarea codecului și sosirea datelor de rețea rămân în afara intervalului.
+- Pregătirea snapshot-ului și a hash-ului precede decodarea. Backpressure-ul pipe limitează memoria pentru fișiere finite. Sunt activate doar protocoalele file,pipe. Captura, rotația fișierelor lungi și achiziția din rețea au contracte separate.
 
-[Session port](../../streaming/README.md) · [Prototype and quality gate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)
+[Portul sesiunii](../../streaming/README.md) · [Prototip și criteriu de calitate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)

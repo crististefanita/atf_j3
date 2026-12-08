@@ -1,11 +1,11 @@
-# Mock · Deterministic HTTP transport
+# Mock · Transport HTTP determinist
 
-Mock implements Core's ApiTransport port with a local catalog. The acceptance check compares the response against an independent expectation.
+Mock implementează portul ApiTransport din Core cu un catalog local. Proba de acceptanță compară răspunsul cu o așteptare independentă.
 
-## Catalog, fallback and matching
+## Catalog, fallback și potrivire
 
 <details>
-<summary><strong>Examples — local catalog and transport</strong></summary>
+<summary><strong>Exemple — catalog și transport local</strong></summary>
 
 ```yaml
 mock:
@@ -26,21 +26,21 @@ var response = mock.send(ApiRequest.of("GET", "/health"),
 
 </details>
 
-The health match yields 200 and an unmatched route yields fallback 500.
+Ruta health întoarce 200, iar o rută fără potrivire întoarce fallback-ul 500.
 
-| Need | Contract |
+| Necesitate | Contract |
 | --- | --- |
-| Explicit catalog | `AtfMockTransport.fromConfiguration(Path)` |
-| Project configuration | `atf.mock.config` > `ATF_MOCK_CONFIG` > `atf-mock.yaml/yml` |
-| Request conditions | Method, path, auth profile, query, required headers and expected body in MockRoute. |
-| Body and query | Default json, wrong-content-type probe, exact numeric matching and repeated values with multiplicity. |
+| Catalog explicit | `AtfMockTransport.fromConfiguration(Path)` |
+| Configurarea proiectului | `atf.mock.config` > `ATF_MOCK_CONFIG` > `atf-mock.yaml/yml` |
+| Condiții pentru cerere | Metodă, cale, profil auth, query, headere obligatorii și corp așteptat în MockRoute. |
+| Corp și query | Mod implicit json, probă wrong-content-type, potrivire numerică exactă și valori repetate cu multiplicitate. |
 
-- Without project configuration, defaults() supplies a fixture. The application owns its catalog.
-- Route duration is metadata. Integration with a real service, broker or device requires its own acceptance.
+- În lipsa configurării proiectului, defaults() furnizează un fixture. Aplicația deține catalogul.
+- Durata rutei este metadată. Integrarea cu serviciul, brokerul sau dispozitivul real cere acceptanță proprie.
 
-[Maintenance and feedback](README.md#mentenanță-și-feedback)
+[Mentenanță și feedback](README.md#mentenanță-și-feedback)
 
 <a id="shared-library-source"></a>
 
-> Library source · [Mock · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Mock.md).
-> The consumer POM, provenance and tests establish the local package and acceptance.
+> Sursa bibliotecii · [Mock · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Mock.md).
+> POM-ul, proveniența și testele consumatorului stabilesc pachetul local și acceptanța.

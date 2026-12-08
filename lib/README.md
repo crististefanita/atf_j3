@@ -1,47 +1,47 @@
-# ATF libraries
+# Biblioteci ATF
 
-J3 uses Java 21 and Maven. It consumes five local JAR/POM pairs owned by J0. The root POM selects the versions and the provenance manifest records identities.
+J3 folosește Java 21 și Maven. Consumă cinci perechi locale JAR/POM deținute de J0. POM-ul rădăcină selectează versiunile, iar manifestul de proveniență consemnează identitățile.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Pom["Maven POM"] -->|selects| Pair["Local JAR/POM"]
-    Pair -->|pins| Proof["Provenance"]
-    Pair -->|used by| J3["J3 consumer"]
+    Pom["POM Maven"] -->|selectează| Pair["JAR/POM local"]
+    Pair -->|fixează| Proof["Proveniență"]
+    Pair -->|folosit de| J3["Consumatorul J3"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Maven installs the declared binaries into the selected repository.
-- Consumer tests verify the package on the J3 classpath. Producer evidence covers the delivered binary.
+- Maven instalează binarele declarate în depozitul selectat.
+- Testele consumatorului verifică pachetul pe classpath-ul J3. Dovezile producătorului acoperă binarul livrat.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Build and bootstrap](../pom.xml)
-- [Package provenance](../library-provenance.json)
+- [Build și bootstrap](../pom.xml)
+- [Proveniența pachetelor](../library-provenance.json)
 
 </details>
 
-| Guide | Artifact and version in atf.api | Use |
+| Ghid | Artefact și versiune în atf.api | Utilizare |
 | --- | --- | --- |
-| [Core](README.Core.md) | `atf-core` · `1.0.0-c4` | HTTP, configuration, JSON and lifecycle. |
-| [Reporting](README.Reporting.md) | `atf-reporting` · `1.0.0-j24` | Extent/fallback and auditable evidence. |
-| [Console](README.Console.md) | `atf-console` · `1.0.0-c2` | Maven and IntelliJ diagnostics. |
-| [Mock](README.Mock.md) | `atf-mock` · `1.0.0-m2` | Offline HTTP component checks. |
-| [Test Kit](README.TestKit.md) | `atf-test-kit` · `1.0.0-k2` | Neutral JUnit classification, audit and lifecycle. |
+| [Core](README.Core.md) | `atf-core` · `1.0.0-c4` | HTTP, configurare, JSON și ciclu de viață. |
+| [Reporting](README.Reporting.md) | `atf-reporting` · `1.0.0-j24` | Extent/fallback și dovezi auditabile. |
+| [Console](README.Console.md) | `atf-console` · `1.0.0-c2` | Diagnostic Maven și IntelliJ. |
+| [Mock](README.Mock.md) | `atf-mock` · `1.0.0-m2` | Probe de componentă HTTP offline. |
+| [Test Kit](README.TestKit.md) | `atf-test-kit` · `1.0.0-k2` | Clasificare, audit și ciclu de viață JUnit neutru. |
 
-## Integration
+## Integrare
 
-From an owned TMP copy of an ATF consumer, run `mvn -B -ntp -N validate` to install the pairs into the selected Maven repository. Use the same JDK and Maven repository in IntelliJ, then reload the root POM.
+Dintr-o copie TMP proprie a unui consumator ATF, rulează `mvn -B -ntp -N validate` pentru a instala perechile în depozitul Maven selectat. Folosește același JDK și depozit Maven în IntelliJ, apoi reîncarcă POM-ul rădăcină.
 
 <details>
-<summary><strong>Commands — consumer without the ATF reactor</strong></summary>
+<summary><strong>Comenzi — consumator fără reactorul ATF</strong></summary>
 
-From the new project in TMP after copying the pairs to lib:
+Din proiectul nou în TMP, după copierea perechilor în lib:
 
 ```powershell
 Get-ChildItem lib\*.pom | ForEach-Object {
@@ -52,17 +52,17 @@ Get-ChildItem lib\*.pom | ForEach-Object {
 
 </details>
 
-Read coordinates and version from the POM beside each JAR. Use compile scope when main code depends on the library and test scope for test-only use. Maven resolves transitive dependencies.
+Citește coordonatele și versiunea din POM-ul de lângă fiecare JAR. Folosește scope compile pentru dependențele codului main și test pentru utilizare exclusivă în teste. Maven rezolvă dependențele tranzitive.
 
 <a id="mentenanță-și-feedback"></a>
 
-## Maintenance and feedback
+## Întreținere și feedback
 
-- Keep one pair per library, this index and the five guides in lib. Verify the selected profile and classpath in the consumer stage.
-- For an incompatibility capture coordinates, JAR and POM hashes, a minimal reproduction, and expected and observed behavior.
+- Păstrează în lib o pereche per bibliotecă, acest index și cele cinci ghiduri. Verifică profilul selectat și classpath-ul în staging-ul consumatorului.
+- Pentru o incompatibilitate, consemnează coordonatele, hash-urile JAR și POM, o reproducere minimă și comportamentul așteptat și observat.
 
 <a id="shared-library-source"></a>
 
-> [Local provenance manifest](../library-provenance.json)
+> [Manifestul local de proveniență](../library-provenance.json)
 
-> [Producer catalog · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.md).
+> [Catalogul producătorului · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.md).

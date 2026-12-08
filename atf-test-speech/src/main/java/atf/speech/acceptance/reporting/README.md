@@ -1,21 +1,21 @@
-# Speech reporting · consumer contracts
+# Raportarea Speech · contractele consumatorului
 
-This package projects Speech observations through the delivered Reporting pair. The consumer owns evidence and projection. The decoder, evaluator, JUnit lifecycle and renderer each have independent owners.
+Pachetul proiectează observațiile Speech prin perechea Reporting livrată. Consumatorul deține dovezile și proiecția. Decodorul, evaluatorul, ciclul JUnit și rendererul au proprietari proprii.
 
-| Entry point | Contract |
+| Punct de intrare | Contract |
 | --- | --- |
-| `SpeechReportRun` | Thread-owned report, phases, existing comparisons and notification after successful close. |
-| `SpeechObservation` | Invocation outcome and typed speech, stream and preparation fields. |
-| `MediaObservationProjection` | Typed preparation projected as neutral fields and bodies. |
-| `ObservationReceiptStore` | Schema 3 receipts and external artifact URIs and hashes. |
-| `operation` | Optional operational adapter publishing INFO without a quality comparison. |
+| `SpeechReportRun` | Raport deținut de fir, faze, comparații existente și notificare după închidere reușită. |
+| `SpeechObservation` | Rezultatul invocării și câmpuri tipizate pentru speech, flux și pregătire. |
+| `MediaObservationProjection` | Pregătire tipizată proiectată în câmpuri și corpuri neutre. |
+| `ObservationReceiptStore` | Dovezi cu schema 3, URI-uri și amprente pentru artefacte externe. |
+| `operation` | Adaptor operațional opțional, cu INFO fără comparație de calitate. |
 
-## Streaming and rejected capture
+## Streaming și captură respinsă
 
-- recordStreaming reuses a single assessed transcript matching the result. recordStreamContract publishes technical completion. recordReplay requires the same session and keeps the post-OPEN clock through finish.
-- Retain engine/session identity, original samples, padding, hashes, raw/formatted text and phase times. ASR vocabulary is the public hash label. The receipt retains the original role.
-- Keep the declared model family, including AUTO or unspecified legacy. Rejected startup retains typed cause and last phase. Secondary receipt failure is suppressed onto the original SpeechFailure.
-- CaptureObservationProjection includes bounded packet timing when available. capture-packet-trace.tsv retains URI and SHA for the source directory, which can differ from ASR output. Packet ACCEPTED describes delivery at that boundary.
-- Evaluate complete text before the effective preview limit, normally 240. Full text and events remain external. J0 owns renderer regressions.
+- recordStreaming refolosește un singur transcript evaluat, identic cu rezultatul. recordStreamContract publică finalizarea tehnică. recordReplay cere aceeași sesiune și păstrează ceasul post-OPEN până la finish.
+- Păstrează identitatea motorului și sesiunii, eșantioanele originale, padding-ul, amprentele, textul brut și formatat și timpii fazelor. ASR vocabulary este eticheta publică a hash-ului. Dovada păstrează rolul original.
+- Păstrează familia declarată a modelului, inclusiv AUTO ori valoarea veche nespecificată. Pornirea respinsă păstrează cauza tipizată și ultima fază. Eroarea secundară de scriere se atașează la SpeechFailure original.
+- CaptureObservationProjection include timpii mărginți ai pachetelor când există. capture-packet-trace.tsv păstrează URI și SHA pentru directorul sursei, care poate diferi de ieșirea ASR. ACCEPTED descrie livrarea pachetului la acea graniță.
+- Evaluează textul complet înaintea limitei efective de previzualizare, de regulă 240. Textul integral și evenimentele rămân externe. J0 deține regresiile rendererului.
 
-[Module contract](../../../../../../../README.md) · [Prototype and quality](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)
+[Contractul modulului](../../../../../../../README.md) · [Prototip și calitate](../../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)

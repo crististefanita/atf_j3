@@ -1,47 +1,47 @@
-# Speech streaming · public contract
+# Streaming Speech · contract public
 
-This package defines the renderer-neutral incremental API. Adapters supply PCM. Callers own the engine, references and quality acceptance.
+Pachetul definește API-ul incremental independent de renderer. Adaptoarele furnizează PCM. Apelanții dețin motorul, referințele și acceptanța calității.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Pcm["Contiguous PCM"] -->|accept| Session["Session"]
+    Pcm["PCM contiguu"] -->|accept| Session["Sesiune"]
     Session --> PARTIAL
     Session -->|finish| FINAL
-    Session -.->|cancel| Cancelled["Cancelled"]
+    Session -.->|cancel| Cancelled["Anulată"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Each PARTIAL replaces the prior snapshot. Only explicit finish returns a final transcript.
-- Closing an unfinished session cancels its prefix. The caller retains the loaded engine.
+- Fiecare PARTIAL înlocuiește snapshot-ul anterior. Doar finish explicit întoarce transcriptul final.
+- Închiderea sesiunii nefinalizate anulează prefixul. Apelantul păstrează motorul încărcat.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Session port](SpeechStreamSession.java)
-- [Native adapter](../sherpa/README.md)
+- [Portul sesiunii](SpeechStreamSession.java)
+- [Adaptor nativ](../sherpa/README.md)
 
 </details>
 
-| Contract | Meaning |
+| Contract | Semnificație |
 | --- | --- |
-| `SpeechStreamEngine` | Loaded engine with serial independent sessions. |
-| `SpeechStreamSession.accept` | Original PCM with exact position and a complete revisable PARTIAL. |
-| `SpeechStreamSession.finish` | Explicit EOF and one complete StreamingTranscript. |
-| `StreamUpdate` | Session ID, monotonic revision, acknowledged original samples, text and emission offset. |
-| `StreamEvidence` | Input, policy and artifact hashes, padding and startup/session/finish/formatting clocks. |
-| `StreamingFileTranscriber` | Verified bounded WAV snapshot via the same port. |
-| `StreamingReplayResult` | Replay mode, WAV identity, first nonblank partial and final receipt on the post-OPEN clock. |
+| `SpeechStreamEngine` | Motor încărcat, cu sesiuni independente și seriale. |
+| `SpeechStreamSession.accept` | PCM original cu poziție exactă și PARTIAL complet, revizuibil. |
+| `SpeechStreamSession.finish` | EOF explicit și un singur StreamingTranscript complet. |
+| `StreamUpdate` | ID sesiune, revizie monotonă, eșantioane originale confirmate, text și decalajul emiterii. |
+| `StreamEvidence` | Amprente pentru intrare, politică și artefacte, padding și timpi de pornire/sesiune/finalizare/formatare. |
+| `StreamingFileTranscriber` | Snapshot WAV verificat și mărginit prin același port. |
+| `StreamingReplayResult` | Mod replay, identitatea WAV, primul text parțial nevid și dovada finală pe ceasul post-OPEN. |
 
-## Timing and ownership
+## Timpi și responsabilități
 
-- Paced replay waits until each frame's last sample is due. It records the frame's media offset and delay. The last short frame remains byte-exact. Native context padding is separate from original samples.
-- Accelerated replay measures throughput and continuity. Live due-time and EOF-tail metrics are absent. An empty partial timeline leaves first text absent.
-- The post-OPEN clock includes the finish receipt. Session measurements start earlier. Reporting, publication and source close are outside replay.
-- StreamEvidence carries the declared model selection and final-text policy, including legacy AUTO or explicitly unspecified constructor values. Acoustic acceptance requires an independent reference.
+- Replay-ul ritmat așteaptă momentul ultimului eșantion din fiecare cadru. Înregistrează decalajul media și întârzierea. Ultimul cadru scurt păstrează octeții exacți. Padding-ul nativ este separat de eșantioanele originale.
+- Replay-ul accelerat măsoară debitul și continuitatea. Metricile live de scadență și EOF-tail lipsesc. În lipsa rezultatelor parțiale nevide, observația primului text lipsește.
+- Ceasul post-OPEN include dovada de finalizare. Măsurarea sesiunii pornește mai devreme. Raportarea, publicarea și închiderea sursei sunt în afara replay-ului.
+- StreamEvidence conține selecția declarată a modelului și politica textului final, inclusiv AUTO moștenit ori valoarea explicit nespecificată din constructor. Acceptanța acustică cere referință independentă.
 
-[Operating profile and limits](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)
+[Profil operațional și limite](../../../../../../../docs/assessment/ATF_Speech_Sherpa_Prototype.md)

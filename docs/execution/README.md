@@ -1,13 +1,13 @@
-# Execution and testing
+# Execuție și testare
 
-| Guide | What it explains |
+| Ghid | Ce explică |
 |---|---|
-| [Isolated build and execution](ATF_Build_And_Execution_Safety.md) | Use an owned TMP stage, evidence and guarded promotion. |
-| [Implementation journal](ATF_Speech_Implementation_Journal.md) | Trace recorded decisions, receipts and follow-up checks. |
-| [Local files, YouTube and Teams](ATF_Speech_Source_Workflows.md) | Select an entry point and understand its terminal behavior. |
-| [Testing strategy](ATF_Speech_Testing_Strategy.md) | Choose the smallest check that proves the contract. |
-| [Testing guide](ATF_Speech_Testing.md) | Launch selected scenarios and inspect the native verdict. |
-| [Finite-file command](ATF_Speech_Usage.md) | Transcribe to TXT with optional JSON and Extent. |
-| [Selective workspace synchronization](ATF_Workspace_Synchronization.md) | Keep library provenance and consumer acceptance traceable. |
+| [Build și execuție izolate](ATF_Build_And_Execution_Safety.md) | Folosește staging TMP propriu, dovezi și promovare verificată. |
+| [Jurnal de implementare](ATF_Speech_Implementation_Journal.md) | Urmărește deciziile consemnate, dovezile și verificările ulterioare. |
+| [Fișiere locale, YouTube și Teams](ATF_Speech_Source_Workflows.md) | Alege punctul de intrare și înțelege comportamentul terminal. |
+| [Strategia de testare](ATF_Speech_Testing_Strategy.md) | Alege cea mai mică probă care demonstrează contractul. |
+| [Ghid de testare](ATF_Speech_Testing.md) | Lansează scenariile selectate și inspectează verdictul nativ. |
+| [Comanda pentru fișiere finite](ATF_Speech_Usage.md) | Transcrie în TXT, cu JSON și Extent opționale. |
+| [Sincronizarea selectivă a workspace-ului](ATF_Workspace_Synchronization.md) | Păstrează trasabile proveniența bibliotecilor și acceptanța consumatorului. |
 
-[Documentation index](../README.md)
+[Indexul documentației](../README.md)

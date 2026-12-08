@@ -1,10 +1,10 @@
-# Architecture and interface contracts
+# Arhitectură și contracte de interfață
 
-| Guide | What it explains |
+| Ghid | Ce explică |
 |---|---|
-| [Module ownership](ATF_Speech_Architecture.md) | Reactor, process ownership and typed evidence. |
-| [Speech Lab Web and Android](ATF_Speech_Interfaces.md) | Hosted WASM, Java HTTP, Android preview and export. |
-| [Requirements and verification limits](ATF_Speech_Requirements.md) | Operational input/output, acceptance gates and unresolved limits. |
-| [Architecture handbook](../handbook/Architecture.md) | Diagrams for file, streaming and reporting boundaries. |
+| [Responsabilitățile modulelor](ATF_Speech_Architecture.md) | Reactor, responsabilitățile proceselor și dovezile tipizate. |
+| [Speech Lab Web și Android](ATF_Speech_Interfaces.md) | WASM găzduit, HTTP Java, versiune Android preliminară și export. |
+| [Cerințe și limite ale verificării](ATF_Speech_Requirements.md) | Intrări și ieșiri operaționale, praguri de acceptanță și limite deschise. |
+| [Manual de arhitectură](../handbook/Architecture.md) | Diagrame pentru granițele fișierelor, streamingului și raportării. |
 
-[Documentation index](../README.md)
+[Indexul documentației](../README.md)

@@ -1,19 +1,19 @@
-# Core · Shared contracts and mechanisms
+# Core · Contracte și mecanisme comune
 
-Core supplies reusable runtime primitives. Consumer code owns the application rules and acceptance.
+Core furnizează mecanisme reutilizabile de execuție. Codul consumatorului deține regulile aplicației și acceptanța.
 
-| Need | Starting API |
+| Necesitate | API de pornire |
 | --- | --- |
 | HTTP | `ApiRequest` · `ApiResponse` · `ApiTransport` · `ApiExecutor` |
-| Configuration snapshot | `AtfConfiguration` · `ApiSettingsSnapshot` · `AtfRuntimeSnapshot` |
-| Strict JSON and redaction | `JsonDocuments` · `SensitiveDataRedactor` |
-| Reverse-order cleanup | `CleanupRegistry` |
-| Selective promotion with live baseline | `AtfPromotionManifest` · `AtfPromotionGuard` |
+| Snapshot de configurare | `AtfConfiguration` · `ApiSettingsSnapshot` · `AtfRuntimeSnapshot` |
+| JSON strict și redactare | `JsonDocuments` · `SensitiveDataRedactor` |
+| Eliberare în ordine inversă | `CleanupRegistry` |
+| Promovare selectivă cu referință live | `AtfPromotionManifest` · `AtfPromotionGuard` |
 
-## Example and runtime limits
+## Exemplu și limite la execuție
 
 <details>
-<summary><strong>Example — prepare HTTP and JSON data</strong></summary>
+<summary><strong>Exemplu — pregătirea datelor HTTP și JSON</strong></summary>
 
 ```java
 import atf.core.http.request.ApiRequest;
@@ -30,14 +30,14 @@ var total = body.path("total").decimalValue();
 
 </details>
 
-- The URL resolves to https://example.test/api/orders/42. Strict JSON rejects duplicate keys and trailing content and preserves decimals without double conversion.
-- Inject the real or mock transport at composition. HttpClientTransport and UrlConnectionTransport propagate cancellation. The fallback includes the response body in the deadline.
-- Verify rollback and replay authorization separately. Keep the full original value for comparison and apply redaction when publishing diagnostics.
-- Reuse the run snapshot. Explicit configuration selection isolates each run. Application assertions and verdicts belong to the consumer.
+- URL-ul rezultat este https://example.test/api/orders/42. JSON-ul strict refuză cheile duplicate și conținutul ulterior și păstrează zecimalele fără conversie la double.
+- Injectează transportul real sau mock la compoziție. HttpClientTransport și UrlConnectionTransport propagă anularea. În fallback, termenul include corpul răspunsului.
+- Verifică separat rollback-ul și autorizarea reluării. Păstrează valoarea originală completă pentru comparație și aplică redactarea la publicarea diagnosticului.
+- Refolosește snapshot-ul rulării. Selecția explicită a configurării izolează fiecare rulare. Aserțiunile și verdictul aplicației aparțin consumatorului.
 
-[Maintenance and feedback](README.md#mentenanță-și-feedback)
+[Mentenanță și feedback](README.md#mentenanță-și-feedback)
 
 <a id="shared-library-source"></a>
 
-> Library source · [Core · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Core.md).
-> The consumer POM, provenance and tests establish the local package and acceptance.
+> Sursa bibliotecii · [Core · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Core.md).
+> POM-ul, proveniența și testele consumatorului stabilesc pachetul local și acceptanța.

@@ -1,61 +1,61 @@
-# ATF Speech · audited acceptance
+# ATF Speech · acceptanță auditată
 
-Main composes Reporting, typed observations and the optional operational adapter. Test owns JUnit, fixtures and independent references. Production transcription and TXT/JSON publication belong to atf-speech. Native inference and device activation are explicit.
+Main compune Reporting, observațiile tipizate și adaptorul operațional opțional. Test deține JUnit, fixture-urile și referințele independente. Transcrierea de producție și publicarea TXT/JSON aparțin atf-speech. Inferența nativă și activarea dispozitivelor sunt explicite.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Input["Audio + reference"] --> Test["JUnit invocation"]
-    Test -->|compares| Body["Kit TEST BODY"]
-    Test -->|records| Facts["External receipt"]
+    Input["Audio + referință"] --> Test["Invocare JUnit"]
+    Test -->|compară| Body["Kit TEST BODY"]
+    Test -->|înregistrează| Facts["Dovadă externă"]
     Body --> Report["Extent / fallback"]
     Facts --> Report
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- Test owns expectations. Main projects each invocation's observations and evaluated comparisons.
-- The preview is limited to 240 characters. Evaluation and evidence use the complete transcript.
+- Test deține așteptările. Main proiectează observațiile și comparațiile evaluate ale fiecărei invocări.
+- Previzualizarea este limitată la 240 de caractere. Evaluarea și dovezile folosesc transcriptul integral.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Reporting composition](src/main/java/atf/speech/acceptance/reporting/README.md)
-- [Run owner](src/main/java/atf/speech/acceptance/reporting/SpeechReportRun.java)
+- [Compoziția raportării](src/main/java/atf/speech/acceptance/reporting/README.md)
+- [Proprietarul rulării](src/main/java/atf/speech/acceptance/reporting/SpeechReportRun.java)
 
 </details>
 
-## Select the evidence boundary
+## Alege granița dovezii
 
-| Selection | Evidence and scope |
+| Selecție | Dovadă și domeniu |
 | --- | --- |
-| `SpeechBootstrapComponentTest` · `PcmFileComponentTest` | Independent text and WAV fixture contracts, including mismatches after the preview and missing/corrupt PCM. |
-| `CaptionReferenceComponentTest` · `CaptionInferenceEvidenceComponentTest` | Verify Sintel cue selection and pinned manifest. The optional WASM receipt supplies the full hypothesis for the fixed independent WER gate. |
-| `SpeechWebComponentTest` · `browser-session.test.mjs` | UI/HTTP, cumulative sessions, permission, Pause, Resume, STOP, TXT and Clear text with controlled inputs. |
-| `SpeechFileE2eSuite` · `SpeechSilenceGuardComponentTest` | Real Whisper on 6 inputs covering speech, silence, noise, quiet and pauses. The silence control requires no invented text. |
-| `SherpaSessionComponentTest` · `SherpaFileE2eSuite` | Paced native lifecycle, reset and terminal evidence. File E2E uses the original references and gates. |
-| `StreamingMediaComponentTest` · `StreamingMediaE2eTest` | 8 formats, paced output before decoder exit and invalid/no-audio cases. MP3/MP4 quality compares original synthetic reference at WER 0.15. |
-| `SpeechWrongReferenceProbe` · `SpeechAbortProbe` · `SpeechMissingAssertionProbe` | Preserve native FAIL, SKIP with reason and structural FAIL for a missing TEST BODY comparison. |
-| `DeviceCaptureComponentTest` · `LiveCaptureE2eTest` · `LoopbackSpeechE2eTest` | Physical delivery, source-to-ASR composition and explicit playback/reference gate. A typed fixture proves projection only. |
+| `SpeechBootstrapComponentTest` · `PcmFileComponentTest` | Contracte independente pentru text și WAV, inclusiv diferențe după previzualizare și PCM lipsă sau corupt. |
+| `CaptionReferenceComponentTest` · `CaptionInferenceEvidenceComponentTest` | Verifică selecția cue-urilor și manifestul Sintel fixat. Dovada WASM opțională furnizează ipoteza integrală pentru pragul WER independent fix. |
+| `SpeechWebComponentTest` · `browser-session.test.mjs` | UI/HTTP, sesiuni cumulative, permisiuni, Pause, Resume, STOP, TXT și Clear text cu intrări controlate. |
+| `SpeechFileE2eSuite` · `SpeechSilenceGuardComponentTest` | Whisper real pe 6 intrări cu vorbire, tăcere, zgomot, voce atenuată și pauze. Controlul de tăcere cere lipsa textului inventat. |
+| `SherpaSessionComponentTest` · `SherpaFileE2eSuite` | Ciclu nativ ritmat, reset și dovadă terminală. E2E pe fișiere folosește referințele și pragurile originale. |
+| `StreamingMediaComponentTest` · `StreamingMediaE2eTest` | 8 formate, ieșire ritmată înaintea terminării decodorului și cazuri invalide/fără audio. Calitatea MP3/MP4 se compară cu referința sintetică originală la WER 0.15. |
+| `SpeechWrongReferenceProbe` · `SpeechAbortProbe` · `SpeechMissingAssertionProbe` | Păstrează FAIL nativ, SKIP cu motiv și FAIL structural pentru comparația lipsă din TEST BODY. |
+| `DeviceCaptureComponentTest` · `LiveCaptureE2eTest` · `LoopbackSpeechE2eTest` | Livrare fizică, compoziție sursă–ASR și control explicit pentru redare și referință. Un fixture tipizat dovedește doar proiecția. |
 
-[Test selection and Maven/IntelliJ](../docs/execution/ATF_Speech_Testing.md) · [Audio fixtures](src/test/resources/audio/README.md) · [Caption references](src/test/resources/captions/README.md)
+[Selecție și Maven/IntelliJ](../docs/execution/ATF_Speech_Testing.md) · [Fixture-uri audio](src/test/resources/audio/README.md) · [Referințe de subtitrare](src/test/resources/captions/README.md)
 
 <a id="contractul-raportului"></a>
 
-## Extent and receipt contract
+## Contractul Extent și al dovezilor
 
-- Component and E2E require an evaluated Kit comparison in TEST BODY. Setup and observations supply context. A missing comparison on an otherwise passing body becomes structural FAIL. Original failures and SKIP retain priority.
-- SpeechReportRun publishes one scenario per invocation. SpeechObservation separates reference, transcript and timing from assertions. ATF_REPORT_PATH= appears after successful close.
-- acceptance-observation.json schema 3 retains typed preparation, numeric durations and SHA/URI links. Preparation-only is explicit. Secondary persistence failure preserves the primary cause.
-- Raw transcript, segments and packet trace remain external. Keep durable artifact links outside deleted test folders. J0 owns generic renderer regressions.
+- Componenta și E2E cer o comparație Kit evaluată în TEST BODY. Setup-ul și observațiile oferă context. Lipsa comparației într-un corp altfel trecut devine FAIL structural. Eșecurile originale și SKIP au prioritate.
+- SpeechReportRun publică un scenariu per invocare. SpeechObservation separă referința, transcriptul și timpii de aserțiuni. ATF_REPORT_PATH= apare după închidere reușită.
+- acceptance-observation.json cu schema 3 păstrează pregătirea tipizată, duratele numerice și linkurile SHA/URI. Starea doar pregătire este explicită. Eșecul secundar de persistență păstrează cauza primară.
+- Transcriptul brut, segmentele și trasarea pachetelor rămân externe. Păstrează legăturile către artefacte în afara directoarelor de test șterse. J0 deține regresiile generale ale rendererului.
 
 <a id="holdout-en-explicit"></a>
 
-## Holdout and explicit device verification
+## Holdout și verificarea explicită a dispozitivului
 
-SpeechHoldoutSuite combines 3 corpus components, 2 pacing checks, 96 Sherpa evaluations and a derived summary, for 102 scenarios. The first run recorded 94/96 clip failures. Summary groups ALL, CLEAN, SNR20 and SNR10 retain 55 groups under the 12000 character body display limit with full JSON linked by SHA.
+SpeechHoldoutSuite combină 3 componente de corpus, 2 probe de cadență, 96 de evaluări Sherpa și un sumar derivat, în total 102 scenarii. Prima rulare a consemnat 94/96 clipuri eșuate. Sumarul păstrează 55 de grupuri în ALL, CLEAN, SNR20 și SNR10, sub limita de afișare de 12000 de caractere, cu JSON integral legat prin SHA.
 
-Keep atf.speech.holdout, atf.speech.sherpa and their configured directories explicit. Capture projection retains source, endpoint, format, budgets, clocks and rejected continuity. Guest timing and physical acceptance remain separate from fixture projection. [Holdout design](../docs/audio/ATF_Speech_Holdout.md) · [Capture acceptance](../docs/audio/ATF_Speech_Device_Capture.md)
+Păstrează explicite atf.speech.holdout, atf.speech.sherpa și directoarele configurate. Proiecția capturii păstrează sursa, endpoint-ul, formatul, bugetele, ceasurile și refuzurile de continuitate. Timpii din VM și acceptanța fizică rămân distincte de proiecția fixture-urilor. [Proiectarea holdout-ului](../docs/audio/ATF_Speech_Holdout.md) · [Acceptanța capturii](../docs/audio/ATF_Speech_Device_Capture.md)

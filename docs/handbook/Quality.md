@@ -1,69 +1,69 @@
-# Transcript quality and performance
+# Calitatea și performanța transcrierii
 
-Acoustic acceptance compares what the engine recognized with independently prepared English reference text. The identity of the audio window, the engine profile and the scoring rules make that comparison reproducible.
+Acceptanța acustică compară ce a recunoscut motorul cu un text englez de referință pregătit independent. Identitatea ferestrei audio, profilul motorului și regulile de evaluare fac comparația reproductibilă.
 
 <a id="wer"></a>
 
-## From reference to WER
+## De la referință la WER
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Audio["Audio window"] -->|infer| Output["Hypothesis"]
-    Reference["Reference"] -->|align| Score["WER"]
-    Output -->|compare| Score
-    Score -->|threshold| Result["Verdict"]
+    Audio["Fereastră audio"] -->|inferență| Output["Ipoteză"]
+    Reference["Referință"] -->|aliniază| Score["WER"]
+    Output -->|compară| Score
+    Score -->|prag| Result["Verdict"]
 ```
 
 <details>
-<summary><strong>Legend — what correctness is measured against</strong></summary>
+<summary><strong>Legendă — etalonul pentru măsurarea corectitudinii</strong></summary>
 
-- The reference is prepared independently of the hypothesis. Match both to the same audio window before alignment.
-- WER uses the complete normalized word sequences. Keep S, D, I and the number of reference words alongside the score.
-- Silence and false speech have separate controls. For an empty reference, inspect the dedicated silence decision.
+- Referința este pregătită independent de ipoteză. Asociază-le pe ambele cu aceeași fereastră audio înaintea alinierii.
+- WER folosește secvențele normalizate complete de cuvinte. Păstrează S, D, I și numărul cuvintelor de referință alături de scor.
+- Tăcerea și vorbirea fals detectată au controale distincte. Pentru o referință goală, verifică verdictul dedicat tăcerii.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [Word alignment](../../atf-speech/src/main/java/atf/speech/quality/WordErrorRate.java)
-- [Transcript assessment](../../atf-speech/src/main/java/atf/speech/quality/TranscriptAssessment.java)
-- [Dialogue corpus](../audio/ATF_Speech_Caption_Corpus.md)
+- [Alinierea cuvintelor](../../atf-speech/src/main/java/atf/speech/quality/WordErrorRate.java)
+- [Evaluarea transcriptului](../../atf-speech/src/main/java/atf/speech/quality/TranscriptAssessment.java)
+- [Corpusul de dialog](../audio/ATF_Speech_Caption_Corpus.md)
 
 </details>
 
-`WER = (S + D + I) / N` where S is substitutions, D deletions, I insertions and N reference words. For an aggregate corpus score, use the total edit counts divided by the total reference word count. [Corpus aggregation](../../atf-speech/src/main/java/atf/speech/quality/CorpusWordErrorRate.java)
+`WER = (S + D + I) / N`, unde S înseamnă substituții, D omisiuni, I inserții, iar N numărul de cuvinte din referință. Pentru scorul agregat al corpusului, împarte totalul editărilor la totalul cuvintelor de referință. [Agregarea pe corpus](../../atf-speech/src/main/java/atf/speech/quality/CorpusWordErrorRate.java)
 
-| Observation | Interpretation |
+| Observație | Interpretare |
 | --- | --- |
-| Punctuation or case differs | Inspect readability and formatting separately from normalized word error. |
-| Caption and spoken words differ | Audit transcript source, timing and disputed windows before drawing a conclusion. |
-| Final output drops a visible partial | Retain the revision sequence, terminal text and export. Verify both lifecycle and quality. |
-| Silence or noise produces words | Inspect silence and false-speech assertions with the declared audio window. |
+| Diferă punctuația sau majusculele | Verifică lizibilitatea și formatarea separat de erorile pe cuvinte normalizate. |
+| Diferă subtitrarea de cuvintele rostite | Auditează sursa textului, timpii și ferestrele disputate înainte de a trage o concluzie. |
+| Ieșirea finală pierde o parte vizibilă | Păstrează secvența reviziilor, textul terminal și exportul. Verifică atât ciclul sesiunii, cât și calitatea. |
+| Tăcerea sau zgomotul produc cuvinte | Verifică aserțiunile de tăcere și vorbire fals detectată, cu fereastra audio declarată. |
 
 <a id="corpus"></a>
 
-## Corpora and evidence boundaries
+## Corpusuri și limite ale dovezilor
 
-| Evidence | Scope | Reference |
+| Dovadă | Domeniu | Referință |
 | --- | --- | --- |
-| Six-file Whisper VAD smoke | Initial controlled EN scenarios, including speech, silence and noise. | [Testing guide](../execution/ATF_Speech_Testing.md) |
-| Aligned public dialogue | Declared windows, captions or other references, exclusions, engine profile and run-specific WER. | [Corpus atlas](../audio/ATF_Speech_Caption_Corpus.md) |
-| EdAcc V1 | The initial holdout showed 94/96 clip failures. Keep those results tied to that profile and protocol. | [Holdout](../audio/ATF_Speech_Holdout.md) |
-| Reference audit and blind V2 | Treat reference audits and tuning as development evidence. Protected V2 evidence is a separate qualification step. | [Reference study](../assessment/ATF_Speech_Reference_Study.md) |
+| Smoke Whisper cu VAD pe șase fișiere | Scenariile EN controlate inițiale, inclusiv vorbire, tăcere și zgomot. | [Ghidul de testare](../execution/ATF_Speech_Testing.md) |
+| Dialog public aliniat | Ferestre declarate, subtitrări sau alte referințe, excluderi, profilul motorului și WER specific rulării. | [Atlasul corpusului](../audio/ATF_Speech_Caption_Corpus.md) |
+| EdAcc V1 | Holdout-ul inițial a înregistrat 94/96 clipuri eșuate. Păstrează acele rezultate legate de profilul și protocolul lor. | [Holdout](../audio/ATF_Speech_Holdout.md) |
+| Auditul referințelor și V2 orb | Folosește auditul referințelor și reglajul ca dovezi de dezvoltare. Dovezile din V2 protejat reprezintă o etapă separată de calificare. | [Studiul referințelor](../assessment/ATF_Speech_Reference_Study.md) |
 
-Preserve the audio and reference identity, window, inclusion rule, original hypothesis, profile and threshold when reporting results. Keep evidence for refusals and excluded windows with their rationale.
+Păstrează identitatea audio și a referinței, fereastra, regula de includere, ipoteza originală, profilul și pragul când raportezi rezultate. Păstrează dovezile refuzurilor și ale ferestrelor excluse împreună cu motivul.
 
 <a id="performance"></a>
 
-## Compare performance on equivalent work
+## Compararea performanței pe lucrări echivalente
 
-- Report preparation, model startup and inference separately from publication and report close. The operational elapsed time serves a different question from recognizer throughput.
-- Derive audio duration from frames. Name which measured time enters the real-time factor, then divide that time by the audio duration.
-- For streaming, retain partial and final latency, continuity and queue evidence. An offline throughput result alone cannot establish live behavior.
-- Keep audio, reference, thresholds and execution environment comparable across profiles. Treat long-file limits and profile changes as separate acceptance questions.
+- Raportează separat pregătirea, pornirea modelului și inferența de publicarea și închiderea raportului. Timpul operațional total răspunde altei întrebări decât debitul motorului.
+- Derivă durata audio din cadre. Precizează ce timp măsurat intră în factorul de timp real și împarte acel timp la durata audio.
+- Pentru streaming, păstrează latența rezultatelor parțiale și finale, continuitatea și dovezile despre coadă. Debitul offline singur nu demonstrează comportamentul live.
+- Păstrează comparabile audio-ul, referința, pragurile și mediul de execuție între profiluri. Evaluează separat limitele fișierelor lungi și schimbările de profil.
 
-[Measurement and budgets](../assessment/ATF_Speech_Performance.md) · [Assessment](../assessment/ATF_Speech_Assessment.md) · [Open quality feedback](../feedback/ATF_Speech_Quality_Feedback.md)
+[Măsurare și bugete](../assessment/ATF_Speech_Performance.md) · [Evaluare](../assessment/ATF_Speech_Assessment.md) · [Feedback deschis pentru calitate](../feedback/ATF_Speech_Quality_Feedback.md)
 
-[Handbook](../README.md) · [Project overview](../../README.md)
+[Manual](../README.md) · [Prezentarea proiectului](../../README.md)

@@ -1,69 +1,69 @@
-# Maintenance, provenance and editions
+# Mentenanță, proveniență și ediții
 
-Make changes at the owner, verify them in an isolated stage and promote only the declared paths. Keep the two handbook editions aligned with the same project contracts.
+Fă schimbările la proprietarul contractului, verifică-le într-un staging izolat și promovează doar căile declarate. Păstrează cele două ediții ale manualului aliniate la aceleași contracte.
 
 <a id="provenance"></a>
 
-## Trace a dependency to its producer
+## Urmărirea unei dependențe până la producător
 
-| Record | Use it to verify |
+| Înregistrare | Folosește-o pentru a verifica |
 | --- | --- |
-| [Reactor POM](../../pom.xml) | Source modules, selected package versions and the binary bootstrap. |
-| [Bootstrap provenance](../../bootstrap-provenance.json) | Origin and identity of the common sources used to initialize the workspace. |
-| [Library provenance](../../library-provenance.json) | Published JAR/POM identity, producer evidence and consumer-specific acceptance where recorded. |
-| [Binary catalog](../../lib/README.md) | Local binary pairs and routes to their J0 owners. |
+| [POM-ul reactorului](../../pom.xml) | Modulele sursă, versiunile pachetelor selectate și bootstrap-ul binar. |
+| [Proveniența bootstrap](../../bootstrap-provenance.json) | Originea și identitatea surselor comune folosite la inițializarea workspace-ului. |
+| [Proveniența bibliotecilor](../../library-provenance.json) | Identitatea JAR/POM livrată, dovezile producătorului și acceptanța specifică fiecărui consumator, dacă este consemnată. |
+| [Catalogul binar](../../lib/README.md) | Perechile binare locale și traseele către proprietarii lor din J0. |
 
-J0 owns changes to shared libraries and generic Reporting regressions. J3 owns Speech integration and its independent acceptance of an identified binary. Record historical outcomes with their original coordinate and evidence scope. [Platform libraries](../libraries/ATF_Platform_Libraries.md) · [Core consumer contract](../libraries/ATF_Core_Consumer.md)
+J0 deține schimbările bibliotecilor comune și regresiile generale de Reporting. J3 deține integrarea Speech și acceptanța independentă a unui binar identificat. Păstrează rezultatele istorice cu coordonata și domeniul original al dovezii. [Bibliotecile platformei](../libraries/ATF_Platform_Libraries.md) · [Contractul de consum Core](../libraries/ATF_Core_Consumer.md)
 
 <a id="staging"></a>
 
-## Stage, verify and promote
+## Staging, verificare și promovare
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Live["Live checkout"] -->|pins| Manifest["Manifest"]
-    Manifest -->|baseline| Guard["Core guard"]
-    Stage["TMP stage"] -->|reviewed paths| Guard
-    Guard -->|match| Promoted["Promote"]
-    Guard -.->|drift| Reconcile["Reconcile"]
+    Live["Checkout live"] -->|fixează| Manifest["Manifest"]
+    Manifest -->|referință| Guard["Guard Core"]
+    Stage["Staging TMP"] -->|căi verificate| Guard
+    Guard -->|coincide| Promoted["Promovare"]
+    Guard -.->|diferențe| Reconcile["Reconciliere"]
 ```
 
 <details>
-<summary><strong>Legend — manifest, isolation and live state</strong></summary>
+<summary><strong>Legendă — manifest, izolare și stare live</strong></summary>
 
-- The manifest defines the selected paths and their live identity before editing. The guard checks live again before promotion.
-- TMP owns build, caches and generated evidence. Use an owned staging directory and an isolated Maven cache for parallel runs.
-- Promotion is atomic per file. After a conflict or partial failure, inspect live state before retrying.
+- Manifestul declară căile selectate și identitatea lor live înaintea editării. Guard-ul verifică din nou starea live înainte de promovare.
+- TMP găzduiește build-ul, cache-urile și dovezile generate. Folosește un staging propriu și un cache Maven izolat pentru rulări paralele.
+- Promovarea este atomică per fișier. După un conflict sau eșec parțial, inspectează starea live înainte să reîncerci.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [Build and execution contract](../execution/ATF_Build_And_Execution_Safety.md)
-- [Workspace synchronization](../execution/ATF_Workspace_Synchronization.md)
-- [Core synchronization contract](../../lib/README.Core.md)
+- [Contractul de build și execuție](../execution/ATF_Build_And_Execution_Safety.md)
+- [Sincronizarea workspace-ului](../execution/ATF_Workspace_Synchronization.md)
+- [Contractul de sincronizare Core](../../lib/README.Core.md)
 
 </details>
 
-- Keep runtime models, native executables, operational audio, captures and generated artifacts outside live source. Small pinned test fixtures use the declared test resource tree.
-- Select checks for the affected behavior and record their evidence. Escalate a shared renderer defect to J0 with a reproducible receipt.
-- Preserve concurrent modifications and recheck promoted file hashes and links. Keep outstanding acceptance questions with the relevant feedback owner.
+- Păstrează modelele, executabilele native, audio-ul operațional, capturile și artefactele generate în afara surselor live. Fixture-urile mici fixate folosesc arborele declarat de resurse de test.
+- Selectează probele pentru comportamentul afectat și consemnează dovezile. Trimite un defect comun al rendererului către J0 cu o dovadă reproductibilă.
+- Păstrează modificările concurente și reverifică amprentele fișierelor promovate și legăturile. Păstrează întrebările de acceptanță deschise în feedback-ul proprietarului relevant.
 
 <a id="editions"></a>
 
-## Maintain English and Romanian editions
+## Mentenanța edițiilor engleză și română
 
-The English and Romanian editions are on `main` and `main_RO`. They pair all project READMEs and every chapter in `docs/handbook` 1:1. The index lists all README entry points.
+Edițiile în engleză și română sunt pe `main` și `main_RO`. Au în corespondență 1:1 toate README-urile proiectului și capitolele din `docs/handbook`. Catalogul README-urilor este în index.
 
-| When changing | Check in both editions |
+| Când schimbi | Verifică în ambele ediții |
 | --- | --- |
-| Contracts and examples | Translate the same condition, exception and limit. Keep executable commands, flags, identifiers, units and numbers equivalent. |
-| Navigation and tables | Keep stable anchor IDs, link destinations, headings and table shape aligned. Translate the labels and descriptions. |
-| Diagram and legend | Keep the node IDs, directions and edge types. Translate visible labels and retain a local legend and source references. |
-| Evidence claim | Read the source in both editions and preserve the exact verification boundary. |
+| Contracte și exemple | Tradu aceeași condiție, excepție și limită. Păstrează echivalente comenzile executabile, opțiunile, identificatorii, unitățile și numerele. |
+| Navigare și tabele | Păstrează aliniate ID-urile stabile ale ancorelor, destinațiile linkurilor, secțiunile și forma tabelelor. Tradu etichetele și descrierile. |
+| Diagramă și legendă | Păstrează ID-urile nodurilor, direcțiile și tipurile muchiilor. Tradu etichetele vizibile și păstrează o legendă locală și referințele la sursă. |
+| Afirmație bazată pe dovezi | Citește sursa în ambele ediții și păstrează granița exactă a verificării. |
 
-Specialist references and the implementation journal are source records. Read their original language when tracing a historical decision or a specific receipt. [Journal](../execution/ATF_Speech_Implementation_Journal.md) · [Active feedback](../feedback/README.md)
+Referințele specializate și jurnalul de implementare sunt înregistrări sursă. Citește-le în limba originală când urmărești o decizie istorică sau o dovadă punctuală. [Jurnal](../execution/ATF_Speech_Implementation_Journal.md) · [Feedback activ](../feedback/README.md)
 
-[Handbook](../README.md) · [Project overview](../../README.md)
+[Manual](../README.md) · [Prezentarea proiectului](../../README.md)

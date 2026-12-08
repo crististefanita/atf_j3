@@ -1,127 +1,127 @@
-# Architecture and lifecycle
+# Arhitectură și ciclu de viață
 
-J3 has separate paths for finite media and live PCM. Both yield English text. Input integrity, stream completion and acoustic accuracy are evaluated at different boundaries.
+J3 are trasee distincte pentru media finită și PCM live. Ambele produc text în engleză. Integritatea intrării, finalizarea fluxului și acuratețea acustică se verifică la granițe diferite.
 
 <a id="ownership"></a>
 
-## Ownership and dependency direction
+## Responsabilități și direcția dependențelor
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Client["CLI and clients"] -->|call| Speech["atf-speech"]
-    Speech -->|owns| Adapters["Audio and ASR adapters"]
-    Acceptance["atf-test-speech"] -.->|composes| Speech
-    Acceptance -->|projects| Reporting["J0 Reporting"]
-    Governance["atf-tests"] -.->|checks| Acceptance
+    Client["CLI și clienți"] -->|apelează| Speech["atf-speech"]
+    Speech -->|deține| Adapters["Adaptoare audio și ASR"]
+    Acceptance["atf-test-speech"] -.->|compune| Speech
+    Acceptance -->|proiectează| Reporting["J0 Reporting"]
+    Governance["atf-tests"] -.->|verifică| Acceptance
 ```
 
 <details>
-<summary><strong>Legend — ownership and verification</strong></summary>
+<summary><strong>Legendă — responsabilități și verificare</strong></summary>
 
-- Solid arrows show calls or production ownership. Dashed arrows show acceptance composition and governance checks.
-- The optional operational report crosses a port in Speech and is implemented by the acceptance module.
-- J0 owns the Reporting renderer and its generic regressions. J3 owns the Speech observations and acceptance scenario.
+- Săgețile continue arată apeluri sau responsabilități la execuție. Cele punctate arată compoziția acceptanței și controalele de guvernanță.
+- Raportul operațional opțional trece printr-un port din Speech, implementat în modulul de acceptanță.
+- J0 deține rendererul Reporting și regresiile generale. J3 deține observațiile și scenariul de acceptanță Speech.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
 - [Reactor](../../pom.xml)
-- [Neutral report port](../../atf-speech/src/main/java/atf/speech/operation/SpeechReportPublisher.java)
-- [Extent report adapter](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/operation/ExtentSpeechReportPublisher.java)
-- [Consumer architecture](../architecture/ATF_Speech_Architecture.md)
+- [Port neutru de raportare](../../atf-speech/src/main/java/atf/speech/operation/SpeechReportPublisher.java)
+- [Adaptor de raport Extent](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/operation/ExtentSpeechReportPublisher.java)
+- [Arhitectura consumatorului](../architecture/ATF_Speech_Architecture.md)
 
 </details>
 
-| Owner | Contract | Boundary |
+| Proprietar | Contract | Graniță |
 | --- | --- | --- |
-| `atf-validation` | Shared validation shipped as source. | Part of the Maven reactor. |
-| `atf-speech` | PCM preparation, inference, adapters, transcripts and pure quality evaluation. | The operational report port is renderer-neutral. |
-| `atf-test-speech` | Main contains report composition. Tests contain JUnit, fixtures and reference oracles. | The JUnit comparison owns the acceptance verdict. |
-| `atf-tests` | Workspace rules, binary identity, fixtures and documentation checks. | Structural checks establish conformance to workspace rules. |
-| J0 | Core, Reporting, Console, Mock and Test Kit. | Five binary pairs pinned in the consumer POM and provenance. |
+| `atf-validation` | Validare comună livrată ca sursă. | Parte din reactorul Maven. |
+| `atf-speech` | Pregătire PCM, inferență, adaptoare, transcrieri și evaluare pură a calității. | Portul raportului operațional este independent de renderer. |
+| `atf-test-speech` | Main conține compoziția raportului. Testele conțin JUnit, fixture-uri și oracole de referință. | Comparația JUnit stabilește verdictul de acceptanță. |
+| `atf-tests` | Reguli de workspace, identitate binară, fixture-uri și verificări ale documentației. | Probele structurale stabilesc conformitatea cu regulile workspace-ului. |
+| J0 | Core, Reporting, Console, Mock și Test Kit. | Cinci perechi binare fixate în POM-ul și proveniența consumatorului. |
 
 <a id="file-contract"></a>
 
-## Finite media contract
+## Contractul pentru media finită
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    File["WAV / MP3 / MP4"] -->|prepares| Pcm["PCM"]
-    Pcm -->|feeds| Native["whisper.cpp + VAD"]
-    Profile["Pinned profile"] -->|checks| Native
-    Native -->|verified JSON| Output["TXT / JSON / Extent"]
+    File["WAV / MP3 / MP4"] -->|pregătește| Pcm["PCM"]
+    Pcm -->|alimentează| Native["whisper.cpp + VAD"]
+    Profile["Profil fixat"] -->|verifică| Native
+    Native -->|JSON validat| Output["TXT / JSON / Extent"]
 ```
 
 <details>
-<summary><strong>Legend — file preparation and publication</strong></summary>
+<summary><strong>Legendă — pregătirea fișierului și publicare</strong></summary>
 
-- The bounded input snapshot and canonical PCM carry preparation evidence. FFmpeg is used on the media conversion route.
-- The native runtime, model and applicable profile artifacts are checked before inference. Native output is validated before publication.
-- TXT is the normal deliverable. JSON and Extent are optional outputs with different readers and purposes.
+- Copia mărginită a intrării și PCM-ul canonic au dovezi de pregătire. FFmpeg este folosit pe traseul de conversie media.
+- Runtime-ul nativ, modelul și artefactele profilului sunt verificate înainte de inferență. Ieșirea nativă este validată înainte de publicare.
+- TXT este livrabilul obișnuit. JSON și Extent sunt ieșiri opționale pentru cititori și scopuri diferite.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [Media preparation](../../atf-speech/src/main/java/atf/speech/media/LocalMediaPreparation.java)
-- [Whisper adapter](../../atf-speech/src/main/java/atf/speech/whisper/WhisperCppTranscriber.java)
-- [Operational output plan](../../atf-speech/src/main/java/atf/speech/operation/SpeechOutputPlan.java)
+- [Pregătire media](../../atf-speech/src/main/java/atf/speech/media/LocalMediaPreparation.java)
+- [Adaptor Whisper](../../atf-speech/src/main/java/atf/speech/whisper/WhisperCppTranscriber.java)
+- [Planul ieșirilor operaționale](../../atf-speech/src/main/java/atf/speech/operation/SpeechOutputPlan.java)
 
 </details>
 
-- Audio duration comes from the PCM frame count. Time spent preparing media, starting the engine and decoding measures different work.
-- Each Whisper call starts a process in an external working directory. Process time and JSON size are bounded by the adapter contract.
-- The operational command and Java HTTP file route share local media preparation and inference.
+- Durata audio vine din numărul de cadre PCM. Timpii pentru pregătirea media, pornirea motorului și decodare măsoară lucrări diferite.
+- Fiecare apel Whisper pornește un proces într-un director extern. Timpul procesului și mărimea JSON sunt limitate de contractul adaptorului.
+- Comanda operațională și traseul de fișier prin HTTP în Java folosesc aceeași pregătire media și inferență locală.
 
 <a id="stream-contract"></a>
 
-## Streaming session contract
+## Contractul sesiunii de streaming
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Source["PCM source"] -->|feeds| Session["Persistent session"]
-    Session -->|emits revisions| Partial["PARTIAL"]
-    Session -->|verified stop or EOF| Final["FINAL"]
-    Session -.->|failure or cancellation| Abort["Abort and cleanup"]
+    Source["Sursă PCM"] -->|alimentează| Session["Sesiune persistentă"]
+    Session -->|emite revizii| Partial["PARTIAL"]
+    Session -->|oprire verificată sau EOF| Final["FINAL"]
+    Session -.->|eroare sau anulare| Abort["Abandon și eliberare"]
 ```
 
 <details>
-<summary><strong>Legend — session states and terminal ownership</strong></summary>
+<summary><strong>Legendă — stările sesiunii și finalizarea</strong></summary>
 
-- PARTIAL can revise the uncommitted tail. FINAL is emitted after the applicable input and engine completion checks.
-- The Windows prototype admits STOP only after the capture boundary supplies its required completion evidence.
-- A capture failure or cancellation takes the cleanup route. The Windows path does not finalize a prefix as a successful capture.
+- PARTIAL poate revizui finalul încă neconfirmat. FINAL este emis după verificările de finalizare ale intrării și motorului.
+- Prototipul Windows acceptă STOP după ce granița de captură furnizează dovezile de finalizare cerute.
+- O eroare de captură sau o anulare duce la eliberarea resurselor. Traseul Windows nu finalizează un prefix ca și cum întreaga captură ar fi reușit.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [Session interface](../../atf-speech/src/main/java/atf/speech/streaming/SpeechStreamSession.java)
-- [Native Sherpa session](../../atf-speech/src/main/java/atf/speech/sherpa/SherpaStreamSession.java)
-- [Windows capture atlas](../audio/ATF_Speech_Device_Capture.md)
-- [Streaming profile decision](../assessment/ATF_Speech_Streaming_Decision.md)
+- [Interfața sesiunii](../../atf-speech/src/main/java/atf/speech/streaming/SpeechStreamSession.java)
+- [Sesiunea Sherpa nativă](../../atf-speech/src/main/java/atf/speech/sherpa/SherpaStreamSession.java)
+- [Atlasul capturii Windows](../audio/ATF_Speech_Device_Capture.md)
+- [Decizia profilului de streaming](../assessment/ATF_Speech_Streaming_Decision.md)
 
 </details>
 
-The browser runs the EN model in a WASM worker. Java HTTP streams PCM into native Sherpa. The Windows prototype adds an isolated WASAPI capture worker ahead of the recognizer. [Surface contracts](Operations.md)
+Browserul rulează modelul EN într-un worker WASM. HTTP în Java transmite PCM către Sherpa nativ. Prototipul Windows introduce un worker WASAPI izolat înaintea motorului de recunoaștere. [Contractele interfețelor](Operations.md)
 
 <a id="limits"></a>
 
-## Open technical boundaries
+## Limite tehnice deschise
 
-| Boundary | Evidence still required |
+| Graniță | Dovada încă necesară |
 | --- | --- |
-| Long files | Resource-bounded segmentation and evidence for the full input duration. |
-| Physical capture | Joint continuity, final transcript quality and latency on an identified device and configuration. |
-| Alternative recognizer | A controlled comparison that justifies the deployment cost before introducing a Python worker. |
+| Fișiere lungi | Segmentare în limitele resurselor și dovadă pentru durata integrală a intrării. |
+| Captură fizică | Continuitate, calitatea transcriptului final și latență, verificate împreună pe un dispozitiv și o configurație identificate. |
+| Motor alternativ | O comparație controlată care justifică costul de deployment înaintea introducerii unui worker Python. |
 
-[Requirements](../architecture/ATF_Speech_Requirements.md) · [Streaming prototype](../assessment/ATF_Speech_Sherpa_Prototype.md) · [Engine decision](../assessment/ATF_Speech_Engine_Decision.md)
+[Cerințe](../architecture/ATF_Speech_Requirements.md) · [Prototip de streaming](../assessment/ATF_Speech_Sherpa_Prototype.md) · [Decizia motorului](../assessment/ATF_Speech_Engine_Decision.md)
 
-[Handbook](../README.md) · [Project overview](../../README.md)
+[Manual](../README.md) · [Prezentarea proiectului](../../README.md)

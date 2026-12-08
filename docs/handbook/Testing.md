@@ -1,30 +1,30 @@
-# Testing, evidence and reporting
+# Testare, dovezi și raportare
 
-Pick the smallest test that establishes the behavior you changed. Increase scope when the claim includes an external process, a recognizer, a browser or a physical device.
+Alege cea mai mică probă care demonstrează comportamentul schimbat. Extinde domeniul când afirmația include un proces extern, un motor de recunoaștere, un browser sau un dispozitiv fizic.
 
 <a id="selection"></a>
 
-## Select the verification boundary
+## Alegerea graniței de verificare
 
-| Change | First check | Escalate when |
+| Schimbare | Prima probă | Extinde când |
 | --- | --- | --- |
-| PCM, configuration or WER rule | Unit input, explicit expected value and a negative case. | The claim crosses a real process or a device. |
-| Web revision, Stop or Clear | Node component with injected partial/terminal events. | DOM, keyboard or export needs a browser sanity check. Permission and audio changes need platform evidence. |
-| Transport or process lifecycle | Component or integration with assertions on boundary, terminal condition and cleanup. | Use real inference to claim recognition quality. |
-| Model or recognition configuration | Pinned development samples and independently prepared reference. | E2E needs full text and declared thresholds. Holdout stays separate from tuning. |
-| WASAPI capture | Controlled source or timed replay for position, continuity and STOP. | Physical capture needs evidence for device, source, final transcript and latency. |
-| Documentation or dependency identity | Anchor and graph review, governance or provenance as affected. | Run the affected native check when changing an executable rule. |
+| Regulă PCM, de configurare sau WER | Intrare unitară, rezultat așteptat explicit și caz negativ. | Afirmația traversează un proces real sau un dispozitiv. |
+| Revizie Web, Stop sau Clear | Componentă Node cu evenimente parțiale și terminale injectate. | DOM-ul, tastatura sau exportul cer o probă rapidă în browser. Schimbările de permisiune sau audio cer dovezi pe platformă. |
+| Transport sau ciclu de viață al procesului | Componentă sau integrare cu aserțiuni la graniță, pe starea terminală și eliberarea resurselor. | Folosește inferență reală pentru a demonstra calitatea recunoașterii. |
+| Model sau configurare de recunoaștere | Mostre de dezvoltare fixate și referință pregătită independent. | E2E cere textul complet și praguri declarate. Holdout-ul rămâne separat de reglaj. |
+| Captură WASAPI | Sursă controlată sau redare ritmată pentru poziție, continuitate și STOP. | Captura fizică cere dovezi pentru dispozitiv, sursă, transcript final și latență. |
+| Documentație sau identitatea unei dependențe | Revizia ancorelor și grafului, guvernanță sau proveniență, după schimbare. | Rulează proba nativă afectată când schimbi o regulă executabilă. |
 
-[Detailed test selections](../execution/ATF_Speech_Testing.md) · [Workspace governance](../../atf-tests/README.md)
+[Selecții detaliate de testare](../execution/ATF_Speech_Testing.md) · [Guvernanța workspace-ului](../../atf-tests/README.md)
 
 <a id="run"></a>
 
-## Run a targeted check in staging
+## Rularea unei probe punctuale în staging
 
-From an owned TMP copy of the project, allocate a Maven cache for the run. The commands below select a Java WER oracle and two model-free Node checks.
+Dintr-o copie proprie a proiectului în TMP, alocă un cache Maven pentru rulare. Comenzile de mai jos selectează un oracol WER în Java și două probe Node fără model.
 
 <details>
-<summary><strong>Commands — WER oracle and Web components</strong></summary>
+<summary><strong>Comenzi — oracol WER și componente Web</strong></summary>
 
 ```powershell
 $mavenCache = Join-Path $env:TEMP ('j3-maven-' + [guid]::NewGuid().ToString('N'))
@@ -34,45 +34,45 @@ node --test atf-test-speech/src/test/js/browser-session.test.mjs atf-test-speech
 
 </details>
 
-Native inference and physical capture use explicit profiles and isolated output directories. Follow the selection for the intended source and keep the original receipt with its configuration. [Build and staging policy](Maintenance.md#staging)
+Inferența nativă și captura fizică folosesc profiluri explicite și directoare de ieșire izolate. Urmează selecția pentru sursa dorită și păstrează dovada originală împreună cu configurația ei. [Politica de build și staging](Maintenance.md#staging)
 
 <a id="evidence"></a>
 
-## Trace a verdict to its owner
+## Urmărirea verdictului până la sursă
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart LR
-    Run["Invocation"] -->|JUnit| Native["Native verdict"]
-    Run -->|evidence| Obs["Observation"]
-    Ref["Reference"] -->|expected| Body["TEST BODY"]
-    Obs -->|actual| Body
+    Run["Invocare"] -->|JUnit| Native["Verdict nativ"]
+    Run -->|dovezi| Obs["Observație"]
+    Ref["Referință"] -->|așteptat| Body["TEST BODY"]
+    Obs -->|observat| Body
     Native --> Report["Extent"]
     Body --> Report
 ```
 
 <details>
-<summary><strong>Legend — observation, assertion and projection</strong></summary>
+<summary><strong>Legendă — observație, aserțiune și proiecție</strong></summary>
 
-- The native invocation retains the outcome and original failure. A typed observation supplies context for a comparison.
-- For audited JUnit component and E2E cases, check the collapsed assertion area under TEST BODY for expected and actual.
-- The preview is limited to 240 characters. Evaluators use complete text, and raw evidence remains available for review.
+- Invocarea nativă păstrează rezultatul și eșecul original. O observație tipizată furnizează context pentru comparație.
+- La cazurile JUnit de componentă și E2E auditate, verifică valorile așteptată și observată în zona pliabilă de aserțiuni din TEST BODY.
+- Previzualizarea este limitată la 240 de caractere. Evaluatorii folosesc textul complet, iar dovezile brute rămân disponibile pentru revizie.
 
 </details>
 
 <details>
-<summary><strong>References — implementation and contracts</strong></summary>
+<summary><strong>Referințe — implementare și contracte</strong></summary>
 
-- [Speech reporting owner](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
-- [Published library contract](../libraries/ATF_Platform_Libraries.md)
-- [Test guide and controls](../execution/ATF_Speech_Testing.md)
+- [Proprietarul raportării Speech](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
+- [Contractul bibliotecii livrate](../libraries/ATF_Platform_Libraries.md)
+- [Ghidul de testare și controalele](../execution/ATF_Speech_Testing.md)
 
 </details>
 
-- Capture the selected test, revision, input and configuration identity, terminal status and any original diagnostic. Distinguish replay, real inference and physical-device input.
-- For Extent, inspect the original HTML after report close. Expand TEST BODY, verify the last assertion and follow the original failure cause when present.
-- Keep receipts, logs, full transcripts and generated reports in the owned output directory. Record the scope and stable reference in the project documentation.
+- Păstrează proba selectată, revizia, identitatea intrării și a configurației, starea terminală și diagnosticul original. Distinge replay-ul, inferența reală și intrarea de la un dispozitiv fizic.
+- În Extent, inspectează HTML-ul original după închiderea raportului. Extinde TEST BODY, verifică ultima aserțiune și urmărește cauza originală când există.
+- Păstrează dovezile, logurile, transcripturile integrale și rapoartele generate în directorul propriu de ieșire. Notează domeniul și referința stabilă în documentația proiectului.
 
-The optional operational Extent report describes a transcription run. Acoustic acceptance requires the separate reference-based comparison. [Quality decision](Quality.md#wer) · [Governed baseline](../governance/ATF_Test_Changes_Baseline.md)
+Raportul operațional Extent opțional descrie o transcriere. Acceptanța acustică cere comparația separată bazată pe referință. [Decizia de calitate](Quality.md#wer) · [Baza guvernată](../governance/ATF_Test_Changes_Baseline.md)
 
-[Handbook](../README.md) · [Project overview](../../README.md)
+[Manual](../README.md) · [Prezentarea proiectului](../../README.md)

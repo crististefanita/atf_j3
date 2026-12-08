@@ -1,49 +1,49 @@
-# Windows capture · device and completion contracts
+# Captura Windows · contracte de dispozitiv și finalizare
 
-Opt-in Windows capture delivers PCM from a microphone or a selected render source. The WASAPI worker owns devices and native resources. The Java parent owns transport, STOP admission and composition with the persistent recognizer.
+Captura Windows explicită livrează PCM dintr-un microfon sau o sursă de redare selectată. Workerul WASAPI deține dispozitivele și resursele native. Părintele Java deține transportul, admiterea STOP și compoziția cu motorul persistent.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Device["WASAPI worker"] -->|copies| Queue["PCM ingress"]
-    Queue -->|ordered frames| Session["ASR session"]
-    Queue -->|STOP proof| Gate["Delivery gate"]
-    Gate -->|permits finish| Session
-    Gate -.->|failure| Cancel["Cancel"]
+    Device["Worker WASAPI"] -->|copiază| Queue["Intrare PCM"]
+    Queue -->|cadre ordonate| Session["Sesiune ASR"]
+    Queue -->|dovadă STOP| Gate["Controlul livrării"]
+    Gate -->|permite finish| Session
+    Gate -.->|eșec| Cancel["Anulare"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- A separate writer publishes PCM. The native producer enqueues without waiting on pipe writes.
-- Verified STOP correlates receipt, delivered positions, counts and SHA-256 with ASR input before finish.
-- A failure cancels the existing prefix. No hidden restart or replay supplies replacement PCM.
+- Un writer separat publică PCM. Producătorul nativ pune în coadă fără să aștepte scrieri în pipe.
+- STOP verificat corelează dovada, pozițiile livrate, contoarele și SHA-256 cu intrarea ASR înainte de finish.
+- Un eșec anulează prefixul existent. Nicio repornire ori reluare ascunsă nu furnizează PCM de înlocuire.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Device ownership](WasapiDevice.java)
-- [Worker and parent boundary](WindowsPcmSource.java)
-- [ASR composition](LiveSpeechTranscriber.java)
+- [Proprietatea dispozitivului](WasapiDevice.java)
+- [Granița worker–părinte](WindowsPcmSource.java)
+- [Compoziția ASR](LiveSpeechTranscriber.java)
 
 </details>
 
-| Boundary | Owner and contract |
+| Graniță | Proprietar și contract |
 | --- | --- |
-| `CaptureSettings` | Source, endpoint ID or role, frame/queue/native buffer and wall/start/stop budgets. Strict profile. |
-| `WasapiDevice` | Owns STA, shared-mode capture, native packet release and COM/handle cleanup. Loopback can service an owned silent render clock. |
-| `CaptureIngress` · `CapturePipe` | BoundedPcmBuffer and separate READY/PCM publication. Overflow rejects the prefix. |
-| `CaptureWire` · `CaptureProtocol` | Bounded versioned binary request/READY/receipt with strict UTF-8. The parent projects verified wire facts to JSON. |
-| `LiveSpeechCommand` · `LiveSpeechTranscriber` | Explicit start, revisable partials, terminal drain and verification prior to composite FINAL. |
+| `CaptureSettings` | Sursă, ID de endpoint sau rol, cadru/coadă/buffer nativ și bugete de rulare, pornire și oprire. Profil strict. |
+| `WasapiDevice` | Deține STA, captura în mod partajat, eliberarea pachetelor native și resursele COM/handle. Loopback poate deservi un ceas propriu de redare silențioasă. |
+| `CaptureIngress` · `CapturePipe` | BoundedPcmBuffer și publicare separată READY/PCM. Overflow-ul respinge prefixul. |
+| `CaptureWire` · `CaptureProtocol` | Cerere, READY și dovadă binare, versionate și mărginite, cu UTF-8 strict. Părintele proiectează în JSON datele binare verificate. |
+| `LiveSpeechCommand` · `LiveSpeechTranscriber` | Pornire explicită, rezultate parțiale revizuibile, drain terminal și verificare înaintea FINAL compus. |
 
 <a id="explicit-profile-and-operation"></a>
 
-## Explicit source and operation
+## Sursă explicită și operare
 
 <details>
-<summary><strong>Example — selected render mix</strong></summary>
+<summary><strong>Exemplu — mix de redare selectat</strong></summary>
 
 ```json
 {
@@ -62,50 +62,50 @@ flowchart LR
 
 </details>
 
-- MICROPHONE selects input. A blank endpointId resolves the chosen role at startup. CONSOLE, MULTIMEDIA and COMMUNICATIONS are explicit. --list enumerates without starting capture.
-- SYSTEM_LOOPBACK selects one shared render endpoint. Supply a valid render endpoint ID or resolve the explicit default role when starting.
-- Run `LiveSpeechCommand <capture.yaml> <sherpa.yaml>` on the resolved application classpath. `Capturing` identifies the ready endpoint. Enter requests STOP and drain. Ctrl+C, stdin EOF, wall limit or capture failure cancels.
-- A verified run prints `FINAL /` and `Local evidence /`. The capture directory contains `live-speech-receipt.json`. Use the separate file command or Web export when you need a TXT file.
+- MICROPHONE selectează intrarea. Un endpointId gol rezolvă la pornire rolul ales. CONSOLE, MULTIMEDIA și COMMUNICATIONS sunt explicite. --list enumeră fără a porni captura.
+- SYSTEM_LOOPBACK selectează un endpoint de redare partajată. Furnizează un ID de redare valid sau rezolvă la pornire valoarea implicită pentru rolul declarat.
+- Rulează `LiveSpeechCommand <capture.yaml> <sherpa.yaml>` pe classpath-ul rezolvat al aplicației. `Capturing` identifică endpoint-ul pregătit. Enter cere STOP și drain. Ctrl+C, stdin EOF, limita de timp sau eroarea de captură anulează.
+- O rulare verificată afișează `FINAL /` și `Local evidence /`. Directorul capturii conține `live-speech-receipt.json`. Pentru un fișier TXT, folosește comanda pentru fișiere sau exportul Web.
 
 <a id="bounded-packet-timing-diagnostics"></a>
 
-## Packet integrity and timing
+## Integritatea și timpii pachetelor
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Packet["Native packet"] -->|copy / release| Ingress["Strict ingress"]
-    Ingress -->|terminal snapshot| Trace["Diagnostic TSV"]
-    Qpc["Guest QPC"] -->|correlates| Trace
-    Ingress -.->|loss| Fail["Capture failure"]
+    Packet["Pachet nativ"] -->|copiere / release| Ingress["Intrare strictă"]
+    Ingress -->|snapshot terminal| Trace["TSV diagnostic"]
+    Qpc["QPC din VM"] -->|corelează| Trace
+    Ingress -.->|pierdere| Fail["Eroare de captură"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- The 32-row ring holds a diagnostic tail, including the rejected packet. It never evicts PCM.
-- ACCEPTED labels one ingress outcome. Only the STOP receipt proves source completion.
+- Inelul de 32 de rânduri păstrează finalul diagnosticului, inclusiv pachetul respins. Nu elimină PCM.
+- ACCEPTED etichetează un rezultat de intrare. Numai dovada STOP demonstrează finalizarea sursei.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Packet trace](CapturePacketTrace.java)
-- [Ingress policy](CaptureIngress.java)
-- [Device checks](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md)
+- [Trasarea pachetelor](CapturePacketTrace.java)
+- [Politica intrării](CaptureIngress.java)
+- [Verificarea dispozitivului](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md)
 
 </details>
 
-- The native worker copies and releases each packet on its STA thread. Only the WASAPI SILENT flag authorizes zero PCM without reading the data pointer.
-- The first packet defines the observed boundary. Later glitches, timestamp errors, unknown flags or backwards native position reject the prefix. Repeated positions are distinct from QPC regressions. A clock regression alone does not prove PCM loss.
-- Canonical positions count delivered PCM. Raw device positions and QPC remain separate through resampling. No packet is a rejected source. A genuine SILENT packet contributes real samples and a hash.
-- Frame default is 160 ms, queue 2 s and requested native buffer 100 ms. Capture saves the effective buffer. Startup, capture/drain, STOP, worker CPU and post-verification ASR finalization use separate clocks.
-- The worker writes `capture-packet-trace.tsv` at terminal cleanup. Version 1 records packet positions, QPC in 100 ns units, flags, bytes and ingress outcome. Unavailable timings use -1.
-- If transport times out, preserve the original error and terminal diagnostics. A child receipt or zero exit alone cannot establish that the parent received complete PCM. Keep native logs, receipts and ASR artifacts outside the checkout.
+- Workerul nativ copiază și eliberează fiecare pachet pe firul STA. Doar flagul WASAPI SILENT autorizează PCM zero fără citirea pointerului de date.
+- Primul pachet definește granița observată. Glitch-urile ulterioare, erorile de timestamp, flagurile necunoscute sau poziția nativă regresivă resping prefixul. Pozițiile repetate sunt distincte de regresiile QPC. Regresia ceasului singură nu dovedește pierderea PCM.
+- Pozițiile canonice numără PCM livrat. Pozițiile brute și QPC rămân distincte după resampling. Lipsa pachetelor înseamnă sursă respinsă. Un pachet SILENT autentic contribuie eșantioane și hash.
+- Implicit, cadrul are 160 ms, coada 2 s și bufferul nativ cerut 100 ms. Captura salvează bufferul efectiv. Pornirea, captura/drain, STOP, CPU-ul workerului și finalizarea ASR după verificare folosesc ceasuri distincte.
+- Workerul scrie `capture-packet-trace.tsv` la eliberarea terminală. Versiunea 1 consemnează pozițiile, QPC în unități de 100 ns, flagurile, octeții și rezultatul intrării. Timpii indisponibili folosesc -1.
+- La timeout de transport, păstrează cauza originală și diagnosticul terminal. O dovadă a copilului sau exit zero singur nu demonstrează că părintele a primit PCM complet. Păstrează logurile, dovezile și artefactele ASR în afara checkout-ului.
 
-## Physical acceptance
+## Acceptanță fizică
 
-The declared target is a Windows VirtualBox guest using an emulated High Definition Audio endpoint. Guest attempts establish the observed boundary. Physical microphone continuity, under-load loopback and acoustic fidelity still require joint evidence. Shared render mix covers audible playback on the selected endpoint. Browser-origin audio and diarization require their own contracts.
+Ținta declarată este un guest Windows VirtualBox cu endpoint High Definition Audio emulat. Probele din VM stabilesc granița observată. Continuitatea microfonului fizic, loopback sub sarcină și fidelitatea acustică cer încă dovezi comune. Mixul partajat acoperă redarea audibilă pe endpoint-ul selectat. Audio-ul de origine browser și diarizarea cer propriile contracte.
 
-[Guest investigation](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation) · [Source workflows](../../../../../../../../docs/execution/ATF_Speech_Source_Workflows.md) · [ASR sessions](../../streaming/README.md)
+[Investigația în VM](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md#virtualbox-capture-investigation) · [Traseele surselor](../../../../../../../../docs/execution/ATF_Speech_Source_Workflows.md) · [Sesiuni ASR](../../streaming/README.md)

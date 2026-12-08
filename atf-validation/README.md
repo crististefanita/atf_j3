@@ -1,52 +1,52 @@
-# API validation in J3
+# Validarea API în J3
 
-J0 owns the shared implementation. J3 consumes selected sources and tests. The bootstrap provenance captures the initial snapshot and subsequent synchronization preserves that history.
+J0 deține implementarea comună. J3 consumă surse și teste selectate. Proveniența bootstrap consemnează snapshot-ul inițial, iar sincronizările ulterioare păstrează istoricul.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Data["Response body"] -->|parse once| Context["Evaluation context"]
-    Context -->|applies| Rule["Validation rule"]
+    Data["Corp răspuns"] -->|parsează o dată| Context["Context de evaluare"]
+    Context -->|aplică| Rule["Regulă de validare"]
     Rule --> Result["Strict / warning"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and limits</strong></summary>
+<summary><strong>Legendă — responsabilități și limite</strong></summary>
 
-- A context owns one response evaluation and delegates strict parsing to Core.
-- Quality scoring for Speech is a separate contract owned by atf-speech.
+- Contextul deține o singură evaluare a răspunsului și deleagă parsarea strictă către Core.
+- Evaluarea calității Speech este un contract separat, deținut de atf-speech.
 
 </details>
 
 <details>
-<summary><strong>References — source and checks</strong></summary>
+<summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Presence and containers](src/test/java/atf/validation/JsonPresenceContractTest.java)
-- [Schema probes](src/test/java/atf/validation/JsonSchemaContractTest.java)
+- [Prezență și containere](src/test/java/atf/validation/JsonPresenceContractTest.java)
+- [Probe de schemă](src/test/java/atf/validation/JsonSchemaContractTest.java)
 
 </details>
 
 <a id="contract-json-și-subset-de-schemă"></a>
 
-## JSON and supported schema subset
+## JSON și subsetul de schemă acceptat
 
-| Boundary | Executable contract |
+| Graniță | Contract executabil |
 | --- | --- |
-| Presence | Invalid document, invalid path, missing and present are distinct. Explicit null is present. |
-| Paths | $.item[0].id, item.id and valid JSON Pointer escapes. Refuse wildcard, filter and recursive descent. |
-| Scalar equality | jsonPathEquals and everyArrayItemEquals require scalar values. |
-| Schema preflight | Check all branches independently of the instance. Accept object or boolean schemas. |
-| Types and objects | `type` · `enum` · `required` · `properties` · `additionalProperties` |
-| Arrays and strings | `items` · `minItems` · `maxItems` · `minLength` · `maxLength` · `pattern` |
-| Numbers and metadata | Inclusive BigDecimal bounds, exact numeric comparisons and integral numeric values for integer. Only draft 2020-12 URI and supported annotations. |
-| Refusal | Reject invalid forms and unsupported keywords such as const, $ref and format. Strings use Unicode code points and Java regex. |
+| Prezență | Documentul invalid, calea invalidă, lipsa și prezența sunt distincte. Null explicit este prezent. |
+| Căi | $.item[0].id, item.id și escape-uri JSON Pointer valide. Refuză wildcard, filtru și coborârea recursivă. |
+| Egalitate scalară | jsonPathEquals și everyArrayItemEquals cer valori scalare. |
+| Verificare preliminară a schemei | Verifică toate ramurile independent de instanță. Acceptă scheme obiect sau boolean. |
+| Tipuri și obiecte | `type` · `enum` · `required` · `properties` · `additionalProperties` |
+| Array-uri și șiruri | `items` · `minItems` · `maxItems` · `minLength` · `maxLength` · `pattern` |
+| Numere și metadate | Limite BigDecimal inclusive, comparații numerice exacte și valori numerice integrale pentru integer. Doar URI draft 2020-12 și adnotările suportate. |
+| Refuz | Refuză formele invalide și cuvintele-cheie nesuportate precum const, $ref și format. Șirurile folosesc codepoint-uri Unicode și regex Java. |
 
-Strict produces FAIL. Warning retains negative rows and WARNING. Full values decide the result before the 240 character projection. Core JsonDocuments rejects duplicate keys, malformed JSON and trailing content.
+Strict produce FAIL. Warning păstrează rândurile negative și starea WARNING. Valorile integrale decid rezultatul înaintea proiecției de 240 de caractere. JsonDocuments din Core refuză cheile duplicate, JSON-ul malformat și conținutul ulterior.
 
-## Semantic Content-Type
+## Content-Type semantic
 
-- contentTypeJson() delegates to Core MediaTypes.isJson. Concrete application/json and +json are accepted, including text/json and text/vnd.atf+json. Type and subtype are case-insensitive.
-- Reject a missing value, jsonp, wildcard, lists and text/plain whose parameter merely mentions application/json. Literal contentTypeContains remains available independently.
-- userItem, userCollection, postItem, postCollection and relationshipCollection exercise the semantic rule. Content-Type classification and JSON payload checks are separate.
+- contentTypeJson() deleagă către MediaTypes.isJson din Core. Tipurile concrete application/json și +json sunt acceptate, inclusiv text/json și text/vnd.atf+json. Tipul și subtipul sunt insensibile la majuscule.
+- Refuză lipsa valorii, jsonp, wildcard-ul, listele și text/plain al cărui parametru doar menționează application/json. contentTypeContains literal rămâne disponibil independent.
+- userItem, userCollection, postItem, postCollection și relationshipCollection folosesc regula semantică. Clasificarea Content-Type și verificarea conținutului JSON sunt distincte.
 
-[Media type contract](src/test/java/atf/validation/media/JsonMediaTypeContractTest.java) · [Source synchronization](../docs/execution/ATF_Workspace_Synchronization.md)
+[Contractul tipului media](src/test/java/atf/validation/media/JsonMediaTypeContractTest.java) · [Sincronizarea surselor](../docs/execution/ATF_Workspace_Synchronization.md)
