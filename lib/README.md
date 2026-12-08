@@ -1,27 +1,46 @@
-# Biblioteci ATF
+# ATF libraries
 
-## Pe scurt
+J3 uses Java 21 and Maven. It consumes five local JAR/POM pairs owned by J0. The root POM selects the versions and the provenance manifest records identities.
 
-Java 21 și Maven; cinci JAR-uri thin, cu tranzitivele din POM. Ghidurile sunt autonome față de sursele producătorului.
-
-| Ghid | Artefact, grup `atf.api` | Utilizare |
-|---|---|---|
-| [Core](README.Core.md) | `atf-core` | HTTP, configurație, JSON și lifecycle. |
-| [Reporting](README.Reporting.md) | `atf-reporting` | Extent/fallback și dovezi auditabile. |
-| [Console](README.Console.md) | `atf-console` | Diagnostic Maven și IntelliJ. |
-| [Mock](README.Mock.md) | `atf-mock` | Componente și contracte HTTP offline. |
-| [Test Kit](README.TestKit.md) | `atf-test-kit` · audit și lifecycle JUnit neutru | Clasificare, comparații și suportul testelor. |
-
-## Integrare
-
-1. Într-o copie TMP a unui consumer ATF, `mvn -B -ntp -N validate` instalează perechile din lib în repository-ul Maven selectat.
-2. Declarați dependența în modulul apelant; coordonatele și versiunea sunt în POM-ul alăturat JAR-ului.
-3. IntelliJ folosește același JDK și repository Maven; reîncărcați POM-ul rădăcină.
+```mermaid
+flowchart LR
+    Pom["Maven POM"] -->|selects| Pair["Local JAR/POM"]
+    Pair -->|pins| Proof["Provenance"]
+    Pair -->|used by| J3["J3 consumer"]
+```
 
 <details>
-<summary>Consumer nou, fără reactor ATF</summary>
+<summary><strong>Legend — responsibilities and limits</strong></summary>
 
-Copiați perechile JAR/POM în lib; din proiectul nou, în TMP:
+- Maven installs the declared binaries into the selected repository.
+- Consumer tests verify the package on the J3 classpath. Producer evidence covers the delivered binary.
+
+</details>
+
+<details>
+<summary><strong>References — source and checks</strong></summary>
+
+- [Build and bootstrap](../pom.xml)
+- [Package provenance](../library-provenance.json)
+
+</details>
+
+| Guide | Artifact in atf.api | Use |
+| --- | --- | --- |
+| [Core](README.Core.md) | `atf-core` | HTTP, configuration, JSON and lifecycle. |
+| [Reporting](README.Reporting.md) | `atf-reporting` | Extent/fallback and auditable evidence. |
+| [Console](README.Console.md) | `atf-console` | Maven and IntelliJ diagnostics. |
+| [Mock](README.Mock.md) | `atf-mock` | Offline HTTP component checks. |
+| [Test Kit](README.TestKit.md) | `atf-test-kit` | Neutral JUnit classification, audit and lifecycle. |
+
+## Integration
+
+From an owned TMP copy of an ATF consumer, run `mvn -B -ntp -N validate` to install the pairs into the selected Maven repository. Use the same JDK and Maven repository in IntelliJ, then reload the root POM.
+
+<details>
+<summary><strong>Commands — consumer without the ATF reactor</strong></summary>
+
+From the new project in TMP after copying the pairs to lib:
 
 ```powershell
 Get-ChildItem lib\*.pom | ForEach-Object {
@@ -30,16 +49,17 @@ Get-ChildItem lib\*.pom | ForEach-Object {
 }
 ```
 
-Declarați, de exemplu, `atf.api:atf-reporting:<versiunea din POM>` în dependențe. Folosiți scope `compile` pentru support în src/main și `test` doar în src/test; Maven rezolvă tranzitivele.
-
 </details>
 
-## Identitate și verificare
+Read coordinates and version from the POM beside each JAR. Use compile scope when main code depends on the library and test scope for test-only use. Maven resolves transitive dependencies.
 
-- O singură pereche JAR/POM per bibliotecă, indexul și cele cinci ghiduri, direct în lib.
-- În ATF, pom.xml selectează versiunile; library-provenance.json păstrează hash-urile și originea.
-- Guvernanța și acceptanța rulează în TMP; fiecare consumer verifică propriul profil și classpath.
+<a id="mentenanță-și-feedback"></a>
 
-## Mentenanță și feedback
+## Maintenance and feedback
 
-Codul, testele native și feedback-ul bibliotecilor aparțin `atf_j0` (`atf_j0/docs/feedback/README.md`). Remedierea și regresia în J0 preced sincronizarea și acceptanța locală; feedback-ul include JAR/hash, reproducere și așteptat/observat.
+- Keep one pair per library, this index and the five guides in lib. Verify the selected profile and classpath in the consumer stage.
+- For an incompatibility capture coordinates, JAR and POM hashes, a minimal reproduction, and expected and observed behavior.
+
+<a id="shared-library-source"></a>
+
+> [Local provenance manifest](../library-provenance.json)

@@ -1,20 +1,19 @@
-# Core — contracte și mecanisme comune
+# Core · Shared contracts and mechanisms
 
-## Pe scurt
+Core supplies reusable runtime primitives. Consumer code owns the application rules and acceptance.
 
-`atf-core` oferă vocabularul și mecanismele reutilizabile ale ATF. Folosiți-l pentru a compune adaptoare și execuții, păstrând regulile aplicației în consumer.
+| Need | Starting API |
+| --- | --- |
+| HTTP | `ApiRequest` · `ApiResponse` · `ApiTransport` · `ApiExecutor` |
+| Configuration snapshot | `AtfConfiguration` · `ApiSettingsSnapshot` · `AtfRuntimeSnapshot` |
+| Strict JSON and redaction | `JsonDocuments` · `SensitiveDataRedactor` |
+| Reverse-order cleanup | `CleanupRegistry` |
+| Selective promotion with live baseline | `AtfPromotionManifest` · `AtfPromotionGuard` |
 
-| Aveți nevoie de | API de pornire |
-|---|---|
-| Cereri, răspunsuri și execuție HTTP | `ApiRequest`, `ApiResponse`, `ApiTransport`, `ApiExecutor` |
-| Configurație capturată pentru o rulare | `AtfConfiguration`, `ApiSettingsSnapshot`, `AtfRuntimeSnapshot` |
-| JSON strict și redactarea datelor sensibile | `JsonDocuments`, `SensitiveDataRedactor` |
-| Eliberarea resurselor în ordine inversă | `CleanupRegistry` |
-| Sincronizare selectivă cu verificarea baseline-ului | `AtfPromotionManifest`, `AtfPromotionGuard` |
+## Example and runtime limits
 
-## Exemplu minim
-
-Fragment într-o metodă care poate propaga `IOException`; construiește datele fără a trimite un request:
+<details>
+<summary><strong>Example — prepare HTTP and JSON data</strong></summary>
 
 ```java
 import atf.core.http.request.ApiRequest;
@@ -29,16 +28,16 @@ var body = JsonDocuments.read("{\"total\":19.90}");
 var total = body.path("total").decimalValue();
 ```
 
-`url` este `https://example.test/api/orders/42`. `JsonDocuments` respinge cheile duplicate și conținutul rămas după document; numerele zecimale nu trec prin `double`.
+</details>
 
-## Utilizare în ATF
+- The URL resolves to https://example.test/api/orders/42. Strict JSON rejects duplicate keys and trailing content and preserves decimals without double conversion.
+- Inject the real or mock transport at composition. HttpClientTransport and UrlConnectionTransport propagate cancellation. The fallback includes the response body in the deadline.
+- Verify rollback and replay authorization separately. Keep the full original value for comparison and apply redaction when publishing diagnostics.
+- Reuse the run snapshot. Discovery checks the nearest directory and config subdirectory before ascending. Explicit overrides and root files retain their precedence.
 
-- Injectați un `ApiTransport` în `ApiExecutor`; transportul real sau mock se alege explicit la compoziție.
-- `HttpClientTransport` și `UrlConnectionTransport` propagă anularea către operația deținută; fallback-ul include body-ul în deadline. Anularea nu dovedește rollback și nu autorizează replay.
-- Reutilizați snapshot-ul de configurație al rulării; oracolul, aserțiunile și verdictul de business aparțin consumerului.
-- Păstrați modelul original pentru comparație; redactarea și preview-ul se aplică la publicarea diagnosticului.
-- Core expune porturi neutre; [Console](README.Console.md), [Mock](README.Mock.md) și [Reporting](README.Reporting.md) au roluri distincte.
+[Maintenance and feedback](README.md#mentenanță-și-feedback)
 
----
+<a id="shared-library-source"></a>
 
-Mentenanța codului și testelor Core aparține proiectului separat `atf_j0/atf-core`; [feedback-ul și sincronizarea](README.md#mentenanță-și-feedback) pornesc de la J0.
+> Library source · [Core · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Core.md).
+> The consumer POM, provenance and tests establish the local package and acceptance.

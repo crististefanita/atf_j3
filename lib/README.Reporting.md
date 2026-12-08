@@ -1,20 +1,20 @@
-# Reporting — dovezi și rapoarte auditabile
+# Reporting · Auditable evidence and reports
 
-## Pe scurt
+Reporting publishes the caller's data, comparisons and verdict to Extent or fallback. Core and Test Kit are independent of this renderer.
 
-Reporting publică datele, comparațiile și verdictul callerului în Extent/fallback, fără Core ori Kit.
+<a id="scope-și-integrare"></a>
 
-| Nevoie | API |
-|---|---|
-| Rulare individuală/clasă/suită | `AssertionAuditRun` |
-| Invocare | `run.open(Identity)` → `AssertionAuditReport` |
-| Ports / fallback | `AtfReportPorts` / `HtmlReportSession` |
-| HTTP observat | `request.execution(ReportExecutionEvidence)`, cu `ReportResponse` |
-| Capturi | `UiExtentReportSession`; PNG integral |
+## Scope and integration
 
-## Exemplu minim
+| Responsibility | API and close behavior |
+| --- | --- |
+| Run or suite | AssertionAuditRun owns the session and closes the final HTML. |
+| Invocation | run.open(identity) borrows the session and closes the invocation scenario. The dedicated constructor closes its own session. |
+| Ports and fallback | `AtfReportPorts` · `HtmlReportSession` |
+| HTTP and capture | `ReportExecutionEvidence` · `ReportResponse` · `UiExtentReportSession` |
 
-Individual: `try (var run = open(output)) { publish(run, actual); }`. Suita păstrează run-ul și deschide un scenariu per invocare:
+<details>
+<summary><strong>Example — open a run and publish one invocation</strong></summary>
 
 ```java
 import atf.reporting.audit.AssertionAuditRun;
@@ -45,24 +45,19 @@ public static void publish(AssertionAuditRun run, String actual) {
 }
 ```
 
-## Scope și integrare
+</details>
 
-| Owner | Închidere și limită |
-|---|---|
-| AssertionAuditRun | Deține sesiunea; close publică HTML-ul final. |
-| run.open(identity) | Împrumută sesiunea; close închide scenariul invocării. |
-| Constructorul AssertionAuditReport(session, ...) | Deține și închide sesiunea proprie. |
+- Share settings and redactor. Evaluations use complete values. The default preview is 240 characters. AssertionAuditRun.extent(...) serializes concurrent publication.
+- The caller retains original outcome, cause and timing. Fails links to the terminal ACTION or OBSERVE, while Tests retains expandable comparisons and diagnostics.
+- Use full PNG frames. Duplicate images in a step retain the first caption. The caller owns capture, zoom and browser lifecycle, including context cleanup before browser close.
+- After close, inspect inventory and embedded resources with ReportArtifactInspector.inspect(path, profile) and check browser rendering separately. visibleLabel(label) normalizes spacing as the inspector does.
+- ReportResponse.duration() carries HTTP duration. detail(...) preserves caller text. Titles publish literally, including supplied multiline labels.
 
-- Aceleași settings/redactor în run și renderer; preview implicit **240**, citit prin assertionMaxDisplayCharacters(). Valorile complete preced preview-ul.
-- Exemplul urmează thread-ul sesiunii; AssertionAuditRun.extent(...) serializează publicarea pentru apelanți concurenți.
-- Kit colectează comparația JUnit evaluată o dată; Reporting publică. Callerul păstrează verdictul, cauza și timing-ul prin phase(..., timing).
-- Fails indexează cauza terminală la rândul ACTION sau OBSERVE care a eșuat. Tests păstrează și diagnosticul colapsabil, iar comparațiile independente rămân distincte.
-- PNG-ul păstrează întregul viewport/display; captura și zoom-ul aparțin adaptorului. Capturile identice din același pas păstrează o singură dovadă și primul caption.
-- După close, ReportArtifactInspector.inspect(path, profile) califică inventarul și resursele embedded; diagnosticul localizează dependențele externe. Căile text rămân valide. Inspectorul este static; randarea și interacțiunile se verifică separat în browser.
-- Browserul aparține callerului: separați diagnosticul de discovery JUnit de execuție, închideți contextul înaintea browserului și păstrați cauza inițială la cleanup.
+Configuration also checks config/atf.yaml/yml. Output defaults to YAML-relative. reporting.extent.outputDirectoryBase: project selects the parent of config and rejects paths outside the base.
 
-Durata HTTP provine din `ReportResponse.duration()`; `detail(...)` păstrează textul callerului, fără să îl transforme într-o măsurătoare de transport.
+[Maintenance and feedback](README.md#mentenanță-și-feedback)
 
----
+<a id="shared-library-source"></a>
 
-J0: [cod, teste și feedback](README.md#mentenanță-și-feedback).
+> Library source · [Reporting · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Reporting.md).
+> The consumer POM, provenance and tests establish the local package and acceptance.

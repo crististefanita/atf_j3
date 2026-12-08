@@ -38,3 +38,14 @@ flowchart LR
 | How do I keep sources and editions in sync? | [Maintenance](handbook/Maintenance.md) | Provenance, isolated builds, promotion and EN/RO parity. |
 
 Chapters link to reference guides where readers need them. The journal records historical runs, and feedback tracks open criteria. [Journal](ATF_Speech_Implementation_Journal.md) · [Feedback](feedback/README.md)
+
+## README directory
+
+| Scope | Entry points |
+|---|---|
+| Project | [Project README](../README.md) |
+| Module contracts | [Speech production](../atf-speech/README.md) · [Acceptance](../atf-test-speech/README.md) · [Validation](../atf-validation/README.md) · [Governance](../atf-tests/README.md) |
+| Audio pipelines | [Windows capture](../atf-speech/src/main/java/atf/speech/capture/live/README.md) · [Media streaming](../atf-speech/src/main/java/atf/speech/media/streaming/README.md) · [Sherpa worker](../atf-speech/src/main/java/atf/speech/sherpa/README.md) · [Session API](../atf-speech/src/main/java/atf/speech/streaming/README.md) |
+| Reporting and test resources | [Reporting adapter](../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) · [Audio fixtures](../atf-test-speech/src/test/resources/audio/README.md) · [Caption references](../atf-test-speech/src/test/resources/captions/README.md) |
+| Library consumer guides | [Console](../lib/README.Console.md) · [Core](../lib/README.Core.md) · [Mock](../lib/README.Mock.md) · [Reporting](../lib/README.Reporting.md) · [TestKit](../lib/README.TestKit.md) · [Library index](../lib/README.md) |
+| Tooling and feedback | [Active feedback](feedback/README.md) · [Speech tools](../tools/speech/README.md) · [Host and guest diagnostics](../tools/speech/diagnostics/README.md) |

@@ -1,64 +1,56 @@
-# ATF J3 — feedback activ pentru transcriere audio
+# ATF J3 · active Speech feedback
 
-## Pe scurt
+Each entry belongs to a contract owner and names the evidence still required. Priorities order the work and do not replace acceptance thresholds.
 
-Scope **EN → EN, local, patru module Maven și bibliotecile comune din `lib`**, cu transcriere de fișiere și prototipuri device activate explicit.
-Contractele livrate sunt în README-urile ownerilor și în
-[cerințe](../ATF_Speech_Requirements.md). Aici rămân diferențele reproductibile
-și criteriile încă nedemonstrate, în ordinea impactului.
+```mermaid
+flowchart LR
+    Observation["Observed result"] -->|triage| Owner["Contract owner"]
+    Owner -->|defines| Check["Closing evidence"]
+    Check -->|record| Journal["Journal"]
+```
 
-| Ordine | Criteriu / owner | Prioritate /100 | Dovada rămasă |
-|---:|---|---:|---|
-| 1 | [YouTube live](ATF_Speech_Live_Audio_Feedback.md#speech-source-live-03--acceptanță-youtube-live) | 99 | preview pe pipe; broadcast real, continuitate și live edge de demonstrat |
-| 2 | [Microfon și continuitate device](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) | 98 | PCM verificat înainte de FINAL; acceptanță fizică separată |
-| 3 | [Model/engine benchmark](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 98 | candidat calificat pe development; fără WER parțial sau tuning pe V2 |
-| 4 | [Corpus/oracle](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 97 | audit structural 32/96 livrat; review semantic, candidat și acceptanță V2 rămase |
-| 5 | [Fișiere lungi / resurse](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | plan adaptiv și îmbinare fără pierderi; fără plafon arbitrar |
-| 6 | [Sesiune audio în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | smoke Kroko și cele cinci eșecuri remediate; rămân holdout, endpointing și acceptanță continuă calitate/latență |
-| 7 | [Distribuție și publicare](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | launcher preconstruit, eșec parțial, PTS și retenție |
-| 8 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | muzică, zgomote și false negative pe voci distincte |
-| 9 | [Performanță repetabilă](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | separarea costurilor și comparație sesiune/worker/proces |
-| 10 | [Hardening engine](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | startup/phase diagnostics, proces izolat versus reactor, containment și concurență |
-| 11 | [Terminal process output](ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget) | 88 | recheck structured bytes at exit; retained counterexample, no threshold increase |
-| 12 | [Diagnostic script evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | retain phase/child result beyond temporary JUnit cleanup |
-| 13 | [Audit erori/timing](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | publicare/flush și erori simultane |
-| 14 | [Responsabilități OOP](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | orchestrare injectabilă înainte de chunking; receipt/proiecție deja separate |
-| 15 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | fidelitate factuală, ONNX și ramuri de publicare; ancore/tabele/audit minim livrate |
+<details>
+<summary><strong>Legend — responsibilities and limits</strong></summary>
 
-Prioritatea = impact /40 + lacună /30 + lucrabil /20 + documentare /10.
-Aceste valori nu sunt note de calitate sau acuratețe și nu trebuie crescute
-artificial spre 93. Catalogul celor patru module este declarat în POM.
+- A reproduction or failure remains attached to the original evidence. Closing a criterion requires the declared check.
+- Shared library defects go to J0. Speech-specific integration stays with J3.
 
-Validation strictă are owner J0 și contract local în
-[README-ul Validation](../../atf-validation/README.md#contract-json-și-subset-de-schemă).
-Referința de mentenanță J0 nu este o dependență documentară a build-ului izolat.
+</details>
 
-[Interfețe Web și Android](ATF_Speech_Interface_Feedback.md) urmărește progresul, anularea, microfonul și calificarea pe dispozitiv.
+<details>
+<summary><strong>References — source and checks</strong></summary>
 
-## Feedback pentru biblioteci
+- [Requirements](../ATF_Speech_Requirements.md)
+- [Library owners](../../lib/README.md)
+- [Implementation journal](../ATF_Speech_Implementation_Journal.md)
 
-Constatările despre Core, Reporting, Console, Mock și Test Kit se înregistrează la ownerul J0, conform [ghidului bibliotecilor](../../lib/README.md). Aici rămân problemele de transcriere și integrare locală, cu trimitere la criteriul comun.
+</details>
 
+| Order | Criterion | Priority /100 | Outstanding evidence |
+| --- | --- | --- | --- |
+| 1 | [YouTube live](ATF_Speech_Live_Audio_Feedback.md#speech-source-live-03--acceptanță-youtube-live) | 99 | Pipe preview exists. Verify a real broadcast, continuity and live-edge behavior. |
+| 2 | [Microphone and continuity](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) | 98 | PCM is verified before FINAL. Physical acceptance needs continuity, quality and latency together. |
+| 3 | [Model benchmark](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 98 | Qualify a candidate on development data and protect blind V2 from tuning. |
+| 4 | [Corpus and oracle](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 97 | Structural audit covers 32/96. Semantic review, candidate and V2 acceptance remain open. |
+| 5 | [Long files and resources](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | Prove adaptive planning and lossless stitching across the complete duration. |
+| 6 | [Real-time session](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | Kroko smoke passed and 5 former failures were repaired. Verify endpointing, holdout and continuous quality/latency. |
+| 7 | [Distribution and publication](ATF_Speech_Usability_Feedback.md#speech-ux-02--distribuție-publicare-și-operare-reproductibilă) | 92 | Qualify a packaged launcher, partial failure handling, PTS and retention. |
+| 8 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | Test music, noise and false negatives across distinct speakers. |
+| 9 | [Repeatable performance](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | Measure session, worker and process costs with comparable clocks. |
+| 10 | [Cumulative Web sessions](ATF_Speech_Interface_Feedback.md) | 89 | Check append without duplicates, Pause/Resume and explicit Clear text. |
+| 11 | [Engine hardening](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | Keep startup phase diagnostics, process isolation, containment and concurrency evidence. |
+| 12 | [Terminal structured output](ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget) | 88 | Recheck structured output bytes at exit and retain the counterexample at the current threshold. |
+| 13 | [Diagnostic evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Retain the phase and child outcome after temporary JUnit cleanup. |
+| 14 | [Speaker turns](ATF_Speech_Live_Audio_Feedback.md) | 86 | 15 complete windows in 4 films yielded 12 FAIL and 3 PASS at WER 0.20. Detector and acoustic oracle remain open. |
+| 15 | [Failure and timing audit](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Exercise publication, flush and simultaneous errors. |
+| 16 | [Implementation ownership](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Make orchestration injectable before chunking. Receipt and projection already have separate owners. |
+| 17 | [Governance](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | Validate factual fidelity, ONNX and publication branches. Anchor, table and minimum audit controls exist. |
 
-## Explicit device increment and conditional alternatives
+## Reconciliation and ownership
 
-- [Device capture](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) is an active explicit increment, priority 98. Contracts are implemented; joint native/quality/latency acceptance remains open.
-- [Python](ATF_Speech_Engine_Feedback.md#speech-python-01--opțiune-condiționată-de-benchmark)
-  este alternativă numai după avantaj demonstrat. Absența lui nu scade nota J3.
+- Strict Validation and CONFIG-02, MEDIA-AUDIT-03 and WER-02 have distinct owner contracts and acceptance. SILENCE-01, EVIDENCE-02 and the file command in UX-01 have delivered contracts.
+- SPEAKER-01 has development fixture evidence. Caption roles are provisional, Cosmos cue 27 remains unresolved and speaker boundaries do not substitute for punctuation.
+- Consider Python after a controlled comparison demonstrates a deployment advantage. Physical capture needs native continuity, transcript quality and latency together.
+- Retain feedback files with open criteria. Use the evaluation for historical scores and the journal for original probe scope, failures and follow-up evidence.
 
-## Reconciliere
-
-- Ancorele/tabelele/disclosures și auditul minim TEST BODY au contractele la owner; GOVERNANCE-02 păstrează fidelitatea factuală și extensiile modelelor.
-- Validation strictă, CONFIG-02, MEDIA-AUDIT-03 și WER-02 au contractele la owner și acceptanțe distincte.
-- SILENCE-01, EVIDENCE-02 și comanda cerută în UX-01 au și ele contractele la owner; nu mai apar ca defecte active.
-- Restanțele au ID-uri distincte, fără a redeschide API-ul J7 pentru o lipsă a adaptorului media.
-- Niciun fișier de feedback nu este eliminat cât timp păstrează criterii reale neînchise.
-- Referința către ownerul J0 nu cere copierea surselor ori a documentației sale în deployment-ul J3.
-
-[Jurnal](../ATF_Speech_Implementation_Journal.md) ·
-[testare](../ATF_Speech_Testing.md) · [folosire](../ATF_Speech_Usage.md) ·
-[performanță](../ATF_Speech_Performance.md).
-
-## Istoric și limite
-
-[Evaluarea](../ATF_Speech_Assessment.md) păstrează scorurile și scope-ul lor. [Jurnalul](../ATF_Speech_Implementation_Journal.md#reconcilierea-probelor-de-diagnostic-și-raportare) păstrează selecția cu timeout, proba izolată ulterioară și limita corelării host–guest. Criteriile încă deschise sunt indexate mai sus.
+[Validation contract](../../atf-validation/README.md#contract-json-și-subset-de-schemă) · [Interface feedback](ATF_Speech_Interface_Feedback.md) · [Assessment](../ATF_Speech_Assessment.md) · [Testing](../ATF_Speech_Testing.md)

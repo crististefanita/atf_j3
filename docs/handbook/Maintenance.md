@@ -55,7 +55,7 @@ flowchart LR
 
 ## Maintain English and Romanian editions
 
-The English handbook is on `main` and the Romanian edition is on `main_RO`. The edition includes the repository README, the documentation index and every chapter in `docs/handbook`. These paths match across the two branches.
+The English and Romanian editions are on `main` and `main_RO`. They pair all project READMEs and every chapter in `docs/handbook` 1:1. The index lists all README entry points.
 
 | When changing | Check in both editions |
 | --- | --- |
