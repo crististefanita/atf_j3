@@ -1,11 +1,10 @@
-# Arhitectură
+# Architecture and interface contracts
 
-## Pe scurt
+| Guide | What it explains |
+|---|---|
+| [Module ownership](ATF_Speech_Architecture.md) | Reactor, process ownership and typed evidence. |
+| [Speech Lab Web and Android](ATF_Speech_Interfaces.md) | Hosted WASM, Java HTTP, Android preview and export. |
+| [Requirements and verification limits](ATF_Speech_Requirements.md) | Operational input/output, acceptance gates and unresolved limits. |
+| [Architecture handbook](../handbook/Architecture.md) | Diagrams for file, streaming and reporting boundaries. |
 
-Alege ghidul care deține regula sau verificarea căutată.
-
-- [ATF Speech — arhitectură și ownership](ATF_Speech_Architecture.md)
-- [Speech Lab — Web și Android](ATF_Speech_Interfaces.md)
-- [ATF Speech — cerințe și limite verificate](ATF_Speech_Requirements.md)
-
-[Indexul părinte](../README.md).
+[Documentation index](../README.md)

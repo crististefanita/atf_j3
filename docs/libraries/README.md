@@ -1,13 +1,12 @@
-# Biblioteci comune
+# Shared libraries and binary evidence
 
-## Pe scurt
+| Guide | What it explains |
+|---|---|
+| [Local library catalog](../../lib/README.md) | Five delivered pairs, versions, producers and consumer guides. |
+| [Core binary consumer](ATF_Core_Consumer.md) | Dependency setup, boundaries and independent acceptance. |
+| [Historical Core C3 qualification](ATF_Core_C3_Verification.md) | Retained qualification for the named package and consumer profile. |
+| [JSON binary evidence](ATF_JSON_Binary_Verification.md) | Historical Core C2 and Reporting J9 contract acceptance. |
+| [Large report navigation](ATF_Large_Report_Navigation.md) | Incremental navigation, evidence retention and reading. |
+| [Platform consumption](ATF_Platform_Libraries.md) | Pins, contracts and publication owners. |
 
-Alege ghidul care deține regula sau verificarea căutată.
-
-- [Core C3 și profilurile consumer J2 — verificare 2026-11-02](ATF_Core_C3_Verification.md)
-- [ATF Core — distribuție și consum binar](ATF_Core_Consumer.md)
-- [JSON și biblioteci Core C2 / Reporting J9 — acceptanță](ATF_JSON_Binary_Verification.md)
-- [Large report navigation — retained evidence, incremental work](ATF_Large_Report_Navigation.md)
-- [ATF — platform library consumption](ATF_Platform_Libraries.md)
-
-[Indexul părinte](../README.md).
+[Documentation index](../README.md)

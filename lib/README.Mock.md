@@ -1,12 +1,11 @@
-# Mock — transport HTTP determinist
+# Mock · Deterministic HTTP transport
 
-## Pe scurt
+Mock implements Core's ApiTransport port with a local catalog. The acceptance check compares the response against an independent expectation.
 
-`atf-mock` înlocuiește portul Core `ApiTransport` cu un catalog local de răspunsuri. Folosiți-l pentru componente și contracte offline, cu intrări controlate și un fallback explicit.
+## Catalog, fallback and matching
 
-## Exemplu minim
-
-`mock.yaml` în directorul de lucru:
+<details>
+<summary><strong>Examples — local catalog and transport</strong></summary>
 
 ```yaml
 mock:
@@ -14,8 +13,6 @@ mock:
     - {method: GET, path: /health, status: 200, body: '{"status":"ready"}'}
   fallback: {status: 500, body: '{}'}
 ```
-
-Fragment într-o metodă; transportul rămâne offline:
 
 ```java
 import atf.core.http.request.ApiRequest;
@@ -27,27 +24,23 @@ var response = mock.send(ApiRequest.of("GET", "/health"),
         "https://offline.test/health", "none").join();
 ```
 
-`response.status()` este `200`; o cerere fără rută potrivită primește fallback-ul `500`. Testul compară independent răspunsul cu rezultatul așteptat.
+</details>
 
-## Catalog și potrivire
+The health match yields 200 and an unmatched route yields fallback 500.
 
-| Necesitate | API sau contract |
-|---|---|
-| Catalog YAML explicit | `AtfMockTransport.fromConfiguration(Path)` |
-| Configurația proiectului | `fromProjectConfiguration()`: `atf.mock.config` > `ATF_MOCK_CONFIG` > `atf-mock.yaml/yml` |
-| Condiții de request | Metodă, cale, profil auth, query, headere cerute și corp așteptat în `MockRoute` |
-| Corp de request | Mod implicit `json`, probă MIME negativă `wrong-content-type`; potrivire numerică fără conversie prin `double` |
-| Query repetat | `ApiQueryParameters`; include valorile cerute, cu multiplicitate |
+| Need | Contract |
+| --- | --- |
+| Explicit catalog | `AtfMockTransport.fromConfiguration(Path)` |
+| Project configuration | `atf.mock.config` > `ATF_MOCK_CONFIG` > `atf-mock.yaml/yml` |
+| Request conditions | Method, path, auth profile, query, required headers and expected body in MockRoute. |
+| Body and query | Default json, wrong-content-type probe, exact numeric matching and repeated values with multiplicity. |
 
-- Fără configurație, `fromProjectConfiguration()` folosește fixture-ul `defaults()`; catalogul aplicației rămâne local.
-- Durata din rută este metadată a răspunsului, nu o întârziere reală simulată.
-- O probă mock verifică integrarea; acceptanța serviciului, brokerului sau dispozitivului real rămâne separată.
+- Without project configuration, defaults() supplies a fixture. The application owns its catalog.
+- Route duration is metadata. Integration with a real service, broker or device requires its own acceptance.
 
----
-
-Verificați contractul consumat pe perechea JAR/POM locală; [mentenanța și feedback-ul](README.md#mentenanță-și-feedback) folosesc coordonatele, hash-urile și o reproducere minimă.
+[Maintenance and feedback](README.md#mentenanță-și-feedback)
 
 <a id="shared-library-source"></a>
 
-> **Sursa bibliotecii:** [Mock · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Mock.md).
-> POM-ul, proveniența și testele acestui proiect stabilesc versiunea consumată și acceptanța locală.
+> Library source · [Mock · ATF J0](https://github.com/crististefanita/atf_j0/blob/HEAD/lib/README.Mock.md).
+> The consumer POM, provenance and tests establish the local package and acceptance.

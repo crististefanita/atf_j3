@@ -1,16 +1,10 @@
-# Guvernanță
+# Governance and evidence ownership
 
-## Pe scurt
+| Guide | What it explains |
+|---|---|
+| [Change controls](ATF_Test_Changes_Baseline.md) | Account for protected test changes and their evidence. |
+| [J3 workspace governance](../../atf-tests/README.md) | Executable ownership, documentation, corpus and audit rules. |
+| [Corpus and fixture governance](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) | Verify source inventory, pinned bytes and native opt-in. |
+| [Documented build facts](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Check the module catalog and dependency scope against Maven. |
 
-Alege ghidul care deține regula sau verificarea căutată.
-
-Schimbările testelor pentru transcriere, captură audio, corpusuri, metrici și Validation rămân la ownerul acestui proiect. J0 întreține [bibliotecile comune](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Governance_Library.md) și [registrul lor de teste](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
-
-- [ATF J3 — controale de modificare a testelor](ATF_Test_Changes_Baseline.md)
-
-[Indexul părinte](../README.md).
-
-## Verificări specifice proiectului
-
-- [SpeechCorpusGovernanceTest](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) — inventarul și proveniența vocilor și a corpusurilor.
-- [SpeechBuildFactsTest](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) — contractul documentat al buildului Speech.
+[Documentation index](../README.md)

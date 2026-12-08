@@ -1,14 +1,12 @@
-# Evaluarea recunoașterii și a calității
+# Recognition and quality assessment
 
-## Pe scurt
+| Guide | What it explains |
+|---|---|
+| [Technical assessment](ATF_Speech_Assessment.md) | Recorded scores and evidence needed to change them. |
+| [Engine decision](ATF_Speech_Engine_Decision.md) | Compare native Java integration and a possible Python worker. |
+| [Performance and resources](ATF_Speech_Performance.md) | Phase budgets, throughput, memory and long-file criteria. |
+| [Independent reference study](ATF_Speech_Reference_Study.md) | Audit the source and keep development separate from blind evaluation. |
+| [Persistent Sherpa prototype](ATF_Speech_Sherpa_Prototype.md) | Native session, media adapter and pinned qualification. |
+| [Streaming decision](ATF_Speech_Streaming_Decision.md) | Compare session, replay timing and recognizer candidates. |
 
-Alege ghidul care deține regula sau verificarea căutată.
-
-- [ATF J3 — evaluare tehnică și traseu spre 93](ATF_Speech_Assessment.md)
-- [Speech-to-text — decizia Java și Java + Python](ATF_Speech_Engine_Decision.md)
-- [ATF Speech — costuri, resurse și criterii de performanță](ATF_Speech_Performance.md)
-- [ATF Speech — auditul referințelor și study EN disjunct](ATF_Speech_Reference_Study.md)
-- [ATF Speech — persistent sherpa-onnx prototype](ATF_Speech_Sherpa_Prototype.md)
-- [ATF Speech — alegerea transcrierii în timp real](ATF_Speech_Streaming_Decision.md)
-
-[Indexul părinte](../README.md).
+[Documentation index](../README.md)
