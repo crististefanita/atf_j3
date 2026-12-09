@@ -46,7 +46,7 @@ flowchart TD
 | Media, resampling, cozi sau întreruperi PCM | Intrări controlate și control negativ la granița modificată | Replay ritmat pentru latență sau pierderi. Probă fizică pentru driver, QPC ori dispozitiv. |
 | Model, profil sau formatare care poate schimba acuratețea | Ferestre de dezvoltare, cu transcript și referință comparabile | E2E cu motor și prag preînregistrat. Păstrează [holdout-ul](../audio/ATF_Speech_Holdout.md) separat de reglaj. |
 | Audit sau proiecție Extent | Caz componentă cu PASS și cauză de eșec verificabilă | Inspectează HTML-ul original. Un defect generic al rendererului revine ownerului J0. |
-| Review RAG sau documentație | Sursele și [contractul citărilor](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Recitește grafurile, selecțiile și ancorele. Rulează probele afectate de o schimbare executabilă. |
+| Review RAG sau documentație | Sursele și [contractul citărilor](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Recitește grafurile, selecțiile și ancorele. Rulează probele afectate de o schimbare executabilă. |
 
 ## Admite și păstrează dovezile
 

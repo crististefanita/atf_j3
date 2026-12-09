@@ -46,7 +46,7 @@ fallback păstrează criteriile lor; fidelitatea JSON nu le închide implicit.
 ## Reproducere și sincronizare
 
 [Core Consumer](ATF_Core_Consumer.md) descrie contractul, bootstrap-ul Maven/IDE
-și păstrarea istoricului. [Sincronizarea](../execution/ATF_Workspace_Synchronization.md)
+și păstrarea istoricului. [Sincronizarea](../../execution/ATF_Workspace_Synchronization.md)
 cere manifest explicit, verificarea drift-ului și promovare selectivă.
 
 Dovezile acestui increment sunt în staging-ul extern

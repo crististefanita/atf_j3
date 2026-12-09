@@ -13,7 +13,7 @@ Fă schimbările la proprietarul contractului, verifică-le într-un staging izo
 | [Proveniența bibliotecilor](../../library-provenance.json) | Identitatea JAR/POM livrată, dovezile producătorului și acceptanța specifică fiecărui consumator, dacă este consemnată. |
 | [Catalogul binar](../../lib/README.md) | Perechile binare locale și traseele către proprietarii lor din J0. |
 
-J0 deține schimbările bibliotecilor comune și regresiile generale de Reporting. J3 deține integrarea Speech și acceptanța independentă a unui binar identificat. Păstrează rezultatele istorice cu coordonata și domeniul original al dovezii. [Bibliotecile platformei](../libraries/ATF_Platform_Libraries.md) · [Contractul de consum Core](../libraries/ATF_Core_Consumer.md)
+J0 deține schimbările bibliotecilor comune și regresiile generale de Reporting. J3 deține integrarea Speech și acceptanța independentă a unui binar identificat. Păstrează rezultatele istorice cu coordonata și domeniul original al dovezii. [Bibliotecile platformei](../governance/libraries/ATF_Platform_Libraries.md) · [Contractul de consum Core](../governance/libraries/ATF_Core_Consumer.md)
 
 <a id="staging"></a>
 

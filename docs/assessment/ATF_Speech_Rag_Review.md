@@ -29,7 +29,7 @@ flowchart LR
 
 ## Rulare în TMP
 
-Din copia de lucru creată conform [procesului de build](execution/ATF_Build_And_Execution_Safety.md):
+Din copia de lucru creată conform [procesului de build](../execution/ATF_Build_And_Execution_Safety.md):
 
 ```powershell
 $checkout = (Get-Location).Path
@@ -100,4 +100,4 @@ raportul probei efective. În Extent, extinde TEST BODY și Component assertions
 verifică ultimul rând și păstrează JSON-ul brut pentru textul care depășește
 previzualizarea de 240 de caractere.
 
-[Indexul J3](README.md) · [Testarea Speech](execution/ATF_Speech_Testing.md)
+[Indexul J3](../README.md) · [Testarea Speech](../execution/ATF_Speech_Testing.md)

@@ -53,7 +53,7 @@ public static void publish(AssertionAuditRun run, String actual) {
 - După închidere, verifică inventarul și resursele încorporate cu `ReportArtifactInspector.inspect(path, profile)`. Verifică separat randarea în browser.
 - `ReportResponse.duration()` conține durata HTTP. `detail(...)` păstrează textul apelantului drept context de diagnostic.
 
-Consultă [contractul bibliotecii](../docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) pentru limitele dovezilor. Verifică pachetul Reporting selectat în POM-ul local.
+Consultă [contractul bibliotecii](../docs/governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) pentru limitele dovezilor. Verifică pachetul Reporting selectat în POM-ul local.
 
 [Mentenanță și feedback](README.md#mentenanță-și-feedback)
 

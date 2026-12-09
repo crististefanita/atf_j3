@@ -85,6 +85,6 @@ try {
 - Verifică manual căile fără regulă. Proba selectată indică ce să rulezi. Rezultatul nativ stabilește dacă a trecut.
 - Folosește probele de componentă Node pentru regăsire cu surse, abținere, extrase falsificate și surse modificate. Componenta JUnit recalculează independent identitatea citărilor din dovezile JSON.
 
-[Probele de componentă ale reviziei](../../tools/speech/review/speech-review.test.mjs) · [Ghidul de referință și pregătirea dovezilor JUnit](../ATF_Speech_Rag_Review.md) · [Granițele verificării](Testing.md)
+[Probele de componentă ale reviziei](../../tools/speech/review/speech-review.test.mjs) · [Ghidul de referință și pregătirea dovezilor JUnit](../assessment/ATF_Speech_Rag_Review.md) · [Granițele verificării](Testing.md)
 
 [Manual](../README.md) · [Prezentarea proiectului](../../README.md)

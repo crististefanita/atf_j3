@@ -64,7 +64,7 @@ flowchart LR
 <summary><strong>Referințe — implementare și contracte</strong></summary>
 
 - [Proprietarul raportării Speech](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
-- [Contractul bibliotecii livrate](../libraries/ATF_Platform_Libraries.md)
+- [Contractul bibliotecii livrate](../governance/libraries/ATF_Platform_Libraries.md)
 - [Ghidul de testare și controalele](../execution/ATF_Speech_Testing.md)
 
 </details>

@@ -1,4 +1,4 @@
-package atf.speech.governance;
+package atf.speech.governance.documentation;
 
 import atf.speech.governance.documentation.DocumentationIssue;
 import atf.speech.governance.documentation.SpeechMarkdownGovernance;

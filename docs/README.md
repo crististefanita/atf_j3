@@ -57,4 +57,4 @@ Capitolele trimit la ghidurile de referință la locul în care sunt necesare. J
 - [Audio, captură și corpusuri](audio/README.md)
 - [Execuție și testare](execution/README.md)
 - [Guvernanță și responsabilități pentru dovezi](governance/README.md)
-- [Biblioteci comune și dovezi binare](libraries/README.md)
+- [Biblioteci comune și dovezi binare](governance/libraries/README.md)

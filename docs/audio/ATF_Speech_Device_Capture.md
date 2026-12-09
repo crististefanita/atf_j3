@@ -175,7 +175,7 @@ Ambele redare J9 proaspete au fost inspectate într-un browser: aserțiuni colap
 tastatură, captură completă JSON, referințe de solicitare persistentă și diagnosticare efectivă a
 erorilor. Previzualizarea efectivă rămâne 240. Metadatele Common System sunt asimetrice (șase câmpuri
 Extent față de un câmp alternativ), înregistrate istoric la J0; [contract de
-afișare](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) fixează valorile implicite
+afișare](../governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) fixează valorile implicite
 comune. Sursa Reporting, binarele, catalogul rădăcină și proveniența nu sunt rescrise prin această
 creștere a dispozitivului. [journal](../execution/ATF_Speech_Implementation_Journal.md) păstrează
 domeniile de rulare precise, punctele de control anterioare eșuate și rezultatul curent.

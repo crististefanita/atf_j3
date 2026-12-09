@@ -141,4 +141,4 @@ elimina punctuația din evaluator.
   directorul ales și WER cu referință independentă.
 - Verifică regăsirea lexicală RAG pe parafraze independente și măsoară relevanța.
   Abținerea, deriva sursei și selecția de impact au teste de componentă.
-  [Strategia RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+  [Strategia RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)

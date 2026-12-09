@@ -67,7 +67,7 @@ inventar. Selecția explicită și nivelul declarat sunt informații separate.
 | Fișier prin motorul real | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Profil Whisper pregătit, transcript complet și WER cu referință independentă. |
 | Captură Windows | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Opt-in pentru dispozitiv. Rezultatul transportului PCM și calitatea acustică se citesc separat. |
 | Android | [Proba APK](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Identitatea artifactului, permisiuni, captură și salvare locală pe Android. |
-| Reguli de proiect și review | [Guvernanță](../../atf-tests/README.md), [RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structură, proveniență și citări. Verdictul testului selectat vine din propria execuție. |
+| Reguli de proiect și review | [Guvernanță](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structură, proveniență și citări. Verdictul testului selectat vine din propria execuție. |
 
 ## Componente și lansare individuală
 
@@ -102,7 +102,7 @@ partajat între clase, iar observația rămâne izolată per invocare parametriz
 ## Selecție și raport pentru RAG
 
 Pentru o schimbare la interfață, teste sau contracte, pornește din
-[matricea RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare). CLI-ul
+[matricea RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare). CLI-ul
 alege secțiunea și proba aferentă. Componenta JUnit recalculează hash-ul
 și liniile citării, iar Extent afișează comparațiile. Proba Web sau Android
 produce propriul verdict de platformă.
@@ -127,7 +127,7 @@ Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
 Regresia generală `browser-microphone-sanity.cjs` folosește backend simulat.
 `browser-clear-sanity.cjs` alimentează Chromium cu un WAV controlat.
 Microfonul fizic și evaluarea WER au probe separate.
-[Selecție și audit RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+[Selecție și audit RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)
 
 ## Inferență reală, explicită
 

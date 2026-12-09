@@ -9,7 +9,7 @@ const SOURCES = Object.freeze([
     'docs/ATF_Speech_Interfaces.md',
     'docs/ATF_Speech_Caption_Corpus.md',
     'docs/ATF_Speech_Architecture.md',
-    'docs/ATF_Speech_Rag_Review.md',
+    'docs/assessment/ATF_Speech_Rag_Review.md',
     'docs/ATF_Speech_Testing.md',
     'docs/ATF_Speech_Usage.md',
 ]);
@@ -74,7 +74,7 @@ export class SpeechSources {
         const wanted = [...new Set(terms(query).filter(term => term.length >= 3 && !common.has(term)))];
         if (!wanted.length) throw new Error('REVIEW_QUERY: Enter a focused question.');
         const citations = [];
-        for (const source of SOURCES.filter(path => path !== 'docs/ATF_Speech_Rag_Review.md')) {
+        for (const source of SOURCES.filter(path => path !== 'docs/assessment/ATF_Speech_Rag_Review.md')) {
             const {location, sha256, lines} = await this.read(source);
             for (let first = 0; first < lines.length; first += 12) {
                 const end = Math.min(first + 16, lines.length);

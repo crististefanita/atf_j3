@@ -916,7 +916,7 @@ corpul extins și afirmația finală a scenariului de sistem; S-au verificat sta
 Dezvăluirile native de rezervă rămân independente și operabile de la tastatură. Ambele arată
 previzualizarea efectivă 240. Asimetria comună a sistemului rămâne șase câmpuri față de unul, ridicată
 istoric ca METADATA-05 la J0; [contract de
-afișare](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) definește comportamentul
+afișare](../governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) definește comportamentul
 adoptat ulterior; decalajul existent navigation-contrast rămâne separat.
 
 Următoarea prioritate de acceptare este funcționarea stabilă declarată microphone/loopback cu vorbire

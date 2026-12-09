@@ -108,5 +108,5 @@ contractul pe care un cititor trebuie să-l evalueze.
   lizibil și oracolul independent neschimbat eșuează în continuare.
 
 Aceasta se referă la dovezile caller-supplied, nu la lățimea tabelului din JAR Reporting. [contract de
-navigatie](../libraries/ATF_Large_Report_Navigation.md) separă această constatare de acceptarea PCM și
+navigatie](../governance/libraries/ATF_Large_Report_Navigation.md) separă această constatare de acceptarea PCM și
 recunoașterea acustică.

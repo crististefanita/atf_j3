@@ -32,10 +32,10 @@ Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de eva
 | Componentă / owner | Notă /100 | Dovezi și ce lipsește pentru 93 |
 |---|---:|---|
 | [Test Kit](../../lib/README.TestKit.md#scope-și-integrare) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
-| [Core C2 binar](../libraries/ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
-| [Mock](../libraries/ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
+| [Core C2 binar](../governance/libraries/ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
+| [Mock](../governance/libraries/ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
 | [Validation](../../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
-| [Console](../libraries/ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
+| [Console](../governance/libraries/ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
 | [Speech](../../atf-speech/README.md) | 90 | contracte typed, engine bounded și micro-WER exact; cleanup sub presiune și rotație lungă deschise |
 | [Test de vorbire](../../atf-test-speech/README.md) | 93 | holdout preregistrat, probe negative, audit corpus și gate roșu fidel; oracle-ul audio și extinderea populației rămân deschise |
 | [Governance](../../atf-tests/README.md) | 92 | AST și audit de corp executabile; ONNX și fidelitatea prozei au limite declarate |
@@ -126,7 +126,7 @@ Inspecția browserului confirmă valorile implicite restrânse, cinci rânduri c
 funcționarea tastaturii, captura brută JSON și diagnosticarea sursă. Ambele tabele de sistem arată
 previzualizarea efectivă 240, dar metadatele comune ale gazdei diferă: șase rânduri în Extent față de unul
 în rezervă. Acel decalaj separat common-owner este [contract de
-afișare](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract).
+afișare](../governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract).
 
 <a id="current-c2j10-consumer"></a>
 ### Consumator curent C2/J10

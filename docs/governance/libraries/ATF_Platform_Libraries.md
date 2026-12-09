@@ -1,7 +1,7 @@
 <a id="atf--platform-library-consumption"></a>
 # ATF — consumul bibliotecii platformei
 
-[Owner, feedback și sincronizare](../../lib/README.md) descrie fluxul comun cu J0; această pagină detaliază integrarea tehnică.
+[Owner, feedback și sincronizare](../../../lib/README.md) descrie fluxul comun cu J0; această pagină detaliază integrarea tehnică.
 
 ## Pe scurt
 
@@ -72,7 +72,7 @@ Comenzile bibliotecii native rulează numai la J0. Acceptarea împotriva unui JA
 - Compilările, memoriile cache, copiile de recuperare și cea mai recentă notă de verificare a pachetului rămân în stadiul TMP deținut de producător. Documentele oficiale descriu mai degrabă contractele decât istoricul iterativ al lansărilor.
 - Modificările încep de la J0, păstrează previzualizarea implicită de 240 de caractere și afirmațiile restrânse auditabile, apoi primesc acceptare separată a componentelor pentru fiecare consumator afectat. Niciun dispozitiv, broker extern sau acceptare ASR nu este dedusă din verificările offline.
 
-Vezi [sincronizarea spațiului de lucru](../execution/ATF_Workspace_Synchronization.md) și [executare izolata](../execution/ATF_Build_And_Execution_Safety.md). Implementarea sursei și testele native sunt menținute în J0 la atf-console și atf-mock; acest contract cu consumatorul rămâne lizibil fără plata pentru frați.
+Vezi [sincronizarea spațiului de lucru](../../execution/ATF_Workspace_Synchronization.md) și [executare izolata](../../execution/ATF_Build_And_Execution_Safety.md). Implementarea sursei și testele native sunt menținute în J0 la atf-console și atf-mock; acest contract cu consumatorul rămâne lizibil fără plata pentru frați.
 
 
 <a id="reporting-evidence-contract"></a>
@@ -88,4 +88,4 @@ Consumatorul furnizează faza originală action/observation, fapte de configurar
 <a id="maintenance-ownership"></a>
 ## Proprietatea de întreținere
 
-J0 deține implementarea, testele native, împachetarea și feedback-ul tuturor celor cinci biblioteci. [Ghidul bibliotecilor](../../lib/README.md) indică destinațiile canonice și acceptanța proprie J3, fără un backlog local duplicat.
+J0 deține implementarea, testele native, împachetarea și feedback-ul tuturor celor cinci biblioteci. [Ghidul bibliotecilor](../../../lib/README.md) indică destinațiile canonice și acceptanța proprie J3, fără un backlog local duplicat.
