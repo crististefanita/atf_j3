@@ -741,7 +741,7 @@ disjunct și V2 orb, fără tuning pe holdout-ul văzut.
 
 Dovezi externe: C:/Users/Cristi/AppData/Local/Temp/atf-j3-holdout-cc11614463974cb09c03acf3d0000edf.
 Preregistration, frozen-selection, acquisition, first-native-context,
-first-holdout-rows, first-cohort-summary, diagnostic-word-error, logs,
+`first-holdout-rows`, `first-cohort-summary`, `diagnostic-word-error`, loguri,
 manifestele de sync și rapoartele delimitează incrementul. Nimic generat
 nu este promovat în live. Controalele istorice rămân la bazele originale.
 

@@ -26,18 +26,14 @@ non-speech și vorbire reală, fără halucinații ascunse ori pierderi tăcute.
 ## SPEECH-ENGINE-01 — integrarea rămasă după PCM canonic
 
 **Prioritate:** 88/100 = impact 38 + lacună 23 + lucrabil 20 + documentare 7.
-**Owner:** `atf-speech`; process-unit fixtures remain in Speech test, while
-acoustic oracles and acceptance fixtures remain in the consumer test source set.
+**Responsabil:** `atf-speech`. Datele de test unitar pentru procese rămân în testele Speech.
+Referințele acustice și datele de acceptanță rămân în sursele de test ale consumatorului.
 
 - [ ] Extindeți profilul modelului typed înainte de Distil/multilingual: tipul și metadatele așteptate se verifică explicit; nu eliminați verificarea ca să accepte orice JSON.
 - [ ] Extindeți mapping-ul temporal de 10 ms demonstrat la viitoare transformări/chunks; nu reutilizați implicit toleranțe sau offset-uri pentru un pipeline diferit.
 - [ ] Probați crash/start parțial și eșec de cleanup simultan pe adaptorul complet, cu cauza primară păstrată.
 - [ ] Păstrați stdout/stderr parțiale și un receipt structurat de eșec la timeout/output limit, cu buget; actualmente există loguri pentru procese terminate și cauza/calea artifactelor.
-  The C2/J9 device investigation also reproduced a broad-run deadline failure
-  in the real legacy-charset console probe; its unchanged ten-second gate passed
-  in the focused 53-case run. This is not evidence of corrupt Unicode or an
-  accepted startup SLA. Retain startup/partial-output diagnostics and repeat
-  în condițiile declarate de concurență, la pornire la rece și la cald, înainte de a declara mediul stabil.
+  Investigația C2/J9 a reprodus depășirea termenului în rularea extinsă a probei reale de consolă cu set de caractere vechi. În rularea restrânsă de 53 de cazuri, proba a trecut cu același prag de zece secunde. Rezultatul nu dovedește coruperea textului Unicode și nici acceptarea unui SLA de pornire. Păstrează diagnosticele de pornire și ieșirea parțială și repetă proba în condițiile declarate de concurență, la pornire la rece și la cald, înainte de a declara mediul stabil.
   Păstrează eroarea așteptată și pragul existent. Un rezultat TIMEOUT rămâne un eșec al probei.
 - [ ] Evaluați containment OS pentru descendenți detașați foarte rapid; proba actuală acoperă numai copiii observați. Nu declarați Job Object/kill complet garantat.
 - [ ] Documentați și măsurați overshoot-ul monitorizării fișierului JSON; polling-ul nu este o cotă de disc OS.

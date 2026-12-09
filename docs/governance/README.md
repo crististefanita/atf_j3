@@ -16,12 +16,24 @@ Folosește engleza pe `main` și româna pe `main_RO` în proză, titluri, tabel
 
 Înainte de publicare, compară inventarul Markdown și rulează [verificările de guvernanță Markdown](../execution/ATF_Speech_Testing.md#componente-și-lansare-individuală) în fiecare ediție. Citește legăturile, diagramele, tabelele și secțiunile pliabile din paginile afectate.
 
+### Verificarea automată a limbii și a legăturilor
+
+[Fluxul pentru documentație](../../.github/workflows/documentation.yml) verifică fișierele Markdown urmărite de Git la fiecare push și pull request. Ramura țintă stabilește limba, engleză pe `main` sau română pe `main_RO`. Verificarea indică fișierul și linia pentru problemele din proză, titluri, etichete de legături, tabele, rezumate pliabile și etichetele Mermaid recunoscute. Verifică și căile relative și ancorele locale, inclusiv pentru legăturile prin referință și imagini. Adresele externe sunt tratate ca referințe, fără accesarea lor. Detectarea limbii semnalează regresiile probabile și completează revizia editorială.
+
+Exemplele executabile rămân literale. În [ghidul RAG](../ATF_Speech_Rag_Review.md), intrările fixate pentru `--query`, `microfon browser captură PCM` și `neutrino astrophysics quasar`, pot apărea în oricare ediție. Proza și legăturile din jurul lor sunt verificate normal.
+
+Verificarea folosește [artefactul J0 Governance Kit g19](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar) din commitul `98b18ad0baa03785e233be0db5d03f09b71d9ddd` al proiectului `atf_j0`, cu [SHA-256 fixat](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256). Pentru rulare fără rețea, folosește Java 21 și transmite ramura țintă ca ultim argument.
+
+```powershell
+java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar tools/governance/CheckDocumentationEdition.java . main_RO
+```
+
 <a id="shared-documentation-governance"></a>
 ## Reutilizarea guvernanței documentației din J0
 
 J0 întreține regulile editoriale în `docs/practices/README_Atf_DocumentationBestPractices.md`. Începe fiecare ghid cu domeniul, responsabilul și metoda de verificare. Prezintă o singură idee în fiecare diagramă, cu legenda și legăturile către surse în apropiere. Păstrează contractele stabile în ghidurile responsabile, dovezile datate în jurnalul de implementare și criteriile deschise în feedbackul activ.
 
-J3 folosește [pachetul fixat de instrumente J0](../../config/atf-documentation-tools.json) și un [profil propriu cu probe Maven](../../config/atf-native-test-matrix.json). Instrumentele verifică referințele la producători pe baza provenienței locale și compară matricea cu declarațiile Maven și JDK. J3 răspunde de legăturile locale, ancore, afirmațiile despre compilare și alegerea probelor.
+J3 folosește [pachetul fixat de instrumente J0](../../config/atf-documentation-tools.json) și un [profil propriu cu probe Maven](../../config/atf-native-test-matrix.json). Instrumentele verifică referințele la producători pe baza provenienței locale și compară matricea cu declarațiile Maven și JDK. J3 răspunde de regulile edițiilor, afirmațiile despre compilare și alegerea probelor.
 
 Rulează dintr-o copie izolată, cu JDK 21 și versiunea Node cerută de descriptor:
 
