@@ -2,7 +2,7 @@
 
 ## Pe scurt
 
-Testele pentru transcriere, captură audio, corpusuri, metrici și Validation aparțin acestui proiect. J0 întreține [bibliotecile comune](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Governance_Library.md) și [registrul lor de teste](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
+Testele pentru transcriere, captură audio, corpusuri, metrici și Validation aparțin acestui proiect. [Catalogul local](../../lib/README.md) enumeră bibliotecile comune consumate din J0. J0 întreține [registrul schimbărilor testelor acestor biblioteci](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
 
 [Guvernanța Speech](../../atf-tests/README.md) verifică reactorul, corpusurile și documentația. Revizuirea Git păstrează baza și dovada asociată fiecărei schimbări de test.
 

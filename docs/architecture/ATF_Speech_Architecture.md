@@ -6,9 +6,9 @@
 `atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
 JUnit și fixture-urile rămân în source-set-ul de test. Bibliotecile comune sunt descrise în [lib](../../lib/README.md).
 
-Source modules: 4.
+Module sursă: 4.
 
-Test Speech Kit scope: `test`.
+Domeniul dependenței Test Kit în modulul de acceptanță Speech: `test`.
 
 Speech Lab oferă o [interfață Web și un adaptor HTTP](ATF_Speech_Interfaces.md).
 HTTP și CLI folosesc cazul de utilizare comun din atf-speech. Contractul HTTP poate fi folosit și de un viitor client Android.
@@ -24,15 +24,16 @@ rămân în `atf-test-speech/src/test`; cele patru module nu se schimbă.
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
+    Report["JAR Reporting"]
     File["WAV / MP3 / MP4"] -->|normalizează explicit| Media["PCM canonic"]
-    Media -->|auditează fără ASR| Preparation["Pregătire typed"]
+    Media -->|auditează fără ASR| Preparation["Pregătire tipizată"]
     Preparation -->|publică observație| Report
     Media -->|capturează| Snapshot["Intrare + SHA"]
     Pin["Runtime + model"] -->|verifică hash| Engine["Proces local"]
     Snapshot -->|argumente separate| Engine
-    Engine -->|validează JSON| Result["Transcript + evidence"]
+    Engine -->|validează JSON| Result["Transcriere și dovezi"]
     Result -->|evaluează| Oracle["Referință + WER"]
-    Oracle -->|publică verdict| Report["Reporting JAR"]
+    Oracle -->|publică verdictul| Report
 ```
 
 <details>

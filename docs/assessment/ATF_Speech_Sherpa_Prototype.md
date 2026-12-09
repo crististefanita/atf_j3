@@ -31,15 +31,15 @@ comenzii implicite de fișier Whisper.
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
 flowchart LR
-    PCM["Instantaneu PCM deținut"] -->|cadre comandate| Session[Sesiune de discursn"]
-    Session -->|JSONL mărginit| Worker[JVM copil persistentM"]
+    PCM["Copie PCM proprie"] -->|cadre ordonate| Session["Sesiune de transcriere"]
+    Session -->|JSONL cu limite| Worker["Proces JVM persistent"]
     Worker -->|revisions| Partial["Instantaneu parțial brut"]
     Worker -->|explicit EOF| Mode["Politica declarată final-text"]
     Mode -->|majuscule/punctuația native| Format["Păstrați textul nativ"]
     Mode -->|unpunctuated ASR| Restore["Model de punctuație fixat"]
     Restore -->|integritatea cuvântului| Final["Complete transcript"]
     Format -->|integritatea cuvântului| Final["Complete transcript"]
-    Final -->|oracol neschimbat| Quality[Verdict de calitatet"]
+    Final -->|oracol neschimbat| Quality["Verdict de calitate"]
     Session -->|PCM + events| Receipt["Terminal receipt"]
     Receipt --> Audit["Extent / fallback"]
     Quality --> Audit

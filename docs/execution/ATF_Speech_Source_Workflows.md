@@ -93,7 +93,7 @@ flowchart LR
     Decode --> Frames["Citește PCM delimitat"]
     Frames --> Sherpa["Sherpa session"]
     Sherpa --> Partial["Replaceable PARTIAL"]
-    Frames -->|EOF sau timeout| Stop[Anulează; păstrează ultimul parțiall"]
+    Frames -->|EOF sau expirarea timpului| Stop["Anulează și păstrează ultimul rezultat parțial"]
     Operator["Introduceți sau consolați EOF"] --> Stop
 ```
 

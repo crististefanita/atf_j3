@@ -37,8 +37,8 @@ acoustic oracles and acceptance fixtures remain in the consumer test source set.
   in the real legacy-charset console probe; its unchanged ten-second gate passed
   in the focused 53-case run. This is not evidence of corrupt Unicode or an
   accepted startup SLA. Retain startup/partial-output diagnostics and repeat
-  under declared cold/warm contention before calling the environment stable.
-  Do not replace the intended error with an accepted TIMEOUT or raise the gate.
+  în condițiile declarate de concurență, la pornire la rece și la cald, înainte de a declara mediul stabil.
+  Păstrează eroarea așteptată și pragul existent. Un rezultat TIMEOUT rămâne un eșec al probei.
 - [ ] Evaluați containment OS pentru descendenți detașați foarte rapid; proba actuală acoperă numai copiii observați. Nu declarați Job Object/kill complet garantat.
 - [ ] Documentați și măsurați overshoot-ul monitorizării fișierului JSON; polling-ul nu este o cotă de disc OS.
 - [ ] Probați execuția cu egress extern blocat după prefetch și repetați pe un runtime curat; faptul că JUnit nu face download nu înlocuiește această probă.

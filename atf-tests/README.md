@@ -37,6 +37,7 @@ flowchart LR
 | `SpeechMarkdownGovernance` | CommonMark Java 0.29.0, noduri GFM și Jsoup 1.23.2. Căi cu capitalizare exactă, fragmente UTF-8, cardinalitatea celulelor și details/summary echilibrate. |
 | `SpeechAssertionSourceRules` | Import JUnit direct, apeluri calificate, referințe de metodă și assert Java în zonele de test selectate. Comentariile și literalii sunt ignorați. |
 | `SpeechBuildFactsTest` | Inventarul Maven declarat și scope-ul Kit față de afirmațiile din documentație. Refuză afirmațiile lipsă, duplicate sau greșite. |
+| `ProjectReferenceGovernanceTest` | Verifică referințele la producători și matricea nivelurilor de testare cu instrumentele J0. Vezi [guvernanța documentației](../docs/governance/README.md#shared-documentation-governance) pentru cerințe și comenzi. |
 
 <a id="ancore-tabele-și-disclosures"></a>
 

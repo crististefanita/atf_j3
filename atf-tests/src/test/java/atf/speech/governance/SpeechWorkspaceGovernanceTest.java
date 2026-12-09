@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @AtfUnitTest
 class SpeechWorkspaceGovernanceTest {
-    private static Path root() {
+    static Path root() {
         Path directory = Path.of("").toAbsolutePath();
         while (directory != null && !Files.exists(directory.resolve("atf-speech/pom.xml"))) directory = directory.getParent();
         return Objects.requireNonNull(directory, "J3 workspace root");

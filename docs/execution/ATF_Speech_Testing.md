@@ -45,13 +45,15 @@ Bifa indică un nivel declarat în surse executabile. Linia indică lipsa declar
 
 | Modul Maven | Unitar | Componentă | Integrare | E2E | Limită principală de verificare |
 |---|:---:|:---:|:---:|:---:|---|
-| [`atf-validation`](../../atf-validation/README.md) | ✅ | ✅ | — | — | Reguli de validare și așteptări independente. |
-| [`atf-speech`](../../atf-speech/README.md) | ✅ | — | — | — | Contracte audio, evaluare și adaptoare ASR izolate. |
-| [`atf-test-speech`](../../atf-test-speech/README.md) | ✅ | ✅ | ✅ | ✅ | Acceptanță pentru fișiere audio, corpusuri, adaptoare și procese native. |
-| [`atf-tests`](../../atf-tests/README.md) | ✅ | — | — | — | Guvernanța surselor, configurației și provenienței bibliotecilor. |
+| [`atf-validation`](../../atf-validation/pom.xml) | ✅ | ✅ | — | — | Reguli de validare și așteptări independente. |
+| [`atf-speech`](../../atf-speech/pom.xml) | ✅ | — | — | — | Contracte audio, evaluare și adaptoare ASR izolate. |
+| [`atf-test-speech`](../../atf-test-speech/pom.xml) | ✅ | ✅ | ✅ | ✅ | Acceptanță pentru fișiere audio, corpusuri, adaptoare și procese native. |
+| [`atf-tests`](../../atf-tests/pom.xml) | ✅ | ✅ | — | — | Guvernanța surselor, configurației și provenienței bibliotecilor. |
 
 Pentru clasele fără nivel declarat, folosește clasificarea raportată de
 inventar. Selecția explicită și nivelul declarat sunt informații separate.
+
+[Profilul probelor native](../../config/atf-native-test-matrix.json) indică un caz executabil pentru fiecare celulă bifată. Pentru suita de integrare, proba este un membru selectat în [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java).
 
 ## Selecții după sursa dovezii
 
@@ -86,7 +88,7 @@ mvn -B -ntp -pl atf-test-speech -am "-Dmaven.repo.local=$mavenCache" `
 
 ```powershell
 mvn -B -ntp -pl atf-tests -am "-Dmaven.repo.local=$mavenCache" `
-    '-Dtest=SpeechWorkspaceGovernanceTest#localDocumentationLinksResolve,MarkdownAnchorRulesTest,MarkdownStructureRulesTest' `
+    '-Dtest=SpeechWorkspaceGovernanceTest#localDocumentationLinksResolve,MarkdownAnchorRulesTest,MarkdownStructureRulesTest,SpeechBuildFactsTest,ProjectReferenceGovernanceTest' `
     '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 

@@ -26,13 +26,15 @@ flowchart LR
 
 </details>
 
-| Ghid | Artefact și versiune în atf.api | Utilizare |
+| Ghid | Artefact în atf.api | Utilizare |
 | --- | --- | --- |
-| [Core](README.Core.md) | `atf-core` · `1.0.0-c4` | HTTP, configurare, JSON și ciclu de viață. |
-| [Reporting](README.Reporting.md) | `atf-reporting` · `1.0.0-j24` | Extent/fallback și dovezi auditabile. |
-| [Console](README.Console.md) | `atf-console` · `1.0.0-c2` | Diagnostic Maven și IntelliJ. |
-| [Mock](README.Mock.md) | `atf-mock` · `1.0.0-m2` | Probe de componentă HTTP offline. |
-| [Test Kit](README.TestKit.md) | `atf-test-kit` · `1.0.0-k2` | Clasificare, audit și ciclu de viață JUnit neutru. |
+| [Core](README.Core.md) | `atf-core` | HTTP, configurare, JSON și ciclu de viață. |
+| [Reporting](README.Reporting.md) | `atf-reporting` | Extent, redare de rezervă și dovezi auditabile. |
+| [Console](README.Console.md) | `atf-console` | Diagnostic Maven și IntelliJ. |
+| [Mock](README.Mock.md) | `atf-mock` | Probe de componentă HTTP offline. |
+| [Test Kit](README.TestKit.md) | `atf-test-kit` | Clasificare, audit și ciclu de viață JUnit neutru. |
+
+Consultă [POM-ul reactorului](../pom.xml) pentru versiunile curente și [proveniența pachetelor](../library-provenance.json) pentru valorile hash corespunzătoare.
 
 ## Integrare
 
