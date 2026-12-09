@@ -12,7 +12,7 @@ with proven accuracy.
 |---|---|---|
 | FILE-01 | Canonical WAV, MP3 and MP4 to UTF-8 text | Speech validates/converts; the command defaults to saving near source |
 | FILE-02 | existing input and results are not overwritten | preflight before inference; publication without replacement, proven negative |
-| MEDIA-01 | explicit, local and auditable conversion | FFmpeg pin SHA/version; the first audio track; original and normalized have distinct hash-uri |
+| MEDIA-01 | explicit, local and auditable conversion | FFmpeg pin SHA/version; the first audio track; original and normalized have distinct hashes |
 | MODEL-01 | runtime, ASR and VAD verifiable | verified pinning; strictly typed profiles, a single document without coercion; explicit preparation, no download from Maven/teste |
 | SILENCE-01 | no invented words or timestamps | VAD real; segmentless silence/noise; the weak voice and the pauses keep the reference |
 | QUALITY-01 | expected independent and comprehensive evaluation | WER conservative S/D/I calculated once; sills do not relax after rolling |
@@ -56,7 +56,7 @@ flowchart LR
 ## Open borders
 
 MODEL-01 and the independent training audit in AUDIT-01 have contracts and regressions to owner. Strict
-validation does not start runtime-uri. The media matrix covers actual and canonical WAV non-ASR to
+validation does not start runtimes. The media matrix covers actual and canonical WAV non-ASR to
 Extent/fallback conversions. [Feedback engine](../feedback/ATF_Speech_Engine_Feedback.md) and [feedback
 audit](../feedback/ATF_Speech_Reporting_Feedback.md) retain containment, partial logs, timing and yet
 unproven concurrent errors.
@@ -81,7 +81,7 @@ preserves content between starts, provides pause/resume and explicit cleanup; SP
 segmentation of speaker changes without confusing them with sentence endings. Both are open, with criteria
 in [interface
 feedback](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
-and [feedback-ul
+and [feedback
 live](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
 Output of agent/build remains in TMP; TXT explicitly requested by the user and its sidecar are operational
 results and can be saved near the source.

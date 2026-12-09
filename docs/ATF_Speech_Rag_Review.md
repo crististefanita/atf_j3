@@ -5,13 +5,13 @@ Review answers questions about capture, testing, corpora and usage with excerpts
 
 ```mermaid
 flowchart LR
-    Q[Întrebare] --> R[Regăsire lexicală]
-    C[Fișiere schimbate] --> I[Selectează ghid și probă]
+    Q[Question] --> R[Lexical retrieval]
+    C[Changed files] --> I[Select guide and check]
     I --> V
-    R -->|fragmente| V[Verificare SHA-256 și linii]
-    R -->|without sources| A[Dovezi insuficiente]
-    V -->|identice| E[Extrase cu citări]
-    V -->|modificate| F[Eroare de proveniență]
+    R -->|excerpts| V[Verify SHA-256 and line range]
+    R -->|without sources| A[Insufficient evidence]
+    V -->|match| E[Cited excerpts]
+    V -->|changed| F[Provenance error]
 ```
 
 <details>

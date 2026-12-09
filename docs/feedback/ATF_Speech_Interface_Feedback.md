@@ -30,9 +30,9 @@ current interface does not implement it.
   until restart. If the engine cannot continue the same ASR session, the delimitation of the new session
   must be explicit and without loss of the completed text.
 - [ ] Add **Clear text**. Clears the editor and buffer of the next export, without deleting already saved
-  TXT-uri. Callback old generation lags don't need to redo the text; speech after cleaning can be
+  TXT exports. Callback old generation lags don't need to redo the text; speech after cleaning can be
   displayed.
-- [ ] Compose the sequence Start → more partial-uri → STOP → Start → partial-uri → STOP; check exactly one
+- [ ] Compose the sequence Start → more partial results → STOP → Start → partial results → STOP; check exactly one
   copy of each end text and session separator. Also try pause, resume, cleanup, delayed callback and
   export TXT after cleanup.
 - [ ] E2E Web checks interaction and visible states, not acoustic quality. The actual microphone
@@ -46,7 +46,7 @@ represent live capture from the YouTube player and does not confirm the offset o
 movie. The next gate must fix the same YouTube audio window and the original human subtitle, then check
 the cue alignment before assigning a pause or error to the decoder. The revision offset is the end of the
 block PCM confirmed when it occurs, not an exact word alignment. YouTube Live command supports active
-broadcast-uri; it does not prove the stream for a VOD. Until that test, results remain replay calibration,
+broadcasts; it does not prove the stream for a VOD. Until that test, results remain replay calibration,
 not live YouTube acceptance.
 
 <a id="scope-și-calibrare--17-noiembrie-2026"></a>

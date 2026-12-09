@@ -44,10 +44,10 @@ threshold or hiding tokens in gates. We do not confuse L1 metadata with individu
 
 [Planul](../../atf-test-speech/src/test/resources/study/edacc-study-v2.json) and
 [pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json) are in test resources;
-the 84 WAV-uri are external. Selection s-a made from 5,900 available metadata lines, before new
+the 84 WAV files are external. Selection was made from 5,900 available metadata lines, before new
 audio/inference, by SHA-ranking in the declared roster, with 12–40 words per source.
 
-| Partition | Sources | Vorbitori | Conversations | Related conditions |
+| Partition | Sources | Speakers | Conversations | Related conditions |
 |---|---:|---:|---:|---:|
 | DEVELOPMENT | 16 | 8 | 4 | 48 |
 | BLIND_V2 | 12 | 12 | 6 | 36 |
@@ -65,7 +65,7 @@ flowchart LR
     Dev["Disjoint development"] --> Decision["Candidat fixat"]
     Review["Review acustic independent"] --> Gate["Gate V2"]
     Decision --> Gate
-    Gate -->|only after release| Blind[V2 / a new assessmentă"]
+    Gate -->|only after release| Blind[V2 / a new assessment]
 ```
 
 <details>
@@ -88,7 +88,7 @@ flowchart LR
 
 The Kroko pin-uit encoder declares decode_chunk_len=128 and T=141. The profile used had EOF 12,800
 samples. Three values ​​were pre-registered, with the same models, audio, references, threads, decoding
-and deadline-uri. The third value was corrected to the existing configurable maximum of 32,000 before
+and deadlines. The third value was corrected to the existing configurable maximum of 32,000 before
 inference; the amendment and the first manifest are kept in the external journal.
 
 | EOF | Full ratings | Micro-WER strict | Interpretare |
@@ -162,7 +162,7 @@ atf.speech.reference.audit=true, atf.speech.reference.original, atf.speech.refer
 atf.speech.holdout.directory to audit the five scenarios without ASR. The renderer and external directory
 are chosen via the existing Speech properties.
 
-E2E additionally requires atf.speech.sherpa=true, sherpa profile pin-uit,
+E2E additionally requires atf.speech.sherpa=true, sherpa pinned profile,
 atf.speech.study.partition=DEVELOPMENT and an explicit candidate ID from the plan. BLIND_V2 first requires
 candidate.release and reference.review; their absence or drift refuse before the creation of engine. The
 default run does not download audio, does not run V2, and does not turn on the microphone.
@@ -188,7 +188,7 @@ These external profiles keep the same six hashes and budgets; only the EOF diffe
 
 The default full attempt stopped in `NativeProcessTest` with four FAILs and one ERROR; the unmodified
 class passed separately 14/14. The final technical Gate is an explicit selection, not a fully declared
-green reactor. These differences and startup Sherpa have criteria in [feedback-ul
+green reactor. These differences and startup Sherpa have criteria in [feedback
 engine](../feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
 Runs/repeats overlap; the numbers in the table do not add up as single coverage.
 

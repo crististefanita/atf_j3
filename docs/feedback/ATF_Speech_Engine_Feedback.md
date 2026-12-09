@@ -4,7 +4,7 @@
 <a id="pe-scurt"></a>
 ## In short
 
-Local adapter exists: profile pin-uit, PCM canonical, snapshot, hash-uri, bounded process and JSON
+Local adapter exists: pinned profile, PCM canonical, snapshot, hashes, bounded process and JSON
 verified. Stable contracts are in [README-ul Speech](../../atf-speech/README.md). We no longer require the
 existence of the port or the adapter; the priority is robustness beyond smoke VAD.
 
@@ -33,7 +33,7 @@ process-unit fixtures remain in the Speech test, while acoustic oracles and acce
 the consumer test source set.
 
 - [ ] Extend typed model profile before Distil/multilingual: expected type and metadata are checked explicitly; do not remove the check to accept any JSON.
-- [ ] Extend 10ms temporal mapping demonstrated to future transforms/chunks; do not reuse default tolerances or offset-uri for a different pipeline.
+- [ ] Extend 10ms temporal mapping demonstrated to future transforms/chunks; do not reuse default tolerances or offsets for a different pipeline.
 - [ ] Try partial crash/start and cleanup failure simultaneously on full adapter with root cause preserved.
 - [ ] Keep partial stdout/stderr and a structured failure receipt at limit timeout/output, with budget;
   currently there are logs for finished processes and cauza/calea artifacts. The C2/J9 device
@@ -109,7 +109,7 @@ adapter; JVM keeps scenarios, evaluation and auditing.
 
 - [ ] Compare whisper.cpp and faster-whisper on the same EN checkpoint, corpus and normalization, with beam/threads/quantization reported.
 - [ ] Separate cold/warm; use up the faster-whisper generator before the timer stops.
-- [ ] If the benefit justifies Python, pin Python/CTranslate2/PyAV and distributions with hash-uri in an isolated environment.
+- [ ] If the benefit justifies Python, pin Python/CTranslate2/PyAV and distributions with hashes in an isolated environment.
 - [ ] Try versioned protocol, crash/restart, cancel, extraneous/truncated result and output budget; the worker does not decide the verdict.
 
 [Engine decision](../assessment/ATF_Speech_Engine_Decision.md) and [the

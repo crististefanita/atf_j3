@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /** J0 DocumentedBuildContracts pattern: compare a narrow documented claim with direct Maven declarations. */
 @AtfUnitTest
 class SpeechBuildFactsTest {
-    private static final Pattern CATALOG = Pattern.compile("(?m)^Source modules: ([0-9]+)\\.$");
-    private static final Pattern KIT = Pattern.compile("(?m)^Test Speech Kit scope: `(compile|test|runtime|provided)`\\.$");
+    private static final Pattern CATALOG = Pattern.compile("(?m)^(?:Source modules|Module sursă): ([0-9]+)\\.$");
+    private static final Pattern KIT = Pattern.compile("(?m)^(?:Test Speech Kit scope|Domeniul dependenței Test Kit în modulul de acceptanță Speech): `(compile|test|runtime|provided)`\\.$");
 
     @Test void currentArchitectureFactsMatchTheDeclaredReactor() throws Exception {
         Path root = root();
@@ -27,7 +27,8 @@ class SpeechBuildFactsTest {
         String original = document(root);
         var observed = CATALOG.matcher(original);
         assertTrue(observed.find());
-        String changed = observed.replaceFirst("Source modules: " + (Integer.parseInt(observed.group(1)) + 1) + ".");
+        String changed = original.substring(0, observed.start(1))
+                + (Integer.parseInt(observed.group(1)) + 1) + original.substring(observed.end(1));
         assertEquals(1, inspect(root, changed).size());
         assertArrayEquals(pom, Files.readAllBytes(root.resolve("pom.xml")));
     }
@@ -40,7 +41,8 @@ class SpeechBuildFactsTest {
         assertEquals(1, inspect(root, original.replace(declaration.group(), "")).size());
         assertEquals(1, inspect(root, original + "\n" + declaration.group() + "\n").size());
         String wrong = declaration.group(1).equals("test") ? "compile" : "test";
-        assertEquals(1, inspect(root, original.replace(declaration.group(), "Test Speech Kit scope: `" + wrong + "`.")).size());
+        String changed = original.substring(0, declaration.start(1)) + wrong + original.substring(declaration.end(1));
+        assertEquals(1, inspect(root, changed).size());
     }
 
     private static List<String> inspect(Path root, String document) throws Exception {

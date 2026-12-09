@@ -27,7 +27,7 @@ Relative inventory and protection bypass target remains delivered.
   does not verify the truth of the prose.
 - [ ] Complete support on publicare/cleanup branches and metadata of all native markers. A minimal
   comparison does not prove all branches.
-- [ ] Keep scope explicit: external non-Markdown, Mermaid, URL-uri anchors and dynamic helpers are not
+- [ ] Keep scope explicit: external non-Markdown, Mermaid, URLs anchors and dynamic helpers are not
   certified by this guard. Add evidence only when an actual contract calls for the extension; no regex per
   sentence.
 
@@ -69,7 +69,7 @@ recorded in the journal; the probe path and compiled-source context are retained
   dependency only after verified build and command; the catalog of four modules remains explicit.
 
 Single evaluation, root cause, preview 240, deny overwrite, and operational INFO are delivered contracts
-to keep, not TODO-uri to implement. The typed result, receipt, and the projections are already separated.
+to keep, not TODOs to implement. The typed result, receipt, and the projections are already separated.
 
 **Closing:** orchestration can be tested via injectable dependencies, the compile edge is justified or
 retracted via sample, and the long file extension keeps results/projections separate. Don't extract

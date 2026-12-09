@@ -46,14 +46,16 @@ flowchart TD
 
 A check mark identifies a level declared in executable sources. A dash indicates a level without a declaration. The [reactor POM](../../pom.xml) defines the modules, and native reports show which checks ran.
 
-| Maven module | Unit | Component | Integration | E2E | Main verification scope |
+| Maven module | Unit | Component | Integration | E2E | Main verification boundary |
 |---|:---:|:---:|:---:|:---:|---|
-| [`atf-validation`](../../atf-validation/README.md) | ✅ | ✅ | — | — | Validation rules and independent expectations. |
-| [`atf-speech`](../../atf-speech/README.md) | ✅ | — | — | — | Audio contracts, evaluation and isolated ASR adapters. |
-| [`atf-test-speech`](../../atf-test-speech/README.md) | ✅ | ✅ | ✅ | ✅ | Acceptance for audio files, corpora, adapters and native processes. |
-| [`atf-tests`](../../atf-tests/README.md) | ✅ | — | — | — | Source, configuration and library provenance governance. |
+| [`atf-validation`](../../atf-validation/pom.xml) | ✅ | ✅ | — | — | Validation rules and independent expectations. |
+| [`atf-speech`](../../atf-speech/pom.xml) | ✅ | — | — | — | Audio contracts, evaluation and isolated ASR adapters. |
+| [`atf-test-speech`](../../atf-test-speech/pom.xml) | ✅ | ✅ | ✅ | ✅ | Acceptance for audio files, corpora, adapters and native processes. |
+| [`atf-tests`](../../atf-tests/pom.xml) | ✅ | ✅ | — | — | Source, configuration and library provenance governance. |
 
 For classes without a declared level, use the test inventory's classification. Record the explicit selection and its declared level separately.
+
+The [native witness profile](../../config/atf-native-test-matrix.json) names an executable case for each checked cell. For the integration suite, the witness is a selected member of [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java).
 
 <a id="selecții-după-sursa-dovezii"></a>
 ## Selections by evidence source
@@ -89,7 +91,7 @@ mvn -B -ntp -pl atf-test-speech -am "-Dmaven.repo.local=$mavenCache" `
 
 ```powershell
 mvn -B -ntp -pl atf-tests -am "-Dmaven.repo.local=$mavenCache" `
-    '-Dtest=SpeechWorkspaceGovernanceTest#localDocumentationLinksResolve,MarkdownAnchorRulesTest,MarkdownStructureRulesTest' `
+    '-Dtest=SpeechWorkspaceGovernanceTest#localDocumentationLinksResolve,MarkdownAnchorRulesTest,MarkdownStructureRulesTest,SpeechBuildFactsTest,ProjectReferenceGovernanceTest' `
     '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 

@@ -26,12 +26,12 @@ the lib, one version per library; J3 has seven modules and no longer keeps Core 
 | Reporting nativ | 64 PASS per build; editor and formatter tested separately, with numbers and duplicates |
 | control Reporting J8 physical | 16 cases, 15 expected FAIL; numerical error and multiplicity loss are reproduced |
 | Reporting J9 fizic | 39 PASS: native JSON, browser JSON, API disclosure and CodeSource; no Reporting implementation in harness |
-| unit-uri Reporting on source | 486 PASS; distinct from the eight JSON components and the 22 API disclosures |
+| Reporting unit tests from source | 486 PASS; distinct from the eight JSON components and the 22 API disclosures |
 | Kit | 133 separate PASS in each workspace; the two requirement samples are semantically separated, without a relaxed threshold |
 | J1 | full governance and one Shop/AutoEx component each; does not declare a new external journey execution |
 | J2 | MOCK individual/suite, Extent/fallback, plus the new embedded SQL suite; without Kafka remote certification |
 | J3 | modelless governance and Speech component suite; does not represent ASR rerun or microphone |
-| publicare | two identical clean build-uri for each JAR; API comparison does not remove public symbols |
+| Publication | two identical clean builds for each JAR; API comparison does not remove public symbols |
 
 <a id="randare-și-limite-rămase"></a>
 ## Rendering and remaining limits

@@ -5,7 +5,7 @@
 ## In short
 
 The log keeps decisions and evidence of increments. Stable contracts belong to README owners; active gaps
-belong to [feedback-ului](../feedback/README.md). No fixture PASS closes real ASR.
+belong to [feedbackui](../feedback/README.md). No fixture PASS closes real ASR.
 
 <a id="2026-10-31--fișier-real-proces-nativ-și-colecție-component"></a>
 ## 2026-10-31 — real file, native process and component collection
@@ -15,7 +15,7 @@ belong to [feedback-ului](../feedback/README.md). No fixture PASS closes real AS
 | sources | own TMP staging, live baseline and sync hash for the 296 common files | verified before promotion |
 | runtime | official package b5454 / 1.9.5 and base.en fixed via SHA-256; the script was executed in a path with spaces | verified preparation |
 | file | Strict WAV, bounds, bounded snapshot and hash | unit/component |
-| engine | arguments no shell, strict config, version probe, process, JSON parser, and evidence | implementat |
+| engine | arguments no shell, strict config, version probe, process, JSON parser, and evidence | implemented |
 | lifecycle | stdout/stderr concurrent, output limit, timeout, and aborted with a real child process | unit |
 | corpus | JFK 11s, SAPI 4.47s and silence 2s; expected and fixed thresholds before inference | smoke, no holdout |
 | calitate | the two speech files were transcribed exactly | WER 0 each |
@@ -36,7 +36,7 @@ must be FAIL. The model, executables, logs and reports remain in TMP.
 - Silence is not hidden by text filtering or adjusting timestamp.
 - Guard green denial demonstrates the parser contract, not a correct transcript for silence.
 - TAB audit revealed that `Phase.detail` is J6 internal context, not public evidence. The transcript comparison now uses assertion-step, with the `TranscriptAssessment` verdict calculated only once; full observations are in external `acceptance-observation.json`.
-- The requirement for a public channel non-transport has also been raised to owner, in `atf_j0/docs/feedback/ATF_Reporting_Feedback.md`, under REPORT-PUBLIC-API-43. Do not modify J6 and do not manufacture request-uri HTTP.
+- The requirement for a public channel non-transport has also been raised to owner, in `atf_j0/docs/feedback/ATF_Reporting_Feedback.md`, under REPORT-PUBLIC-API-43. Do not modify J6 and do not manufacture requests HTTP.
 - Cleanup of observed children is sampled; containment very quickly detached children remains open.
 - A replay caught a Windows run on cleanup after output overflow: the process was reported dead, but CWD remained stuck. drain also explicitly expects termination; regression iterates ten times and checks to free the directory before returning.
 - Timed waitFor from JDK Windows can return to publishing exit-code; local JDK source check and regression required an untimed native wait, executed on virtual thread with bounded caller wait. The first timed wait attempt did not close the race.
@@ -59,9 +59,9 @@ turned on.
 |---|---|
 | lack of speech | Silero VAD 6.2.0 pin-uit; silence/noise without words or segments; voice / 8 and rests retain the original thresholds |
 | protocol | scheme Whisper 2, VAD mandatory; native quantization 10 ms, upper bound ceil; Invalid JSON remains denied, without clamp/regex |
-| corpus | 6 WAV-uri fixed before inference; JFK S/D/I 2/0/0, synthetic prompt 1/0/0; without punctuation normalization to produce zero WER |
+| corpus | 6 WAV files fixed before inference; JFK S/D/I 2/0/0, synthetic prompt 1/0/0; without punctuation normalization to produce zero WER |
 | Reporting | observations INFO at J0; typed publishing of fields/body/artifact, redaction/escaping, own glyph and body scroll handler |
-| consumer metadata | origin, hash-uri, VAD, segments, times, run IDs and full URIs; receipt v2; setup-only abort and original cause kept on receipt IO failure |
+| consumer metadata | origin, hashes, VAD, segments, times, run IDs and full URIs; receipt v2; setup-only abort and original cause kept on receipt IO failure |
 | media | FFmpeg 8.1.2 pin-uit, first audio track, downmix/resampling explicit; the original and PCM have distinct identities; no hidden clipping |
 | operational | command in Speech, port neutral for port; the optional adapter in the consumer main; TXT near source, JSON/Extent optional INFO |
 | Unicode Windows | real sample found loss in argv and then stdout; the request is JSON UTF-8, and stdout/stderr are explicit UTF-8; regression with charset legacy |
@@ -71,7 +71,7 @@ turned on.
 ### Evidence executed
 
 - 52 Reporting natives, 11 composition/browser regressions and Extent/fallback physical gate.
-- Two identical clean JAR-uri; symbols 4193 → 4267, zero eliminations.
+- Two identical clean JARs; symbols 4193 → 4267, zero eliminations.
 - J1 and J2 have distinct acceptances on J7; Source/harness does not enter live consumers.
 - J3: 25 nominal PASS in Extent and 25 in fallback; separate 1 deliberate FAIL and 1 SKIP per renderer, no unexpected ERROR.
 - The actual command processes corpus-derived MP4 with spaces/diacritics/CJK; produces TXT implicitly and explicitly, JSON and Extent operationally. Console paths remain Unicode.
@@ -181,10 +181,10 @@ feedback only; Exploration harness, models, binaries, external corpus and output
   a training holdout or a representative corpus.
 - J3 basis: 12 true inferences, 38 errors under the original policy and 13 under the separate diagnostic
   lexical policy. JiWER 4.0.0 confirmed J3 integral distance; no production policy has been changed.
-- Nemotron: 54 accelerated sessions (18 entries × 3 reps) and 7 paced replay-uri, via persistent local
+- Nemotron: 54 accelerated sessions (18 entries × 3 reps) and 7 paced replays, via persistent local
   server. The 12 external clips have 8 lexical errors in each repetition; the wrong text `Concord → common
   cord` remains visible.
-- sherpa: 54 batch CLI decodes, then 54 serial Java/JNI and 7 paced replay-uri sessions. The 12 external
+- sherpa: 54 batch CLI decodes, then 54 serial Java/JNI and 7 paced replays sessions. The 12 external
   clips have 10 lexical errors in each repetition; `today → to day` error remains in synthetic samples.
 
 Quality results do not count towards PASS JUnit or general acceptance ASR. CLI sherpa times overlap due to
@@ -208,7 +208,7 @@ guaranteed peak or the JVM memory of the comparator.
 Host: Windows VM, four visible logical processors, about 8 GiB RAM; CPU/patru thread, a serial session.
 Host activity was not isolated. The references are the same, but the models, quantization, VAD, protocol,
 padding, and cost load/integritate differ and are declared. It is not an isolated comparison between two
-runtime-uri of the same checkpoint.
+runtimes of the same checkpoint.
 
 <a id="proveniență-și-continuitate"></a>
 ### Provenance and continuity
@@ -218,11 +218,11 @@ runtime-uri of the same checkpoint.
 | NeMo-Speech.cpp Windows CPU | 0.2.0; archive SHA-256 `82c80451086e86194aba9af19f800da77cd66d1c28d993d0efceffd6cdb49bb8` |
 | Nemotron EN Q8_0 | revision `ebe59e5a817142986528bbbee5dba8db7b38ed50`; SHA-256 `d9a01898d2a611c8764e23a1c2f45e70bbd5a425dc4de93692ac951dd603812d` |
 | sherpa Windows Release | 1.13.5; archive SHA-256 `4687600d9c5fbedd400db31a61424e0c2821a949f424e4a3b1a0d847daae8e7c` |
-| Zipformer EN INT8 left-64 | revision `672fbf1b30579d6585301139bb363f42a0ad4a24`; SHA-uri distinct for encoder/decoder/joiner and tokens |
-| LibriSpeech ASR mirror | revision `71cacbfb7e2354c4226d01e70d77d5fca3d04ba1`; CC BY 4.0; original FLAC and PCM have distinct SHA-uri |
+| Zipformer EN INT8 left-64 | revision `672fbf1b30579d6585301139bb363f42a0ad4a24`; hashes distinct for encoder/decoder/joiner and tokens |
+| LibriSpeech ASR mirror | revision `71cacbfb7e2354c4226d01e70d77d5fca3d04ba1`; CC BY 4.0; original FLAC and PCM have distinct hashes |
 
-Java/JNI sherpa used the official JVM/native 1.13.5 pair, with both hash-uri checked before release.
-Python was only used in external harness-uri and for JiWER/WebSocket/measurement, with packages in its own
+Java/JNI sherpa used the official JVM/native 1.13.5 pair, with both hashes checked before release.
+Python was only used in external harnesses and for JiWER/WebSocket/measurement, with packages in its own
 TMP directory; no Python runtime was added in J3.
 
 Root of evidence is `C:/Users/Cristi/AppData/Local/Temp/j3-realtime-5645ac678046`. `corpus/manifest.json`,
@@ -260,16 +260,16 @@ activated.
 | Validation / J0 | document JSON complete, duplicates refused, missing/null/invalid distinct; schema preflight in all branches; unsupported const produces explicit refusal |
 | Common scalar / J0 | concurrent fix J2 adopted with common helper for both rules; containers do not become empty string and their JSON remains visible diagnostic |
 | Configuration / Speech | a single snapshot bounded 65,536 bytes, without additional document, coercions, duplicates, unknown or null/missing mandatory; both profiles tested without runtime |
-| Media / Speech | PreparationEvidence and conversion.json scheme 2, including canonical WAV without tool/ASR; frames/bytes numeric, hash-uri and timing before receipt |
+| Media / Speech | PreparationEvidence and conversion.json scheme 2, including canonical WAV without tool/ASR; frames/bytes numeric, hashes and timing before receipt |
 | Audit / consumer main | observation independent of ASR, separate projection and blinds, receipt scheme 3, no dummy Transcript/quality PASS; references persist after the test is closed |
 | Kit / J0 | double tolerance with message keeps expected ± delta and current numeric; JUnit runs once, with original verdictul/cauza and preview 240 |
 | WER / Speech | exact fast paths, two primitive rows, AlignmentBudget explicit; 3969 pairs compared with matrice/backtracking independently without changing normalization or tie-break |
 
 The final common subset has **134 instances per deployment** J0/J1/J2/J3: 18 presence, 73 schema, and 43
-scalar equality. Public acceptance produces **28 HTML-uri per deployment**, Extent/fallback, with line
-check/verdicts and artifact mutations; total 112 HTML-uri synthetic APIs.
+scalar equality. Public acceptance produces **28 HTML reports per deployment**, Extent/fallback, with line
+check/verdicts and artifact mutations; total 112 HTML reports synthetic APIs.
 
-The Speech matrix has **26 PASS per renderer**, in five HTML-uri: deterministic component in three
+The Speech matrix has **26 PASS per renderer**, in five HTML reports: deterministic component in three
 classes, real media without ASR, two silence controls, six E2E audio and one E2E media. Separately, each
 renderer keeps exactly **1 FAIL + 1 SKIP, zero ERROR**, with deliberate exit Maven non-zero.
 
@@ -333,8 +333,8 @@ increment does not change the implementation, generic regressions, or renderer d
 | Native Validation | 31 semantic cases per deployment, valid JSON with false header, suffix JSON, missing/wildcard/list, strict/warning, distinct identity and 240 after evaluation |
 | Native Core / J0 | Existing clock forces timeout before/after dispatch to 10ms; the diagnostic checks for calls/cancel/history/cauza in 20 repetitions |
 | Probe negative | three external mutations denied by assertion; 50 direct positive runs per sample, separate from the number of JUnit tests |
-| J3 Speech | one component without ASR and one E2E MP4 with real inference per renderer; existing fixture-uri and fresh output in TMP |
-| Audit API | synthetic fixture-uri via public port and physical JAR; they are not speech inference or real HTTP transport |
+| J3 Speech | one component without ASR and one E2E MP4 with real inference per renderer; existing fixtures and fresh output in TMP |
+| Audit API | synthetic fixtures via public port and physical JAR; they are not speech inference or real HTTP transport |
 
 The implementation of Core does not change s-a and does not require a new Core. Failsafe JUnit of 5 s
 protects a locked sample; the executor's budget remains 10 ms, without the relaxation of cancellation or
@@ -358,15 +358,15 @@ readiness, no default certification.
 
 - Default run J3: 759 cases, 753 PASS and 6 SKIP opt-in; zero FAIL/ERROR.
 - Owner J0: Core 239 and Validation 217; J1/J2: 165 Validation acceptances each, on physical C1/J7.
-- 160 HTML-uri Synthetic APIs: 40 per deployment, two renderers, artifact and mutation oracles; separate from the JUnit tests.
-- Speech: 1 component without ASR + 1 E2E MP4 per renderer, 4 PASS in 4 HTML-uri; WER MP4 0.10 with threshold 0.15 unchanged.
+- 160 HTML reports Synthetic APIs: 40 per deployment, two renderers, artifact and mutation oracles; separate from the JUnit tests.
+- Speech: 1 component without ASR + 1 E2E MP4 per renderer, 4 PASS in 4 HTML reports; WER MP4 0.10 with threshold 0.15 unchanged.
 - Browser: nested records, Enter/Space, comparisons and last row; PT0S to canonical conversion and local origin only to real ASR.
 
 Main README no longer reports configuration and readiness audit as gaps. The suite matrix is ​​reconciled
 to 11 cases / 3 classes and operational scheme 2 is distinct from receipt of acceptance 3. Contracts
 already delivered have been withdrawn from checklist OOP; the actual criteria remain open.
 
-The external samples Core/Mock and the two governance bypass-uri are in [feedback-ul
+The external samples Core/Mock and the two governance bypasses are in [feedback
 engineering](../feedback/ATF_Speech_Engineering_Feedback.md). The score does not declare the whole ATF
 green: feedback competing J0 Core/Mock and Reporting are kept. There is no new renderer or JAR change.
 
@@ -386,8 +386,8 @@ generate/metadata roots are excluded. The catalog remains at eight modules.
 | default reactor | 774 cases: 768 PASS, 6 SKIP opt-in, zero FAIL/ERROR |
 | governance | 7 existing gates + 15 inventory regressions; source with target in name, generated nominals, invalid POM and DTD |
 | mutations | absolute substring and any target segment are each denied for binary and Markdown; four negative assertions |
-| Speech J8 | 1 canonical component + 1 E2E MP4 per renderer: 4 PASS, 4 HTML-uri; WER 0.10 / threshold 0.15 |
-| API J8 | 40 HTML-uri synthetics, oracles and mutations; no actual HTTP or ASR assigned to fixture |
+| Speech J8 | 1 canonical component + 1 E2E MP4 per renderer: 4 PASS, 4 HTML reports; WER 0.10 / threshold 0.15 |
+| API J8 | 40 HTML reports synthetics, oracles and mutations; no actual HTTP or ASR assigned to fixture |
 | browser | all 4 Speech, Enter/Space, evidence and the last line; Initial collapsed API fallback and independent verdicts |
 | raw | 29 distinct references exist after close |
 
@@ -400,7 +400,7 @@ Reporting and Speech implementations have not been changed.
 anchors and tables, method audit, holdout, long files and publication and flush remain; we do not declare the 93
 threshold reached by the number of tests.
 
-Evidence and external build-uri:
+Evidence and external builds:
 `C:/Users/Cristi/AppData/Local/Temp/atf-j3-governance-0cfcc97c0dd24ca19f9335218e474e6a`.
 SPEECH-INVENTORY-J3 is VERIFIED in baseline; historical controls are not rebased. Sync and selective
 promotion keep parallel work.
@@ -408,12 +408,12 @@ promotion keep parallel work.
 <a id="regula-de-actualizare"></a>
 ## Update rule
 
-At each increment: reread the live code, capture baseline, fix expected/pragurile before inference, run
+At each increment: reread the live code, capture baseline, fix expected/thresholds before inference, run
 the minimum sample, inspect the new report, update the owner, and then remove only the demonstrated
 feedback criteria. A partial green report does not close a criterion with families remaining red.
 
 [Build and promote](ATF_Build_And_Execution_Safety.md) · [sincronizare](ATF_Workspace_Synchronization.md)
-· [testare](ATF_Speech_Testing.md).
+· [testing](ATF_Speech_Testing.md).
 
 ## 2026-10-31 — SHERPA-J3-PROTOTYPE-01
 
@@ -555,7 +555,7 @@ cause, consumate/prinse and SKIP errors remain correct. J8 is not changed.
 | Kit owner J0 and separate consumption J1/J2/J3 | 133 PASS per deployment, including ten new cases; without Reporting in Kit |
 | governance documente/control J0/J1/J2 | 14 PASS per workspace; the new controls have the original bases |
 | Markdown/source/corpus/workspace selectat | 51 PASS; along with inventory, 66 governance regressions |
-| canonical component + E2E MP4, both renders | four PASS and four new HTML-uri; original thresholds, WER 0.10 / 0.15 |
+| canonical component + E2E MP4, both renders | four PASS and four new HTML reports; original thresholds, WER 0.10 / 0.15 |
 | cancel/reset Sherpa, single selection, both renders | two native PASS, with TEST BODY assertions; does not close the five quality FAILs in the separate suite |
 | missing assertion, Whisper real, both renders | two FAIL expected, zero ERROR/SKIP, exit non-zero; quality PASS separated from coverage FAIL |
 | adapter JUnit + physical J8 | two permanent PASS tests; one HTML aggregate for the six matrix invocations and two handler fixtures per renderer |
@@ -567,14 +567,14 @@ End=72.8px from the maximum of 73, to `Preparation must not invent recognition`.
 retain expected/actual/FAIL, native provenance and Fails link to zero comparison. Preparation without ASR
 remains explicit, with PT0S conversion and no invented quality.
 
-Evidence does not certify factual prose, Mermaid, any external HTML, URL-uri anchors, non-Markdown all
+Evidence does not certify factual prose, Mermaid, any external HTML, URLs anchors, non-Markdown all
 assertions of dynamic helpers, or general ASR accuracy. ONNX, benchmark and the five quality FAIL Sherpa
 in the concurrent increment remain open. No reference/threshold has been relaxed.
 
 External evidence:
 `C:/Users/Cristi/AppData/Local/Temp/atf-j3-markdown-audit-e59ad4075dc3423aa6f5b0530599ad37`:
 `j3-final.log`, `kit-*.log`, `governance-j*.log`, `speech-*.log`, `missing-*.xml`,
-`mutation-results.json`, HTML-uri and browser captures. Build and runtime remain in TMP. The policies
+`mutation-results.json`, HTML reports and browser captures. Build and runtime remain in TMP. The policies
 delivered are in README to the owners; feedback retains only remaining criteria and grades do not confuse
 governance or code quality with readiness of a new model.
 
@@ -582,12 +582,12 @@ governance or code quality with readiness of a new model.
 ## 2026-11-01 — the five Sherpa quality failures closed in smoke
 
 The old profile was reproduced on the reconciled code: the six WAVs and the two codecs have five quality
-FAILs, zero ERROR/SKIP, exit non-zero. The three synthetic WAV-uri and MP3/MP4 are correlated cases, not
+FAILs, zero ERROR/SKIP, exit non-zero. The three synthetic WAV files and MP3/MP4 are correlated cases, not
 five independent voices. A first launcher pointed to the wrong media directory and produced two ERRORs;
 only `baseline-corrected.log` is the comparative proof used.
 
 The new profile Kroko EN 2025-08-06 is pin-uit at the revision `572aaf4e2e0c603c3fc2a574d096e755a178faa1`;
-SDK/JNI 1.13.5 remain the same. Encoder/decoder/joiner and vocabulary have immutable URL-uri and SHA-256.
+SDK/JNI 1.13.5 remain the same. Encoder/decoder/joiner and vocabulary have immutable URLs and SHA-256.
 The model has owner-declared community license CC-BY-SA, separate from the runtime; provenance remains in
 manifest and all weights remain in external TMP/runtime. Nothing is downloaded from default tests or
 lifecycle Maven.
@@ -608,7 +608,7 @@ kept separately; evaluation precedes preview 240. J8 and renderer are not change
 | default reconciled reactor | 883 cases: 870 PASS, 13 SKIP opt-in, zero FAIL/ERROR; eight modules |
 | native Extent | 23 component/E2E PASS; plus four adapter regressions without ASR |
 | native fallback | same 23 component/E2E PASS; zero ERROR/SKIP |
-| the original five cases | WER 0.00, maximum 0.15 unchanged; expected/actual identical in both HTML-uri |
+| the original five cases | WER 0.00, maximum 0.15 unchanged; expected/actual identical in both HTML reports |
 | JFK and non-speech | JFK 1/22 = 0.04545 below maximum 0.20; silence/noise without inserts |
 | HTML semantic | eight rows of quality in each renderer, zero FAIL; the old profile has eight rows and five FAILs |
 | configurare/formatare | seven new PASS tests: legacy, explicit mod, root shape, pins, case/punctuation/quantity and lack of model on silence |
@@ -640,7 +640,7 @@ and parallel changes are preserved. Holdout, endpointing, long rotation and micr
 smoke does not certify general ASR.
 
 The final check executed 12 more native component/quality PASS cases on the final code. The 11 protocol
-negatives passed twice more after the default reactor with the same timeout-uri; these are smoke reps, not
+negatives passed twice more after the default reactor with the same timeouts; these are smoke reps, not
 a measurement of long-term stability. 45 Markdown/corpus/workspace final checks passed; the model,
 original acceptance tests, and protected artifacts are compared to the manifest before promotion.
 
@@ -649,10 +649,10 @@ original acceptance tests, and protected artifacts are compared to the manifest 
 
 Initial snapshot 6436427, reconciled live to c44d755. Concurrent migration to Core C2 / Reporting J9 is
 fully preserved; user explicitly accepted seven Maven modules plus Core binary, eight logic components.
-Not s-au modified JAR/POM, original Reporting or fixture-urile/pragurile implementation.
+The JAR/POM pairs, original Reporting implementation, fixtures and thresholds remained unchanged.
 
-The EdAcc V1 selection was fixed at 08:52:24 UTC before inference: 32 utterance-uri, 16 voices, 12
-non-English L1 and four controls, 11 L1 non-English families. Pool 1,600, two utterance-uri per speaker,
+The EdAcc V1 selection was fixed at 08:52:24 UTC before inference: 32 utterances, 16 voices, 12
+non-English L1 and four controls, 11 L1 non-English families. Pool 1,600, two utterances per speaker,
 fixed hash ordering. Clean and white noise 20/10 dB produce 96 correlated variations, without crop.
 Provenance/license, references and hashes are in [atlas](../audio/ATF_Speech_Holdout.md). Overlap drive is
 unknown; we do not claim train-disjoint.
@@ -689,7 +689,7 @@ did not remove timeout from startup. It is not promoted; Original fixture and ti
 with live. The three failed logs are kept; the default reactor is not declared green.
 
 [Source guide](ATF_Speech_Source_Workflows.md) documents local command, YouTube finished, native Teams and
-Windows captions. There is no real capture YouTube/Teams/microfon J3 in this increment. ToDo deliverables
+Windows captions. Real YouTube, Teams and microphone capture in J3 remained open at this checkpoint. The outstanding work
 have been moved to contracts; CORPUS-01 keeps oracle audit, development disjoint and blind V2, no tuning
 on holdout seen.
 
@@ -873,7 +873,7 @@ restored.
 
 The final default reactor has 791 cases: **770 PASS, 21 SKIP opt-in, zero FAIL/ERROR**; duration 5 min 50
 s. The 11 samples wire/cleanup pass after taking over the opponent JDK-only and dedicated threads from
-live. We have not increased budgets, started device-uri, and are not assigning this PASS a new ASR
+live. We have not increased budgets, started devices, and are not assigning this PASS a new ASR
 acceptance. The first red logs are kept, not renamed or deleted.
 
 The source guide now includes LiveSpeechCommand and Windows explicit profiles, with STOP versus cancel,
@@ -1463,7 +1463,7 @@ capture and took 0.42 s to complete. The independent comparison yielded zero err
 matched the final result. There were also starts timed out before READY and a rerun with no text part way
 through the trial. Physical stability and cold start remain open.
 
-The publishing checkout exposed the CRLF conversion of some POM-uri deliveries. The Git rule for lib
+The publishing checkout exposed the CRLF conversion of some POMs deliveries. The Git rule for lib
 preserves published bytes. POM were checked against the copies included in the existing JAR prior to
 governance repetition. All output runs remain in TMP.
 
@@ -1522,7 +1522,7 @@ Feedback requires trace AudioContext/worklet under load and recovery after timeo
 
 The Sintel development corpus uses 120s video MDN, public WebVTT EN and three selected windows before
 inference. Source commit/SHA, FFmpeg and WAV are fixed in the manifest. The media remains in the external
-collection C:/work/atf-j3-audio-collections; explicit training s-a reproduced with the same hash-uri. The
+collection C:/work/atf-j3-audio-collections; explicit preparation was reproduced with the same hashes. The
 public transcript of the movie YouTube was accessed and exported to the MCP Browser. His times are not
 those of the passage; we do not exchange them.
 
@@ -1541,8 +1541,8 @@ browser or microphone. WER is recomputed by Java, with punctuation and diacritic
 lexical recognition with the enhancement of added presentation points. The last omission in C requires
 audio-reference audit before it is attributed to a PCM or decoder loss.
 
-16 Node components and Java suite with 12 cases passed. The five new benchmarks check hash-uri, timeline,
-cue-uri cut/overlaid, origin automat/tradus, full text over 240, and WER strict. The explicit audit of the
+16 Node components and Java suite with 12 cases passed. The five new benchmarks check hashes, timeline,
+cues cut/overlaid, automatic or translated reference provenance, full text over 240, and WER strict. The explicit audit of the
 three receptions produced two PASS, one FAIL, zero ERROR/SKIP and exit Maven non-zero. Extent keeps the
 same state, full reference, S/D/I, TXT, collapsible assertions and last row FAIL; was inspected in the MCP
 Browser.
@@ -1571,7 +1571,7 @@ Web recognition remains EN-only. The formatter preserves `...`, `…`, comma, se
 endpoint; no longer add a contradictory point. The 18 Node tests check both the format and commit of the
 segments. The words, numbers and rating of WER remain unchanged.
 
-I tied eight gap-uri VTT Sintel to timeline PCM: 1300ms in A, 300/450ms in B and 400/1200/500/1200/2850ms
+The check mapped eight Sintel VTT cue gaps to the PCM timeline: 1300 ms in A, 300/450 ms in B and 400/1200/500/1200/2850 ms
 in C. Median RMS over 10ms windows ranged from 0.00071 to 0.00290. These are energy observations, not
 silence classification; cue does not exactly mark phonemes. Each new WASM revision keeps the sample index
 of the confirmed PCM block when it occurs, separate from the processing time; is not word alignment

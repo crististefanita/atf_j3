@@ -26,13 +26,15 @@ flowchart LR
 
 </details>
 
-| Guide | Artifact and version in atf.api | Use |
+| Guide | Artifact in atf.api | Use |
 | --- | --- | --- |
-| [Core](README.Core.md) | `atf-core` · `1.0.0-c4` | HTTP, configuration, JSON and lifecycle. |
-| [Reporting](README.Reporting.md) | `atf-reporting` · `1.0.0-j24` | Extent/fallback and auditable evidence. |
-| [Console](README.Console.md) | `atf-console` · `1.0.0-c2` | Maven and IntelliJ diagnostics. |
-| [Mock](README.Mock.md) | `atf-mock` · `1.0.0-m2` | Offline HTTP component checks. |
-| [Test Kit](README.TestKit.md) | `atf-test-kit` · `1.0.0-k2` | Neutral JUnit classification, audit and lifecycle. |
+| [Core](README.Core.md) | `atf-core` | HTTP, configuration, JSON and lifecycle. |
+| [Reporting](README.Reporting.md) | `atf-reporting` | Extent/fallback and auditable evidence. |
+| [Console](README.Console.md) | `atf-console` | Maven and IntelliJ diagnostics. |
+| [Mock](README.Mock.md) | `atf-mock` | Offline HTTP component checks. |
+| [Test Kit](README.TestKit.md) | `atf-test-kit` | Neutral JUnit classification, audit and lifecycle. |
+
+Use the [reactor POM](../pom.xml) for current versions and the [package provenance](../library-provenance.json) for the corresponding hashes.
 
 ## Integration
 
@@ -46,7 +48,7 @@ From the new project in TMP after copying the pairs to lib:
 ```powershell
 Get-ChildItem lib\*.pom | ForEach-Object {
     mvn org.apache.maven.plugins:maven-install-plugin:3.2.0:install-file "-Dfile=$([IO.Path]::ChangeExtension($_.FullName,'jar'))" "-DpomFile=$($_.FullName)" -DgeneratePom=false
-    if ($LASTEXITCODE) { throw "Instalare eșuată: $($_.Name)" }
+    if ($LASTEXITCODE) { throw "Installation failed: $($_.Name)" }
 }
 ```
 

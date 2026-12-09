@@ -24,7 +24,7 @@ currently published web profile is EN.
 ```mermaid
 flowchart LR
     Author["Author + subtitle"] --> Pin["URI · SHA · timeline"]
-    Pin --> Select["Cue-uri complete"]
+    Pin --> Select["Complete cues"]
     Pin --> Audio["Video extern → PCM fixat"]
     Audio --> Worker["Production Web Worker"]
     Worker --> Receipt["Revisions · STOP · TXT"]
@@ -94,7 +94,7 @@ $recepte = 'C:/temp/caption-receipts-noi'
 New-Item -ItemType Directory -Path $recepte
 foreach ($id in @('sintel-a', 'sintel-b', 'sintel-c')) {
     node atf-test-speech/src/test/js/offline-wasm-sanity.cjs $site "$colectie/$id.wav" "$recepte/$id"
-    if ($LASTEXITCODE -ne 0) { throw "Inferență incompletă: $id" }
+    if ($LASTEXITCODE -ne 0) { throw "Incomplete inference: $id" }
 }
 mvn -pl atf-test-speech -am -Dtest=SpeechWebComponentSuite -Dsurefire.failIfNoSpecifiedTests=false test
 mvn -pl atf-test-speech -am -Dtest=CaptionInferenceEvidenceComponentTest -Dsurefire.failIfNoSpecifiedTests=false "-Datf.speech.caption.receipts=$recepte" "-Datf.speech.caption.audio=$colectie" "-Datf.speech.caption.site=$site" test
@@ -118,7 +118,7 @@ YouTube player and do not prove alignment to the full movie. Keep the already fa
 as a separate test without the window choice after WER. For a YouTube gate, fix exactly video, the EN
 excerpt and the original human subtitle; check the offset and heard words before comparing the position of
 the observed revision with cue. This is not alignment word-level. YouTube Live command supports active
-broadcast-uri, not VOD-uri. For the second film, Tears of Steel is a candidate; first fix the EN track,
+broadcasts, not VODs. For the second film, Tears of Steel is a candidate; first fix the EN track,
 rights, bytes and times. Results and priorities are in
 [journal](../execution/ATF_Speech_Implementation_Journal.md) and
 [feedback](../feedback/ATF_Speech_Interface_Feedback.md).

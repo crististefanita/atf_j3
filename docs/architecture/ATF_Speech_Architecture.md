@@ -25,15 +25,16 @@ Sherpa WebAssembly decoder in a worker. This flow does not require a JVM or serv
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
+    Report["Reporting JAR"]
     File["WAV / MP3 / MP4"] -->|explicitly normalizes| Media["Canonical PCM"]
     Media -->|audits without ASR| Preparation["Typed preparation"]
     Preparation -->|publishes the observation| Report
     Media -->|capture| Snapshot["Input + SHA"]
-    Pin["Runtime + model"] -->|check the hash| Engine[Local processl"]
+    Pin["Runtime + model"] -->|verify the hash| Engine["Local process"]
     Snapshot -->|separate arguments| Engine
-    Engine -->|validate JSON| Result["TTranscript + evidence]
-    Result -->|evaluate| Oracle["Reference + WER]
-    Oracle -->|publish verdict| Report["Reporting JAR"]
+    Engine -->|validate JSON| Result["Transcript and evidence"]
+    Result -->|evaluate| Oracle["Reference + WER"]
+    Oracle -->|publish verdict| Report
 ```
 
 <details>
@@ -50,13 +51,13 @@ flowchart LR
 
 </details>
 
-| Owner | Contract implementat | Remaining limit |
+| Owner | Implemented contract | Remaining limit |
 |---|---|---|
-| `atf-speech` | PCM, profile pin-uit, process, JSON, evidence and WER | full streaming quality, endpointing and long files |
+| `atf-speech` | PCM, pinned profile, process, JSON, evidence and WER | full streaming quality, endpointing and long files |
 | `atf-test-speech/src/main` | composition report, speech notes and optional operational adapter | publication, flushing and concurrent cleanup scenarios |
 | `atf-test-speech/src/test` | JUnit, corpus smoke, components, E2E and negative samples | oracle audit, blind V2 and physical acceptance microphone/loopback |
 | `atf-test-kit` | classification, assertion audit, scope, timing and notification | neutral primitives only when reuse is demonstrated |
-| `atf-tests` | catalog, boundaries, JAR integrity, corpus, AST Markdown and source assertions rules | factual prose, Mermaid, external URL-uri and renamed models |
+| `atf-tests` | catalog, boundaries, JAR integrity, corpus, AST Markdown and source assertions rules | factual prose, Mermaid, external URLs and renamed models |
 | J0 Reporting | renderer and generic regressions | any shared rendering defect |
 
 The YouTube watch URL enters through the pinned extractor and Deno. The
@@ -76,7 +77,7 @@ adaptive planning.
 ## Lifecycle and time
 
 Each Whisper call has an external directory and a fresh process. Runtime and model are checked before
-release; operating system libraries remain platform dependencies, not hash-uri provided by J3.
+release; operating system libraries remain platform dependencies, with hashes supplied by the platform.
 
 Cleanup terminates the process and observed descendants. The tests test a real child, timeout and
 interrupt; does not demonstrate containment Windows Job Object for very fast detached children. JSON
@@ -151,7 +152,7 @@ continuity and acoustic acceptance require their own evidence.
 
 SpeechCorpusCoverage and completeness projection belong to main Test Speech; The J0 renderer remains independent. UNKNOWN preserves the lack of an expected in legacy callers. Comparisons and verdicts remain independent of descriptive observations.
 
-OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy and BlindStudyGate are oracole/fixture-uri in test. Preparation and review are not new components Maven or a recognizer. [The Atlas](../assessment/ATF_Speech_Reference_Study.md) separates structural correspondence from semantic sound validation.
+OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy and BlindStudyGate are test oracles and fixtures. Preparation and review are not new components Maven or a recognizer. [The Atlas](../assessment/ATF_Speech_Reference_Study.md) separates structural correspondence from semantic sound validation.
 
 ## Native model selection and startup diagnostics
 

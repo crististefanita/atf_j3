@@ -61,17 +61,17 @@ izolat](../execution/ATF_Build_And_Execution_Safety.md).
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; } .edgeLabel .labelBkg, .edgeLabel p { background: transparent !important; } .edgeLabel foreignObject { transform: translateY(-18px); overflow: visible; } .node rect { rx: 6px; ry: 6px; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":40,"padding":10,"diagramPadding":16}}}%%
 flowchart LR
     Owner["J0<br/>source + native"] -->|check| Binary["Core<br/>JAR + POM"]
-    Binary -->|adopt| J1["JJ1<br/>6 source modules]
-    Binary -->|adopt| J2["JJ2 WIP<br/>5 source modules]
-    Binary -->|adopt| J3["JJ3 speech<br/>4 source modules]
-    Binary -->|adopt| J4["JJ4 Android<br/>3 source modules]
-    Binary -->|adopt| J5["JJ5 WIP<br/>2 source modules]
+    Binary -->|adopt| J1["J1<br/>6 source modules"]
+    Binary -->|adopt| J2["J2 WIP<br/>5 source modules"]
+    Binary -->|adopt| J3["J3 Speech<br/>4 source modules"]
+    Binary -->|adopt| J4["J4 Android<br/>3 source modules"]
+    Binary -->|adopt| J5["J5 WIP<br/>2 source modules"]
 ```
 
 <details>
 <summary><strong>Legend — same library, distinct acceptances</strong></summary>
 
-- Edges describe publication and adoption, not Maven dependencies between workspace-uri.
+- Edges describe publication and adoption, not Maven dependencies between workspaces.
 - J0 keeps the implementation and all natives; the tests on the JAR are only copied to a TMP harness.
 - J1 checks web integration; J2 checks MOCK without a browser; J3 verifies speech without downloading models. These samples do not certify a real broker or ASR.
 - Reporting has its own version and provenance; Core and Reporting have no production dependency on each other.

@@ -24,7 +24,7 @@ This is where distribution, publishing and operating beyond that smoke remain.
 - [ ] Ship a Java preconstruit/verificat launcher: current bootstrap requires JDK 21 and Maven and builds in isolation on each launch; measure cold start and cache validated after hash sources.
 - [ ] Close [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): clip length does not become product cap; segmentation is internal, resource-sensitive, and clipping-free.
 - [ ] Explicitly map PTS/start delay/edit lists to track video; current segments are relative to normalized WAV, not timeline original video.
-- [ ] Add track selection and explain movies with more limbi/track-uri; the current profile selects the first audio track and EN.
+- [ ] Add track selection and explain movies with multiple languages or audio tracks; the current profile selects the first audio track and EN.
 - [ ] Try very large files, disk-full, antivirus/file locks and source switching during capture; small conversion success does not certify these branches.
 - [ ] Consolidate publication of a TXT/JSON/HTML set on partial failure. Current publication is no overwrite, per file; a report failure does not retroactively invalidate already published TXT.
 - [ ] Define retention and cleanup of external artifacts; diagnostic retention does not justify unlimited accumulation of operational audio.

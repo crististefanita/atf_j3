@@ -37,6 +37,7 @@ flowchart LR
 | `SpeechMarkdownGovernance` | CommonMark Java 0.29.0, GFM nodes and Jsoup 1.23.2. Exact-case paths, UTF-8 fragments, source cardinality and balanced details/summary. |
 | `SpeechAssertionSourceRules` | Direct JUnit import, fully qualified calls, method references and Java assert in selected test lanes. Comments and literals are ignored. |
 | `SpeechBuildFactsTest` | Declared Maven catalog and Kit scope versus documented facts. Reject missing, duplicate and wrong statements. |
+| `ProjectReferenceGovernanceTest` | Check producer references and the test-level matrix using the pinned J0 toolkit. See [documentation governance](../docs/governance/README.md#shared-documentation-governance) for runtime requirements and commands. |
 
 <a id="ancore-tabele-și-disclosures"></a>
 

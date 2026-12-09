@@ -12,9 +12,9 @@ Core/Reporting JAR/POM pairs; output intermediates remain in staging.
 flowchart LR
     Live["Live"] -->|capture| Baseline["Manifest"]
     Baseline -->|isolate| Stage["TMP"]
-    Stage -->|check| Proof["BuiBuild + samples
+    Stage -->|check| Proof["Build and checks"]
     Proof -->|reconcile| Guard["Guard Core"]
-    Guard -->|promote| Approved["FișApproved files
+    Guard -->|promote| Approved["Approved files"]
 ```
 
 <details>
@@ -22,7 +22,7 @@ flowchart LR
 
 - The manifest fixes the approved paths and hash live before writing.
 - Drift blocks promotion; no mirror, reset or default wipe is used.
-- Atomicity is per file, not per batch or between workspace-uri.
+- Atomicity is per file, not per batch or between workspaces.
 - The actual live status is checked after any promotion error.
 
 </details>
@@ -30,12 +30,12 @@ flowchart LR
 <a id="execuție"></a>
 ## Execution
 
-- Copy only declared sources and deliverables; excludes `target`, `artifacts`, `.git`, IDE and cache-uri.
-- Do not reuse stage another process or run two build-uri Maven in the same stage.
+- Copy only declared sources and deliverables; excludes `target`, `artifacts`, `.git`, IDE and caches.
+- Do not reuse stage another process or run two Maven builds in the same stage.
 - For parallel runs of binary consumers, use separate Maven TMP cache.
 - Bootstrap Maven install existing Core/Reporting pairs; do not rebuild libraries from neighboring source.
 - Do not install Python, drivers, services or models via lifecycle Maven.
-- Capturing the Windows microphone or output requires explicit launch; default tests do not touch device-uri.
+- Capturing the Windows microphone or output requires explicit launch; default tests do not touch devices.
 - The model, audio, and operational transcripts remain in directories configured outside of checkout.
 - The source exception is the small corpus, explicitly required for testing, in `atf-test-speech/src/test/resources/audio`; hash and provenance are governed.
 

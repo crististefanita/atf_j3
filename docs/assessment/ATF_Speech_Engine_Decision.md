@@ -21,7 +21,7 @@ not J3 SLAs.
 <a id="ce-înseamnă-java"></a>
 ## What does "Java" mean?
 
-| Variant | Effective runtime | Evaluare |
+| Variant | Effective runtime | Evaluation |
 |---|---|---|
 | JVM only, no native | algorithm and models executed entirely in the JVM | we have not identified a justified modern candidate as the primary choice |
 | Java + whisper.cpp | JVM + C/C++ executable/library | recommended as a first non-Python increment |
@@ -42,7 +42,7 @@ crash propagation in the JVM. [The source](https://github.com/ggml-org/whisper.c
 Java](https://github.com/ggml-org/whisper.cpp/blob/master/bindings/java/README.md).
 
 The observed upstream candidate is [v1.9.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.5).
-J3 now checks the Windows x64 CPU b5454 package, version 1.9.5, with hash-uri for executable, DLL-uri and
+J3 now checks the Windows x64 CPU b5454 package, version 1.9.5, with hashes for executable, DLLs and
 model. [Explicit preparation](../../tools/speech/README.md) does not certify all cases of ASR; [the
 journal](../execution/ATF_Speech_Implementation_Journal.md) retains the smoke limit and remaining VAD
 robustness tests.
@@ -94,10 +94,10 @@ catalog](https://alphacephei.com/vosk/models).
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Corpus["Corpus EN fix"] -->|runs comparably| Candidate["CanCandidates
+    Corpus["Pinned English corpus"] -->|compare runs| Candidate["Candidates"]
     Candidate -->|measure| Gate["Quality + resources"]
-    Gate -->|select| Choice["MotoEngine and model
-    Choice -->|fix| Delivery["Versiuni + hash"]
+    Gate -->|select| Choice["Engine and model"]
+    Choice -->|pin| Delivery["Versions and hashes"]
 ```
 
 <details>
@@ -117,7 +117,7 @@ flowchart LR
 | RTF | processing time / audio duration; the reverse convention RTFx is distinctly labeled |
 | resources | peak RSS of the entire process tree, CPU threads, native memory and VRAM if any |
 | stabilitate | repetitions, timeout, cancellation, bounded parallelism, release of resources |
-| operare | offline after prefetch, hash-uri, distribution Windows, licenses for cod/model/date |
+| Operations | offline after prefetch, hashes, distribution Windows, code, model and data licenses |
 
 For speed, the same number of threads and comparable decoding policies are used. CLI loading the model at
 each process does not directly compare to an already warmed-up Python worker without cost bounding.
@@ -128,13 +128,13 @@ each process does not directly compare to an already warmed-up Python worker wit
 - The advantage appears repeatedly on the fixed EN corpus, with the same supported accuracy and respected RAM limits.
 - The protocol and lifecycle worker have crash, timeout, truncated output, missing model and cancel samples.
 - JVM maintains scenarios, evaluation, auditing and reporting; the worker only does the inference.
-- The Python environment is isolated and locked on versiuni/hash-uri; default tests remain without download or network.
+- The Python environment is isolated and locked on versions and hashes; default tests remain without download or network.
 
 Document [of testing](../execution/ATF_Speech_Testing.md) defines oracle and the limits of evidence.
 [Feedback-ul engine](../feedback/ATF_Speech_Engine_Feedback.md) holds the remaining implementation and
 review condition of this decision.
 
-## Increment sherpa implementat
+## Implemented Sherpa support
 
 [The persistent prototype](ATF_Speech_Sherpa_Prototype.md) uses the JVM typed API and an isolated child
 JNI without Python. partial/final port and EN formatter are supplied; the file base remains Whisper. The

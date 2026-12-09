@@ -16,7 +16,7 @@ unmeasured alternative. No candidate is yet an accepted replacement for profile 
 contracts do not pass fully. [Decision on files](ATF_Speech_Engine_Decision.md) remains separate.
 
 <a id="boundary-uri-și-adaptorul-incremental"></a>
-## Boundary-uri and the incremental adapter
+## Boundaries and the incremental adapter
 
 | Boundary live | Proof implemented | Distance to streaming |
 |---|---|---|
@@ -68,12 +68,12 @@ don't parse the console as a stable protocol, and we don't send the microphone i
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["Replay / explicit device"] -->|PCM indexat| Buffer["Buffer bounded"]
-    Buffer -->|frame-uri ordonate| Session["Local ASR session"]
-    Session -->|revizuiri| Partial["Partial text"]
-    Session -->|final + coordonate| Final["Full transcript"]
-    Session -->|events + times| Receipt["ReceExternal receipt
-    Final -->|independent reference| Oracle["EUnique rating]
+    Source["Replay or explicitly selected device"] -->|indexed PCM| Buffer["Bounded buffer"]
+    Buffer -->|ordered frames| Session["Local ASR session"]
+    Session -->|revisions| Partial["Partial text"]
+    Session -->|final and audio coordinates| Final["Full transcript"]
+    Session -->|events + times| Receipt["External receipt"]
+    Final -->|independent reference| Oracle["Single evaluation"]
     Receipt -->|projection| Report["Extent / fallback"]
     Oracle -->|assertions| Report
 ```
@@ -110,15 +110,15 @@ cancel, and reset; similarity of names does not replace a tested contract.
 ## Initial external comparison and adoption condition
 
 12 LibriSpeech clips, four speakers, 85.125 s and 210 reference words were measured, plus the existing six
-fixture-uri. Observed host: Windows/VirtualBox, four visible logical processors and about 8 GiB RAM; both
+fixtures. Observed host: Windows/VirtualBox, four visible logical processors and about 8 GiB RAM; both
 candidates used CPU/patru threads. It's a small development kit, not a generalization holdout,
 significance test, or isolated performance host.
 
 | Configuration | Lexical errors / 210 | Micro-WER lexical | Proof of time |
 |---|---:|---:|---|
 | J3 whisper.cpp 1.9.5 / base.en + VAD | 13 | 6,19% | full file, new process per call; no incremental emission |
-| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | stable text in three accelerated repetitions; tail at EOS of 1.12–6.50 s in seven paced replay-uri |
-| sherpa-onnx 1.13.5 / Zipformer EN 2023-06-26 INT8, left-64 | 10 | 4,76% | three serial repetitions through Java/JNI; Aggregate RTF 0.102–0.118; tail at EOS 0.082–0.150 s in seven paced replay-uri |
+| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | stable text in three accelerated repetitions; tail at EOS of 1.12–6.50 s in seven paced replays |
+| sherpa-onnx 1.13.5 / Zipformer EN 2023-06-26 INT8, left-64 | 10 | 4,76% | three serial repetitions through Java/JNI; Aggregate RTF 0.102–0.118; tail at EOS 0.082–0.150 s in seven paced replays |
 
 The diagnostic lexical score removes punctuation, preserves the ASCII apostrophe, and does not rewrite
 numbers. Under the unmodified J3 policy, the baseline has 38/210 errors (18.10%); the difference from
@@ -135,7 +135,7 @@ the original samples. There is no product time mapping yet for this profile. Run
 decodes in batch; its times per file overlap and are not benchmark of a single session. Latency comparison
 uses only harness serial Java/JNI.
 
-**Historical result of initial comparison:** under the original politica/pragurile, the Nemotron profile
+**Historical result of initial comparison:** under the original politica/thresholds, the Nemotron profile
 with disabled scoring has WER 0.20 on the three synthetic variants (maximum 0.15). sherpa has 0.30 on
 these and 0.227 on JFK (max 0.20) including `today → to day`. A better lexical score on LibriSpeech does
 not close these failures. Any final punctuation/capitalization must be an explicit stage, fixed and
@@ -193,7 +193,7 @@ transcript.
 <a id="livrare-în-ordine"></a>
 ## Delivery in order
 
-First reproducible external comparison and protocol of sesiune/replay, then persistent adapter with
+First reproduce the external comparison and agree on the session and replay protocol, then implement the persistent adapter with
 lifecycle negatives, then explicit device. The same replay samples both engines and the last bit before
 the mic. A real smoke on the device only shuts down capture integration, not overall accuracy or latency
 on other computers.

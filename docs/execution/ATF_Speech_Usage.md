@@ -54,7 +54,7 @@ For an existing external configuration and all sidecar:
 flowchart LR
     Source["EN file"] -->|copie + hash| Media["Canonical PCM"]
     Media -->|Silero VAD| Engine["whisper.cpp"]
-    Engine -->|full text| Txt["TXTTXT near source
+    Engine -->|full text| Txt["TXT beside source"]
     Engine -->|optional| Audit["JSON + Extent INFO"]
 ```
 
@@ -91,9 +91,9 @@ implemented separately; their physical acceptance, continuous rotation and netwo
 [Source guide](ATF_Speech_Source_Workflows.md) distinguishes J3 functions from externally available
 Teams/Windows subtitles.
 
-[Requirements](../architecture/ATF_Speech_Requirements.md) · [testare](ATF_Speech_Testing.md) · [feedback
+[Requirements](../architecture/ATF_Speech_Requirements.md) · [testing](ATF_Speech_Testing.md) · [feedback
 UX](../feedback/ATF_Speech_Usability_Feedback.md) ·
-[microfon](../feedback/ATF_Speech_Live_Audio_Feedback.md).
+[microphone](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
 ## Explicit live Windows sources
 

@@ -17,14 +17,14 @@ nor fast smoke justify the loss of content or a promise of general latency.
 | media / Speech | snapshot, SHA, samples FFmpeg, conversion and verification PCM | the first audio track; without video PTS mapping |
 | recognizer / Speech | inspectare/hash, check runtime/ASR/VAD, snapshot, trial version and fresh process | the model is loaded per call; cache OS is not controlled |
 | evaluator / Speech | tokenization and two lines of alignment WER | exact fast paths; O(R × H) non-trivial thing, O(H) primitive state; no objects per cell |
-| audit / consumer | receipt, artifact hash-uri, projections and closing HTML | they are not pure time of inference; overlapping intervals do not add up |
+| audit / consumer | receipt, artifact hashes, projections and closing HTML | they are not pure time of inference; overlapping intervals do not add up |
 
 The generated profile has 120 s audio, 8,000,000 bytes and timeout 120 s. The Whisper builder allows at
 most 1800 s / 64,000,000 bytes and timeout 3600 s. These are current implementation limits, not an
 accepted ceiling for the product. WER defaults to 10,000 words per text and 4,000,000 non-trivial cells.
 Identical tokens and empty sides do not consume Cartesian alignment; the word limit remains active.
 `AlignmentBudget` explicitly allows a higher budget without changing the normalization, tie-break or
-quality threshold. Two rows reuse six array-uri primitives; tokenization allocations remain real. Try the
+quality threshold. Two rows reuse six primitive arrays; tokenization allocations remain real. Try the
 equal and modified cases separately.
 
 SHA protects provenance; optimization does not replace them with names, mtimes or an unverified cache.
@@ -61,10 +61,10 @@ The following route is proposed, not implemented:
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Probe["Media + resources"] -->|plan| Plan["Plan typed"]
-    Plan -->|dimension| Windows["Ferestre bounded"]
-    Windows -->|reconcile| Merge["TexText + timeline
-    Merge -->|public| Output["RAudited result]
+    Probe["Media and resources"] -->|plan| Plan["Typed plan"]
+    Plan -->|size| Windows["Bounded windows"]
+    Windows -->|reconcile| Merge["Text and timeline"]
+    Merge -->|publish| Output["Audited result"]
 ```
 
 <details>

@@ -1,0 +1,23 @@
+{
+  "language": "en",
+  "guide": "docs/execution/ATF_Speech_Testing.md",
+  "modules": {
+    "atf-validation": {
+      "unit": "atf.validation.ValidationTableTest",
+      "component": "atf.validation.ai.AiEvaluationEvaluatorTest"
+    },
+    "atf-speech": {
+      "unit": "atf.speech.quality.WordErrorRateTest"
+    },
+    "atf-test-speech": {
+      "unit": "atf.speech.acceptance.reporting.CorpusObservationTest",
+      "component": "atf.speech.web.SpeechWebComponentTest#servesTheEnglishPageAndReturnsTheCompleteText",
+      "integration": "atf.speech.tests.component.PcmFileComponentTest#missingAndTruncatedFilesAreRejected",
+      "e2e": "atf.speech.tests.e2e.SpeechFileE2eTest#realAudioToAuditableTranscript"
+    },
+    "atf-tests": {
+      "unit": "atf.speech.governance.SpeechBuildFactsTest",
+      "component": "atf.speech.governance.ProjectReferenceGovernanceTest#activeReferencesRequireVerifiedLocalProvenance"
+    }
+  }
+}

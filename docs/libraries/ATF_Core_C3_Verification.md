@@ -29,11 +29,11 @@ Reporting remains J12, no artificial release to adopt an existing API.
 | Sample | Result / limit |
 |---|---|
 | Core source | 286 native, zero fail/error/skip |
-| Core parentless | two new independent build-uri, 286 native each, JAR byte-identic |
+| Core parentless | two independent builds, 286 native each, byte-identical JAR |
 | Core Physical JAR | same native 286 plus a CodeSource control; without sources Core |
 | API C2 → C3 | zero symbols public/protected removed |
 | Reporting on Core C3 | 16 source cases, 43 JAR cases and an identity check; zero fail/error/skip in gate supported |
-| J2 Events | 14 reports, 18 summons, six FAIL-uri JUnit controlled |
+| J2 Events | 14 reports, 18 summons, six failures JUnit controlled |
 | J2 Mock | 14 reports, comparisons and verdicts from independent trials; without dummy HTTP |
 | J2 SQL | 12 reports, 36 invocations, four JDBC exceptions caught |
 | Profiles J2 | 40/40 compliant; each CURRENT mutant denied; five additional unit contracts |
@@ -49,7 +49,7 @@ certify the Kafka application, ASR or Android.
 - Feedback active J0 keeps only Core/Reporting. Test Kit, joint governance, AI and consumer coordination are transferred to the J1 register.
 - The audit history remains a dated document; the proven contracts are read by the owner. Transfer does not close criteria without implementation and trial.
 
-TMP evidence: ATF_ADOPTION_CORE_C3_ACTIVE_DO_NOT_CLEAN_HjeEfO — gate-uri, XML, core-binary-api.json, C3
+TMP evidence: ATF_ADOPTION_CORE_C3_ACTIVE_DO_NOT_CLEAN_HjeEfO — checks, XML, core-binary-api.json, C3
 matrices, inventory and promotion guarded. Reporting source/JAR regressions and final governance are
 recorded in the increment receipts.
 
@@ -58,7 +58,7 @@ recorded in the increment receipts.
 <summary><strong>Excluded Runs and Limits of Acceptance</strong></summary>
 
 - A source replay reached the 5s DOM limit at JsonEvidenceFidelityComponentTest in concurrent context. The isolated repeat has 16/16 greens, with the same threshold; the original log is preserved.
-- Two gate-uri documentaries targeted other staging and are excluded in invalid-documentation-gates.json. Correct Gate explicitly checks the identity of the project; runner rejects mismatch nume/workdir.
+- Two documentation gates targeted other staging and are excluded in invalid-documentation-gates.json. Correct Gate explicitly checks the identity of the project; runner rejects a mismatch between the project name and working directory.
 - Cache TMP J4 copied contained invalid POM/JAR; accepted check uses new cache and two green Core/Reporting contracts.
 - The intermediate Core publisher was replaced prior to delivery. Only publisher-3/4 produce the final candidate, byte-identic, with all 149 inputs fixed.
 - New Reporting high volume memory and full ACTION/OBSERVE requirements remain open in J0; the J4 and Core C3 mitigations do not close them.

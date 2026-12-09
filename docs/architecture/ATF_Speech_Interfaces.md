@@ -103,16 +103,16 @@ These behaviors are open requirements, not already shipped controls:
 
 ```mermaid
 flowchart LR
-    Start[Start · păstrează textul] --> Active[Segment activ · actualizează partial]
-    Active -->|Stop it| Final[Finalizează o singură dată]
-    Final --> Append[Adaugă după textul existent]
+    Start[Start · retain text] --> Active[Active segment · update partial text]
+    Active -->|Stop it| Final[Finalize once]
+    Final --> Append[Append to existing text]
     Append --> Start
-    Active --> Pause[Pauză · păstrează textul]
-    Pause --> Resume[Continuă captura]
+    Active --> Pause[Pause · retain text]
+    Pause --> Resume[Resume capture]
     Resume --> Active
-    Clear[Curăță textul] --> Empty[Câmp și export curent goale]
+    Clear[Clear text] --> Empty[Clear the field and current export]
     Voice[Schimbare de voce] --> Turn[Segment de vorbitor nou]
-    Turn --> Boundary[Nu implică punctuație]
+    Turn --> Boundary[Punctuation remains independent]
 ```
 
 Acceptance and owners are tracked separately for [web
@@ -135,7 +135,7 @@ stateDiagram-v2
     [*] --> Gol
     Gol --> Captura : Start microphone
     Captura --> Pastrat : Stop
-    Pastrat --> Captura : Start microphone continuă textul
+    Pastrat --> Captura : Start microphone · append text
     Pastrat --> Pastrat : Save TXT
     Pastrat --> Gol : Clear text
 ```
@@ -206,9 +206,9 @@ reception](https://github.com/crististefanita/atf_j3/actions/runs/47887140151)
 ```mermaid
 flowchart TD
     APK[APK Android] --> W[WebView HTTPS]
-    W --> M[Permisiune microfon]
+    W --> M[Microphone permission]
     M --> D[Sherpa WASM]
-    D --> T[Text după STOP]
+    D --> T[Text after STOP]
     T --> S[Android TXT picker]
 ```
 

@@ -3,7 +3,7 @@
 <a id="pe-scurt"></a>
 ## In short
 
-The pilot project fixed 32 human utterance-uri, 16 speakers and three conditions: clean, white-noise 20 dB and 10 dB. The 96 cases are correlated; it does not represent 96 voices. CLEAN means no synthetic noise added; preserves the noise and artifacts of the original call. Priority is general English with non-nativi speakers and noise. The first run is red: 94/96 clips exceed the original 0.15 threshold. This result blocks adoption of the profile for the declared scope.
+The pilot project fixed 32 human utterances, 16 speakers and three conditions: clean, white-noise 20 dB and 10 dB. The 96 cases are correlated; it does not represent 96 voices. CLEAN means no synthetic noise added; preserves the noise and artifacts of the original call. Priority is general English with non-native speakers and noise. The first run is red: 94/96 clips exceed the original 0.15 threshold. This result blocks adoption of the profile for the declared scope.
 
 [EdAcc](https://groups.inf.ed.ac.uk/edacc/) provides natural conversations in virtual calls, language metadata and professional references. [Hugging Face cast](https://huggingface.co/datasets/edinburghcstr/edacc/tree/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66) is fixed at the revision below. J3 policy preserves punctuation, hesitations, and reference tags. The score is not directly comparable to the leaderboard EdAcc.
 
@@ -26,7 +26,7 @@ Attribution: Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, O
 
 [The selection](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1.json) and [pinurile](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json) remain in test resources; audio is external. Not downloaded from Maven or default tests.
 
-Selection preceded inference: pool of 1,600 lines, 12–40 original words, deterministic SHA-256 ranking in fixed layers, two utterance-uri per speaker. Seed is in the manifest. There are 12 speakers with L1 other than English, 11 L1 families, and four English-L1 controls; metadata has eight female and eight male. L1 is not an individual measure of proficiency. Not s-a selected audio after listening or WER.
+Selection preceded inference: pool of 1,600 lines, 12–40 original words, deterministic SHA-256 ranking in fixed layers, two utterances per speaker. Seed is in the manifest. There are 12 speakers with L1 other than English, 11 L1 families, and four English-L1 controls; metadata has eight female and eight male. L1 is not an individual measure of proficiency. The selection was frozen before listening or calculating WER.
 
 <a id="pregătire-și-evaluare"></a>
 ## Preparation and assessment
@@ -71,7 +71,7 @@ All 96 entries reached evaluation, excluding ERROR/SKIP; two passed. Summary FAI
 
 The two paced replay-uris previously fixed have text raw/final and frames identical to the paced ones. Does not certify all 96 cases or p95. At `edacc-06607`, around 42 seconds, there is much more recognized text than the 32 words of the reference. Time alignment and scope per speaker require human audit against original source; we do not assign the entire excess to the recognizer before verification. We are not removing the case and rewriting it expected after ASR. WER can exceed 100% by inserts; we don't artificially limit it to 1.
 
-The set is a layered pilot of adult calls with stationary synthetic noise. Does not certify music, copies, physical device-uri, hours of audio, journaling or purchase YouTube/Teams. The threshold remains unchanged even when verbatim/punctuation differences are diagnostically reported.
+The set is a layered pilot of adult calls with stationary synthetic noise. Does not certify music, copies, physical devices, hours of audio, journaling or purchase YouTube/Teams. The threshold remains unchanged even when verbatim/punctuation differences are diagnostically reported.
 
 <a id="lansare-reproductibilă"></a>
 ## Reproducible release
@@ -88,9 +88,9 @@ PowerShell 7, Java 21 and Maven are existing prerequisites. Explicitly prepare e
   -CorpusDirectory C:\ATF-data\edacc-en-v1 -Renderer BOTH
 ```
 
-With `-SourceCache C:\ATF-cache\edacc-source`, the original 32 WAV-uri are read and verified only; missing/corrupted cache refuses without network fallback. Without cache, explicit preparation resumes metadata viewer, checks for revizia/textul/metadatele and pin-forgotten bytes. If the upstream changes the serialization, the operation refuses; does not automatically accept new hash-uri.
+With `-SourceCache C:\ATF-cache\edacc-source`, the original 32 WAV files are read and verified only; missing/corrupted cache refuses without network fallback. Without cache, explicit preparation resumes metadata viewer, checks the revision, transcript, metadata and pinned bytes. If the upstream changes the serialization, the operation refuses; does not automatically accept new hashes.
 
-The runner lists the absolute paths to corpus, logs, HTML, and summary; try both renders even if the first quality gate is red. Exit 1 remains mandatory when quality fails. IntelliJ can launch `SpeechHoldoutSuite` with the same opt-in-uri from [consumer](../../atf-test-speech/README.md). There is no default microphone or pattern installation.
+The runner lists the absolute paths to corpus, logs, HTML, and summary; try both renders even if the first quality gate is red. Exit 1 remains mandatory when quality fails. IntelliJ can launch `SpeechHoldoutSuite` with the same opt-ins from [consumer](../../atf-test-speech/README.md). There is no default microphone or pattern installation.
 
 <a id="regula-incrementului-următor"></a>
 ## The next increment rule

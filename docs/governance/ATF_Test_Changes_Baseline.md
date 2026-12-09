@@ -4,7 +4,7 @@
 <a id="pe-scurt"></a>
 ## Overview
 
-The tests for transcription, audio capture, corpora, metrics and Validation belong to this project. J0 maintains [common libraries](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Governance_Library.md) and [their test record](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
+The tests for transcription, audio capture, corpora, metrics and Validation belong to this project. The [local library catalog](../../lib/README.md) lists the shared libraries consumed from J0. J0 maintains [their test change register](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md).
 
 [Speech Governance](../../atf-tests/README.md) checks the reactor, corpora and documentation. The Git revision records the baseline and evidence for each test change.
 

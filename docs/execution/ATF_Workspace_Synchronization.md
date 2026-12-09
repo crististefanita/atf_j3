@@ -15,7 +15,7 @@ own catalog; Eventuate and Setup are not copied.
 | J0 | sources and tests Kit/Mock/Validation/Console; Core binary | source Reporting, its harness and web consumers |
 | J2 | binary consumer structure and audit composition model | broker, Kafka, Eventuate, Docker and their support |
 | JAR Reporting | J20 pair of `lib`, with J6/J7 history preserved | J3 support and any future release |
-| J3 | port speech, evaluator, acceptance and feedback | corpus, models and output-uri runtime |
+| J3 | port speech, evaluator, acceptance and feedback | corpus, models and runtime output |
 
 The operational corpus remains external; fixture smaller than component/E2E are exclusively versioned in
 test source-set with manifest and provenance. The log is in

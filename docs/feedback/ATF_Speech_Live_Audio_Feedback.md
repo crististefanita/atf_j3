@@ -45,7 +45,7 @@ prerequisite.
   experiment. Keep the primary error, owner health and missing acceptance
   visible. No uncertain AUDIO/FINISH is resent and no budget is increased.
 - [ ] Repeat quality and latency together on extended corpus: cut words at borders, numere/nume/negations,
-  continuous speech and long pauses. Do not extrapolate the three rhythmic replay-uri to the p95/SLA or
+  continuous speech and long pauses. Do not extrapolate the three rhythmic replays to the p95/SLA or
   microphone.
 - [ ] Define endpointing/VAD and bounded rotation for continuous audio; empty buffer is not EOF, and
   resources do not justify drop or hidden replay.
@@ -170,10 +170,10 @@ of audio from the VM.
   do not build or download models in the measurement window.
 - Start the sample after `ATF_HOST_TRACE_READY`, then export the exact directory with the same
   `ATF_CORRELATION_ID`. Attach guest artifact and receipt host together; does not infer correlation from
-  approximate timestamp-uri.
+  approximate timestamps.
 - Fix the stop path so that the save ends in documented deadline, or propose a measured and explicitly
   bounded deadline. Timeout, canceled or ETL only recovered must remain `FAILED/PARTIAL`.
-- Close handoff only with receipt `COLLECTED`, final parsable ETL, loss status checked, snapshot-uri VBox
+- Close handoff only with receipt `COLLECTED`, final parsable ETL, loss status checked, snapshots VBox
   before/after and guest sample exported on same ID. Only then are offsetul/driftul clocks and causality
   evaluated.
 
@@ -188,7 +188,7 @@ The concurrent Kroko/native-text increment closed the former five smoke failures
 ## SPEECH-SPEAKER-01 — voice change and new segment
 
 **Priority:** 86/100 = impact 37 + gap 29 + workability 12 + documentation 8. **Owner:** local
-segmentation in `atf-speech`; fixture-uri/oracole multi-vorbitor and samples component/E2E in
+segmentation in `atf-speech`; fixtures and oracles for multiple speakers and samples component/E2E in
 `atf-test-speech/src/test`. The requirement is open.
 
 The goal is to detect a sufficiently reliable voice change and start a new speaker segment for incremental
@@ -205,7 +205,7 @@ increment.
 - [ ] Qualifies on audio EN multi-vorbitor with independently annotated towers and split orb disjoint. Log
   precision/recall/F1 for changes, missed and false limits, limit delay and WER on segments. It measures
   latency, CPU and RAM along with thresholds stated before the test.
-- [ ] Includes non-nativi speakers, close timbres, mid-sentence pauses, same person with changed
+- [ ] Includes non-native speakers, close timbres, mid-sentence pauses, same person with changed
   intonation, and simultaneous speech. Do not relax the thresholds after inspecting blind.
 
 **Close:** speaker limit gates holdout independently and does not lexically degrade WER, latency or

@@ -82,7 +82,7 @@ The component grades have different scopes and are not arithmetically averaged. 
 | Source guide | 92 | practical steps and honest boundaries; the actual purchase YouTube/Teams was not executed |
 | Tools | 93 | explicit training and verified cache; the prebuilt distribution remains UX-02 |
 
-Micro-WER, pilot freeze and corpus metadata are moved to owner contracts. Feedback retains audio-reference audit, blind V2, critical errors, resources, publishing and live capture. We do not delete README-uri with actual open criteria and do not rebase historical controls. [The active index](../feedback/README.md) holds the priorities, which are not these notes.
+Micro-WER, pilot freeze and corpus metadata are moved to owner contracts. Feedback retains audio-reference audit, blind V2, critical errors, resources, publishing and live capture. We do not delete READMEs with actual open criteria and do not rebase historical controls. [The active index](../feedback/README.md) holds the priorities, which are not these notes.
 
 ## Device increment — scoped engineering and readiness
 

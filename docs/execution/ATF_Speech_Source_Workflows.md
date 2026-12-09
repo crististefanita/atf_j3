@@ -14,7 +14,7 @@ J3 locally converts EN files to EN text. The operational order uses Whisper; She
 | Teams during the meeting | native Teams transcript | Microsoft service separate from J3 |
 | Audio now playing → subtitles | Windows 11 Live captions | separate Windows facility; no export TXT J3 |
 | Browser / Teams played on a Windows → J3 output | LiveSpeechCommand, SYSTEM_LOOPBACK explicit | WASAPI prototype; continuity and physical quality remain unsupported |
-| Microfon → J3 | LiveSpeechCommand, explicit MICROPHONE | separate source; without mix/echo cancellation or certified quality |
+| Microphone → J3 | LiveSpeechCommand, explicit MICROPHONE | Separate input. Mixing, echo cancellation and acoustic quality have separate scopes. |
 | YouTube watch URL → previzualizare live | YouTubeLiveCommand, extractor and FFmpeg pin-uite | PCM incremental and EOF denial unconfirmed; acceptance on a real YouTube stream remains open |
 
 <a id="fișier-local"></a>
@@ -135,13 +135,13 @@ opt-ins](../audio/ATF_Speech_Device_Capture.md).
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Device["Microfon / render mix explicit"] -->|Isolated WASAPI| PCM["PCM + index original"]
-    PCM -->|buffer bounded| Session["Sesiune Sherpa"]
-    Session -->|partially reviewable| DisplayShow operatoror"]
+    Device["Explicit microphone or render mix"] -->|isolated WASAPI| PCM["PCM and source offset"]
+    PCM -->|bounded buffer| Session["Sherpa session"]
+    Session -->|revise partial text| Display["Operator preview"]
     PCM -->|STOP + count + SHA| Proof["Complete source verified"]
-    Proof -->|authorize finish| Output["FIFINAL + external receipt
+    Proof -->|authorize finish| Output["FINAL and external receipt"]
     Session --> Output
-    Output -->|acceptance adapter| Reporting["ExtenExtent / fallback in tests
+    Output -->|acceptance adapter| Reporting["Extent or fallback in tests"]
 ```
 
 <details>
