@@ -12,7 +12,7 @@ live. Reporting has separate publication and acceptance.
 |---|---|
 | runtime | Java 21; Jackson Databind and YAML 2.17.2 |
 | independence | POM without reactor parent; zero production ATF/JUnit/Extent dependencies |
-| layout consumer | `lib/atf-core-${atf.core.version}.jar` and `.pom`; [lib](../../lib/README.md) keeps one pair per library |
+| layout consumer | `lib/atf-core-${atf.core.version}.jar` and `.pom`; [lib](../../../lib/README.md) keeps one pair per library |
 | provenance | `coreLibrary` in `library-provenance.json`; JAR/POM hash, native entries and catalog; history build remains distinct |
 | source and tests | owner of source J0; no Core shadow in consumer |
 
@@ -51,8 +51,8 @@ J0; the consumer keeps the binary samples and tests of its own integration.
 
 Wrapping does not change existing preview 240-character, collapsible, ownership business, or functional
 backlog assertions. The complete procedure is in
-[sincronizare](../execution/ATF_Workspace_Synchronization.md) and [build
-izolat](../execution/ATF_Build_And_Execution_Safety.md).
+[sincronizare](../../execution/ATF_Workspace_Synchronization.md) and [build
+izolat](../../execution/ATF_Build_And_Execution_Safety.md).
 
 <a id="harta-livrării-core"></a>
 ## Delivery map Core

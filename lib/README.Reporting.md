@@ -53,7 +53,7 @@ public static void publish(AssertionAuditRun run, String actual) {
 - After close, inspect inventory and embedded resources with `ReportArtifactInspector.inspect(path, profile)`. Verify browser rendering separately.
 - `ReportResponse.duration()` carries HTTP duration. `detail(...)` preserves caller text as diagnostic context.
 
-Use the [platform library contract](../docs/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) for evidence boundaries. Verify the selected Reporting package in the local POM.
+Use the [platform library contract](../docs/governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) for evidence boundaries. Verify the selected Reporting package in the local POM.
 
 [Maintenance and feedback](README.md#mentenanță-și-feedback)
 

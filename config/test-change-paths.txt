@@ -1,0 +1,11 @@
+pom.xml
+atf-tests/pom.xml
+atf-tests/src/test/
+atf-speech/pom.xml
+atf-speech/src/test/
+atf-test-speech/pom.xml
+atf-test-speech/src/test/
+atf-validation/pom.xml
+atf-validation/src/test/
+config/test-change-paths.txt
+config/atf-governance-tools/atf-governance-kit-1.0.0-g19.pom

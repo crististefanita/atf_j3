@@ -50,7 +50,7 @@ default.
 ## Playback and synchronization
 
 [Core Consumer](ATF_Core_Consumer.md) describes the contract, bootstrap Maven/IDE and record keeping.
-[Sincronizarea](../execution/ATF_Workspace_Synchronization.md) requires explicit manifest, drift
+[Sincronizarea](../../execution/ATF_Workspace_Synchronization.md) requires explicit manifest, drift
 verification and selective promotion.
 
 Evidence of this increment is in the external staging ATF_JSON_C2_J9_ACTIVE_DO_NOT_CLEAN_f8f75e12:

@@ -130,4 +130,4 @@ the capture time until WER passes and do not remove the punctuation from the eva
   WER with independent reference.
 - It checks RAG lexical retrieval on independent paraphrases and measures relevance. Abstention, source
   drift, and impact selection have component tests. [RAG
-  strategy](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+  strategy](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)

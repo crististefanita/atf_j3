@@ -36,10 +36,10 @@ The component grades have different scopes and are not arithmetically averaged. 
 | Component / owner | Grade /100 | Evidence and what is missing for 93 |
 |---|---:|---|
 | [Test Kit](../../lib/README.TestKit.md#scope-și-integrare) | 94 | neutral audit, TEST_BODY, timing and cause JUnit preserved; lifecycle extensions require new samples |
-| [Core C2 binar](../libraries/ATF_Core_Consumer.md) | 93 | strict common parser and physical provenance; Generic implementarea/regresiile are at J0 |
-| [Mock](../libraries/ATF_Platform_Libraries.md) | 90 | full parser and numerical precision adopted; externe/concurente scenarios require separate acceptance |
+| [Core C2 binar](../governance/libraries/ATF_Core_Consumer.md) | 93 | strict common parser and physical provenance; Generic implementarea/regresiile are at J0 |
+| [Mock](../governance/libraries/ATF_Platform_Libraries.md) | 90 | full parser and numerical precision adopted; externe/concurente scenarios require separate acceptance |
 | [Validation](../../atf-validation/README.md) | 94 | JSON strict, scalar/presence and semantic MIME, renderer-independent verdict |
-| [Console](../libraries/ATF_Platform_Libraries.md) | 93 | absolute path after close, opt-in and scope; boundary of the speech command remains separate |
+| [Console](../governance/libraries/ATF_Platform_Libraries.md) | 93 | absolute path after close, opt-in and scope; boundary of the speech command remains separate |
 | [Speech](../../atf-speech/README.md) | 90 | typed, engine bounded and micro-WER exact contracts; pressure cleanup and open long rotation |
 | [Test Speech](../../atf-test-speech/README.md) | 93 | pre-recorded holdout, negative evidence, corpus audit and faithful red gate; oracle audio and population expansion remain open |
 | [Governance](../../atf-tests/README.md) | 92 | AST and body audit executable; ONNX and prose fidelity have stated limits |
@@ -128,7 +128,7 @@ Browser inspection confirms collapsed defaults, five complete assertion rows,
 keyboard operation, raw capture JSON and source diagnostics. Both System
 tables show effective preview 240, but common host metadata differs: six rows
 in Extent versus one in fallback. That separate common-owner gap is
-[display contract](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract).
+[display contract](../governance/libraries/ATF_Platform_Libraries.md#reporting-evidence-contract).
 
 ### Current C2/J10 consumer
 

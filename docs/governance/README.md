@@ -20,7 +20,7 @@ Before publishing a documentation change, compare the Markdown inventory and run
 
 The [documentation workflow](../../.github/workflows/documentation.yml) checks Markdown tracked by Git on pushes and pull requests. The target branch selects English on `main` or Romanian on `main_RO`. It reports the file and line for findings in prose, headings, link labels, tables, disclosure summaries and supported Mermaid labels. It checks checkout-relative paths and fragments, including reference links and images. External URLs are treated as references without fetching them. Language detection flags likely regressions and complements editorial review.
 
-Executable examples remain literal. In the [RAG guide](../ATF_Speech_Rag_Review.md), the pinned `--query` inputs `microfon browser captură PCM` and `neutrino astrophysics quasar` may appear in either edition. The surrounding prose and links are checked normally.
+Executable examples remain literal. In the [RAG guide](../assessment/ATF_Speech_Rag_Review.md), the pinned `--query` inputs `microfon browser captură PCM` and `neutrino astrophysics quasar` may appear in either edition. The surrounding prose and links are checked normally.
 
 The gate uses the [J0 Governance Kit g19 artifact](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar) from `atf_j0` commit `98b18ad0baa03785e233be0db5d03f09b71d9ddd` with its [pinned SHA-256](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256). For an offline run with Java 21, pass the target branch as the final argument.
 
@@ -44,3 +44,7 @@ node $descriptor.loader test-matrix .
 ```
 
 These commands inspect source and documentation. Record runtime acceptance with its own native receipt.
+
+The existing Maven workspace-governance selection checks the eight-entry documentation budget and Java packages of `atf-tests`.
+
+[Executable test-change controls](ATF_Workspace_Test_Controls.md) govern exact paths against the reviewed Git base.

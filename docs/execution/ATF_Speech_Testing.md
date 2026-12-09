@@ -70,7 +70,7 @@ The [native witness profile](../../config/atf-native-test-matrix.json) names an 
 | File through the real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
 | Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Device opt-in. PCM delivery and acoustic quality have separate verdicts. |
 | Android | [APK check](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Artifact identity, permissions, capture and local saving on Android. |
-| Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. The selected test's execution determines its verdict. |
+| Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. The selected test's execution determines its verdict. |
 
 <a id="componente-și-lansare-individuală"></a>
 ## Components and individual selections
@@ -102,7 +102,7 @@ For an individual class, select `PcmFileComponentTest`, `SpeechBootstrapComponen
 <a id="selecție-și-raport-pentru-rag"></a>
 ## RAG selection and reporting
 
-For a change to an interface, test or contract, start with the [RAG matrix](../ATF_Speech_Rag_Review.md#matrice-de-verificare). The CLI selects the section and its check. The JUnit component recomputes the citation hash and line range, and Extent displays the comparisons. The Web or Android check produces its own platform verdict.
+For a change to an interface, test or contract, start with the [RAG matrix](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare). The CLI selects the section and its check. The JUnit component recomputes the citation hash and line range, and Extent displays the comparisons. The Web or Android check produces its own platform verdict.
 
 <a id="dialoguri-de-film-și-recepții-wasm"></a>
 ## Film dialogue and WASM receipts
@@ -122,7 +122,7 @@ The [dialogue corpus](../audio/ATF_Speech_Caption_Corpus.md) defines independent
 | Headless UI | `browser-clear-sanity.cjs` | Layout at 320/390/1180 px, keyboard access, identical TXT and retention of the saved file. |
 | RAG | `speech-review.mjs --changed` for the Web controller | Section citation and browser check selection, including SHA-256 and line range. |
 
-The general regression `browser-microphone-sanity.cjs` uses a simulated backend. `browser-clear-sanity.cjs` feeds a controlled WAV to Chromium. Physical microphone and WER evaluation have separate checks. [RAG selection and audit](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+The general regression `browser-microphone-sanity.cjs` uses a simulated backend. `browser-clear-sanity.cjs` feeds a controlled WAV to Chromium. Physical microphone and WER evaluation have separate checks. [RAG selection and audit](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)
 
 <a id="inferență-reală-explicită"></a>
 ## Opt in to real inference

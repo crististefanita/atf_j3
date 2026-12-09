@@ -85,6 +85,6 @@ try {
 - Inspect paths without a rule manually. A selected check states what to run. The native result establishes whether it passed.
 - Use the Node component checks for grounded retrieval, abstention, tampered excerpts and altered sources. The JUnit component independently recalculates citation identity from JSON receipts.
 
-[Review component tests](../../tools/speech/review/speech-review.test.mjs) · [Reference guide and JUnit receipt setup](../ATF_Speech_Rag_Review.md) · [Verification boundaries](Testing.md)
+[Review component tests](../../tools/speech/review/speech-review.test.mjs) · [Reference guide and JUnit receipt setup](../assessment/ATF_Speech_Rag_Review.md) · [Verification boundaries](Testing.md)
 
 [Handbook](../README.md) · [Project overview](../../README.md)

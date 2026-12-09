@@ -57,4 +57,4 @@ Chapters link to reference guides where readers need them. The journal records h
 - [Audio, capture and corpora](audio/README.md)
 - [Execution and testing](execution/README.md)
 - [Governance and evidence ownership](governance/README.md)
-- [Shared libraries and binary evidence](libraries/README.md)
+- [Shared libraries and binary evidence](governance/libraries/README.md)

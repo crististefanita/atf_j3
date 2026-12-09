@@ -44,7 +44,7 @@ flowchart TD
 | Media, resampling, queues or PCM interruptions | Controlled inputs and a negative control at the affected boundary | Paced replay for latency or loss. Physical check for the driver, QPC or device. |
 | Model, profile or formatting that can affect accuracy | Development windows with comparable transcripts and references | E2E with the engine and a preregistered threshold. Keep the [holdout](../audio/ATF_Speech_Holdout.md) separate from tuning. |
 | Audit or Extent projection | Component case with PASS and an independently verifiable failure cause | Inspect the original HTML. Send generic renderer defects to J0. |
-| RAG review or documentation | Sources and [citation contract](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Review diagrams, selections and anchors. Run the checks affected by changes to executable behavior. |
+| RAG review or documentation | Sources and [citation contract](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Review diagrams, selections and anchors. Run the checks affected by changes to executable behavior. |
 
 <a id="admite-și-păstrează-dovezile"></a>
 ## Admit and retain evidence

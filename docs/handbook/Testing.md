@@ -64,7 +64,7 @@ flowchart LR
 <summary><strong>References — implementation and contracts</strong></summary>
 
 - [Speech reporting owner](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
-- [Published library contract](../libraries/ATF_Platform_Libraries.md)
+- [Published library contract](../governance/libraries/ATF_Platform_Libraries.md)
 - [Test guide and controls](../execution/ATF_Speech_Testing.md)
 
 </details>

@@ -1,4 +1,4 @@
-package atf.speech.governance;
+package atf.speech.governance.documentation;
 
 import atf.testkit.AtfUnitTest;
 import org.junit.jupiter.api.Test;

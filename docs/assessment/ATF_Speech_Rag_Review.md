@@ -27,7 +27,7 @@ flowchart LR
 <a id="rulare-în-tmp"></a>
 ## Running in TMP
 
-From the working copy created according to [the build process](execution/ATF_Build_And_Execution_Safety.md):
+From the working copy created according to [the build process](../execution/ATF_Build_And_Execution_Safety.md):
 
 ```powershell
 $checkout = (Get-Location).Path
@@ -97,4 +97,4 @@ Selecting a sample indicates what to run. Its verdict comes from the actual evid
 expand TEST BODY and Component assertions, check the last line, and keep JSON raw for text that exceeds
 the 240-character preview.
 
-[Index J3](README.md) · [Speech testing](execution/ATF_Speech_Testing.md)
+[Index J3](../README.md) · [Speech testing](../execution/ATF_Speech_Testing.md)

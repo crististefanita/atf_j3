@@ -13,7 +13,7 @@ Make changes at the owner, verify them in an isolated stage and promote only the
 | [Library provenance](../../library-provenance.json) | Published JAR/POM identity, producer evidence and consumer-specific acceptance where recorded. |
 | [Binary catalog](../../lib/README.md) | Local binary pairs and routes to their J0 owners. |
 
-J0 owns changes to shared libraries and generic Reporting regressions. J3 owns Speech integration and its independent acceptance of an identified binary. Record historical outcomes with their original coordinate and evidence scope. [Platform libraries](../libraries/ATF_Platform_Libraries.md) · [Core consumer contract](../libraries/ATF_Core_Consumer.md)
+J0 owns changes to shared libraries and generic Reporting regressions. J3 owns Speech integration and its independent acceptance of an identified binary. Record historical outcomes with their original coordinate and evidence scope. [Platform libraries](../governance/libraries/ATF_Platform_Libraries.md) · [Core consumer contract](../governance/libraries/ATF_Core_Consumer.md)
 
 <a id="staging"></a>
 

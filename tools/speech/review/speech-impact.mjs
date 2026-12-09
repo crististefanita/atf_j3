@@ -1,6 +1,6 @@
 const TESTING = 'docs/ATF_Speech_Testing.md';
 const INTERFACES = 'docs/ATF_Speech_Interfaces.md';
-const RAG = 'docs/ATF_Speech_Rag_Review.md';
+const RAG = 'docs/assessment/ATF_Speech_Rag_Review.md';
 
 const routes = Object.freeze([
     {prefix:'atf-speech/src/main/resources/speech-web/microphone.mjs', document:TESTING,

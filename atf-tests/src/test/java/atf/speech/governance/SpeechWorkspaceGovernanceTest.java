@@ -1,6 +1,8 @@
 package atf.speech.governance;
 
 import atf.testkit.AtfUnitTest;
+import atf.speech.governance.layout.WorkspaceDirectoryBudget;
+import org.junit.jupiter.api.io.TempDir;
 import atf.core.json.JsonDocuments;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,6 +20,33 @@ class SpeechWorkspaceGovernanceTest {
         while (directory != null && !Files.exists(directory.resolve("atf-speech/pom.xml"))) directory = directory.getParent();
         return Objects.requireNonNull(directory, "J3 workspace root");
     }
+    @Test void authoredDocsAndGovernancePackagesUseThePublishedJ0Budget() throws Exception {
+        var findings = WorkspaceDirectoryBudget.check(root());
+        assertTrue(findings.isEmpty(), () -> "Split the oversized owned group by responsibility: " + findings);
+    }
+
+    @Test void ninthFileOrDocumentationGroupRequiresAnOwnedSplit(@TempDir Path workspace) throws Exception {
+        Path docs = Files.createDirectory(workspace.resolve("docs"));
+        Path tests = Files.createDirectories(workspace.resolve("atf-tests/src/test/java/atf/speech/governance"));
+        for (int index = 1; index <= 8; index++) {
+            Files.writeString(docs.resolve("Guide" + index + ".md"), "# Guide");
+            Files.writeString(tests.resolve("Test" + index + ".java"), "package atf.speech.governance;");
+        }
+        assertTrue(WorkspaceDirectoryBudget.check(workspace).isEmpty());
+        Path topic = Files.createDirectory(docs.resolve("topic"));
+        Files.writeString(topic.resolve("README.md"), "# Topic");
+        Path ninth = Files.writeString(tests.resolve("Test9.java"), "package atf.speech.governance;");
+        var findings = WorkspaceDirectoryBudget.check(workspace);
+        assertEquals(2, findings.size());
+        assertTrue(findings.stream().anyMatch(finding -> finding.files().contains("topic/")));
+        assertTrue(findings.stream().anyMatch(finding -> finding.files().contains("Test9.java")));
+        Files.move(docs.resolve("Guide8.md"), topic.resolve("Guide8.md"));
+        Path evidence = Files.createDirectory(tests.resolve("evidence"));
+        Files.delete(ninth);
+        Files.writeString(evidence.resolve("Test9.java"), "package atf.speech.governance.evidence;");
+        assertTrue(WorkspaceDirectoryBudget.check(workspace).isEmpty());
+    }
+
     @Test void explicitCatalogExcludesProductUiAndReportingSource() throws Exception {
         String pom = Files.readString(root().resolve("pom.xml"));
         var matches = Pattern.compile("<module>([^<]+)</module>").matcher(pom);
