@@ -1,89 +1,87 @@
-# Speech Lab — clipuri scurte cu subtitrări independente
+<a id="speech-lab--clipuri-scurte-cu-subtitrări-independente"></a>
+# Speech Lab — short clips with independent subtitles
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Folosim replici complete din filme publice pentru probe reproductibile.
-Subtitrarea este o sursă independentă de J3; nu presupunem automat că este
-verbatim sau că timpii ei delimitează perfect sunetul. Colecția este
-development, separată de V2 orb și de acceptanța microfonului fizic.
+We use full lines from public films for reproducible samples. Subtitling is a source independent of J3; we
+do not automatically assume that it is verbatim or that its tenses perfectly delimit the sound. The
+collection is development, separate from V2 orb and physical microphone acceptance.
 
-| Sursă | Acces la referință | Utilizare curentă |
+| Source | Access to the reference | Current use |
 |---|---|---|
-| [Sintel, Blender, 14:48](https://www.youtube.com/watch?v=eRsGyueVLvQ) | Transcript atașat accesat în Browser MCP; [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Adding_captions_and_subtitles_to_HTML5_video) publică un fragment de două minute și WebVTT EN | Trei ferestre EN fixate înainte de inferență; video și WAV în colecție externă |
-| [Tears of Steel](https://www.youtube.com/watch?v=R6MlUcmOul8) | [Autorul publică subtitrări SRT](https://mango.blender.org/download/) | Candidat următor; bytes, segment și aliniere audio încă necalificate |
+| [Sintel, Blender, 14:48](https://www.youtube.com/watch?v=eRsGyueVLvQ) | Attached transcript accessed in MCP Browser; [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Adding_captions_and_subtitles_to_HTML5_video) publishes a two minute snippet and WebVTT EN | Three fixed EN windows before inference; video and WAV in external collection |
+| [Tears of Steel](https://www.youtube.com/watch?v=R6MlUcmOul8) | [The author publishes SRT subtitles](https://mango.blender.org/download/) | Next candidate; bytes, segment and audio alignment not yet qualified |
 
-Doar sursele EN intră acum în calibrare; cererea RO și selectorul de limbă
-sunt suspendate. Filmele fără dialog nu sunt probe pozitive de recunoaștere. Pistele automate,
-traducerile și subtitrările demonstrative fără legătură cu dialogul nu sunt
-oracole de calitate. Pentru RO trebuie întâi calificat un recognizer RO;
-profilul Web publicat în prezent este EN.
+Only EN sources now enter calibration; RO request and language selector are suspended. Films without
+dialogue are not positive proofs of recognition. Automated tracks, translations, and demo subtitles
+unrelated to dialogue are not oracles of quality. For RO, an RO recognizer must first be qualified; the
+currently published web profile is EN.
 
-## Ownership și pașii verificării
+<a id="ownership-și-pașii-verificării"></a>
+## Ownership and verification steps
 
 ```mermaid
 flowchart LR
-    Author["Autor + subtitrare"] --> Pin["URI · SHA · timeline"]
+    Author["Author + subtitle"] --> Pin["URI · SHA · timeline"]
     Pin --> Select["Cue-uri complete"]
     Pin --> Audio["Video extern → PCM fixat"]
-    Audio --> Worker["Worker Web de producție"]
-    Worker --> Receipt["Revizii · STOP · TXT"]
-    Select --> Quality["Evaluator Java · WER strict"]
+    Audio --> Worker["Production Web Worker"]
+    Worker --> Receipt["Revisions · STOP · TXT"]
+    Select --> Quality["Java Evaluator · WER strict"]
     Receipt --> Quality
     Quality --> Extent["Extent · PASS / FAIL"]
 ```
 
 <details>
-<summary><strong>Legendă — nivelul dovezii</strong></summary>
+<summary><strong>Legend—level of evidence</strong></summary>
 
-- Fixture-urile, selecția și auditul sunt în `atf-test-speech/src/test`.
-- `CaptionTrack` este un cititor de referințe pentru teste, fără acces la model.
-- Workerul, decoderul și prezentarea textului aparțin `atf-speech`.
-- Harness-ul offline rulează WebAssembly real cu același worker construit; nu deschide browserul sau microfonul.
-- Replay-ul accelerat nu măsoară latența acustică până la text. Timpul raportat este timpul procesării locale.
-- Reporting consumă evaluarea existentă; o problemă generică de randare aparține J0.
+- Fixture, selection and audit are in `atf-test-speech/src/test`.
+- `CaptionTrack` is a reference reader for tests without model access.
+- The worker, decoder and text presentation belong to `atf-speech`.
+- Harness offline runs real WebAssembly with the same worker build; does not open browser or microphone.
+- Accelerated Replay does not measure acoustic latency to text. The time reported is local processing time.
+- Reporting consumes the existing evaluation; a generic rendering problem belongs to J0.
 
 </details>
 
-## Colecția Sintel
+<a id="colecția-sintel"></a>
+## Sintel Collection
 
-[Manifestul](../../atf-test-speech/src/test/resources/captions/sintel-smoke.json)
-fixează trei ferestre din fragmentul MDN: 18,400–27,200 s,
-28,600–37,600 s și 38,100–61,950 s. Timpii sunt ai fișierului de două minute,
-nu ai filmului YouTube integral. Nu se aplică un offset presupus între ele.
-Sursa video este fixată la commit și SHA; WAV-urile sunt fixate pe FFmpeg-ul
-aprobat. Modificarea binarului cere o requalificare explicită a pregătirii.
+[Manifestul](../../atf-test-speech/src/test/resources/captions/sintel-smoke.json) captures three windows
+from the MDN fragment: 18.400–27.200 s, 28.600–37.600 s, and 38.100–61.950 s. Times are of the two-minute
+file, not the full YouTube movie. No assumed offset is applied between them. Video source is fixed to
+commit and SHA; WAV are fixed on approved FFmpeg. Changing the binary requires an explicit training
+requalification.
 
-Rândul `[Test]`, comentariile NOTE și markup-ul nu sunt tratate ca vorbire.
-Nu tăiem textul la 240 înainte de evaluare. Normalizarea WER rămâne NFC,
-litere mici și spații; punctuația și diacriticele rămân semnificative.
-Pragul development rămâne 0,20, inclusiv pentru cazurile care eșuează.
+Line `[Test]`, comments NOTE and markup are not treated as speech. We do not cut the text to 240 before
+evaluation. WER normalization remains NFC, lowercase and spaces; punctuation and diacritics remain
+significant. The development threshold remains 0.20, including the failing cases.
 
-## Pauze și punctuație
+<a id="pauze-și-punctuație"></a>
+## Pauses and punctuation
 
-Componenta păstrează gap-urile dintre cue-urile VTT drept metadate de timeline:
-1300 ms în A, 300/450 ms în B și 400/1200/500/1200/2850 ms în C. Acestea nu
-sunt măsurători de tăcere. RMS-ul median PCM pe ferestre de 10 ms din aceste
-intervale a fost între 0,00071 și 0,00290. Muzica și timpii aproximativi ai
-subtitrării împiedică transformarea valorilor într-un prag VAD.
+The component keeps gap of cue VTT as timeline metadata: 1300ms in A, 300/450ms in B, and
+400/1200/500/1200/2850ms in C. These are not silence measurements. The median RMS PCM over 10 ms windows
+of these intervals was between 0.00071 and 0.00290. Music and approximate subtitle timings prevent values
+​​from being converted to a VAD threshold.
 
-Formatterul adaugă punct numai când textul complet nu conține deja semn de
-final sau semn de continuare. Păstrează `…`, `...`, virgulă, punct și
-virgulă, două puncte și liniuță finală. Nu deduce aceste semne doar din durata
-unei pauze. Fiecare revizie leagă textul de poziția PCM a blocului confirmat
-când workerul a publicat-o; nu este aliniere exactă pe cuvinte. Latența
-procesării rămâne separată.
+The formatter adds a period only when the full text does not already contain an end sign or a continuation
+sign. Keeps `…`, `...`, comma, semicolon, colon, and dash. Don't infer these signs just from the duration
+of a pause. Each revision binds the text to position PCM of the confirmed block when the worker
+publicat-o; it is not exact word alignment. Processing latency remains separate.
 
-Un experiment cu modelul oficial Sherpa de punctuație pe A/B/C a schimbat
-WER-ul strict per fragmente din 0/12, 3/17, 12/29 în 0/12, 2/17, 12/29 când a
-primit segmentele endpoint. Pe transcriptul întreg deja punctuat a produs
-dublări; nu este integrat. O singură reducere de eroare nu justifică runtime
-suplimentar înainte de o comparație mai largă pe filme EN.
+An experiment with the official Sherpa punctuation pattern on A/B/C changed WER strictly per fragments
+from 0/12, 3/17, 12/29 to 0/12, 2/17, 12/29 when receiving endpoint segments. On the entire transcript
+already scored it produced duplications; it is not integrated. A single error reduction does not justify
+the additional runtime before a wider comparison on EN films.
 
-## Rulare pas cu pas
+<a id="rulare-pas-cu-pas"></a>
+## Running step by step
 
-Execută dintr-un snapshot TMP conform
-[procesului de build](../execution/ATF_Build_And_Execution_Safety.md). Testele implicite
-nu descarcă modele, nu accesează YouTube și nu pornesc microfonul.
+Run dintr-un snapshot TMP according to [the build
+process](../execution/ATF_Build_And_Execution_Safety.md). The default tests do not download models, access
+the YouTube, or turn on the microphone.
 
 ```powershell
 $colectie = 'C:/work/atf-j3-audio-collections/caption-smoke-nou'
@@ -102,29 +100,25 @@ mvn -pl atf-test-speech -am -Dtest=SpeechWebComponentSuite -Dsurefire.failIfNoSp
 mvn -pl atf-test-speech -am -Dtest=CaptionInferenceEvidenceComponentTest -Dsurefire.failIfNoSpecifiedTests=false "-Datf.speech.caption.receipts=$recepte" "-Datf.speech.caption.audio=$colectie" "-Datf.speech.caption.site=$site" test
 ```
 
-Harness-ul cere Node.js 22 sau mai nou, verifică manifestul bundle-ului și
-hash-urile asset-urilor înainte de inferență. Folosește suportul VM pentru
-importurile workerului; Node îl semnalează ca experimental. Timeout-urile
-de 30 s la pornire și 5 s per cerere sunt păstrate și controlate din firul
-părinte. TXT-ul și recepția nouă rămân în directorul extern proaspăt.
-Rularea explicită de calitate poate termina cu exit non-zero: FAIL rămâne FAIL.
+Harness requires Node.js 22 or newer, check manifest bundle and hash asset before inference. Use VM
+support for worker imports; Node flags it as experimental. Timeout 30s on startup and 5s per request are
+kept and controlled from the parent thread. TXT and the new reception remain in the fresh external
+directory. Explicit quality run may end with exit non-zero: FAIL remains FAIL.
 
-Pentru proba acustică, redă același segment la volumul VM de 2%, apoi folosește
-microfonul Web cu Start/STOP explicite. Compară captura reală, nu WAV-ul
-original injectat. Nu deduce continuitate fizică doar din offseturile confirmate.
+For the acoustic sample, play the same segment at 2% VM volume, then use the Web mic with explicit
+Start/STOPs. Compare real capture, not original injected WAV. It does not infer physical continuity from
+confirmed offsets alone.
 
-## Criteriile incrementului următor
+<a id="criteriile-incrementului-următor"></a>
+## The criteria for the next increment
 
-Înainte de a atribui o omisiune capturii ori decoderului, auditează
-audio–referință și ultimul cuvânt al fiecărei ferestre. Recepțiile actuale
-sunt replay incremental WASM al WAV-urilor MDN; nu sunt captură din playerul
-YouTube și nu dovedesc alinierea la filmul integral.
-Păstrează cazurile deja eșuate și adaugă context ca probă separată, fără
-alegerea ferestrei după WER. Pentru un gate YouTube, fixează exact video-ul,
-excerptul EN și subtitrarea umană originală; verifică offsetul și cuvintele
-auzite înainte să compari poziția reviziei observate cu cue-urile. Aceasta nu
-este aliniere word-level. Comanda YouTube
-Live acceptă broadcast-uri active, nu VOD-uri. Pentru al doilea film, Tears of
-Steel este candidat; fixează mai întâi pista EN, drepturile, bytes și timpii.
-Rezultatele și prioritățile sunt în [jurnal](../execution/ATF_Speech_Implementation_Journal.md)
-și [feedback](../feedback/ATF_Speech_Interface_Feedback.md).
+Before assigning an omission to the capture or decoder, it audits the reference audio and the last word of
+each window. Current receptions are WASM incremental replay of WAV MDN; they are not captures from the
+YouTube player and do not prove alignment to the full movie. Keep the already failed cases and add context
+as a separate test without the window choice after WER. For a YouTube gate, fix exactly video, the EN
+excerpt and the original human subtitle; check the offset and heard words before comparing the position of
+the observed revision with cue. This is not alignment word-level. YouTube Live command supports active
+broadcast-uri, not VOD-uri. For the second film, Tears of Steel is a candidate; first fix the EN track,
+rights, bytes and times. Results and priorities are in
+[journal](../execution/ATF_Speech_Implementation_Journal.md) and
+[feedback](../feedback/ATF_Speech_Interface_Feedback.md).

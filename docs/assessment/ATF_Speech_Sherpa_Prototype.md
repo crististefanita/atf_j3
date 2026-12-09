@@ -32,7 +32,7 @@ flowchart LR
     PCM["Owned PCM snapshot"] -->|ordered frames| Session["Speech session"]
     Session -->|bounded JSONL| Worker["Persistent child JVM"]
     Worker -->|revisions| Partial["Raw partial snapshot"]
-    Worker -->|explicit EOF| Mode["Declared final-text policy"]
+    Worker -->|explicitly EOF| Mode["Declared final-text policy"]
     Mode -->|native casing / punctuation| Format["Preserve native text"]
     Mode -->|unpunctuated ASR| Restore["Pinned punctuation model"]
     Restore -->|word integrity| Final["Complete transcript"]
@@ -121,7 +121,7 @@ includes initial silence and is not a word-level latency measurement.
 The raw recognizer text is retained in `transcript.raw.txt`.
 `SherpaTextFormatter` selects one explicit capability policy:
 
-| Profile / mode | Finalization and required artifacts |
+| Profiles / fashions | Finalization and required artifacts |
 |---|---|
 | schema 2 or 3 / RECOGNIZER_NATIVE | preserve native casing and punctuation; add a terminal mark only if absent; exactly six runtime/acoustic pins |
 | schema 2 or 3 / RESTORE_PUNCTUATION | use a separate pinned EN model; exactly eight pins including punctuation/vocabulary |

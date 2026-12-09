@@ -38,7 +38,7 @@ flowchart LR
 ## Call the session port
 
 <details>
-<summary><strong>Example — stream a finite local input</strong></summary>
+<summary><strong>Example — stream of finite local input</strong></summary>
 
 ```java
 var options = new MediaStreamSettings(externalRuns, 2560, 28_800_000, 1_048_576, true);

@@ -1,27 +1,30 @@
-# ATF Speech — streaming și captură explicită
+<a id="atf-speech--streaming-și-captură-explicită"></a>
+# ATF Speech — Explicit streaming and capture
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
 - Microphone and selected Windows system output have an explicit isolated WASAPI adapter and persistent-session composition.
 - The [device atlas](../audio/ATF_Speech_Device_Capture.md) owns implemented contracts.
 - Physical continuity, independent acoustic quality and sustained latency remain separate acceptance criteria.
 - Default tests do not touch devices; failed capture never becomes a complete transcript.
 
-## SPEECH-STREAM-02 — sesiune persistentă și text incremental verificabil
+<a id="speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil"></a>
+## SPEECH-STREAM-02 — persistent session and verifiable incremental text
 
-**Prioritate:** 94/100 = impact 39 + lacună 27 + lucrabil 20 + documentare 8.
-**Owner:** sesiunea/adaptorul în `atf-speech/src/main`; compoziția auditului în
-main-ul consumerului; replay, oracole și JUnit în test.
+**Priority:** 94/100 = impact 39 + gap 27 + workable 20 + documentation 8. **Owner:** sesiunea/adaptorul
+in `atf-speech/src/main`; the composition of the audit in the consumer's main; replay, oracles and JUnit
+in test.
 
-Contractele implementate sunt în [atlasul sherpa](../assessment/ATF_Speech_Sherpa_Prototype.md):
-worker persistent izolat, sesiuni independente, partial/final, EOF/cancel,
-proveniență, replay accelerat/ritmat și audit Extent/fallback. CONFIG-02 este
-rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
+The implemented contracts are in [atlasul sherpa](../assessment/ATF_Speech_Sherpa_Prototype.md): isolated
+persistent worker, independent sessions, partial/final, EOF/cancel, provenance, replay accelerat/ritmat
+and audit Extent/fallback. CONFIG-02 is resolved by the strict common reader; is no longer an active
+prerequisite.
 
-- Cele cinci eșecuri corelate ale profilului vechi sunt închise în smoke: Kroko EN 2025-08-06 recunoaște corect cuvintele, iar politica nativă păstrează capitalizarea/punctuația fără un al doilea formatter.
-- Raw-ul, referințele, pragurile, politica WER și integritatea granițelor rămân neschimbate.
-- Contractele și reproducerea vechi/nou sunt în [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
-- Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
+- The five related failures of the old profile are closed in smoke: Kroko EN 2025-08-06 correctly recognizes words and the native policy preserves capitalization/punctuation without a second formatter.
+- Raw, references, thresholds, WER policy and boundary integrity remain unchanged.
+- Contracts and reproduction of vechi/nou are in [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
+- It is no longer ToDo to fix `to day` by literal rewriting or after expected.
 
 - The [startup atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) owns the implemented schema-3 model family, canonical child JSON, absolute exchange deadline and shared bounded phase trace.
 - Functional adversaries prepare their real control codec before READY; no disposable warmup or retry is delivered.
@@ -41,21 +44,21 @@ rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
   uncertainty, but that deterministic regression is not the full pressure
   experiment. Keep the primary error, owner health and missing acceptance
   visible. No uncertain AUDIO/FINISH is resent and no budget is increased.
-- [ ] Repetați calitatea și latența împreună pe corpus extins: cuvinte tăiate
-  la frontiere, numere/nume/negații, vorbire continuă și pauze lungi. Nu
-  extrapolați cele trei replay-uri ritmate la p95/SLA sau microphone.
-- [ ] Definiți endpointing/VAD și rotația bounded pentru audio continuu;
-  buffer gol nu este EOF, iar resursele nu justifică drop sau replay ascuns.
-- [ ] Extindeți probele de presiune pe ingress/pipe blocat, crash JNI,
-  concurență refuzată și cleanup simultan, cu containment declarat.
-- [ ] Măsurați separat hash/startup, sesiune caldă, backlog, peak RSS și
-  publicare/flush. Bugetele operatorului se fixează înaintea inferenței.
+- [ ] Repeat quality and latency together on extended corpus: cut words at borders, numere/nume/negations,
+  continuous speech and long pauses. Do not extrapolate the three rhythmic replay-uri to the p95/SLA or
+  microphone.
+- [ ] Define endpointing/VAD and bounded rotation for continuous audio; empty buffer is not EOF, and
+  resources do not justify drop or hidden replay.
+- [ ] Extend pressure tests on stuck ingress/pipe, crash JNI, concurrency denied and cleanup
+  simultaneously, with containment declared.
+- [ ] Measure hash/startup, warm session, backlog, peak RSS and publication and flush separately. Operator
+  budgets are fixed before inference.
 
-**Închidere:** același profil trece împreună calitatea, non-speech,
-continuitatea și bugetele declarate. Lifecycle PASS nu compensează calitatea
-FAIL. Captura fizică are criterii separate mai jos.
+**Close:** same profile passes quality, non-speech, continuity and declared budgets together. Lifecycle
+PASS does not compensate for FAIL quality. Physical capture has separate criteria below.
 
-## SPEECH-MICROPHONE-01 — captură și transcript final fără pierderi ascunse
+<a id="speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse"></a>
+## SPEECH-MICROPHONE-01 — capture and final transcript without hidden loss
 
 **Priority:** 98/100 = impact 40 + gap 29 + actionable 20 + documentation 9.
 **Owner:** production capture/ASR composition in Speech main; projection in
@@ -146,110 +149,100 @@ interrupt and STOP racing a failed worker. These are not physical-device PASS.
   continuous use. Both source types are supported as separate owners, without
   implicit mixing, echo cancellation, speaker separation or all-output claims.
 
-#### Handoff către implementarea VM — captura host/guest din 2026-11-01
+<a id="handoff-către-implementarea-vm--captura-hostguest-din-2026-11-01"></a>
+#### Handoff to VM implementation — capture host/guest from 2026-11-01
 
-**Constatare fermă:** pregătirea J3 a trecut, iar WPR a pornit după corectarea
-selectorului de profil din `.Light.Memory` în `.Light`. Fereastra host de 180 s
-a ajuns la `HOST_WINDOW_END`; statusul WPR a raportat 0 evenimente pierdute.
-O probă guest nu a fost confirmată în acea fereastră, deci run-ul nu demonstrează
-continuitatea sau cauza audio din VM.
+**Firm Finding:** J3 training passed and WPR started after correcting profile selector from
+`.Light.Memory` to `.Light`. 180 s host window reached `HOST_WINDOW_END`; WPR status reported 0 lost
+events. A guest sample was not confirmed in that window, so run does not demonstrate continuity or cause
+of audio from the VM.
 
-**Defect de închidere:**
+**Closing Fault:**
 
-- `wpr -stop` a depășit deadline-ul nativ de 60 s; colectorul a anulat numai instanța proprie și a păstrat starea `FAILED`.
-- ETL-ul principal nu este o captură completă.
-- Fișierele temporare au permis un merge recuperat și parsarea a 1.810.819 evenimente cu 0 pierdute pe 190 s.
-- Rezultatul rămâne salvage diagnostic și nu schimbă verdictul receipt-ului.
+- `wpr -stop` outperformed native deadline by 60s; the collector canceled only its own instance and kept the `FAILED` state.
+- The main ETL is not a full capture.
+- Temporary files allowed a recovered merge and parsing of 1,810,819 events with 0 lost over 190 s.
+- The result remains diagnostic salvage and does not change the receipt verdict.
 
-**Acțiuni pentru ownerul VM:**
+**Actions for the VM owner:**
 
-- Pregătește în VM configurația și o singură probă device deja compilată înainte
-  de fereastra host; nu construi și nu descărca modele în fereastra de măsurare.
-- Pornește proba după `ATF_HOST_TRACE_READY`, apoi exportă directorul exact cu
-  același `ATF_CORRELATION_ID`. Atașează artefactul guest și receipt-ul host
-  împreună; nu deduce corelarea din timestamp-uri aproximative.
-- Repară calea de stop astfel încât salvarea să se încheie în deadline-ul
-  documentat, sau propune un deadline măsurat și explicit bounded. Timeout-ul,
-  cancelul ori ETL-ul doar recuperat trebuie să rămână `FAILED/PARTIAL`.
-- Închide handoff-ul numai cu receipt `COLLECTED`, ETL final parsabil, status
-  de pierderi verificat, snapshot-uri VBox înainte/după și probă guest exportată
-  pe același ID. Abia apoi se evaluează offsetul/driftul ceasurilor și cauzalitatea.
+- Prepare in the VM the configuration and a single sample device already compiled before the host window;
+  do not build or download models in the measurement window.
+- Start the sample after `ATF_HOST_TRACE_READY`, then export the exact directory with the same
+  `ATF_CORRELATION_ID`. Attach guest artifact and receipt host together; does not infer correlation from
+  approximate timestamp-uri.
+- Fix the stop path so that the save ends in documented deadline, or propose a measured and explicitly
+  bounded deadline. Timeout, canceled or ETL only recovered must remain `FAILED/PARTIAL`.
+- Close handoff only with receipt `COLLECTED`, final parsable ETL, loss status checked, snapshot-uri VBox
+  before/after and guest sample exported on same ID. Only then are offsetul/driftul clocks and causality
+  evaluated.
 
-Detaliile și hash-ul ETL-ului recuperat sunt în [jurnalul implementării](../execution/ATF_Speech_Implementation_Journal.md).
+Details and recovered hash ETL are in [deployment log](../execution/ATF_Speech_Implementation_Journal.md).
 
 **Closure:** the same declared profiles pass physical continuity, independent
 quality, complete tail/cleanup and resource/latency gates together. A negative
 capture report demonstrates honest rejection, not accepted live transcription.
 The concurrent Kroko/native-text increment closed the former five smoke failures; capture does not reopen that resolved criterion.
 
-## SPEECH-SPEAKER-01 — schimbarea vocii și segment nou
+<a id="speech-speaker-01--schimbarea-vocii-și-segment-nou"></a>
+## SPEECH-SPEAKER-01 — voice change and new segment
 
-**Prioritate:** 86/100 = impact 37 + lacună 29 + lucrabilitate 12 + documentare 8.
-**Owner:** segmentarea locală în `atf-speech`; fixture-uri/oracole multi-vorbitor
-și probe component/E2E în `atf-test-speech/src/test`. Cerința este deschisă.
+**Priority:** 86/100 = impact 37 + gap 29 + workability 12 + documentation 8. **Owner:** local
+segmentation in `atf-speech`; fixture-uri/oracole multi-vorbitor and samples component/E2E in
+`atf-test-speech/src/test`. The requirement is open.
 
-Scopul este să detectăm o schimbare suficient de sigură a vocii și să începem
-un nou segment de vorbitor pentru textul incremental EN. Nu deducem identitatea
-reală a persoanei și nu tratăm limita de vorbitor drept punct sau final de
-propoziție. Acestea sunt decizii diferite. Păstrăm inferența locală; înainte
-de a adăuga un runtime, comparăm opțiuni pretrained existente și costul lor.
-Nu antrenăm un model nou în acest increment.
+The goal is to detect a sufficiently reliable voice change and start a new speaker segment for incremental
+EN text. We do not infer the actual identity of the person, and we do not treat the speaker boundary as a
+period or sentence ending. These are different decisions. We keep the inference local; before adding a
+runtime, we compare existing pretrained options and their cost. We are not training a new model in this
+increment.
 
-- [ ] Separă regulile de segmentare de recunoașterea lexicală și de punctuație.
-  O decizie incertă nu inventează eticheta unei persoane și nu pierde cuvinte.
-- [ ] Component-test cu dovezi mocked: aceeași voce fără limită falsă;
-  schimbare clară cu limită nouă; apoi tăcere, vorbire scurtă, suprapunere,
-  zgomot și rezultate ambigue. Aceste probe validează logica, nu calitatea
-  acustică a detectorului.
-- [ ] Califică pe audio EN multi-vorbitor cu turnuri adnotate independent și
-  split orb disjunct. Înregistrează precision/recall/F1 pentru schimbări,
-  limite ratate și false, întârzierea limitei și WER pe segmente. Măsoară
-  latența, CPU și RAM împreună cu pragurile declarate înainte de test.
-- [ ] Include vorbitori non-nativi, timbre apropiate, pauze în mijlocul
-  propoziției, aceeași persoană cu intonație schimbată și vorbire simultană.
-  Nu relaxa pragurile după inspectarea blind-ului.
+- [ ] Separates segmentation rules from lexical recognition and punctuation. An uncertain decision does not
+  invent a person's label and is not at a loss for words.
+- [ ] Component-test with mocked evidence: same voice without false limit; clear change with new limit;
+  then silence, short talk, overlap, noise and ambiguous results. These tests validate the logic, not the
+  acoustic quality of the detector.
+- [ ] Qualifies on audio EN multi-vorbitor with independently annotated towers and split orb disjoint. Log
+  precision/recall/F1 for changes, missed and false limits, limit delay and WER on segments. It measures
+  latency, CPU and RAM along with thresholds stated before the test.
+- [ ] Includes non-nativi speakers, close timbres, mid-sentence pauses, same person with changed
+  intonation, and simultaneous speech. Do not relax the thresholds after inspecting blind.
 
-**Închidere:** limita de vorbitor trece poarta pe holdout independent și nu
-degradează lexical WER, latența sau bugetele; jurnalul păstrează cazurile
-false-positive și false-negative.
+**Close:** speaker limit gates holdout independently and does not lexically degrade WER, latency or
+budgets; the log keeps cases false-positive and false-negative.
 
-## SPEECH-SOURCE-LIVE-03 — acceptanță YouTube live
+<a id="speech-source-live-03--acceptanță-youtube-live"></a>
+## SPEECH-SOURCE-LIVE-03 — live YouTube support
 
-**Prioritate:** 99/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 9.
-**Owner:** achiziția în Speech; referințe/replay în test; fără schimbări Reporting.
+**Priority:** 99/100 = impact 40 + gap 30 + workable 20 + documentation 9. **Owner:** acquisition in
+Speech; references/replay in test; no changes Reporting.
 
-Preview-ul direct folosește extractor pin-uit, FFmpeg pe pipe și o sesiune
-Sherpa. [Ghidul de lansare](../execution/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental)
-deține contractul de cancel, EOF neconfirmat și receipt parțial. Proba locală
-cu metadate sintetice a demonstrat PCM înainte de ultimul segment HLS și
-refuzul unui input marcat ca nelive înaintea transferului media.
+Preview direct uses pin-uit extractor, FFmpeg on pipes and a Sherpa session. [Launch
+Guide](../execution/ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental) holds cancellation
+contract, unconfirmed EOF and partial receipt. The local sample with synthetic metadata demonstrated PCM
+before the last HLS segment and the rejection of an input marked as not live before the media transfer.
 
-- [ ] Repetați probele pe ferestre EN de vorbire delimitate și referențiate.
-  Primul broadcast public a produs preview; o a doua fereastră cu PCM
-  nevid nu a produs text. Deno și timpii locali sunt deja în contract.
-  Stabiliți dacă fereastra fără text conține vorbire înainte de a atribui
-  cauza modelului, selecției pistei sau conținutului.
-- [ ] Definiți identitatea segmentelor, expirarea URL-ului, reconnect și
-  discontinuități. Fără replay după o acceptare incertă ori drop tăcut.
-- [ ] Corelați ceasul sursei cu PCM și textul pentru live edge și pierderile
-  din amonte. Timpii locali și confirmarea eșantioanelor nu acoperă această
-  măsură. Separați pornirea rece a workerului de resolver și testați
-  distribuțiile rece/cald pe mai multe ferestre.
-- [ ] Extindeți proba HLS la playlist glisant și segmente lipsă/duplicate.
-  Pentru WER, transcrieți independent exact PCM-ul ferestrei YouTube
-  înainte de a deschide ipoteza Sherpa. Sursa verificată oferea subtitrări
-  automate, fără o referință EN independentă pentru PCM-ul reținut.
-  Replay-ul controlat pentru arhiva NASA a oferit o referință publicată și
-  WER 45,45% pe 33 de cuvinte. Clipul QA selectat a oferit doar subtitrări
-  automate. Ferestrele VOD confirmă măsurarea locală și integritatea PCM.
-  Rămân deschise WER pe o fereastră live și cauza lipsei textului în a doua
-  fereastră de broadcast. Păstrați separat zgomotul și vorbirea modernă
-  într-un lot de referințe suficient pentru o decizie asupra modelului.
-- [ ] Definiți o limită de segment dovedită înaintea publicării unui FINAL.
-  Păstrați distincte STOP, pierderea transportului și sfârșitul sursei.
+- [ ] Repeat samples on delimited and referenced EN speech windows. The first public broadcast produced a
+  preview; a second window with non-empty PCM produced no text. Deno and local times are already in
+  contract. Determine if the no-text window contains speech before assigning the cause to the pattern,
+  track selection, or content.
+- [ ] Define segment identity, URL timeout, reconnect and discontinuities. No replay after an uncertain
+  acceptance or silent drop.
+- [ ] Correlate source clock with PCM and text for live edge and upstream losses. Local times and sample
+  confirmation do not cover this measure. Separate worker cold start from resolver and test rece/cald
+  distributions on multiple windows.
+- [ ] Extend HLS sample to sliding playlist and missing/duplicate segments. For WER, independently
+  transcribe exactly PCM to window YouTube before opening hypothesis Sherpa. The verified source offered
+  automatic subtitles, without an independent EN reference for the retained PCM. Replay controlled for the
+  NASA archive provided a published reference and WER 45.45% on 33 words. The selected QA clip only
+  provided automatic subtitles. VOD windows confirm local measurement and PCM integrity. They remain open
+  WER on a live window and the reason for the lack of text in the second broadcast window. Keep noise and
+  modern speech separate in a reference batch sufficient for a model decision.
+- [ ] Define a proven segment boundary before publishing a FINAL. Keep STOP, loss of carriage and end of
+  source distinct.
 
-**Închidere:** dovezi distincte de achiziție, continuitate, latență și calitate
-pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
+**Closing:** Distinct proofs of acquisition, continuity, latency, and quality on the declared source,
+without implicitly extending certification to local files.
 
 ### STREAM-02 — long-session revision cost
 
@@ -258,12 +251,13 @@ pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 - Benchmark this path before long-session adoption.
 - Reconstructable revision deltas or bounded utterance rotation must preserve every auditable revision and final text, with no silent truncation, append-only assumption or uncertain replay.
 
-## Holdout și folosire practică
+<a id="holdout-și-folosire-practică"></a>
+## Holdout and practical use
 
-- [Pilotul EN](../audio/ATF_Speech_Holdout.md) este acum executat și roșu; nu mai este un ToDo să construim micro-WER sau să fixăm prima selecție.
-- Calitatea și alinierea oracle-ului rămân la CORPUS-01.
-- [Ghidul surselor](../execution/ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows, transcrierea nativă Teams/Windows și preview-ul direct din URL.
-- Incrementul holdout nu a pornit capturi fizice/de ședință; probele agentului device sunt documentate separat.
+- [The EN pilot](../audio/ATF_Speech_Holdout.md) is now executed and red; it is no longer a ToDo to build micro-WER or fix the first selection.
+- oracle quality and alignment remain at CORPUS-01.
+- [Source guide](../execution/ATF_Speech_Source_Workflows.md) separates replay files, prototype Windows, native transcript Teams/Windows and preview directly from the URL.
+- Increment holdout did not start fizice/de session captures; device agent samples are documented separately.
 
 ### Review of the host improvement handoff — scope and missing evidence
 

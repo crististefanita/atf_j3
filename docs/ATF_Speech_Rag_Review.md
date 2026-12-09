@@ -1,7 +1,7 @@
-# Speech Lab — review local cu RAG și LangGraph
+<a id="speech-lab--review-local-cu-rag-și-langgraph"></a>
+# Speech Lab — local review with RAG and LangGraph
 
-Review-ul răspunde cu fragmente din documentația J3 pentru întrebări despre
-captură, testare, corpus și folosire. Rulează local, în Node.js 22 sau mai nou.
+Review answers questions about capture, testing, corpora and usage with excerpts from the J3 documentation. Runs locally in Node.js 22 or newer.
 
 ```mermaid
 flowchart LR
@@ -9,27 +9,25 @@ flowchart LR
     C[Fișiere schimbate] --> I[Selectează ghid și probă]
     I --> V
     R -->|fragmente| V[Verificare SHA-256 și linii]
-    R -->|fără surse| A[Dovezi insuficiente]
+    R -->|without sources| A[Dovezi insuficiente]
     V -->|identice| E[Extrase cu citări]
     V -->|modificate| F[Eroare de proveniență]
 ```
 
 <details>
-<summary><strong>Legendă — disponibilitatea răspunsului</strong></summary>
+<summary><strong>Caption — response availability</strong></summary>
 
-- Regăsirea acoperă README-ul principal, ghidul de utilizare, interfețele,
-  matricea de testare, arhitectura și corpusul de dialoguri. Pentru o întrebare, returnează cel mult trei citări.
-- Fiecare citare include calea, SHA-256 al fișierului și intervalul inclusiv
-  al liniilor. O modificare între regăsire și verificare oprește răspunsul.
-- Rezultatul conține extrase exacte. Web-ul public procesează audio în browser.
-  Review-ul documentației folosește un checkout local și nu citește audio,
-  transcrieri sau rapoarte din afara surselor declarate.
+- Retrieval covers the root README, usage guide, interfaces, test matrix, architecture and dialogue corpus. Each question returns at most three citations.
+- Each citation includes the path, file SHA-256 and inclusive line range. A source change between retrieval and verification blocks the response.
+- The result contains exact extracts. Web public processes audio in the browser. The Review documentation
+  uses a local checkout and does not read audio, transcripts, or reports from outside the stated sources.
 
 </details>
 
-## Rulare în TMP
+<a id="rulare-în-tmp"></a>
+## Running in TMP
 
-Din copia de lucru creată conform [procesului de build](execution/ATF_Build_And_Execution_Safety.md):
+From the working copy created according to [the build process](execution/ATF_Build_And_Execution_Safety.md):
 
 ```powershell
 $checkout = (Get-Location).Path
@@ -42,18 +40,17 @@ node speech-review.mjs --root $checkout --query 'microfon browser captură PCM'
 Pop-Location
 ```
 
-| Rezultat | Semnificație |
+| Result | Meaning |
 |---|---|
-| `GROUNDED_EXCERPTS` | Sursele și extrasele au trecut verificarea. |
-| `INSUFFICIENT_SOURCE` | Corpul declarat nu a furnizat o citare relevantă. |
-| `REVIEW_CITATION` | Sursa s-a schimbat sau citarea nu corespunde originalului. |
+| `GROUNDED_EXCERPTS` | Sources and excerpts passed verification. |
+| `INSUFFICIENT_SOURCE` | The stated body did not provide a relevant citation. |
+| `REVIEW_CITATION` | s-a source changed or the citation does not correspond to the original. |
 
-Testele Node acoperă regăsirea, lipsa surselor, modificarea documentului și
-falsificarea unui fragment. `SpeechReviewComponentTest` folosește trei
-recepții JSON ale CLI-ului și recalculează independent hash-ul și liniile.
+Node tests cover retrieval, missing sources, document modification, and fragment falsification.
+`SpeechReviewComponentTest` uses three CLI JSON receipts and independently recomputes the hash and line range.
 
-Pentru auditul JUnit, generează ambele recepții din același snapshot. Rulează
-comenzile din rădăcina copiei TMP, păstrând variabila $review din blocul de mai sus:
+For audit JUnit, generate both receipts from the same snapshot. Run the commands from the root of the TMP
+copy, keeping the $review variable from the block above:
 
 ```powershell
 $cli = Join-Path $review 'speech-review.mjs'
@@ -71,33 +68,33 @@ mvn -pl atf-test-speech -am '-Dtest=SpeechReviewComponentTest' `
     "-Datf.speech.review.evidence=$evidence" test
 ```
 
-## Impactul unei schimbări
+<a id="impactul-unei-schimbări"></a>
+## The impact of a change
 
-Inspirat de pilotul Chess, traseul identifică secțiunea exactă din contract
-și proba care trebuie rulată. Primește căi relative la rădăcina J3.
+The workflow follows the Chess pilot. It identifies the exact contract section and the check to run. Paths are relative to the J3 root.
 
 ```powershell
 node $cli --root . --changed atf-speech/src/main/resources/speech-web/microphone.mjs --changed android/app/src/main/AndroidManifest.xml
 ```
 
-| Câmp | Ce poate verifica revizorul |
+| field | What the reviewer can check |
 |---|---|
-| covered | Fișiere cu o regulă de selecție. |
-| needsReview | Fișiere fără regulă, care cer verificare manuală. |
-| citations | Titlu, cale, linie și SHA-256 ale secțiunii, plus proba selectată. |
+| covered | Files with a selection rule. |
+| needsReview | Non-ruled files that require manual verification. |
+| citations | Title, path, line and SHA-256 of the section, plus the selected sample. |
 
-## Matrice de verificare
+<a id="matrice-de-verificare"></a>
+## Check matrix
 
-| Nivel | Control | Dovadă |
+| Level | Control | Evidence |
 |---|---|---|
-| Componentă Node | Întrebare relevantă, abținere, interval alterat, sursă schimbată | Verdict și codul refuzului. |
-| Componentă Node | Schimbare Web și Android, cale fără regulă, heading repetat sau lipsă | Selecție cu citare sau blocarea răspunsului. |
-| Componentă JUnit | Liniile și SHA-256 recalculate independent, selecția de impact | Aserțiuni Extent sub TEST BODY. |
-| Probe pe platformă | Microfon, STOP, TXT, APK și identitatea binarului | Recepție proprie, corelată cu build-ul folosit. |
+| Component Node | Relevant question, refrain, range altered, source changed | Verdict and refusal code. |
+| Component Node | Change Web and Android, path without rule, repeated or missing heading | Select with quote or block the answer. |
+| Component JUnit | Independently recomputed lines and SHA-256, with impact selection | Assertions Extent under TEST BODY. |
+| Trials on the platform | Microphone, STOP, TXT, APK and binary identity | Own reception, matched with used build. |
 
-Selecția unei probe indică ce trebuie rulat. Verdictul acesteia vine din
-raportul probei efective. În Extent, extinde TEST BODY și Component assertions,
-verifică ultimul rând și păstrează JSON-ul brut pentru textul care depășește
-previzualizarea de 240 de caractere.
+Selecting a sample indicates what to run. Its verdict comes from the actual evidence report. In Extent,
+expand TEST BODY and Component assertions, check the last line, and keep JSON raw for text that exceeds
+the 240-character preview.
 
-[Indexul J3](README.md) · [Testarea Speech](execution/ATF_Speech_Testing.md)
+[Index J3](README.md) · [Speech testing](execution/ATF_Speech_Testing.md)

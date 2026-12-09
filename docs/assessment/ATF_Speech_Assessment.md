@@ -1,82 +1,88 @@
-# ATF J3 — evaluare tehnică și traseu spre 93
+<a id="atf-j3--evaluare-tehnică-și-traseu-spre-93"></a>
+# ATF J3 — technical assessment and route to 93
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Evaluarea la 2026-11-01 este **87/100**, medie ponderată **86,50** pentru fluxul implementat și dovezile disponibile. Notele sunt judecăți tehnice, nu procente de acuratețe, acoperire sau priorități. Holdout-ul extins a făcut vizibile limite pe care smoke-ul nu le măsura. Nu creștem scorul ASR doar fiindcă testele detectează corect eșecurile.
+Rating as of 2026-11-01 is **87/100**, weighted average **86.50** for implemented flow and available evidence. Grades are technical judgments, not percentages of accuracy, coverage, or priorities. The extended Holdout made visible limits that the smoke did not measure. We don't increase the ASR score just because the tests correctly detect failures.
 
-Structura acceptată este **șapte module Maven plus Core C2 binar, opt componente logice**. Reporting J10 este biblioteca externă curentă; dovezile J9 rămân istorice. Numărul componentelor și alegerea Java fără Python nu scad nota. J0 deține Core/Reporting; J3 păstrează testele și compoziția speech.
+The supported structure is **seven Maven modules plus Core C2 binary, eight logic components**. Reporting J10 is the current external library; the J9 evidence remains historical. The number of components and the choice of Java without Python does not detract from the grade. J0 holds Core/Reporting; J3 keeps tests and speech composition.
 
-## Dovezi și limite
+<a id="dovezi-și-limite"></a>
+## Evidence and limits
 
-| Probă | Rezultat și interpretare |
+| Sample | Result and interpretation |
 |---|---|
-| Smoke Kroko, increment anterior J8 | 23 native PASS per renderer; cinci eșecuri vechi rezolvate fără praguri relaxate; șase WAV / două codecuri sunt corelate |
-| Reacceptanță J10 | 81 verificări tehnice PASS; câte trei componente + un E2E real trec per renderer; primul fallback cu startup TIMEOUT este păstrat |
-| Primul EdAcc V1, C2/J9 fizice | 96 intrări evaluate: 2 PASS, 94 quality FAIL, zero ERROR/SKIP; summary FAIL separat |
+| Smoke Kroko, increment anterior J8 | 23 native PASS per renderer; five old failures solved without relaxed thresholds; six WAV / two codecs are correlated |
+| Re-acceptance J10 | 81 PASS technical checks; three components + one real E2E pass per renderer; the first fallback with startup TIMEOUT is preserved |
+| First EdAcc V1, physical C2/J9 | 96 entries evaluated: 2 PASS, 94 quality FAIL, zero ERROR/SKIP; separate FAIL summary |
 | Micro-WER strict | clean 48,41%; white 20 dB 49,68%; white 10 dB 53,38%; ALL corelat 50,49% |
-| Replay ritmat | două perechi fixate: PCM și raw/final identice; nu certifică toate cele 96 de cazuri sau p95 |
-| Verificare tehnică focalizată finală J10 | 81 PASS: 4 micro-WER, 10 fixture/proiecție și 67 guvernanță; nu substituie reactorul implicit |
-| Reactor implicit final C2/J10, corpus + device reconciliate | 791 cazuri: 770 PASS, 21 SKIP opt-in, zero FAIL/ERROR; 11 probe protocol PASS, fără timeout relaxat |
-| Proiecție corpus | probe permanente pentru ambele renderere, empty-reference și summary fără quality inventat |
-| Pregătire reproductibilă | 96 fișiere refăcute din cache read-only; manifest identic; cache corupt refuzat înaintea build-ului |
-| Revalidare Extent | componente/proiecție trec; 21 ERROR după un deadline de schimb, fără replay; nu substituie prima evaluare completă |
-| Revalidare fallback | toate cele 96 evaluate, 95 quality/summary FAIL și un ERROR de cleanup separat |
-| Comanda Whisper, înaintea sync process | build izolat reușit; prima probă operațională expiră în version probe înainte de ASR; nu este PASS operațional pe implementarea ulterioară |
+| Replay ritmat | two fixed pairs: identical PCM and raw/final; does not certify all 96 cases or p95 |
+| Final Focused Technical Check J10 | 81 PASS: 4 micro-WER, 10 fixture/projection and 67 governance; it does not replace the default reactor |
+| Final default reactor C2/J10, corpus + reconciled devices | 791 cases: 770 PASS, 21 SKIP opt-in, zero FAIL/ERROR; 11 PASS protocol samples, no relaxed timeout |
+| Corpus projection | permanent samples for both renderings, empty-reference and summary without invented quality |
+| Reproducible preparation | 96 files restored from cache read-only; identical manifest; corrupt cache denied before build |
+| Revalidare Extent | pass components/projection; 21 ERROR after a trade deadline, without replay; it does not replace the first full assessment |
+| Fallback revalidation | all 96 evaluated, 95 quality/summary FAIL and a separate cleanup ERROR |
+| Order Whisper, before sync process | isolated build succeeded; the first operational sample expires in the sample version before ASR; it is not PASS operational on subsequent implementation |
 
-[Holdout-ul](../audio/ATF_Speech_Holdout.md) fixează selecția, drepturile, pinurile și rezultatele; [jurnalul](../execution/ATF_Speech_Implementation_Journal.md) păstrează rulările și incidentele. Corpusul V1 este held-out pentru proiect; overlap-ul de antrenare al modelului este necunoscut. Anomalia de durată/referință edacc-06607 cere audit independent; procentul observat nu este o măsurare curată a erorii acustice a modelului.
+[Holdout-ul](../audio/ATF_Speech_Holdout.md) fixes selection, rights, pins and results; [the journal](../execution/ATF_Speech_Implementation_Journal.md) keeps runs and incidents. The V1 corpus is held-out for the project; overlap drive model is unknown. Duration anomaly/reference edacc-06607 requires independent audit; the observed percentage is not a clean measurement of the model's acoustic error.
 
-## Note pe componente
+<a id="note-pe-componente"></a>
+## Notes on components
 
-Notele componentelor au scope diferit și nu se mediază aritmetic. Codul de evaluare sănătos și readiness-ul recognizerului sunt măsuri distincte.
+The component grades have different scopes and are not arithmetically averaged. The healthy evaluation code and the recognizer's readiness are separate measures.
 
-| Componentă / owner | Notă /100 | Dovezi și ce lipsește pentru 93 |
+| Component / owner | Grade /100 | Evidence and what is missing for 93 |
 |---|---:|---|
-| [Test Kit](../../lib/README.TestKit.md#scope-și-integrare) | 94 | audit neutru, TEST_BODY, timing și cauza JUnit păstrate; extinderile lifecycle cer probe noi |
-| [Core C2 binar](../libraries/ATF_Core_Consumer.md) | 93 | parser comun strict și proveniență fizică; implementarea/regresiile generice sunt la J0 |
-| [Mock](../libraries/ATF_Platform_Libraries.md) | 90 | parser complet și precizie numerică adoptate; scenariile externe/concurente cer acceptanță separată |
-| [Validation](../../atf-validation/README.md) | 94 | JSON strict, scalar/prezență și MIME semantic, verdict independent de renderer |
-| [Console](../libraries/ATF_Platform_Libraries.md) | 93 | cale absolută după close, opt-in și scope; boundary-ul comenzii speech rămâne separat |
-| [Speech](../../atf-speech/README.md) | 90 | contracte typed, engine bounded și micro-WER exact; cleanup sub presiune și rotație lungă deschise |
-| [Test Speech](../../atf-test-speech/README.md) | 93 | holdout preregistrat, probe negative, audit corpus și gate roșu fidel; oracle-ul audio și extinderea populației rămân deschise |
-| [Governance](../../atf-tests/README.md) | 92 | AST și audit de corp executabile; ONNX și fidelitatea prozei au limite declarate |
+| [Test Kit](../../lib/README.TestKit.md#scope-și-integrare) | 94 | neutral audit, TEST_BODY, timing and cause JUnit preserved; lifecycle extensions require new samples |
+| [Core C2 binar](../libraries/ATF_Core_Consumer.md) | 93 | strict common parser and physical provenance; Generic implementarea/regresiile are at J0 |
+| [Mock](../libraries/ATF_Platform_Libraries.md) | 90 | full parser and numerical precision adopted; externe/concurente scenarios require separate acceptance |
+| [Validation](../../atf-validation/README.md) | 94 | JSON strict, scalar/presence and semantic MIME, renderer-independent verdict |
+| [Console](../libraries/ATF_Platform_Libraries.md) | 93 | absolute path after close, opt-in and scope; boundary of the speech command remains separate |
+| [Speech](../../atf-speech/README.md) | 90 | typed, engine bounded and micro-WER exact contracts; pressure cleanup and open long rotation |
+| [Test Speech](../../atf-test-speech/README.md) | 93 | pre-recorded holdout, negative evidence, corpus audit and faithful red gate; oracle audio and population expansion remain open |
+| [Governance](../../atf-tests/README.md) | 92 | AST and body audit executable; ONNX and prose fidelity have stated limits |
 
-## Axe și ponderi
+<a id="axe-și-ponderi"></a>
+## Axes and weights
 
-| Axă | Notă /100 | Pondere | Criteriul constructiv rămas |
+| Axis | Grade /100 | Pondere | The remaining constructive criterion |
 |---|---:|---:|---|
-| Arhitectură și OOP | 92 | 15% | [OOP-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking): orchestrare injectabilă înainte de chunking |
-| Contracte și configurație | 94 | 15% | C2 strict și manifests fixate; extinderile source păstrează refuzurile |
-| Calitate ASR demonstrată | 65 | 15% | [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă): audit oracle, development disjunct și V2 orb, fără prag relaxat |
-| Performanță și fișiere lungi | 78 | 10% | [LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar): RSS, continuitate și rotație în funcție de resurse |
-| Audit și raportare | 93 | 15% | [AUDIT-01](../feedback/ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke): ramuri de publicare/flush și acceptanță pe artifactul fizic |
-| Robustețe operațională | 84 | 10% | [STREAM-02](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil): deadline/cleanup și presiune măsurată |
-| Testare și guvernanță | 93 | 10% | [GOVERNANCE-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis): probe factuale și delimitarea extensiilor |
-| Documentație | 93 | 10% | fidelitate 18/20, ownership 19/20, navigare 19/20, lizibilitate 18/20, verificabilitate 19/20; AST nu certifică proza sau Mermaid |
+| Architecture and OOP | 92 | 15% | [OOP-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking): Injectable orchestration before chunking |
+| Contracts and configuration | 94 | 15% | C2 strict and fixed manifests; source extensions keep the rejects |
+| ASR quality demonstrated | 65 | 15% | [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă): oracle audit, disjoint development and blind V2, no relaxed threshold |
+| Performance and long files | 78 | 10% | [LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar): RSS, continuity and rotation based on resources |
+| Auditing and reporting | 93 | 15% | [AUDIT-01](../feedback/ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke): Branches of publication and flush and acceptance on the physical artifact |
+| Operational robustness | 84 | 10% | [STREAM-02](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil): deadline/cleanup and measured pressure |
+| Testing and Governance | 93 | 10% | [GOVERNANCE-02](../feedback/ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis): Factual Evidence and Delimitation of Extensions |
+| Documentation | 93 | 10% | fidelity 18/20, ownership 19/20, navigation 19/20, readability 18/20, verifiability 19/20; AST does not certify Prose or Mermaid |
 
 ## Incremental prototype — separate readiness scores
 
-| Scope | Notă /100 | Limită demonstrată |
+| Scope | Grade /100 | Demonstrated limit |
 |---|---:|---|
-| Sesiune și protocol | 91 | persistent, partial/final și refuzuri; deadline/close sub sarcină necesită probe dedicate |
-| Conversie locală incrementală | 90 | opt formate și PCM integral; sursă finită |
-| Adoptare Sherpa pentru conversație generală | 45 | pilotul nu trece; alinierea referințelor și calitatea trebuie separate înaintea unei concluzii generale |
-| Siguranța formatterului | 94 | politică nativă/restaurare explicită și raw păstrat; nu repară lexical după expected |
-| Dovezi de latență | 84 | două perechi noi ritmate; fără p95/RSS reprezentativ sau live-edge măsurat |
-| Surse continue / rotație | 45 | bugete bounded și refuzuri, fără acceptanță pe ore de audio |
-| YouTube / network live | 10 | fără resolver/live-edge; captura render mix Windows este implementată separat și încă neacceptată fizic |
+| Session and protocol | 91 | persistent, partial/final and denials; deadline/close under load requires dedicated samples |
+| Incremental local conversion | 90 | eight formats and full PCM; finite source |
+| Adoption Sherpa for general conversation | 45 | the pilot does not pass; reference alignment and quality must be separated before a general conclusion |
+| Formatter security | 94 | native policy/explicit restore and raw preserved; does not repair lexically after expected |
+| Evidence of latency | 84 | two new rhythmic pairs; without representative p95/RSS or measured live-edge |
+| Continuous sources / rotation | 45 | bounded budgets and refusals, no acceptance on audio hours |
+| YouTube / network live | 10 | without resolver/live-edge; the Windows render mix capture is implemented separately and not yet physically supported |
 
-## Documentație și feedback curățat
+<a id="documentație-și-feedback-curățat"></a>
+## Documentation and feedback cleaned up
 
-| Document revizuit | Notă /100 | Limită rămasă |
+| Revised document | Grade /100 | Remaining limit |
 |---|---:|---|
-| README principal | 93 | delimitarea pilot/smoke și a celor opt componente; fidelitate semantică manuală |
-| Speech | 94 | evaluator pur și micro-WER; contractul operațional lung rămâne deschis |
-| Test Speech | 94 | niveluri de dovadă, corpus, source metadata și summary derivate explicite |
-| Atlas holdout | 93 | preregistrare, drepturi și reproducere; oracle-ul audio cere audit uman |
-| Ghid surse | 92 | pași practici și limite sincere; achiziția reală YouTube/Teams nu a fost executată |
-| Tools | 93 | pregătire explicită și cache verificat; distribuția preconstruită rămâne UX-02 |
+| Main README | 93 | delineation of pilot/smoke and its eight components; manual semantic fidelity |
+| Speech | 94 | pure evaluator and micro-WER; the long operational contract remains open |
+| Test Speech | 94 | levels of evidence, corpus, source metadata and explicit derived summary |
+| Atlas holdout | 93 | pre-registration, rights and reproduction; oracle audio requires human auditing |
+| Source guide | 92 | practical steps and honest boundaries; the actual purchase YouTube/Teams was not executed |
+| Tools | 93 | explicit training and verified cache; the prebuilt distribution remains UX-02 |
 
-Micro-WER, înghețarea pilotului și metadata corpus sunt mutate în contractele ownerilor. Feedback-ul păstrează auditul audio–referință, V2 orb, erorile critice, resursele, publicarea și captura live. Nu ștergem README-uri cu criterii reale deschise și nu rebazăm controalele istorice. [Indexul activ](../feedback/README.md) deține prioritățile, care nu sunt aceste note.
+Micro-WER, pilot freeze and corpus metadata are moved to owner contracts. Feedback retains audio-reference audit, blind V2, critical errors, resources, publishing and live capture. We do not delete README-uri with actual open criteria and do not rebase historical controls. [The active index](../feedback/README.md) holds the priorities, which are not these notes.
 
 ## Device increment — scoped engineering and readiness
 
@@ -139,31 +145,30 @@ mouse/Enter/Space, complete bodies, assertion tails and effective 240. The
 System metadata asymmetry persists. The full 773-case proof above remains
 explicitly J9; no unchanged-module rerun or new model accuracy is invented.
 
-### Revalidarea comună holdout + device
+<a id="revalidarea-comună-holdout--device"></a>
+### Joint holdout + device revalidation
 
-Reactorul implicit C2/J10 reconciliat are **791 cazuri: 770 PASS, 21 SKIP
-opt-in, zero FAIL/ERROR**. Build-ul este în TMP, cu repository Maven propriu;
-nu a pornit captură fizică sau modele ASR. Cele 11 probe protocol trec pe
-adversarul JDK-only și lifecycle-ul platform-thread adus de agentul device.
-Eșecurile istorice de startup rămân în jurnal; această execuție închide
-reverificarea tehnică a sursei combinate, fără a certifica SLA ori ASR.
+Reconciled default C2/J10 reactor has **791 cases: 770 PASS, 21 SKIP opt-in, zero FAIL/ERROR**. Build is
+in TMP, with its own Maven repository; did not start physical capture or models ASR. The 11 protocol
+samples pass on the adversary JDK-only and lifecycle platform-thread brought by the device agent.
+Historical startup failures remain in the diary; this execution closes the technical reverification of the
+combined source without certifying the SLA or ASR.
 
-Pe această sursă combinată, selecția mică are 4/4 PASS per renderer
-(trei componente și un JFK nativ). Un witness EdAcc separat păstrează
-FAIL-ul original, exit 1, zero ERROR/SKIP/container failure. Nicio rulare verde
-JFK sau implicită nu închide CORPUS-01. Notele rămân 87/100 ponderat,
-cu readiness fizic separat; nu sunt crescute prin alegerea cazurilor verzi.
+On this combined source, the small selection has 4/4 PASS per renderer (three components and a native
+JFK). A separate witness EdAcc preserves the original FAIL, exit 1, zero ERROR/SKIP/container failure. No
+green JFK or default run closes CORPUS-01. The grades remain 87/100 weighted, with separate physical
+readiness; they are not increased by choosing green cases.
 
-## Checkpoint — referințe și study disjunct
+<a id="checkpoint--referințe-și-study-disjunct"></a>
+## Checkpoint — references and study disjunct
 
-Evaluarea tehnică 87/100 rămâne distinctă de acceptanța ASR. Auditul surselor/receipt-urilor și guard-ul partițiilor îmbunătățesc verificabilitatea, fără a transforma WER-ul roșu în calitate acceptată. [Atlasul nou](ATF_Speech_Reference_Study.md) păstrează matricea completă și calificarea exactă a ratelor parțiale.
+Technical rating 87/100 remains distinct from ASR acceptance. Audit surselor/receipt and guard partitions improve verifiability without turning red WER into accepted quality. [The new atlas](ATF_Speech_Reference_Study.md) preserves the full matrix and exact partial rate qualification.
 
-Existența V2 și trecerea controalelor de binding nu sunt acceptanță V2. Cazul 06607 rămâne semantic neconfirmat, iar controlul JFK are scope separat. Nu penalizăm numărul componentelor sau absența Python și nu creștem readiness-ul recognizerului pe baza testelor structurale.
+Existence of V2 and passing binding checks is not V2 acceptance. Case 06607 remains semantically unconfirmed, and the JFK control is scoped separately. We do not penalize the number of components or the absence of Python, and we do not increase the recognizer's readiness based on structural tests.
 
-Gate-ul tehnic nou are 93 PASS; auditul final are cinci PASS per renderer.
-Aceste rezultate nu șterg încercarea implicită oprită de cinci probe de proces
-sau startup-ul Sherpa eșuat la reverificarea unui JFK. Documentația păstrează
-rezultatele complete, cele izolate și WER-ul E2E de 35% cu verdict FAIL.
-Nu ridicăm nota la 93 prin excluderea execuțiilor roșii sau prin tuning pe V2.
+New technical Gate has 93 PASS; the final audit has five PASSes per renderer. These results do not clear
+the default attempt stopped by five process samples or startup Sherpa failed to recheck a JFK. The
+documentation preserves the full, isolated and WER E2E 35% results with a FAIL verdict. We do not raise
+the grade to 93 by excluding red runs or by tuning on V2.
 
 The J11 library increment reaccepts System defaults and the neutral fallback index with fresh PCM fixture reports. Historical device/ASR measurements above retain their original binaries and outcomes.

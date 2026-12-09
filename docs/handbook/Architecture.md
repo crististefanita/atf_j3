@@ -45,7 +45,8 @@ flowchart LR
 
 <a id="file-contract"></a>
 
-## Finite media contract
+<a id="finite-media-contract"></a>
+## Finished media contract
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%

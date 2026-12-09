@@ -22,7 +22,7 @@ receipts and CLI. The ASR quality gate remains independent and unchanged.
 | consumer fixture | both typed source projections, external artifacts and no invented acoustic-quality PASS |
 | physical source | opt-in device-specific capture and ASR smoke; environment failures retain their actual verdict |
 | controlled physical speech | both source types compare actual capture with the pinned synthetic reference and original WER maximum 0.15; no missing acoustic path or capture failure becomes PASS |
-| representative acceptance | independent acoustic reference, full quality gate, source-to-caption timing, long-session and concurrent-source resource measurements remain separate |
+| representative acceptances | independent acoustic reference, full quality gate, source-to-caption timing, long-session and concurrent-source resource measurements remain separate |
 
 `LiveCaptureSuite` shares one report and contains fixture component, actual
 device component and actual device/ASR E2E categories. Default runs execute

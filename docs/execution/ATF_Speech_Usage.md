@@ -1,96 +1,98 @@
-# ATF Speech — un fișier către text
+<a id="atf-speech--un-fișier-către-text"></a>
+# ATF Speech — a file to text
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Comanda PowerShell primește WAV, MP3 sau MP4 și pornește aplicația Java din
-Speech, fără runner JUnit. TXT-ul UTF-8 este salvat implicit lângă sursă;
-JSON-ul și Extent sunt opționale. Inputurile operaționale rămân în afara ATF.
+The PowerShell command receives WAV, MP3 or MP4 and starts the Java application from Speech, without the
+JUnit runner. TXT UTF-8 is saved by default near the source; JSON and Extent are optional. Operational
+inputs remain outside ATF.
 
-## Pregătire explicită
+<a id="pregătire-explicită"></a>
+## Explicit preparation
 
-Sunt necesare Windows x64, PowerShell, JDK 21 și Maven. Modelele și executabilele
-nu sunt instalate prin build ori prin testele implicite.
+Windows x64, PowerShell, JDK 21 and Maven are required. Templates and executables are not installed via
+build or default tests.
 
 ```powershell
 .\tools\speech\Prepare-SpeechRuntime.ps1 -Destination "$env:LOCALAPPDATA\ATF\speech" -WithMedia
 ```
 
-Destinația trebuie să fie nouă și externă checkout-ului. Profilul fixează
-whisper.cpp 1.9.5, `base.en`, Silero VAD 6.2.0 și, cu `-WithMedia`, FFmpeg 8.1.2.
-Arhivele, executabilele și modelele sunt verificate prin SHA-256.
+Destination must be new and external checkout. The profile fixes whisper.cpp 1.9.5, `base.en`, Silero VAD
+6.2.0 and, with `-WithMedia`, FFmpeg 8.1.2. Archives, executables and models are checked by SHA-256.
 
 ## Transcriere
 
-După pregătirea profilului implicit, exemplul utilizatorului devine:
+After preparing the default profile, the user instance becomes:
 
 ```powershell
 .\tools\speech\Transcribe-Speech.ps1 -Input "C:\Users\Cristi\Videos\tes1.mp4" -Output "C:\Users\Cristi\Videos\tes1.txt"
 ```
 
-Acesta este un exemplu de lansare. Verificarea acestui increment folosește
-MP4 generat din corpusul proiectului; nu pretinde rerularea acelui fișier privat.
+This is an example release. Checking this increment uses MP4 generated from the project corpus; it does
+not pretend to replay that private file.
 
-Pentru o configurație externă existentă și toate sidecar-urile:
+For an existing external configuration and all sidecar:
 
 ```powershell
 .\tools\speech\Transcribe-Speech.ps1 -Input "C:\audio\sample.mp4" -Configuration "C:\ATF-runtime\runtime.yaml" -MediaConfiguration "C:\ATF-runtime\media.yaml" -Metadata -Report
 ```
 
-- Fără `-Output`, rezultatul este `sample.txt`, lângă `sample.mp4`.
-- `-Metadata` produce `sample.speech.json`; `-Report` produce `sample.extent.html`.
-- `ATF_SPEECH_CONFIG` și `ATF_SPEECH_MEDIA_CONFIG` pot selecta profilele existente.
-- `-PrepareRuntime -RuntimeDestination <director-nou>` pregătește explicit profilul înaintea transcrierii.
-- Un rezultat existent este refuzat înainte de build/inferență; nu există overwrite implicit.
-- Build-ul și classpath-ul sunt într-un TMP nou. Prima lansare descarcă dependențele Maven și compilează aplicația; nu este încă un launcher preconstruit.
-- Cererea launcherului este JSON UTF-8 versionat; stdin/argumentele cu code page Windows nu sunt folosite pentru valorile căilor. Consola aplicației emite UTF-8.
+- Without `-Output`, the result is `sample.txt`, next to `sample.mp4`.
+- `-Metadata` produces `sample.speech.json`; `-Report` produces `sample.extent.html`.
+- `ATF_SPEECH_CONFIG` and `ATF_SPEECH_MEDIA_CONFIG` can select existing profiles.
+- `-PrepareRuntime -RuntimeDestination <director-nou>` explicitly prepares the profile before transcription.
+- An existing result is rejected before build/inference; there is no default overwrite.
+- Build and classpath are in a new TMP. The first release downloads the Maven dependencies and compiles the application; it is not a prebuilt launcher yet.
+- The launcher application is JSON UTF-8 versioned; stdin/argumentele with code page Windows are not used for path values. The application console issues UTF-8.
 
-## Traseu și audit
+<a id="traseu-și-audit"></a>
+## Trail and audit
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["Fișier EN"] -->|copie + hash| Media["PCM canonic"]
+    Source["EN file"] -->|copie + hash| Media["Canonical PCM"]
     Media -->|Silero VAD| Engine["whisper.cpp"]
-    Engine -->|text complet| Txt["TXT lângă sursă"]
-    Engine -->|opțional| Audit["JSON + Extent INFO"]
+    Engine -->|full text| Txt["TXTTXT near source
+    Engine -->|optional| Audit["JSON + Extent INFO"]
 ```
 
 <details>
-<summary><strong>Legendă — rezultat operațional și limite</strong></summary>
+<summary><strong>Caption — operational result and limits</strong></summary>
 
-- Speech deține pregătirea, inferența și TXT/JSON. Portul opțional `SpeechReportPublisher` nu depinde de Reporting.
-- Adaptorul Extent din main-ul consumerului furnizează prezentarea; lipsa unui provider când este cerut `-Report` produce refuz explicit.
-- Originalul și WAV-ul normalizat au identități distincte. Este selectat primul track audio, fără `-t` ori clipping ascuns.
-- Segmentele sunt relative la WAV-ul primit de ASR. PTS-ul, edit lists și întârzierea track-ului din video nu sunt mapate înapoi la timeline-ul video original.
-- Un raport operațional este INFO: fără referință independentă nu există verdict WER ori PASS de calitate.
-- Tabelele și corpurile au scroll bounded; `End`, `Home`, PageUp/PageDown și săgețile permit accesul până la final. Disclosure-urile rămân independente și colapsate implicit.
+- Speech owns training, inference and TXT/JSON. The optional port `SpeechReportPublisher` does not depend on Reporting.
+- The Extent to main consumer adapter provides the presentation; the absence of a provider when `-Report` is requested produces an explicit refusal.
+- The original and normalized WAV have distinct identities. The first audio track is selected, without `-t` or hidden clipping.
+- Segments are relative to WAV received by ASR. PTS, edit lists and delay track in video are not mapped back to timeline original video.
+- An operational report is INFO: without independent reference there is no quality verdict WER or PASS.
+- Tables and bodies have scroll bounded; `End`, `Home`, PageUp/PageDown and arrows allow access to the end. Disclosure remain independent and collapsed by default.
 
 </details>
 
-Consola separă `RESULT_TEXT`, `OBSERVED_PROBLEMS`, `UX_TECHNICAL` și `PRIORITY`.
-`TRANSCRIPT_PATH`, `METADATA_PATH` și `ATF_REPORT_PATH` sunt căi absolute;
-ultima apare numai după închiderea reușită a raportului.
+Console separates `RESULT_TEXT`, `OBSERVED_PROBLEMS`, `UX_TECHNICAL` and `PRIORITY`. `TRANSCRIPT_PATH`,
+`METADATA_PATH`, and `ATF_REPORT_PATH` are absolute paths; the latter appears only after the report is
+successfully closed.
 
-JSON-ul operațional schema 2 păstrează originalul, pregătirea typed, conversia,
-motorul, VAD-ul, segmentele și timpii. `conversion.json` schema 2 păstrează
-frame-uri și bytes numerice; timpul pregătirii este etichetat înaintea
-receipt-ului. Acceptanța JUnit are separat receipt schema 3.
-Procesul ASR include încărcarea rece a modelului. Timpul de pregătire/inferență
-exclude publicarea TXT/JSON și flush-ul raportului; nu reprezintă confidence.
-TXT/JSON sunt publicate fără replace, per fișier. Un eșec ulterior de raport
-nu anulează TXT-ul deja salvat; păstrarea diagnosticului este explicită.
+JSON operational scheme 2 preserves the original, typed preparation, conversion, engine, VAD, segments and
+times. `conversion.json` scheme 2 preserves frames and numeric bytes; preparation time is tagged before
+receipt. JUnit acceptance has separate receipt scheme 3. ASR process includes cold loading of the model.
+Preparation/inference time excludes publication of report TXT/JSON and flush; do not represent
+confidences. TXT/JSON are published without replace, per file. A subsequent report failure does not cancel
+the already saved TXT; keeping the diagnosis is explicit.
 
-## Ce urmează
+<a id="ce-urmează"></a>
+## What's next
 
-Bugetele profilului limitează durata și dimensiunea; fișierele lungi nu sunt
-tăiate pentru a produce un rezultat aparent complet. Limba rămâne EN.
-Sesiunea Sherpa persistentă, partial/final și replay-ul sunt implementate separat
-în [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md). Sursele Windows explicite sunt implementate separat; acceptanța lor fizică, rotația continuă
-și sursele de rețea rămân deschise. [Ghidul surselor](ATF_Speech_Source_Workflows.md)
-distinge funcțiile J3 de subtitrările Teams/Windows disponibile extern.
+Profile budgets limit duration and size; long files are not trimmed to produce a seemingly complete
+result. The language remains EN. Persistent session Sherpa, partial/final and replay are implemented
+separately in [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md). Explicit Windows sources are
+implemented separately; their physical acceptance, continuous rotation and network sources remain open.
+[Source guide](ATF_Speech_Source_Workflows.md) distinguishes J3 functions from externally available
+Teams/Windows subtitles.
 
-[Cerințe](../architecture/ATF_Speech_Requirements.md) · [testare](ATF_Speech_Testing.md) ·
-[feedback UX](../feedback/ATF_Speech_Usability_Feedback.md) ·
+[Requirements](../architecture/ATF_Speech_Requirements.md) · [testare](ATF_Speech_Testing.md) · [feedback
+UX](../feedback/ATF_Speech_Usability_Feedback.md) ·
 [microfon](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
 ## Explicit live Windows sources

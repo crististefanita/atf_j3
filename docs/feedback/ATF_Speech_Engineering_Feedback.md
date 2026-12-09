@@ -1,37 +1,38 @@
-# ATF Speech — guvernanță și responsabilități
+<a id="atf-speech--guvernanță-și-responsabilități"></a>
+# ATF Speech — governance and responsibilities
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Catalogul și ownership-ul sunt sănătoase; nu propunem module suplimentare.
-Acest feedback deține lipsurile de guvernanță și compoziție. Contractele de
-configurație, WER și metadate sunt în README-urile ownerilor.
+Catalog and ownership are healthy; we do not offer additional modules. This feedback owns the lacks of
+governance and composition. Configuration contracts, WER and metadata are in the owners README.
 
-## SPEECH-GOVERNANCE-02 — un guard verde trebuie să aibă un scope precis
+<a id="speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis"></a>
+## SPEECH-GOVERNANCE-02 — a green guard must have a precise scope
 
-**Prioritate:** 78/100 = impact 31 + lacună 21 + lucrabil 18 + documentare 8.
-**Owner:** `atf-tests`; politica runtime neutră are owner Kit/J0.
+**Priority:** 78/100 = impact 31 + gap 21 + workable 18 + documentation 8. **Owner:** `atf-tests`; the
+neutral runtime policy has owner Kit/J0.
 
-Ancorele locale, tabelele GFM stricte și disclosures au reguli AST și probe
-negative permanente în [contractul ownerului](../../atf-tests/README.md#ancore-tabele-și-disclosures).
-Importurile, apelurile FQ, method references și Java assert sunt refuzate în
-component/e2e/probe/support fără false positives din comentarii/literali.
-Inventarul relativ și protecția bypass-ului target rămân livrate.
+Local anchors, strict GFM tables, and disclosures have AST rules and permanent negatives in [the owner's
+contract](../../atf-tests/README.md#ancore-tabele-și-disclosures). Imports, FQ calls, method references,
+and Java asserts are denied in component/e2e/probe/support with no false positives in comentarii/literali.
+Relative inventory and protection bypass target remains delivered.
 
-- Auditul runtime `TEST_BODY` este activ pentru component/E2E Speech, inclusiv Sherpa.
-- Rândul structural actual=0 refuză succesul fără comparație evaluată; setup-ul, observația sau JUnit direct nu sunt dovadă de corp.
-- Nativele și regresiile de adaptor păstrează cauza originală, FAIL/SKIP și preview 240.
-- Contractele livrate sunt în README-urile Kit și consumerului, fără ToDo duplicat.
+- The `TEST_BODY` runtime audit is active for component/E2E Speech, including Sherpa.
+- Current struct row=0 denies success without evaluated comparison; setup, observation or JUnit directly are not body proof.
+- Natives and adapter regressions keep the original cause, FAIL/SKIP and preview 240.
+- Contracts delivered are in README Kit and to the consumer, without duplicate ToDo.
 
-- [ ] Legați metadatele declarate disponibile și contractele profilului de
-  probe de comportament pozitive/negative; AST-ul nu verifică adevărul prozei.
-- [ ] Completați acceptanța pe ramurile de publicare/cleanup și metadatele
-  tuturor markerilor nativi. O comparație minimă nu dovedește toate ramurile.
-- [ ] Mențineți scope-ul explicit: ancore non-Markdown, Mermaid, URL-uri
-  externe și helpers dinamici nu sunt certificate de acest guard. Adăugați
-  probe doar când un contract real cere extinderea; fără regex per propoziție.
+- [ ] Bind available declared metadata and contracts to behavior evidence profile pozitive/negative; AST
+  does not verify the truth of the prose.
+- [ ] Complete support on publicare/cleanup branches and metadata of all native markers. A minimal
+  comparison does not prove all branches.
+- [ ] Keep scope explicit: external non-Markdown, Mermaid, URL-uri anchors and dynamic helpers are not
+  certified by this guard. Add evidence only when an actual contract calls for the extension; no regex per
+  sentence.
 
-**Închidere:** contractele factuale rămase au probe negative legate la owner,
-fără fals PASS și fără extinderea artificială a catalogului de patru module.
+**Closing:** The remaining factual contracts have negative proofs linked to the owner, no fake PASS and no
+artificial expansion of the catalog of four modules.
 
 ### Model artifact extensions — reproduced remaining coverage gap
 
@@ -50,33 +51,32 @@ fără fals PASS și fără extinderea artificială a catalogului de patru modul
 Proof: `audit/live-delivery-verification.json` under the prototype TMP root
 recorded in the journal; the probe path and compiled-source context are retained.
 
-## SPEECH-OOP-02 — separați noile motive de schimbare înainte de chunking
+<a id="speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking"></a>
+## SPEECH-OOP-02 — separate new change reasons before chunking
 
-**Prioritate:** 82/100 = impact 32 + lacună 24 + lucrabil 18 + documentare 8.
-**Owner:** pipeline/receipt în `atf-speech/src/main`; proiecție în main-ul consumerului.
+**Priority:** 82/100 = impact 32 + gap 24 + workable 18 + documentation 8. **Owner:** pipeline/receipt in
+`atf-speech/src/main`; projection in main to the consumer.
 
-- `SpeechTranscriptionCommand.execute` compune parsing, configurare, media, recognizer, receipt, publicare și consolă.
-- Proiecția și persistența sunt acum separate de starea `SpeechObservation`.
-- Pregătirea typed se observă fără ASR.
-- Orchestrarea comenzii rămâne boundary-ul de refactorizat înainte de segmentare, fără un context universal.
+- `SpeechTranscriptionCommand.execute` consists of parsing, configuration, media, recognizer, receipt, publishing and console.
+- Projection and persistence are now separated by the `SpeechObservation` state.
+- Typed preparation is observed without ASR.
+- Command orchestration remains boundary to be refactored before segmentation without a universal context.
 
-- [ ] Introduceți puncte de injecție pentru pregătire, recognizer și publicare; probați orchestrarea fără proces nativ înainte de chunking.
-- [ ] Extrageți execuția și publicarea numai pe responsabilități demonstrate,
-  cu dependențe injectabile la test. Main rămâne compoziție; JUnit rămâne în test.
-- [ ] Reevaluați muchia compile Core din POM-ul consumerului: source-ul său nu
-  folosește direct Core. Eliminați dependența numai după build și comandă
-  verificate; catalogul de patru module rămâne explicit.
+- [ ] Enter preparation, recognizer, and publish injection points; try orchestration without native process before chunking.
+- [ ] Extract execution and publishing only on demonstrated responsibilities, with test-injectable
+  dependencies. Main remains composition; JUnit remains in test.
+- [ ] Re-evaluate the Core compile edge in the consumer POM: its source does not use Core directly. Remove
+  dependency only after verified build and command; the catalog of four modules remains explicit.
 
-Evaluarea unică, cauza primară, preview 240, refuzul overwrite și INFO
-operațional sunt contracte livrate de păstrat, nu TODO-uri de implementare.
-Rezultatul typed, receipt-ul și proiecțiile sunt deja separate.
+Single evaluation, root cause, preview 240, deny overwrite, and operational INFO are delivered contracts
+to keep, not TODO-uri to implement. The typed result, receipt, and the projections are already separated.
 
-**Închidere:** orchestrarea poate fi testată prin dependențe injectabile,
-muchia compile este justificată sau retrasă prin probă, iar extensia pentru
-fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clase doar pentru a crește numărul lor.
+**Closing:** orchestration can be tested via injectable dependencies, the compile edge is justified or
+retracted via sample, and the long file extension keeps results/projections separate. Don't extract
+classes just to increase their numbers.
 
-[Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
-[performanță](../assessment/ATF_Speech_Performance.md) · [index](README.md).
+[Media audit delivered](../../atf-test-speech/README.md#contractul-raportului) ·
+[performance](../assessment/ATF_Speech_Performance.md) · [index](README.md).
 
 ## SPEECH-DIAGNOSTICS-03 — retain failed script-contract evidence
 
@@ -137,15 +137,15 @@ The canonical maintenance reference is
 atf_j0/docs/feedback/ATF_Common_Test_Support_Feedback.md. It is not a local link
 or a new dependency of standalone J3 documentation. No binaries are changed.
 
-## SPEECH-AUDIT-LIVE-04 — compoziția auditului în probele lungi
+<a id="speech-audit-live-04--compoziția-auditului-în-probele-lungi"></a>
+## SPEECH-AUDIT-LIVE-04 — audit composition in long samples
 
-**Prioritate:** 90/100. **Owner:** autorul testului de performanță din consumer;
-Kit păstrează politica neutră și Reporting rămâne la J0.
+**Priority:** 90/100. **Owner:** the author of the performance test in the consumer; Kit keeps policy
+neutral and Reporting stays at J0.
 
-Snapshot-ul live din 17 noiembrie include un fișier paralel încă neversionat,
-`LongFilePerformanceE2eTest.java`, cu import direct JUnit `assertAll`.
-Guvernanța l-a respins: 80 de verificări, un FAIL și un SKIP. Nu relaxați
-regula și nu publicați întregul workspace drept verde. Compoziția trebuie
-să treacă prin assertions Kit auditate, păstrând toate cazurile și cauza
-originală. Revalidați fișierul autorului înaintea promovării lui; incrementul
-Web/caption nu îl suprascrie și nu îl include în publicare.
+Long-file tests compose checks through audited Test Kit assertions so that each
+case and the original failure cause reach the report. A local governance run
+found a direct JUnit `assertAll` import in an unpublished
+`LongFilePerformanceE2eTest.java` (80 checks, one FAIL and one SKIP). Validate
+the owning change before promotion and publish evidence for the selected source
+scope.

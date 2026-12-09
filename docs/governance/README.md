@@ -8,3 +8,9 @@
 | [Documented build facts](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Check the module catalog and dependency scope against Maven. |
 
 [Documentation index](../README.md)
+
+## Documentation editions
+
+Use English on `main` and Romanian on `main_RO` for prose, headings, tables, diagram labels and disclosure summaries. Keep the same claims, test selections and references in both editions. Preserve code examples, technical identifiers and published anchors.
+
+Before publishing a documentation change, compare the Markdown inventory and run the [Markdown governance selection](../execution/ATF_Speech_Testing.md#components-and-individual-selections) in each edition. Read the rendered links, diagrams, tables and disclosures in the affected sections.

@@ -1,142 +1,136 @@
-# ATF Speech — auditul referințelor și study EN disjunct
+<a id="atf-speech--auditul-referințelor-și-study-en-disjunct"></a>
+# ATF Speech — reference audit and study EN disjoint
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-V1 rămâne regresia înghețată: 94/96 de comparații stricte FAIL. Auditul nou
-reproduce exact rezultatele și verifică transportul tuturor celor 96 de intrări.
-Toate cele 32 de referințe au corespondent unic în STM, segments și utt2spk
-originale. Aceasta este verificare structurală, fără atestare de ascultare umană.
-Nu dovedește că fiecare interval este transcris semantic complet upstream.
+V1 remains frozen regression: 94/96 strict comparisons FAIL. The new audit accurately reproduces the
+results and verifies the carriage of all 96 entries. All 32 references have unique counterpart in original
+STM, segments and utt2spk. This is structural verification, without human listening attestation. It does
+not prove that each interval is fully semantically transcribed upstream.
 
-Development și V2 au alte conversații decât V1 și nu au conversații comune
-între ele. Niciun model nu a primit V2 în acest increment. Nu există un candidat
-acceptat pentru engleză conversațională generală; pragul rămâne 0,15.
+Development and V2 have other conversations than V1 and have no common conversations with each other. No
+model received V2 in this increment. There is no accepted candidate for General Conversational English;
+the threshold remains 0.15.
 
-## Autoritate și limitele auditului V1
+<a id="autoritate-și-limitele-auditului-v1"></a>
+## Audit Authority and Limits V1
 
-[Distribuția originală EdAcc](https://doi.org/10.7488/ds/7914) publică separat
-înregistrările, textul, intervalele și speaker bindings. Am extras numai
-metadatele test din primii 8 MiB ai arhivei, printr-o cerere HTTP Range,
-fără descărcarea arhivei de aproximativ 5,5 GiB. Hash-urile sunt fixate în
-[autoritatea locală](../../atf-test-speech/src/test/resources/study/edacc-original-authority.json).
+[EdAcc original distribution](https://doi.org/10.7488/ds/7914) publishes recordings, text, ranges and
+speaker bindings separately. I only extracted the test metadata from the first 8 MiB of the archive,
+printr-o request HTTP Range, without downloading the approximately 5.5 GiB archive. Hash are fixed in
+[local authority](../../atf-test-speech/src/test/resources/study/edacc-original-authority.json).
 
-| Nivel verificat | Rezultat | Ce nu certifică |
+| Level verified | Result | What does not certify |
 |---|---|---|
-| Text + speaker + interval original | 32/32 corespondente unice; NFC/case numai pentru identitate | inteligibilitate, scope acustic sau corectitudinea fiecărei adnotări |
-| Durată PCM | fiecare interval corespunde în limita unui sample resamplat | existența tuturor cuvintelor în sursă |
-| Receipt nativ arhivat | 96/96 WAV payload → PCM native, hashes, sample counts, transcripturi și WER reproduse | inferență nouă sau stabilitate repetată |
-| Verdict strict V1 | 94 FAIL păstrate; două PASS originale | separarea automată a tuturor erorilor de oracle de cele ASR |
+| Text + speaker + interval original | 32/32 unique correspondences; NFC/case for identity only | intelligibility, acoustic scope or correctness of each annotation |
+| Duration PCM | each interval corresponds within the limit of a resampled sample | the existence of all words in the source |
+| Archived native receipt | 96/96 WAV payload → PCM native, hashes, sample counts, transcripts and WER reproduced | new inference or repeated stability |
+| Strict Verdict V1 | 94 FAILs kept; two original PASS | automatic separation of all oracle errors from ASR ones |
 
-La edacc-06607, STM original declară tot 1181,95–1223,87 s și aceeași referință
-de 32 de cuvinte. Suspiciunea nu este explicată de o altă durată introdusă
-de J3. Ascultarea independentă a întregului interval și scope-ul interlocutorilor
-rămân deschise. Nu îl eliminăm, nu tăiem audio-ul și nu rescriem expected-ul
-după o ipoteză ASR. Inserțiile pot produce WER peste 100%.
+At edacc-06607, the original STM also declares 1181.95–1223.87 s and the same 32-word reference. The
+suspicion is not explained by another duration introduced by J3. Independent listening of the entire
+interval and scope interlocutors remain open. We do not remove it, cut audio, or rewrite expected by
+assumption ASR. Inserts can produce WER over 100%.
 
-[Protocolul upstream](https://datashare.ed.ac.uk/server/api/core/bitstreams/23371402-f1d6-46f3-b5d8-9104f207f83a/content)
-are reguli proprii pentru sunete, ezitări și suprapuneri. J3 păstrează politica
-strictă existentă, inclusiv tokenurile referinței; rezultatele nu sunt un
-scor oficial EdAcc. Diferența nu justifică schimbarea pragului sau ascunderea
-tokenurilor în gate. Nu confundăm metadatele L1 cu nivelul individual de engleză.
+[The upstream
+protocol](https://datashare.ed.ac.uk/server/api/core/bitstreams/23371402-f1d6-46f3-b5d8-9104f207f83a/content)
+has its own rules for sounds, hesitations and overlaps. J3 retains existing strict policy, including
+referral tokens; the results are not an official EdAcc score. The difference does not justify changing the
+threshold or hiding tokens in gates. We do not confuse L1 metadata with individual English level.
 
-## Selecția preregistrată
+<a id="selecția-preregistrată"></a>
+## Pre-recorded selection
 
-[Planul](../../atf-test-speech/src/test/resources/study/edacc-study-v2.json) și
-[pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json)
-sunt în test resources; cele 84 de WAV-uri sunt externe. Selecția s-a făcut
-din 5.900 de rânduri metadata disponibile, înainte de audio/inferență nouă,
-prin SHA-ranking în rosterul declarat, cu 12–40 cuvinte per sursă.
+[Planul](../../atf-test-speech/src/test/resources/study/edacc-study-v2.json) and
+[pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json) are in test resources;
+the 84 WAV-uri are external. Selection s-a made from 5,900 available metadata lines, before new
+audio/inference, by SHA-ranking in the declared roster, with 12–40 words per source.
 
-| Partiție | Surse | Vorbitori | Conversații | Condiții corelate |
+| Partition | Sources | Vorbitori | Conversations | Related conditions |
 |---|---:|---:|---:|---:|
 | DEVELOPMENT | 16 | 8 | 4 | 48 |
 | BLIND_V2 | 12 | 12 | 6 | 36 |
 
-V2 are nouă voci cu L1 non-English și trei English-L1, șase familii L1
-non-English, cinci female și șapte male în metadata. Este un pilot mic de
-conversații adulte, nu estimare populațională. Development și V2 folosesc
-submulțimi disjuncte ale split-ului EdAcc test; nu sunt redenumite ca split-ul
-upstream validation. Overlap-ul de antrenare al modelului rămâne necunoscut.
+V2 has nine voices with L1 non-English and three English-L1, six L1 non-English families, five female and
+seven male in metadata. It's a small adult conversation pilot, not a population estimate. Development and
+V2 use disjoint subsets of split EdAcc test; they are not renamed as split upstream validation. Overlap
+model drive remains unknown.
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
 flowchart LR
-    Original["STM + speaker + interval"] --> Audit["Audit structural"]
-    Audit --> V1["V1 păstrat integral"]
-    Dev["Development disjunct"] --> Decision["Candidat fixat"]
+    Original["STM + speaker + interval"] --> Audit["Structural audit"]
+    Audit --> V1["V1 preserved intact"]
+    Dev["Disjoint development"] --> Decision["Candidat fixat"]
     Review["Review acustic independent"] --> Gate["Gate V2"]
     Decision --> Gate
-    Gate -->|doar după release| Blind["V2 / o evaluare nouă"]
+    Gate -->|only after release| Blind[V2 / a new assessmentă"]
 ```
 
 <details>
-<summary><strong>Legendă — independență și niveluri de dovadă</strong></summary>
+<summary><strong>Caption—independence and levels of evidence</strong></summary>
 
-- Conversația, inclusiv celălalt interlocutor și părțile P0/P1/P2, este unitatea
-  de izolare. Verificarea unui speaker ID diferit nu este suficientă.
-- Oracolele, selecția, augmentarea, gate-ul blind și adaptorii JUnit sunt în test.
-  Main-ul consumerului deține numai proiecția și coverage-ul raportului.
-- Review-ul nu afișează ipoteze ASR. Un template UNREVIEWED nu constituie aprobare.
-- Candidate/review release leagă selection, pins, profilul efectiv și evidence
-  development prin hash. Gate-ul verifică binding-ul; nu poate atesta singur
-  că un om a ascultat sau că modelul este bun.
-- Un V2 deschis devine set văzut. Alt tuning cere development și o versiune
-  blind ulterioară, fără rescriere retrospectivă a acestui plan.
+- The conversation, including the other party and the P0/P1/P2 parties, is the unit of isolation. Checking
+  for a different speaker ID is not enough.
+- Oracles, selection, augmentation, gate blind and JUnit adapters are in test. Main of the consumer holds
+  only the projection and coverage of the report.
+- Review does not display assumptions ASR. An UNREVIEWED template does not constitute approval.
+- Candidate/review release links selection, pins, effective profile and evidence development via hash.
+  Gate checks binding; it cannot attest itself that a man has listened or that the pattern is good.
+- An open V2 becomes set seen. Alt tuning requires development and a later blind version without
+  retrospective rewriting of this plan.
 
 </details>
 
-## Experimentul EOF pe development
+<a id="experimentul-eof-pe-development"></a>
+## The EOF experiment on development
 
-Encoderul Kroko pin-uit declară decode_chunk_len=128 și T=141. Profilul folosit
-avea EOF 12.800 sample-uri. Au fost preregistrate trei valori, cu aceleași
-modele, audio, referințe, threads, decodare și deadline-uri. A treia valoare a
-fost corectată la maximumul configurabil existent, 32.000, înainte de inferență;
-amendamentul și primul manifest sunt păstrate în jurnalul extern.
+The Kroko pin-uit encoder declares decode_chunk_len=128 and T=141. The profile used had EOF 12,800
+samples. Three values ​​were pre-registered, with the same models, audio, references, threads, decoding
+and deadline-uri. The third value was corrected to the existing configurable maximum of 32,000 before
+inference; the amendment and the first manifest are kept in the external journal.
 
-| EOF | Evaluări complete | Micro-WER strict | Interpretare |
+| EOF | Full ratings | Micro-WER strict | Interpretare |
 |---|---:|---:|---|
 | 0,8 s / 12.800 | 48/48 | 45,64% | 48 quality FAIL; summary FAIL suplimentar |
-| 1,6 s / 25.600 | 48/48 | 45,80% | 48 quality FAIL; mai multe cuvinte nu înseamnă mai puține erori |
-| 2,0 s / 32.000 | 22/48 | neeligibil pentru comparația completă | exchange deadline, apoi owner invalidat; 26 evaluări lipsă |
+| 1,6 s / 25.600 | 48/48 | 45,80% | 48 quality FAIL; more words does not mean less errors |
+| 2,0 s / 32.000 | 22/48 | ineligible for full comparison | exchange deadline, then invalid owner; 26 ratings missing |
 
-Ipoteza geometrică nu este o remediere de calitate demonstrată. Nu promovăm
-padding-ul de 1,6 s și nu selectăm varianta de 2 s după rata parțială. Nu există
-retry automat, creștere de timeout, model nou sau Python introdus din acest
-experiment. Următorul candidat trebuie comparat pe development, cu oracole
-auditate, completitudine și resurse declarate, înainte de consumarea V2.
+The geometric hypothesis is not a proven quality fix. We do not promote the 1.6s padding and do not select
+the 2s variant after the partial rate. There is no automatic retry, timeout increase, new model or Python
+introduced from this experiment. The next candidate must be compared on development, with audited oracles,
+completeness and declared resources, before consuming V2.
 
-Controlul independent `jfk-en` folosește sursa și referința pin-uite existente,
-prag strict 0,15 și un assertion separat pentru ultimul token. Prima selecție
-are 3/3 PASS în fiecare renderer; reverificarea reconciliată Extent are două
-PASS și un startup TIMEOUT, fără evaluare acustică pentru acel apel. Nu este un fragment
-selectat din EdAcc după scor și nu dovedește acceptanță conversațională.
-Nu blocăm dezvoltarea pe o atestare a utilizatorului pentru cazul incert.
+The standalone `jfk-en` control uses the existing pin-uite source and reference, strict threshold 0.15,
+and a separate assertion for the last token. The first selection has 3/3 PASS in each renderer; reconciled
+recheck Extent has two PASS and one startup TIMEOUT, no acoustic evaluation for that call. It is not a
+selected excerpt from EdAcc by score and does not prove conversational acceptability. We don't block
+development on a user attestation for the uncertain case.
 
-## Coverage și rapoarte
+<a id="coverage-și-rapoarte"></a>
+## Coverage and reports
 
-`SpeechCorpusCoverage` aparține main-ului Test Speech. Expected/evaluated/missing
-sunt separate de WER și de verdict. Un sumar parțial arată INCOMPLETE; suma
-trebuie să corespundă numărului evaluat. Callerul legacy fără expected primește
-UNKNOWN, fără completitudine inventată. V1 și study folosesc overload-ul typed.
-JSON-ul integral și panourile pe condiție rămân distincte de preview-ul 240.
-`corpus-summary.json` păstrează formatul de grupuri existent; completitudinea
-typed este în câmpurile raportului și în `acceptance-observation.json`.
-„Complete corpus summary” desemnează payload-ul integral, inclusiv când
-evaluarea este INCOMPLETE; verdictul și cele 26 de lipsuri rămân explicite.
+`SpeechCorpusCoverage` belongs to main Test Speech. Expected/evaluated/missing are separated from WER and
+the verdict. A partial summary shows INCOMPLETE; the sum must correspond to the evaluated number. The
+legacy caller without expected gets UNKNOWN, without invented completeness. V1 and study use overload
+typed. JSON full and condition panels remain distinct from preview 240. `corpus-summary.json` retains
+existing group format; typed completeness is in report fields and in `acceptance-observation.json`.
+"Complete corpus summary" means payload in full, including when the assessment is INCOMPLETE; the verdict
+and the 26 absences remain explicit.
 
-`SpeechReferenceAuditComponentTest` are trei scenarii și compară dovezile native
-arhivate cu autoritatea originală; PASS-ul înseamnă reconciliere, nu calitate
-acustică. Atașează copia inventarului efectiv citit, cu toate referințele și
-ipotezele integrale, plus selecția/pinurile V1. `recordSupportingArtifact` din
-adaptorul consumerului leagă URI/SHA fără să inventeze rezultat sau verdict ASR;
-J0 aplică în continuare politica de randare/embedding. Astfel preview-ul 240
-al unei comparații nu este singura dovadă disponibilă.
-`SpeechStudyContractComponentTest` verifică cele două matrici fără ASR.
-`SpeechStudyAuditSuite` le agregă în cinci scenarii. `SpeechStudyE2eTest` execută
-inferență numai cu opt-in, iar `SpeechStudySuite` compune componenta și E2E.
-Orice clip și micro-WER rămân la maximum 0,15; comparările sunt colapsabile.
+`SpeechReferenceAuditComponentTest` has three scenarios and compares the archived native evidence with the
+original authority; PASS stands for reconciliation, not acoustic quality. Attach the copy of the actual
+inventory read, with all references and assumptions in full, plus the V1 selection/pins.
+`recordSupportingArtifact` in the consumer adapter binds URI/SHA without fabricating result or verdict
+ASR; J0 still applies the policy of randare/embedding. Thus preview 240 of a comparison is not the only
+evidence available. `SpeechStudyContractComponentTest` checks the two arrays without ASR.
+`SpeechStudyAuditSuite` aggregates them into five scenarios. `SpeechStudyE2eTest` performs inference only
+with opt-in, and `SpeechStudySuite` composes the component and E2E. Any clip and micro-WER stay at max
+0.15; comparisons are collapsible.
 
-## Pregătire și review independent
+<a id="pregătire-și-review-independent"></a>
+## Independent preparation and review
 
 ```powershell
 .\tools\speech\Prepare-SpeechStudy.ps1 `
@@ -146,61 +140,57 @@ Orice clip și micro-WER rămân la maximum 0,15; comparările sunt colapsabile.
   -ReviewDirectory C:\ATF-review\v2
 ```
 
-Cache-ul opțional conține cele 28 de originale ca id.wav și este numai citit.
-Un fișier lipsă/corupt refuză înainte de build; nu produce fallback de rețea.
-Fără cache, pregătirea explicită verifică rândul/revizia și hashes. Rate limiting
-oprește operația; nu lansează polling continuu. Modelele și device-urile nu sunt
-pornite. Build-ul și repository-ul Maven au TMP propriu, șapte module + Core binar.
+The optional Cache contains the 28 originals as the id.wav and is read-only. A missing/corrupt file
+refuses before the build; does not produce network fallback. No cache, explicit prep checks row/revision
+and hashes. Rate limiting stops the operation; does not launch continuous polling. Models and device are
+not turned on. Build and repository Maven have their own TMP, seven modules + binary Core.
 
-Pachetul review copiază sursele complete și afișează audio, referință, interval
-și hash, fără autoplay sau ipoteze ASR. `review-template.json` are reviewer gol,
-independentFromAsr=false și toate verdicturile UNREVIEWED. Ascultarea și orice
-APPROVED_EXACT sunt atestări explicite ale evaluatorului. Orice anomalie păstrează
-V2 închis; corectarea datelor cere o versiune nouă.
+The review pack copies the full sources and displays the audio, reference, interval and hash, without
+autoplay or guesses ASR. `review-template.json` has empty reviewer, independentFromAsr=false and all
+verdicts UNREVIEWED. Listening and any APPROVED_EXACT are explicit endorsements by the reviewer. Any
+abnormality keeps V2 closed; data correction requires a new version.
 
-Pentru V1, entry point-ul test-only `StudyReviewPackage` acceptă suplimentar
-argumentele V1 și directorul original STM/segments/utt2spk. Nu este comanda
-operațională de transcriere și nu modifică V1.
+For V1, the entry point test-only `StudyReviewPackage` additionally accepts the arguments V1 and the
+original directory STM/segments/utt2spk. It is not the operational transcription command and does not
+modify V1.
 
-## Rulare explicită din stage
+<a id="rulare-explicită-din-stage"></a>
+## Explicit run from stage
 
-Folosește `-Dtest=SpeechStudyAuditSuite`, cu atf.speech.study=true,
-atf.speech.study.directory, atf.speech.reference.audit=true,
-atf.speech.reference.original, atf.speech.reference.saved și
-atf.speech.holdout.directory pentru auditul celor cinci scenarii fără ASR.
-Rendererul și directorul extern se aleg prin proprietățile Speech existente.
+Use `-Dtest=SpeechStudyAuditSuite`, with atf.speech.study=true, atf.speech.study.directory,
+atf.speech.reference.audit=true, atf.speech.reference.original, atf.speech.reference.saved, and
+atf.speech.holdout.directory to audit the five scenarios without ASR. The renderer and external directory
+are chosen via the existing Speech properties.
 
-E2E cere suplimentar atf.speech.sherpa=true, profilul sherpa pin-uit,
-atf.speech.study.partition=DEVELOPMENT și un candidate ID explicit din plan.
-BLIND_V2 cere întâi candidate.release și reference.review; lipsa sau drift-ul
-lor refuză înaintea creării engine-ului. Rularea implicită nu descarcă audio,
-nu execută V2 și nu pornește microfonul.
+E2E additionally requires atf.speech.sherpa=true, sherpa profile pin-uit,
+atf.speech.study.partition=DEVELOPMENT and an explicit candidate ID from the plan. BLIND_V2 first requires
+candidate.release and reference.review; their absence or drift refuse before the creation of engine. The
+default run does not download audio, does not run V2, and does not turn on the microphone.
 
-Numele complete ale proprietăților V2 sunt
-`atf.speech.study.candidate.release` și `atf.speech.study.reference.review`.
-Controlul JFK se selectează separat cu `-Dtest=SpeechReferenceControlComponentTest`,
-`atf.speech.sherpa=true`, `atf.speech.reference.control=true` și
-`atf.speech.reference.control.profiles`, directorul celor trei profiluri
-`sherpa-BASELINE.yaml`, `sherpa-WINDOW_COVERED.yaml`, `sherpa-MAXIMUM_SUPPORTED.yaml`.
-Aceste profiluri externe păstrează aceleași șase hashes și bugete; diferă numai EOF.
+The full names of the V2 properties are `atf.speech.study.candidate.release` and
+`atf.speech.study.reference.review`. The JFK control is selected separately with
+`-Dtest=SpeechReferenceControlComponentTest`, `atf.speech.sherpa=true`,
+`atf.speech.reference.control=true` and `atf.speech.reference.control.profiles`, the directory of the
+three profiles `sherpa-BASELINE.yaml`, `sherpa-WINDOW_COVERED.yaml`, `sherpa-MAXIMUM_SUPPORTED.yaml`.
+These external profiles keep the same six hashes and budgets; only the EOF differs.
 
-## Checkpoint verificat și limite
+<a id="checkpoint-verificat-și-limite"></a>
+## Checkpoint checked and limits
 
-| Probă | Rezultat demonstrat | Scope |
+| Sample | Proven result | Scope |
 |---|---|---|
-| Gate tehnic final | 93 PASS: 26 unitare + 67 guvernanță | fără ASR sau device implicit |
-| Audit suite final | 5 PASS în fiecare renderer | 96 receipt-uri V1, 84 variante study; zero inferențe V2 |
-| Control JFK inițial | 3 PASS în fiecare renderer | prag 0,15 și final independent |
-| Control JFK reconciliat | Extent: 2 PASS + 1 startup ERROR; fallback: 3 PASS | startup-ul rămâne instabil; fără retry ascuns |
-| Witness E2E development | 1 quality FAIL în fiecare renderer, WER 35% | 105.760 sample-uri livrate, zero ERROR/SKIP/container failure |
-| Pregătire portabilă | 84 variante, manifest byte-identic; trei refuzuri preflight | fără ASR, crop, overwrite sau fallback de rețea |
+| Final technical gate | 93 PASS: 26 unity + 67 governance | without ASR or default device |
+| Final audit suite | 5 PASS in each renderer | 96 receipts V1, 84 study variants; zero inferences V2 |
+| Initial JFK control | 3 PASS in each renderer | threshold 0.15 and independent end |
+| Control JFK reconciliat | Extent: 2 PASS + 1 startup ERROR; fallback: 3 PASS | startup remains unstable; no hidden retry |
+| Witness E2E development | 1 quality FAIL in each renderer, WER 35% | 105,760 samples delivered, zero ERROR/SKIP/container failure |
+| Portable training | 84 variants, manifest byte-identic; three preflight refusals | no ASR, crop, overwrite or network fallback |
 
-Încercarea completă implicită a oprit în `NativeProcessTest` cu patru FAIL
-și un ERROR; clasa nemodificată a trecut separat 14/14. Gate-ul tehnic final
-este o selecție explicită, nu un reactor complet declarat verde. Aceste
-diferențe și startup-ul Sherpa au criterii în [feedback-ul engine](../feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
-Rulările/repetările se suprapun; numerele din tabel nu sunt însumate ca acoperire unică.
+The default full attempt stopped in `NativeProcessTest` with four FAILs and one ERROR; the unmodified
+class passed separately 14/14. The final technical Gate is an explicit selection, not a fully declared
+green reactor. These differences and startup Sherpa have criteria in [feedback-ul
+engine](../feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
+Runs/repeats overlap; the numbers in the table do not add up as single coverage.
 
-[Feedback rămas](../feedback/ATF_Speech_Quality_Feedback.md) ·
-[V1 și rezultatele originale](../audio/ATF_Speech_Holdout.md) ·
-[Jurnal](../execution/ATF_Speech_Implementation_Journal.md).
+[Feedback left](../feedback/ATF_Speech_Quality_Feedback.md) · [V1 and original
+results](../audio/ATF_Speech_Holdout.md) · [Diary](../execution/ATF_Speech_Implementation_Journal.md).

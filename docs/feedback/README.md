@@ -41,7 +41,7 @@ flowchart LR
 | 10 | [Cumulative Web sessions](ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite) | 89 | Check append without duplicates, Pause/Resume and explicit Clear text. |
 | 11 | [Engine hardening](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | Keep startup phase diagnostics, process isolation, containment and concurrency evidence. |
 | 12 | [Terminal structured output](ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget) | 88 | Recheck structured output bytes at exit and retain the counterexample at the current threshold. |
-| 13 | [Diagnostic evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Retain the phase and child outcome after temporary JUnit cleanup. |
+| 13 | [Evidence diagnosis](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Retain the phase and child outcome after temporary JUnit cleanup. |
 | 14 | [Speaker turns](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Qualify a local English detector, an independent multi-speaker reference, thresholds and measured cost. |
 | 15 | [Failure and timing audit](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Exercise publication, flush and simultaneous errors. |
 | 16 | [Implementation ownership](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Make orchestration injectable before chunking. Receipt and projection already have separate owners. |

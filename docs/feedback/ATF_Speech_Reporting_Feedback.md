@@ -1,43 +1,43 @@
-# ATF Speech — audit și matricea rămasă
+<a id="atf-speech--audit-și-matricea-rămasă"></a>
+# ATF Speech — audit and remaining matrix
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Biblioteca publică observații tipizate pentru câmpuri, corpuri și referințe în Extent și
-fallback. Assertions folosesc evaluarea unică a textului complet; preview 240
-nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech/README.md)
-și [ghidul operațional](../execution/ATF_Speech_Usage.md).
+The library publishes typed remarks for fields, bodies, and references in Extent and fallback. Assertions
+use full-text unique evaluation; preview 240 does not change the verdict. Contracts are in
+[acceptance](../../atf-test-speech/README.md) and [operational guide](../execution/ATF_Speech_Usage.md).
 
-## SPEECH-AUDIT-01 — robustețe și măsurare dincolo de smoke
+<a id="speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke"></a>
+## SPEECH-AUDIT-01 — robustness and measurement beyond smoke
 
-**Prioritate:** 85/100 = impact 37 + lacună 22 + lucrabil 19 + documentare 7.
-**Owner:** compoziție în main-ul consumerului; renderer/regresii generice la J0.
+**Priority:** 85/100 = impact 37 + gap 22 + workable 19 + documentation 7. **Owner:** composition in
+consumer main; renderer/regresii generic to J0.
 
-- [ ] Măsurați publicarea artifactelor și flush-ul fără a le aduna peste intervale care deja le conțin. Load/decoder sunt deținute de [SPEECH-PERFORMANCE-02](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile).
-- [ ] Extindeți acoperirea numerică/logurile parțiale Whisper la toate întreruperile. Sherpa și decodorul incremental au receipt-uri terminale schema 1 cu sample-uri/timpi numerici; observația consumerului rămâne schema 3, iar receipt-ul operațional schema 2. Nu confundați schemele sau probele lor.
-- [ ] Probați setup incomplet/container failure, crash și cleanup eșuat simultan. Abortul simplu și receipt persistence failure păstrează acum metadatele/cauza originală; acestea nu certifică toate combinațiile.
-- [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
-- [ ] Definiți retenția/redacția operațională și accesul portabil la referințe. Un browser HTTP poate bloca file links; URI-ul complet rămâne inspectabil.
-- [ ] Extindeți probele la metadatele transformărilor temporale; PTS-ul original al unui video nu este mapat din WAV.
-- [ ] În `SpeechReportRun`, alegeți eticheta assertion-step după categoria
-  scenariului: witness-ul E2E afișează încă „Component assertions”. Este
-  compoziție J3, fără defect de verdict sau renderer J0; păstrați numele și
-  structura standard pentru componentă și probați ambele categorii.
+- [ ] Measure publish artifacts and flush without stacking them over ranges that already contain them. Load/decoder are owned by [SPEECH-PERFORMANCE-02](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile).
+- [ ] Extend numerical coverage/partial logs Whisper to all interrupts. Sherpa and incremental decoder have receipts scheme 1 terminals with numeric samples and timings; consumer observation remains scheme 3 and operational receipt scheme 2. Do not confuse schemes or their samples.
+- [ ] Try setup incomplet/container failure, crash and cleanup failed simultaneously. Simple abort and receipt persistence failure now keep original metadatele/cauza; they do not certify all combinations.
+- [ ] Complete the individual/suite and render matrix for publish errors, disk-full and actual teardown. Do not craft an empty TEARDOWN phase.
+- [ ] Define operational retention/redaction and portable access to references. A HTTP browser may block file links; The complete URI remains inspectable.
+- [ ] Extend samples to temporal transformations metadata; Original PTS of a video is not mapped from WAV.
+- [ ] In `SpeechReportRun`, choose tag assertion-step by scenario category: witness E2E still shows
+  "Component assertions". It's J3 composition, no J0 verdict or renderer defect; keep the standard name
+  and structure for the component and try both categories.
 
-Completitudinea sumarului și inventarul auditului au acum contracte în
-[atlasul de referințe](../assessment/ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
-Sumarul incomplet și referințele URI/SHA pentru textele integrale au contracte livrate. Criteriul deschis de mai sus privește accesul portabil la acele referințe.
+Summary completeness and audit inventory now have contracts in [reference
+atlas](../assessment/ATF_Speech_Reference_Study.md#coverage-și-rapoarte). Incomplete summary and
+references URI/SHA for full texts have delivered contracts. The open criterion above concerns portable
+access to those references.
 
-**Închidere:** fiecare verdict și măsurătoare se urmăresc până la input,
-configurație și expected independent, pe ramurile declarate. Un HTML existent
-nu certifică singur randarea ori execuția.
+**Closing:** each verdict and measurement is traced back to input, configuration, and expected
+independently, on declared branches. An existing HTML does not self-certify rendering or execution.
 
-[Matrice observată](../execution/ATF_Speech_Testing.md#matricea-observată) ·
-[jurnal](../execution/ATF_Speech_Implementation_Journal.md).
+[Observed array](../execution/ATF_Speech_Testing.md#matricea-observată) ·
+[journal](../execution/ATF_Speech_Implementation_Journal.md).
 
-[Contractul de testare](../execution/ATF_Speech_Testing.md#holdout-edacc-v1) păstrează proba
-pentru transcriptul complet și preview-ul de 240. Perechea activă și scope-ul
-acceptanței binare sunt în [proveniența consumerului](../../library-provenance.json).
-Geometria Warning și matricea erorilor au acceptanțe separate.
+[Test contract](../execution/ATF_Speech_Testing.md#holdout-edacc-v1) holds the sample for the full
+transcript and preview of 240. The active pair and scope of the binary acceptance are in [the origin of
+the consumer](../../library-provenance.json). Warning geometry and error matrix have separate tolerances.
 
 ## DOC-REPORTING-HISTORY-01 — readable historical acceptance
 

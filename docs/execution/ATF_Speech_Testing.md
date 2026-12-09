@@ -1,79 +1,82 @@
-# Ghid de testare Speech Lab
+<a id="ghid-de-testare-speech-lab"></a>
+# Speech Lab testing guide
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## Overview
 
-Folosește [strategia](ATF_Speech_Testing_Strategy.md) pentru a alege nivelul,
-apoi [matricea](#detailed-module--test-level-matrix) pentru a găsi modulul
-și [selecțiile](#selecții-după-sursa-dovezii) pentru a rula proba.
-[Jurnalul](ATF_Speech_Implementation_Journal.md) păstrează rezultatele datate.
+Use the [strategy](ATF_Speech_Testing_Strategy.md) to choose the test level,
+the [matrix](#detailed-module--test-level-matrix) to identify the module,
+and the [selections](#selections-by-evidence-source) to run the check.
+The [implementation journal](ATF_Speech_Implementation_Journal.md) records execution evidence.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart TD
-    Fixture["Fixture / referință"] --> Case["Clasă, suită sau script"]
-    Case --> Native["Verdict JUnit / TAP / script"]
-    Case -->|componentă și E2E JUnit| Audit["Aserțiuni Kit"]
+    Fixture["Fixture / reference"] --> Case["Class, suite or script"]
+    Case --> Native["JUnit / TAP / script verdict"]
+    Case -->|JUnit component and E2E| Audit["Test Kit assertions"]
     Audit --> Report["Extent HTML"]
-    Case -->|când proba o produce| Receipt["Recepție brută"]
-    Native --> Review["Corelare pentru aceeași rulare"]
+    Case -->|when the check produces it| Receipt["Raw receipt"]
+    Native --> Review["Reconcile evidence from the same run"]
     Report --> Review
     Receipt --> Review
 ```
 
 <details>
-<summary><strong>Legendă — de la selecție la dovadă</strong></summary>
+<summary><strong>Legend — from selection to evidence</strong></summary>
 
-- Verdictul de execuție vine din runnerul care a lansat proba.
-- Pentru componentele și E2E-urile Speech auditate, Extent proiectează comparațiile din `TEST BODY`.
-- Recepția brută păstrează câmpurile disponibile, de exemplu identitatea PCM, textul complet și referința. Leag-o de verdictul aceleiași rulări.
+- The native runner determines the execution verdict.
+- For audited Speech component and E2E tests, Extent presents the comparisons from `TEST BODY`.
+- The raw receipt retains available fields such as the PCM identity, full text and reference. Link it to the verdict of the same run.
 
 </details>
 
 <details>
-<summary><strong>Referințe — selecție și audit</strong></summary>
+<summary><strong>References — selection and audit</strong></summary>
 
-- [Contractul de audit](../../atf-test-speech/README.md#contractul-raportului)
-- [Reguli J3](../../atf-tests/README.md)
-- [Probele de captură fizică](../audio/ATF_Speech_Device_Capture.md)
+- [Reporting contract](../../atf-test-speech/README.md#extent-and-receipt-contract)
+- [J3 governance rules](../../atf-tests/README.md)
+- [Physical capture checks](../audio/ATF_Speech_Device_Capture.md)
 
 </details>
 
 <a id="detailed-module--test-level-matrix"></a>
-## Matrice detaliată modul × nivel de testare
+<a id="matrice-detaliată-modul--nivel-de-testare"></a>
+## Detailed module and test-level matrix
 
-Bifa indică un nivel declarat în surse executabile. Linia indică lipsa declarației de nivel. [POM-ul reactorului](../../pom.xml) stabilește modulele, iar rapoartele native arată ce a rulat efectiv.
+A check mark identifies a level declared in executable sources. A dash indicates a level without a declaration. The [reactor POM](../../pom.xml) defines the modules, and native reports show which checks ran.
 
-| Modul Maven | Unitar | Componentă | Integrare | E2E | Limită principală de verificare |
+| Maven module | Unit | Component | Integration | E2E | Main verification scope |
 |---|:---:|:---:|:---:|:---:|---|
-| [`atf-validation`](../../atf-validation/README.md) | ✅ | ✅ | — | — | Reguli de validare și așteptări independente. |
-| [`atf-speech`](../../atf-speech/README.md) | ✅ | — | — | — | Contracte audio, evaluare și adaptoare ASR izolate. |
-| [`atf-test-speech`](../../atf-test-speech/README.md) | ✅ | ✅ | ✅ | ✅ | Acceptanță pentru fișiere audio, corpusuri, adaptoare și procese native. |
-| [`atf-tests`](../../atf-tests/README.md) | ✅ | — | — | — | Guvernanța surselor, configurației și provenienței bibliotecilor. |
+| [`atf-validation`](../../atf-validation/README.md) | ✅ | ✅ | — | — | Validation rules and independent expectations. |
+| [`atf-speech`](../../atf-speech/README.md) | ✅ | — | — | — | Audio contracts, evaluation and isolated ASR adapters. |
+| [`atf-test-speech`](../../atf-test-speech/README.md) | ✅ | ✅ | ✅ | ✅ | Acceptance for audio files, corpora, adapters and native processes. |
+| [`atf-tests`](../../atf-tests/README.md) | ✅ | — | — | — | Source, configuration and library provenance governance. |
 
-Pentru clasele fără nivel declarat, folosește clasificarea raportată de
-inventar. Selecția explicită și nivelul declarat sunt informații separate.
+For classes without a declared level, use the test inventory's classification. Record the explicit selection and its declared level separately.
 
-## Selecții după sursa dovezii
+<a id="selecții-după-sursa-dovezii"></a>
+## Selections by evidence source
 
-| Obiectiv | Selecție | Intrare și dovadă |
+| Objective | Selection | Input and evidence |
 |---|---|---|
-| Pregătire PCM și refuzuri | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java) | WAV și controale locale, fără model. Audit JUnit/Extent. |
-| HTTP Web | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Server local și motor injectat. Răspunsuri HTTP și stări ale sesiunii. |
-| Textul și controllerul Web | [Testele Node](../../atf-test-speech/src/test/js/) | Evenimente controlate pentru punctuație, PARTIAL, întreruperi și Stop/Clear. Verdict TAP. |
-| Interfață în browser | [Probe headless](#dialog-live-ritmat-și-întreruperi-web) | Mock pentru regresia UI. WAV fixat și Sherpa WASM pentru proba audio ritmată. |
-| Corpus cu referințe | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | Sursa, fereastra și PCM-ul local. Inferența folosește selecții explicite. |
-| Fișier prin motorul real | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Profil Whisper pregătit, transcript complet și WER cu referință independentă. |
-| Captură Windows | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Opt-in pentru dispozitiv. Rezultatul transportului PCM și calitatea acustică se citesc separat. |
-| Android | [Proba APK](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Identitatea artifactului, permisiuni, captură și salvare locală pe Android. |
-| Reguli de proiect și review | [Guvernanță](../../atf-tests/README.md), [RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structură, proveniență și citări. Verdictul testului selectat vine din propria execuție. |
+| PCM preparation and rejection paths | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java) | WAV and local controls without a model. JUnit and Extent audit. |
+| Web HTTP | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Local server with an injected engine. HTTP responses and session states. |
+| Web text and controller | [Node tests](../../atf-test-speech/src/test/js/) | Controlled events for punctuation, `PARTIAL`, interruptions and Stop/Clear. TAP verdict. |
+| Browser interface | [Headless checks](#dialog-live-ritmat-și-întreruperi-web) | Mock for UI regression. Pinned WAV and Sherpa WASM for paced audio. |
+| Corpus with references | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | The source, time window and local PCM. Inference uses explicit selections. |
+| File through the real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
+| Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Device opt-in. PCM delivery and acoustic quality have separate verdicts. |
+| Android | [APK check](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Artifact identity, permissions, capture and local saving on Android. |
+| Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. The selected test's execution determines its verdict. |
 
-## Componente și lansare individuală
+<a id="componente-și-lansare-individuală"></a>
+## Components and individual selections
 
-Pregătește [un staging TMP](ATF_Build_And_Execution_Safety.md) cu JDK 21
-și Maven. Rulează din rădăcina copiei, cu un director nou pentru raport.
+Prepare an [isolated staging directory](ATF_Build_And_Execution_Safety.md) with JDK 21 and Maven. Run from the checkout root and give each execution a fresh report directory.
 
 <details>
-<summary><strong>Rețete — componentă, suită și guvernanță Markdown</strong></summary>
+<summary><strong>Commands — component, suite and Markdown governance</strong></summary>
 
 ```powershell
 $run = Join-Path $env:TEMP ("j3-speech-" + [guid]::NewGuid().ToString("N"))
@@ -90,199 +93,143 @@ mvn -B -ntp -pl atf-tests -am "-Dmaven.repo.local=$mavenCache" `
     '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
-Pentru clasă individuală selectează `PcmFileComponentTest`,
-`SpeechBootstrapComponentTest` sau `CanonicalPreparationComponentTest`; pentru un singur caz adaugă `#numeleMetodei`.
-Suitele folosesc `atf.test.run.scope=suite` și execuție serială. Ownerul este
-partajat între clase, iar observația rămâne izolată per invocare parametrizată.
+For an individual class, select `PcmFileComponentTest`, `SpeechBootstrapComponentTest` or `CanonicalPreparationComponentTest`. Append `#methodName` for a single case. Suites use `atf.test.run.scope=suite` and execute serially. Classes share the report owner and each parameterized invocation owns its observation.
 
 </details>
 
-## Selecție și raport pentru RAG
+<a id="selecție-și-raport-pentru-rag"></a>
+## RAG selection and reporting
 
-Pentru o schimbare la interfață, teste sau contracte, pornește din
-[matricea RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare). CLI-ul
-alege secțiunea și proba aferentă. Componenta JUnit recalculează hash-ul
-și liniile citării, iar Extent afișează comparațiile. Proba Web sau Android
-produce propriul verdict de platformă.
+For a change to an interface, test or contract, start with the [RAG matrix](../ATF_Speech_Rag_Review.md#matrice-de-verificare). The CLI selects the section and its check. The JUnit component recomputes the citation hash and line range, and Extent displays the comparisons. The Web or Android check produces its own platform verdict.
 
-## Dialoguri de film și recepții WASM
+<a id="dialoguri-de-film-și-recepții-wasm"></a>
+## Film dialogue and WASM receipts
 
-Referințele independente și pragurile sunt definite în
-[corpusul de dialoguri](../audio/ATF_Speech_Caption_Corpus.md).
-Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
+The [dialogue corpus](../audio/ATF_Speech_Caption_Corpus.md) defines independent references and thresholds. `CaptionReferenceComponentTest` verifies the link to the caption source.
 
-## Dialog live ritmat și întreruperi Web
+<a id="dialog-live-ritmat-și-întreruperi-web"></a>
+## Paced live dialogue and Web interruptions
 
-### Verificarea pentru Stop și Clear text
+<a id="verificarea-pentru-stop-și-clear-text"></a>
+### Stop and Clear text checks
 
-| Nivel | Probă | Dovadă |
+| Level | Check | Evidence |
 |---|---|---|
-| Componentă Node | `microphone-clear.test.mjs` | PARTIAL protejat, STOP cu text final, revocarea URL-ului TXT și următoarea sesiune fără textul șters. |
-| Componentă HTTP | `SpeechWebComponentTest#placesClearTextBelowTheLiveTranscript` | Ordinea textarea–toolbar, butonul nativ și identități distincte Stop/Clear. |
-| UI headless | `browser-clear-sanity.cjs` | Poziție la 320/390/1180 px, tastatură, TXT identic și fișierul salvat păstrat. |
-| RAG | `speech-review.mjs --changed` pe controllerul Web | Citarea secțiunii și selecția probei de browser, cu SHA-256 și linii. |
+| Node component | `microphone-clear.test.mjs` | Protected PARTIAL text, STOP with final text, TXT URL revocation and a subsequent session clear of deleted text. |
+| HTTP component | `SpeechWebComponentTest#placesClearTextBelowTheLiveTranscript` | Textarea and toolbar order, native button and distinct Stop/Clear identities. |
+| Headless UI | `browser-clear-sanity.cjs` | Layout at 320/390/1180 px, keyboard access, identical TXT and retention of the saved file. |
+| RAG | `speech-review.mjs --changed` for the Web controller | Section citation and browser check selection, including SHA-256 and line range. |
 
-Regresia generală `browser-microphone-sanity.cjs` folosește backend simulat.
-`browser-clear-sanity.cjs` alimentează Chromium cu un WAV controlat.
-Microfonul fizic și evaluarea WER au probe separate.
-[Selecție și audit RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+The general regression `browser-microphone-sanity.cjs` uses a simulated backend. `browser-clear-sanity.cjs` feeds a controlled WAV to Chromium. Physical microphone and WER evaluation have separate checks. [RAG selection and audit](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
 
-## Inferență reală, explicită
+<a id="inferență-reală-explicită"></a>
+## Opt in to real inference
 
-[Pregătește profilul](ATF_Speech_Usage.md) extern, apoi selectează motorul:
+[Prepare the external profile](ATF_Speech_Usage.md), then select the engine.
 
 ```powershell
 mvn -B "-Dtest=SpeechFileE2eSuite,SpeechSilenceGuardComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.native=true" "-Datf.speech.config=C:/ATF-runtime/runtime.yaml" "-Datf.speech.report.directory=C:/TEMP/j3-native" test
 ```
 
-Pentru media, adaugă `atf.speech.media=true`, `atf.speech.media.config` și
-`atf.speech.media.inputs`. Directorul de input este un corpus de probe extern:
-MP4/MP3/stereo derivate din promptul sintetic, video fără audio și MP4 corupt.
-Nu folosi fișiere private ca expected ori generator de referințe automate.
+For media, add `atf.speech.media=true`, `atf.speech.media.config` and `atf.speech.media.inputs`. The input directory is an external corpus containing MP4, MP3 and stereo derived from the synthetic prompt, video without audio and a corrupt MP4. Use independent reference material and keep private files out of expected data and automatic reference generation.
 
-Aceleași clase pot fi selectate în IntelliJ. VM options folosesc aceleași
-proprietăți; JDK 21, classpath-ul Maven și directorul de lucru al modulului
-trebuie păstrate. Niciun test implicit nu pregătește modele ori microfonul.
+IntelliJ can select the same classes. Use the same properties in VM options and retain JDK 21, the Maven classpath and the module working directory. Default tests run without provisioning models or a microphone.
 
-## Matricea observată
+<a id="matricea-observată"></a>
+## Observed matrix
 
-Pentru controlul FAIL, selecția clasei nu este suficientă. Din TMP, cu profilul
-extern pregătit, activați explicit execuția nativă:
+The FAIL control requires native execution. From the isolated stage, prepare the external profile and opt in to native execution.
 
 ```powershell
 mvn -B "-Dtest=SpeechWrongReferenceProbe,SpeechAbortProbe" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.native=true" "-Datf.speech.config=C:/ATF-runtime/runtime.yaml" "-Datf.speech.report.directory=C:/TEMP/j3-controls" test
 ```
 
-Rezultatul cerut este **1 FAIL, 1 SKIP, zero ERROR și exit Maven non-zero**.
-Fără `atf.speech.native=true`, proba de referință este SKIP, iar build-ul poate
-fi verde fără să fi verificat conservarea FAIL. Pentru fallback adăugați
-`-Datf.speech.report.renderer=FALLBACK`. Nu numărați skip-ul opt-in ca probă ASR.
+Expect **1 FAIL, 1 SKIP, zero ERROR and a nonzero Maven exit code**. Without `atf.speech.native=true`, the reference check records SKIP and the build can pass before checking failure preservation. Add `-Datf.speech.report.renderer=FALLBACK` to repeat on the fallback renderer. An opt-in skip provides a native selection diagnostic.
 
-Matricea Validation/profiluri/media/WER pe J7 a verificat separat Extent și fallback:
+The J7 validation, profile, media and WER matrix checked Extent and fallback separately.
 
-| Lansare | Cazuri / renderer | Rezultat |
+| Selection | Cases per renderer | Result |
 |---|---:|---|
-| component determinist, suită cu 3 clase | 11 | PASS; 1 HTML agregat |
-| component nativ individual | 2 | PASS |
-| component media individual | 6 | PASS |
-| E2E audio, suită | 6 | PASS |
-| E2E media individual | 1 | PASS |
-| referință deliberat greșită | 1 | FAIL; cauza și transcrierea rămân vizibile |
-| abort controlat | 1 | SKIP; fără ASR inventat |
+| Deterministic component suite with three classes | 11 | PASS, one aggregated HTML report |
+| Individual native component | 2 | PASS |
+| Individual media component | 6 | PASS |
+| Audio E2E suite | 6 | PASS |
+| Individual media E2E | 1 | PASS |
+| Deliberately wrong reference | 1 | FAIL with the cause and transcript visible |
+| Controlled abort | 1 | SKIP with no ASR result |
 
-Nominal: **26 PASS per renderer**, în cinci HTML-uri. Cele două controale negative sunt raportate
-separat; nu sunt transformate în PASS pentru un build verde. Numele reportului
-este nou la fiecare owner; `ATF_REPORT_PATH=` se tipărește după close reușit.
+The nominal cases produced **26 PASS per renderer** across five HTML reports. The two negative controls retain their original verdicts separately. Each report owner uses a fresh name and prints `ATF_REPORT_PATH=` after a successful close.
 
-Proba operațională folosește un MP4 generat din corpus, nume cu spații,
-diacritice și CJK, TXT implicit lângă sursă și output explicit. Cererea JSON și
-consola UTF-8 sunt verificate separat; un rezultat existent este refuzat.
+The operational check uses an MP4 generated from the corpus, filenames with spaces, diacritics and CJK characters, implicit TXT beside the source and an explicit output path. The JSON request and UTF-8 console are verified independently. An existing output is rejected.
 
-## Randare și limite
+<a id="randare-și-limite"></a>
+## Rendering and scope
 
-La J0, regresia permanentă verifică două invocări distincte, escaping,
-redacție, 240, stări neutre și conservarea FAIL. Browserul verifică disclosure
-imbricat, Enter/Space, End până la ultimul rând și separarea alpha/beta.
-Fixul glyph-ului este limitat la summary-ul propriului disclosure; bulk expand
-deschide arborele semantic și păstrează starea locală a dovezilor.
+J0's permanent regression checks two distinct invocations, escaping, redaction, the 240-character preview, neutral states and preservation of FAIL. The browser check covers nested disclosure, Enter/Space, End to the last row, and separation of alpha and beta. The glyph fix applies to the summary of its own disclosure. Bulk expand opens the semantic tree while preserving local evidence state.
 
-J3 verifică artifacte Extent/fallback noi, compoziția, metadata reale și
-legăturile la raw. Corpurile folosesc bugetul J3 12000; câmpurile/assertions
-rămân 240. Referințele complete și raw-ul nu sunt trunchiate la evaluare.
+J3 verifies fresh Extent and fallback artifacts, composition, original metadata and links to raw evidence. J3 report bodies have a 12,000-character budget. Fields and assertions retain their 240-character limit. Evaluation uses the full reference and raw result.
 
-Smoke-ul nu certifică acuratețe generală, stabilitate pe multe repetări,
-muzică, voci independente slabe, fișiere lungi sau microfon. Timpii cold
-nu devin timp pur de inferență. PTS-ul video nu este mapat înapoi din WAV.
+The smoke check covers its selected inputs. General accuracy, repeated stability, music, weak independent voices, long files and microphone input require separate evidence. Cold timings include startup. WAV output does not preserve a reverse mapping to video PTS.
 
-## Comparații pentru timp real
+<a id="comparații-pentru-timp-real"></a>
+## Real-time comparisons
 
-[Protocolul streaming](../assessment/ATF_Speech_Streaming_Decision.md#protocol-de-comparație-reutilizabil)
-separă replay-ul accelerat de cel ritmat. Corpusul și referințele se fixează
-înaintea inferenței; primirea unui rezultat final după trimiterea întregului
-fișier nu certifică latența live. Măsurăm emiterea, backlog-ul și flush-ul,
-fără mostre din viitor sau oprirea ceasului în timpul inferenței.
+The [streaming protocol](../assessment/ATF_Speech_Streaming_Decision.md#protocol-de-comparație-reutilizabil) separates accelerated and paced replay. Pin the corpus and references before inference. A final result after the entire file has been submitted covers that process boundary. Live latency measures emission, backlog and flush with paced input and a running clock.
 
-Harness-urile externe de comparație rămân în TMP până când motorul și portul
-sunt selectate. Ele nu sunt teste JUnit/Extent integrate în produs și nu
-închid STREAM-02. [Jurnalul](ATF_Speech_Implementation_Journal.md) păstrează
-numărul de clipuri, repetițiile, rezultatele negative și calea dovezilor.
+Keep external comparison harnesses in the isolated stage until the engine and port are selected. Integrated JUnit and Extent evidence is required for STREAM-02. The [journal](ATF_Speech_Implementation_Journal.md) records clip counts, repetitions, negative results and evidence paths.
 
 [Corpus](../../atf-test-speech/src/test/resources/audio/README.md) ·
-[jurnal](ATF_Speech_Implementation_Journal.md) · [feedback](../feedback/README.md).
+[Journal](ATF_Speech_Implementation_Journal.md) · [Feedback](../feedback/README.md).
 
-## Reacceptanță focalizată pe J8
+<a id="reacceptanță-focalizată-pe-j8"></a>
+## Focused Reporting J8 requalification
 
-Checkpoint-ul istoric pentru Reporting J8 a folosit perechea JAR/POM livrată
-de J0. Un component canonic și un E2E MP4 au rulat per renderer, cu patru
-PASS în patru HTML-uri, WER 0,10 și prag 0,15.
+The historical Reporting J8 checkpoint used the JAR/POM pair delivered by J0. One canonical component and one MP4 E2E ran for each renderer, with four PASS outcomes in four HTML reports, WER 0.10 and a threshold of 0.15.
 
-- Browser: toate cele patru rapoarte Speech, comparații până la ultimul rând și evidence imbricat.
-- API sintetic: 40 HTML-uri; verificări de coloane, valori, verdicturi și preview 240, cu mutații.
-- Fallback API: disclosure închis inițial, Enter/Space, patru comparații și WARNING pe rândul MIME, independent de cele trei PASS.
-- Guvernanță: 22 verificări, dintre care 15 regresii de inventar; nu închid ancorele sau auditul comportamental al fiecărei metode.
+- Browser. All four Speech reports, including comparisons through the last row and nested evidence.
+- Synthetic API. Forty HTML reports with column, value, verdict and 240-character preview checks and mutation controls.
+- Fallback API. Initially collapsed disclosure, Enter/Space, four comparisons and a WARNING on the MIME row, independent of the three PASS outcomes.
+- Governance. Twenty-two checks, including fifteen inventory regressions. Anchor admission and method behavior have separate checks.
 
-Matricea J7 de mai sus rămâne istorică. Acest subset J8 nu certifică automat
-întreaga matrice nativă sau toate familiile de erori. [Jurnalul](ATF_Speech_Implementation_Journal.md)
-păstrează logurile, hash-urile și retenția raw.
+The J7 matrix remains the historical record for its selection. The J8 subset covers the cases above. The [journal](ATF_Speech_Implementation_Journal.md) retains logs, hashes and raw evidence retention details.
 
-## Prototip sherpa explicit
+<a id="prototip-sherpa-explicit"></a>
+## Opt in to the Sherpa prototype
 
-[Profilul și comenzile Maven/IntelliJ](../assessment/ATF_Speech_Sherpa_Prototype.md#run-quality-and-latency-separately)
-separă `atf.speech.sherpa=true` / `atf.speech.sherpa.config` de opt-in-ul Whisper.
-`SherpaSessionComponentTest` are patru cazuri native de lifecycle/latență;
-`SherpaFileE2eSuite` aplică aceleași șase referințe și praguri.
-Testele implicite verifică protocolul/configurația fără JNI sau modele.
+The [profile and Maven/IntelliJ commands](../assessment/ATF_Speech_Sherpa_Prototype.md#run-quality-and-latency-separately) specify `atf.speech.sherpa=true` and `atf.speech.sherpa.config` separately from the Whisper opt-in. `SherpaSessionComponentTest` has four native lifecycle and latency cases. `SherpaFileE2eSuite` uses the same six references and thresholds. Default tests cover the protocol and configuration without JNI or models.
 
-Calitatea celor trei variante sintetice rămâne FAIL. Maven trebuie să întoarcă
-non-zero pentru selecția completă, cu aceleași FAIL în Extent/fallback; un
-build verde obținut prin omiterea lor nu este acceptanță streaming.
-Replay-ul ritmat măsoară coada de la disponibilitatea ultimului sample;
-bugetul smoke de 1000 ms este fixat înaintea rulării și nu devine SLA.
+The three synthetic variants retain their quality FAIL verdicts. For the full selection, Maven must exit nonzero and both Extent and fallback must show those failures. Paced replay measures the queue from the availability of the last sample. The 1,000 ms smoke budget is fixed before the run and applies to that smoke check.
 
-## Streaming media locală
+<a id="streaming-media-locală"></a>
+## Local media streaming
 
-`StreamingMediaSuite` are 11 cazuri tehnice și două quality gates: opt formate,
-un partial real înaintea ieșirii decodorului, două refuzuri și MP3/MP4 cu
-referința/pragul originale. Opt-in-ul este `atf.speech.media.streaming=true`,
-cu profil sherpa, profil FFmpeg și manifest extern. [Atlasul](../assessment/ATF_Speech_Sherpa_Prototype.md#incremental-conversion-of-local-media)
-păstrează comenzile Maven/IntelliJ. Clasele se pot selecta și individual.
+`StreamingMediaSuite` has eleven technical cases and two quality gates covering eight formats, a real partial before decoder exit, two rejections and MP3/MP4 with the original references and thresholds. Use `atf.speech.media.streaming=true` with the Sherpa and FFmpeg profiles and an external manifest. The [prototype guide](../assessment/ATF_Speech_Sherpa_Prototype.md#incremental-conversion-of-local-media) lists the Maven and IntelliJ commands. Classes can also be selected individually.
 
-ASR quality FAIL rămâne FAIL în ambele renderere, chiar când integritatea PCM
-și decodarea trec. Unit-urile cu proces Java fals verifică numai protocolul/
-cleanup-ul; nu sunt inferență ori conversie audio reală.
+ASR quality FAIL stays FAIL in both renderers even when PCM integrity and decoding pass. Unit checks with a fake Java process exercise the protocol and cleanup. Real inference and audio conversion have separate checks.
 
-## Control negativ pentru auditul corpului
+<a id="control-negativ-pentru-auditul-corpului"></a>
+## Negative control for the audited test body
 
-Din staging, cu același profil Whisper pin-uit folosit pentru acceptanță:
+Run from the isolated stage with the same pinned Whisper profile used for acceptance.
 
 ```powershell
 mvn -B -ntp "-Dtest=SpeechMissingAssertionProbe" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.native=true" "-Datf.speech.config=C:/ATF-runtime/runtime.yaml" "-Datf.speech.report.directory=C:/TEMP/j3-missing" test
 ```
 
-Rezultatul corect este **un FAIL, zero ERROR/SKIP și exit non-zero**. Raportul
-arată transcrierea și evaluarea reală separat de comparația structurală:
-expected minimum o comparație evaluată, actual zero, FAIL. În fallback se
-repetă cu `-Datf.speech.report.renderer=FALLBACK`. Proba nu intră în implicit.
-Regresia fără model `SpeechAssertionRequirementTest` verifică și handlers,
-templates și preview-ul 240 în HTML-ul ambelor renderere.
+Expect **one FAIL, zero ERROR/SKIP and a nonzero exit code**. The report shows the transcript and actual evaluation beside the structural comparison. The expected minimum is one evaluated comparison, and the actual count is zero. Repeat with `-Datf.speech.report.renderer=FALLBACK`. The probe is opt-in. The model-free `SpeechAssertionRequirementTest` also checks handlers, templates and the 240-character preview in both HTML renderers.
 
-## Regresia de calitate Sherpa
+<a id="regresia-de-calitate-sherpa"></a>
+## Sherpa quality regression
 
-Rulați `SherpaSessionComponentTest,SherpaFileE2eSuite,StreamingMediaSuite` cu
-profilul nou produs explicit de `Prepare-SherpaRuntime.ps1`. Repetați în
-Extent/fallback: 23 de cazuri native PASS per renderer. Niciun SKIP nu este
-acceptanță acustică. Profilul vechi schema 1 rămâne încărcabil și reproduce
-cinci FAIL din cele opt quality cases; acesta este control negativ istoric,
-fără ERROR sau prag relaxat. Raw-ul și modul de formatare trebuie să fie
-vizibile separat de WER și assertions TEST BODY.
+Run `SherpaSessionComponentTest,SherpaFileE2eSuite,StreamingMediaSuite` using the profile explicitly produced by `Prepare-SherpaRuntime.ps1`. Repeat with Extent and fallback for 23 native PASS cases per renderer. A SKIP records an omitted check. The historical schema 1 profile remains readable and reproduces five FAIL outcomes out of eight quality cases, with zero ERROR at the original threshold. Show raw evidence and formatting separately from WER and `TEST BODY` assertions.
 
 ## Holdout EdAcc V1
 
-[Atlasul holdout](../audio/ATF_Speech_Holdout.md) deține selecția preregistrată, licența, referințele, condițiile și rezultatele. `SpeechHoldoutSuite` are 102 scenarii: cinci componente/cadență, 96 cazuri audio și un summary derivat. Opt-in-urile și responsabilitățile sunt în [consumer](../../atf-test-speech/README.md#holdout-en-explicit).
+The [holdout guide](../audio/ATF_Speech_Holdout.md) defines the preregistered selection, license, references, conditions and results. `SpeechHoldoutSuite` has 102 scenarios comprising five component and cadence checks, 96 audio cases and a derived summary. See the [consumer guide](../../atf-test-speech/README.md#holdout-en-explicit) for opt-ins and ownership.
 
-Lansatorul `Invoke-SpeechHoldout.ps1` se rulează explicit, cu reactorul declarat în POM, bibliotecile din `lib` și cache/build TMP proprii. El încearcă ambele renderere și păstrează exit non-zero pentru calitate FAIL. Prima rulare nativă și orice timeout ulterior rămân în jurnalul execuției.
+Run `Invoke-SpeechHoldout.ps1` explicitly with the reactor declared in the POM, the libraries in `lib` and private staging and Maven cache. It attempts both renderers and preserves the nonzero exit code on quality FAIL. The execution journal keeps the first native run and any timeout on later runs.
 
-Proba de transcript lung verifică preview-ul de 240 și accesul până la ultimul caracter din corpul publicat. Rezultatul WER folosește referința independentă și transcriptul integral. [Martorul EdAcc V1](ATF_Speech_Implementation_Journal.md#2026-11-01--edacc-v1-micro-wer-și-surse-reale) păstrează transcriptul nativ și verdictul de calitate.
+The long transcript check covers the 240-character preview and access to the last character in the published body. WER uses the independent reference and full transcript. The [EdAcc V1 witness](ATF_Speech_Implementation_Journal.md#2026-11-01--edacc-v1-micro-wer-și-surse-reale) retains the native transcript and quality verdict.
 
 ## Explicit device matrix
 
@@ -294,12 +241,14 @@ focused handoff and retain the log when correcting a selector.
 
 [Device capture](../audio/ATF_Speech_Device_Capture.md) defines microphone/system profiles,
 separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`.
+
 Default runs never touch devices. Unit tests use an injected worker boundary or
 controlled child only; their PASS is not native capture. Component/E2E keeps
 the standard collapsed Kit assertions and original outcome in both renderers.
 
-## Audit sursă și control independent
+<a id="audit-sursă-și-control-independent"></a>
+## Source audit and independent control
 
-[Atlasul study](../assessment/ATF_Speech_Reference_Study.md) deține opt-in-urile și limitele. SpeechStudyAuditSuite agregă trei audituri V1 și două contracte de partiție, fără inferență. SpeechReferenceControlComponentTest execută separat trei variante EOF pe JFK, cu prag 0,15; nu înlocuiește cele 94 de FAIL-uri V1.
+The [reference study](../assessment/ATF_Speech_Reference_Study.md) defines the opt-ins and limits. `SpeechStudyAuditSuite` groups three V1 audits and two partition contracts without inference. `SpeechReferenceControlComponentTest` separately runs three EOF variants of JFK at threshold 0.15. The 94 V1 failures retain their original verdicts.
 
-SpeechStudyE2eTest păstrează referințele și pragurile originale. V2 cere release-ul candidatului și referințelor înaintea engine-ului. Binding-ul unui DTO fixture nu atestă ascultare reală. Eșecul înainte de engine și corpusul incomplet nu autorizează verdict PASS; summary-ul publică expected/evaluated/missing.
+`SpeechStudyE2eTest` uses the original references and thresholds. V2 requires the candidate release and references before running the engine. Binding a fixture DTO verifies the fixture contract. An engine startup failure or incomplete corpus prevents acceptance. The summary records expected, evaluated and missing counts.

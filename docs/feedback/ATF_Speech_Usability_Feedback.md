@@ -1,71 +1,74 @@
-# ATF Speech — folosire reală și incrementalitate
+<a id="atf-speech--folosire-reală-și-incrementalitate"></a>
+# ATF Speech — real use and incrementality
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Feedback-ul utilizatorului pentru `tes1.mp4` a separat lipsa unei comenzi
-operaționale de limitele recognizerului. Exemplul din acel test este context
-furnizat de utilizator; proba reproductibilă a acestui increment folosește
-clipuri mici generate din corpusul fixat, fără a pretinde rerularea acelui fișier.
+Feedback User for `tes1.mp4` separated the lack of an operational command from recognizer limits. The
+example in that test is user-supplied context; the reproducible sample of this increment uses small clips
+generated from the fixed corpus, without pretending to replay that file.
 
-## SPEECH-UX-02 — distribuție, publicare și operare reproductibilă
+<a id="speech-ux-02--distribuție-publicare-și-operare-reproductibilă"></a>
+## SPEECH-UX-02 — distribution, publication and reproducible operation
 
-**Prioritate:** 92/100 = impact 38 + lacună 27 + lucrabil 19 + documentare 8.
-**Owner:** normalizare, comandă și TXT/JSON în `atf-speech`; adaptorul
-Reporting opțional în `atf-test-speech/src/main`; launcher în `tools/speech`.
+**Priority:** 92/100 = impact 38 + gap 27 + workable 19 + documentation 8. **Owner:** normalization,
+command and TXT/JSON in `atf-speech`; optional Reporting adapter in `atf-test-speech/src/main`; launcher
+in `tools/speech`.
 
-Comanda cerută în SPEECH-UX-01 este livrată în [ghidul operațional](../execution/ATF_Speech_Usage.md).
-Aici rămân distribuția, publicarea și operarea dincolo de acel smoke.
+Order requested in SPEECH-UX-01 is delivered in [operational guide](../execution/ATF_Speech_Usage.md).
+This is where distribution, publishing and operating beyond that smoke remain.
 
-### Restanțe care nu trebuie mascate de un smoke verde
+<a id="restanțe-care-nu-trebuie-mascate-de-un-smoke-verde"></a>
+### Remains that should not be masked by a green smock
 
-- [ ] Livrați un launcher Java preconstruit/verificat: bootstrap-ul curent cere JDK 21 și Maven și construiește izolat la fiecare lansare; măsurați pornirea rece și cache-ul validat după hash-ul surselor.
-- [ ] Închideți [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): lungimea clipului nu devine plafon de produs; segmentarea este internă, adaptată resurselor și fără clipping.
-- [ ] Mapați explicit PTS/start delay/edit lists pentru track-urile video; segmentele actuale sunt relative la WAV-ul normalizat, nu la timeline-ul video original.
-- [ ] Adăugați selecția track-ului și explicați filmele cu mai multe limbi/track-uri; profilul actual selectează primul track audio și EN.
-- [ ] Probați fișiere foarte mari, disk-full, antivirus/file locks și schimbarea sursei în timpul capturii; succesul conversiei mici nu certifică aceste ramuri.
-- [ ] Consolidați publicarea unui set TXT/JSON/HTML la eșec parțial. Publicarea curentă este fără overwrite, per fișier; un eșec de raport nu invalidează retroactiv TXT-ul deja publicat.
-- [ ] Definiți retenția și cleanup-ul artifactelor externe; păstrarea diagnosticului nu justifică acumularea nelimitată de audio operațional.
-- [ ] Probați mutarea rezultatului pe alt host și referințele `file:` în browser; o pagină servită prin HTTP poate restricționa deschiderea lor, de aceea calea completă rămâne inspectabilă.
+- [ ] Ship a Java preconstruit/verificat launcher: current bootstrap requires JDK 21 and Maven and builds in isolation on each launch; measure cold start and cache validated after hash sources.
+- [ ] Close [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): clip length does not become product cap; segmentation is internal, resource-sensitive, and clipping-free.
+- [ ] Explicitly map PTS/start delay/edit lists to track video; current segments are relative to normalized WAV, not timeline original video.
+- [ ] Add track selection and explain movies with more limbi/track-uri; the current profile selects the first audio track and EN.
+- [ ] Try very large files, disk-full, antivirus/file locks and source switching during capture; small conversion success does not certify these branches.
+- [ ] Consolidate publication of a TXT/JSON/HTML set on partial failure. Current publication is no overwrite, per file; a report failure does not retroactively invalidate already published TXT.
+- [ ] Define retention and cleanup of external artifacts; diagnostic retention does not justify unlimited accumulation of operational audio.
+- [ ] Try moving the result to another host and references `file:` in the browser; a page served via HTTP can restrict them from opening, so the full path remains inspectable.
 
-**Închidere:** o comandă documentată, cu rezultate și erori previzibile,
-funcționează pe fișierele și hosturile declarate; limitele sunt măsurate și
-vizibile, fără afirmații de streaming sau acuratețe generală.
+**Close:** a documented command, with predictable results and errors, works on declared files and hosts;
+limits are measured and visible, with no claims of streaming or overall accuracy.
 
-## SPEECH-LONGFILE-01 — durată fără plafon arbitrar
+<a id="speech-longfile-01--durată-fără-plafon-arbitrar"></a>
+## SPEECH-LONGFILE-01 — duration without arbitrary ceiling
 
-- **Prioritate:** 95/100 = impact 40 + lacună 28 + lucrabil 19 + documentare 8.
-- **Owner:** planificarea, resursele și îmbinarea în `atf-speech/src/main`; corpusul, benchmark-ul și probele negative în `atf-test-speech/src/test`.
-- Reporting prezintă politica și rezultatele, fără să decidă dimensiunea segmentelor.
-- Nu este necesar un modul nou.
+- **Priority:** 95/100 = impact 40 + gap 28 + workable 19 + documentation 8.
+- **Owner:** planning, resourcing and merging in `atf-speech/src/main`; corpus, benchmark and negative samples in `atf-test-speech/src/test`.
+- Reporting presents the policy and results without deciding the size of the segments.
+- No new module is required.
 
-- Cerință explicită: nu impuneți o durată maximă arbitrară clipului; limita unei ferestre nu limitează durata totală.
-- Segmentați intern când motorul ori resursele o cer.
-- Profilul generat implicit este 120 s audio / 8.000.000 bytes / timeout 120 s.
-- Guard-urile maxime din constructor (1800 s / 64.000.000 bytes), timeout-ul de proces și acumularea PCM/JSON în memorie sunt datorie tehnică observată în cod, nu comportament acceptat pentru fișiere lungi.
-- Nu le eliminați orbește înaintea unui pipeline mărginit pe resurse.
+- Explicit requirement: Do not impose an arbitrary maximum duration on the clip; the limit of a window does not limit the total duration.
+- Segment internally when the engine or resources require it.
+- The profile generated by default is 120 s audio / 8,000,000 bytes / timeout 120 s.
+- Constructor maximums Guard (1800 s / 64,000,000 bytes), process timeout, and PCM/JSON accumulation in memory are technical debt observed in the code, not supported behavior for long files.
+- Don't blindly remove them before a resource-constrained pipeline.
 
-- [ ] Introduceți un plan de procesare typed: probe media, RAM/VRAM și disc utilizabile, headroom, model, threads/concurență și estimare de throughput. Măsurați consumul real și adaptați concurența; nu presupuneți că durata determină singură memoria.
-- [ ] Citiți și convertiți incremental și procesați ferestre cu memorie bounded; păstrați modelul încărcat dacă benchmark-ul justifică workerul persistent. Evitați recitirea/hash-uirea/încărcarea întregului fișier per segment.
-- [ ] Preferați frontiere VAD când sunt adecvate, cu overlap controlat; reconciliați duplicările, cuvintele de la margine și offset-urile pe un timeline unic. Nu pierdeți tăcerea ori finalul clipului și nu tăiați prin `-t`.
-- [ ] Înlocuiți timeout-ul global arbitrar cu cancel explicit, watchdog de lipsă de progres și bugete per etapă/segment bazate pe profilul măsurat. O limită cerută explicit de operator rămâne configurabilă și apare în receipt.
-- [ ] La resurse insuficiente, reduceți fereastra/concurența sau folosiți spill pe disc în buget. Refuzați explicit numai când nu există plan fezabil ori o limită de resurse a operatorului este atinsă; fără rezultat complet aparent dintr-un prefix.
-- [ ] Adăugați checkpoint/resume versionat și progres observabil; marcați rezultatele parțiale. Receipt-ul păstrează identitatea sursei, configurația, segmentele, încercările, lipsurile și motivul de oprire.
-- [ ] Comparați pe același host/model cold/warm, RTF, throughput, peak RAM/VRAM, disc, latența primului text și WER/erori de frontieră pentru batch, ferestre și worker persistent. Alegeți după măsurători, fără promisiuni de performanță nedemonstrate.
-- [ ] Probați clipuri peste limita actuală și ore de audio, ultimul chunk incomplet, vorbire la frontieră, pauze lungi, low-memory/disk-full/cancel și reluare; fixture-urile mari se generează în TMP, nu se adaugă în Git. Refolosiți planificarea pentru viitorul microfon, cu politică distinctă de latență/backpressure.
+- [ ] Enter a typed processing plan: sample media, RAM/VRAM and usable disk, headroom, model, threads/concurrency and throughput estimate. Measure real consumption and adapt to the competition; don't assume that duration alone determines memory.
+- [ ] Read and convert incrementally and process windows with bounded memory; keep model loaded if benchmark justifies persistent worker. Avoid recitirea/hash-uirea/loading the entire file per segment.
+- [ ] Prefer VAD borders when appropriate, with controlled overlap; reconcile duplications, edge words and offset on a single timeline. Don't lose silence or the end of the clip and don't cut through `-t`.
+- [ ] Replace arbitrary global timeout with explicit cancel, no-progress watchdog, and per-stage/segment budgets based on measured profile. A limit explicitly requested by the operator remains configurable and appears in the receipt.
+- [ ] On insufficient resources, reduce window/contention or use disk spill in budget. Explicitly refuse only when there is no feasible plan or an operator resource limit is reached; no apparent complete result dintr-un prefix.
+- [ ] Add versioned checkpoint/resume and observable progress; mark the partial results. Receipt preserves source identity, configuration, segments, attempts, misses, and stop reason.
+- [ ] Compare on the same host/model cold/warm, RTF, throughput, peak RAM/VRAM, disk, first text latency, and frontier WER/erori for batch, windows, and persistent worker. Choose by metrics, no unproven performance promises.
+- [ ] Try clips over current limit and hours of audio, last incomplete chunk, border talk, long pauses, low-memory/disk-full/cancel and resume; fixture large are generated in TMP, not added to Git. Reuse future mic planning with distinct latency/backpressure policy.
 
-**Închidere:** o durată lungă nu produce singură refuz, trunchiere ori pierderi;
-planul se adaptează resurselor, îmbinarea păstrează conținutul/timpul, iar
-benchmark-ul documentează alegerea și costurile. Până atunci, limitarea actuală
-este vizibilă în [cerințe](../architecture/ATF_Speech_Requirements.md), nu declarată rezolvată.
+**Closing:** a long duration does not by itself produce refusal, truncation or losses; plan adapts to
+resources, merge preserves content/time, and benchmark documents choice and costs. Until then, the current
+limitation is visible in [requirements](../architecture/ATF_Speech_Requirements.md), not declared
+resolved.
 
-## Pregătire media pentru prototipul incremental
+<a id="pregătire-media-pentru-prototipul-incremental"></a>
+## Media preparation for incremental prototyping
 
-Sesiunea și decodarea locală sunt disponibile prin API Java, cu profile externe.
-UX-02 păstrează distribuția/CLI-ul preconstruit: extrageți pregătirea FFmpeg
-comună pentru a evita descărcarea unui model Whisper numai pentru sherpa/media.
-Unificați ulterior comanda operațională prin porturi, cu INFO fără oracle,
-refuzul overwrite și aceleași receipt-uri; nu creați un launcher paralel care
-ascunde quality FAIL sau dublează publicarea TXT/JSON.
+Session and local decoding are available through the Java API, with external profiles. UX-02 keeps
+distribution/prebuilt CLI: pull common FFmpeg prep to avoid downloading a Whisper model only for
+sherpa/media. Later unify operational command by ports, with INFO without oracle, deny overwrite and same
+receipts; do not create a parallel launcher that hides the quality FAIL or duplicates the publication
+TXT/JSON.
 
 ## LONGFILE-01 — recovery boundary needs an explicit contract
 

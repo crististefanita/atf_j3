@@ -1,99 +1,103 @@
-# ATF Speech — cerințe și limite verificate
+<a id="atf-speech--cerințe-și-limite-verificate"></a>
+# ATF Speech — checked requirements and limits
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-J3 servește două fluxuri distincte: transcriere operațională și acceptanță cu
-referință independentă. Domeniul rămâne **EN → EN, local**, cu șapte module.
-Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
+J3 serves two distinct streams: operational transcription and independent reference acceptance. The domain
+remains **EN → EN, local**, with seven modules. We do not confuse the technical success of a transcript
+with proven accuracy.
 
-| ID | Cerință | Owner / criteriu observabil |
+| ID | Requirement | Owner / observable criterion |
 |---|---|---|
-| FILE-01 | WAV canonic, MP3 și MP4 către text UTF-8 | Speech validează/convertește; comanda salvează implicit lângă sursă |
-| FILE-02 | intrarea și rezultatele existente nu sunt suprascrise | preflight înainte de inferență; publicare fără replace, probată negativ |
-| MEDIA-01 | conversie explicită, locală și auditabilă | FFmpeg pin SHA/version; primul track audio; original și normalizat au hash-uri distincte |
-| MODEL-01 | runtime, ASR și VAD verificabile | pinning verificat; profiluri strict typed, un singur document fără coerciții; pregătire explicită, fără download din Maven/teste |
-| SILENCE-01 | fără cuvinte ori timestamps inventate | VAD real; tăcere/zgomot fără segmente; vocea slabă și pauzele păstrează referința |
-| QUALITY-01 | expected independent și evaluare integrală | WER conservator S/D/I calculat o singură dată; pragurile nu se relaxează după rulare |
-| AUDIT-01 | metadate neutre și assertions colapsabile | J10 consumat; TEST BODY cu comparație Kit per invocare component/E2E, pregătire independentă de ASR și preview 240 |
-| DOC-01 | documentație locală navigabilă și fără celule pierdute | ancore CommonMark/HTML, tabele GFM stricte și details echilibrat; proza și Mermaid au verificare separată |
-| OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
-| OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
-| LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
+| FILE-01 | Canonical WAV, MP3 and MP4 to UTF-8 text | Speech validates/converts; the command defaults to saving near source |
+| FILE-02 | existing input and results are not overwritten | preflight before inference; publication without replacement, proven negative |
+| MEDIA-01 | explicit, local and auditable conversion | FFmpeg pin SHA/version; the first audio track; original and normalized have distinct hash-uri |
+| MODEL-01 | runtime, ASR and VAD verifiable | verified pinning; strictly typed profiles, a single document without coercion; explicit preparation, no download from Maven/teste |
+| SILENCE-01 | no invented words or timestamps | VAD real; segmentless silence/noise; the weak voice and the pauses keep the reference |
+| QUALITY-01 | expected independent and comprehensive evaluation | WER conservative S/D/I calculated once; sills do not relax after rolling |
+| AUDIT-01 | neutral metadata and collapsible assertions | J10 consumed; TEST BODY with comparison Kit per summon component/E2E, preparation independent of ASR and preview 240 |
+| DOC-01 | navigable local documentation and no lost cells | CommonMark/HTML anchors, strict GFM tables and balanced details; prose and Mermaid have separate verification |
+| OPERATION-01 | a command for a file | script PowerShell → application Speech without JUnit; TXT/JSON and optional Reporting adapter |
+| OPERATION-02 | result and limits explained separately | result, problems observed, UX/tehnic and console priorities; no quality PASS no oracle |
+| LONGFILE-01 | no arbitrary clip length cap | Speech plans segments by RAM/VRAM, disk and throughput; no truncation; acceptance and benchmark before removing the current guard |
 | LIVE-01 | explicit microphone and selected Windows system-output capture | isolated WASAPI child, bounded PCM, STOP/cancel and count/hash proof; native/acoustic acceptance remains separate |
-| STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
-| WEB-01 | sesiuni cumulative și controale explicite pentru microfon | Start păstrează textul; partial-urile se actualizează în segmentul activ, finalul se concatenează o singură dată; Pauză/Continuă și Curăță au efecte distincte, probate în componentă/E2E |
-| SPEAKER-01 | detectarea locală a schimbării de voce în audio EN | o schimbare suficient de sigură începe un nou segment de vorbitor; nu atribuie identitate și nu decide punctuația; evaluare multi-vorbitor independentă |
-| STRUCTURE-01 | responsabilități și build izolat | șapte module; Reporting la J0; suport în main; JUnit/fixture în test; build în TMP |
+| STREAM-01 | continuous EN audio to local incremental text | open requirement: persistent session, partial/final, finish/cancel, no lost samples; quality and latency tested together |
+| WEB-01 | cumulative sessions and explicit microphone controls | Start keeps the text; partial updates in active segment, end concatenates only once; Pause/Continue and Clear have distinct effects, tested in component/E2E |
+| SPEAKER-01 | local voice change detection in EN audio | a safe enough change starts a new speaker segment; does not assign identity or decide punctuation; independent multi-vorbitor assessment |
+| STRUCTURE-01 | responsibilities and isolated build | seven modules; Reporting at J0; support in hand; JUnit/fixture in test; build in TMP |
 
-## Fluxuri și coordonate
+<a id="fluxuri-și-coordonate"></a>
+## Streams and coordinates
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["WAV / MP3 / MP4"] -->|păstrează| Original["Original + hash"]
-    Original -->|normalizează explicit| PCM["PCM16 · mono · 16 kHz"]
+    Source["WAV / MP3 / MP4"] -->|keep| Original["Original + hash"]
+    Original -->|explicitly normalizes| PCM["PCM16 · mono · 16 kHz"]
     PCM -->|VAD + ASR| Text["Text complet"]
-    Text -->|operațional| Files["TXT + JSON / Extent"]
-    Text -->|acceptanță| Oracle["Referință independentă"]
-    Oracle -->|verdict auditat| Tests["JUnit + Extent"]
+    Text -->|operational| Files["TXT + JSON / Extent"]
+    Text -->|acceptance| Oracle["Independent reference"]
+    Oracle -->|audited verdict| Tests["JUnit + Extent"]
 ```
 
 <details>
-<summary><strong>Legendă — procesare și verdicturi</strong></summary>
+<summary><strong>Caption — processing and verdicts</strong></summary>
 
-- Conversia păstrează durata, fără `-t` ori clipping ascuns; formatele/limitele neacceptate sunt refuzate.
-- Se selectează explicit primul track audio; video fără audio și media coruptă nu produc un TXT valid.
-- Segmentele ASR sunt în timeline-ul WAV-ului normalizat. PTS-ul, întârzierea track-ului și edit lists din video nu sunt mapate înapoi; chunking-ul viitor cere și el mapping propriu.
-- Observația operațională este INFO; nu are WER și nu inventează un verdict de test.
-- Bufferul de captură refuză overflow/gap/duplicate; sesiunea ASR și sursele Windows explicite au lifecycle separat. Proba bufferului nu certifică device-ul sau calitatea.
+- The conversion preserves the duration, without `-t` or hidden clipping; formatele/limitele unsupported are denied.
+- The first audio track is explicitly selected; video without audio and corrupt media do not produce a valid TXT.
+- ASR segments are in normalized timeline WAV. PTS, track delay and video edit lists are not mapped back; The future chunking also requires its own mapping.
+- The operational observation is INFO; it does not have WER and does not fabricate a test verdict.
+- Capture buffer refuses overflow/gap/duplicate; ASR session and explicit Windows resources have separate lifecycles. Buffer sample does not certify device or quality.
 
 </details>
 
-## Limite deschise
+<a id="limite-deschise"></a>
+## Open borders
 
-MODEL-01 și auditul pregătirii independente din AUDIT-01 au contracte și
-regresii la owner. Validarea strictă nu pornește runtime-uri. Matricea media
-acoperă conversii reale și WAV canonic fără ASR în Extent/fallback.
-[Feedback engine](../feedback/ATF_Speech_Engine_Feedback.md) și
-[feedback audit](../feedback/ATF_Speech_Reporting_Feedback.md) păstrează
-containment, loguri parțiale, timing și erori simultane încă nedemonstrate.
+MODEL-01 and the independent training audit in AUDIT-01 have contracts and regressions to owner. Strict
+validation does not start runtime-uri. The media matrix covers actual and canonical WAV non-ASR to
+Extent/fallback conversions. [Feedback engine](../feedback/ATF_Speech_Engine_Feedback.md) and [feedback
+audit](../feedback/ATF_Speech_Reporting_Feedback.md) retain containment, partial logs, timing and yet
+unproven concurrent errors.
 
-Corpusul smoke nu certifică generalizarea, accentele, muzica, diarizarea sau
-toate vocile slabe. Comanda are bugetele profilului local; nu fragmentează
-fișierele lungi și nu ascunde refuzul prin trunchiere. LONGFILE-01 este o cerință
-de produs deschisă: durata nu justifică singură un refuz. Profilul generat implicit are 120 s audio, 8.000.000 bytes și timeout 120 s. Guard-urile actuale
-(WhisperSettings: maximum 1800 s / 64.000.000 bytes pentru o intrare și timeout
-de proces de cel mult 3600 s) sunt limite ale implementării actuale, nu ținta
-produsului. [SPEECH-LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
-cere procesare în ferestre adaptate resurselor și verificarea performanței.
-Limba nu se autodetectează.
-STREAM-01 are acum un prototip opt-in cu sesiune sherpa persistentă,
-partial/final și politici de formatare explicite. Profilul Kroko EN trece
-smoke-ul original, inclusiv cele cinci eșecuri anterioare, fără relaxarea pragurilor.
-Pilotul holdout EN este executat, dar gate-ul de calitate și acceptanța continuă rămân deschise. [Atlasul](../assessment/ATF_Speech_Sherpa_Prototype.md)
-delimitează contractele livrate de device, endpointing și calitatea încă deschisă.
-[Decizia streaming](../assessment/ATF_Speech_Streaming_Decision.md) fixează metoda de comparație,
-iar [STREAM-02](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
-deține adaptorul, auditul și criteriile de închidere. Microfonul nu pornește implicit.
-WEB-01 păstrează conținutul între porniri, oferă pauză/continuare și curățare
-explicită; SPEAKER-01 cere segmentarea schimbărilor de vorbitor fără a le
-confunda cu sfârșitul propoziției. Ambele sunt deschise, cu criterii în
-[feedback-ul de interfață](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
-și [feedback-ul live](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
-Output-ul de agent/build rămâne în TMP; TXT-ul cerut explicit de utilizator și
-sidecar-urile sale sunt rezultate operaționale și pot fi salvate lângă sursă.
+The smoke corpus does not certify generalization, accents, music, diarization, or all weak voices. The
+order has the budgets of the local profile; does not fragment long files and does not hide rejection by
+truncation. LONGFILE-01 is an open product requirement: duration alone does not justify a denial. The
+default generated profile has 120 s audio, 8,000,000 bytes and 120 s timeout. The current Guard
+(WhisperSettings: max 1800 s / 64,000,000 bytes for an input and max 3600 s process timeout) are limits of
+the current implementation, not the product target.
+[SPEECH-LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
+requires processing in resource-adapted windows and performance checking. The language is not
+self-detecting. STREAM-01 now has a prototype opt-in with persistent sherpa session, partial/final and
+explicit formatting policies. The Kroko EN profile passes the original smoke, including the previous five
+failures, without threshold relaxation. The EN holdout pilot is executed, but quality gate and continued
+acceptance remain open. [The Atlas](../assessment/ATF_Speech_Sherpa_Prototype.md) delimits the contracts
+delivered by device, endpoint and still open quality. [The streaming
+decision](../assessment/ATF_Speech_Streaming_Decision.md) sets the comparison method, and
+[STREAM-02](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil)
+holds the adapter, audit, and closure criteria. The microphone does not turn on by default. WEB-01
+preserves content between starts, provides pause/resume and explicit cleanup; SPEAKER-01 requires
+segmentation of speaker changes without confusing them with sentence endings. Both are open, with criteria
+in [interface
+feedback](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
+and [feedback-ul
+live](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
+Output of agent/build remains in TMP; TXT explicitly requested by the user and its sidecar are operational
+results and can be saved near the source.
 
-[Folosire](../../tools/speech/README.md) · [teste](../execution/ATF_Speech_Testing.md) ·
-[feedback activ](../feedback/README.md) · [jurnal](../execution/ATF_Speech_Implementation_Journal.md).
+[Usage](../../tools/speech/README.md) · [tests](../execution/ATF_Speech_Testing.md) · [active feedback](../feedback/README.md) · [journal](../execution/ATF_Speech_Implementation_Journal.md).
 
-## Holdout și utilizări reale
+<a id="holdout-și-utilizări-reale"></a>
+## Holdout and real uses
 
-CORPUS-01 are acum [pilot EN preregistrat](../audio/ATF_Speech_Holdout.md), 16 voci și 96 de variante corelate; micro-WER exact este livrat, dar pragul original nu este trecut. Referințele și selecția nu se repară retrospectiv după ASR. Se auditează separat alinierea audio–referință și se fixează un V2 orb după development disjunct.
+CORPUS-01 now has [pre-registered EN pilot](../audio/ATF_Speech_Holdout.md), 16 voices and 96 correlated variations; The exact micro-WER is delivered, but the original threshold is not passed. References and selection are not retroactively fixed after ASR. Audio-reference alignment is audited separately and a blind V2 is fixed after disjoint development.
 
-[Fluxurile YouTube/Teams/Windows](../execution/ATF_Speech_Source_Workflows.md) disting fișierul finit, replay-ul incremental și captura live. J3 nu pretinde export sau captură live dintr-o facilitate externă de subtitrare. STRUCTURE-01 înseamnă șapte module Maven plus Core binar, opt componente logice acceptate; Reporting rămâne binar la ownerul J0.
+[Fluxurile YouTube/Teams/Windows](../execution/ATF_Speech_Source_Workflows.md) distinguish between finite file, incremental replay and live capture. J3 does not claim export or live capture dintr-o external subtitle facility. STRUCTURE-01 means seven Maven modules plus Core binary, eight logic components supported; Reporting remains binary at owner J0.
 
-## Independența corpusului și completitudinea evaluării
+<a id="independența-corpusului-și-completitudinea-evaluării"></a>
+## Corpus independence and evaluation completeness
 
-Development și blind folosesc conversații disjuncte de V1 și între ele, cu surse/referințe înghețate înaintea inferenței. Un caz semantic neconfirmat nu este folosit pentru alegerea parametrilor și nu se rescrie după ASR. Un control independent are criteriu și scope proprii.
+Development and blind use disjoint conversations of V1 and each other, with frozen sources/references before inference. An unconfirmed semantic case is not used for parameter selection and is not rewritten after ASR. An independent control has its own criterion and scope.
 
-Expected/evaluated/missing sunt facts de audit. O rată parțială nu decide un câștigător complet, iar callerii fără expected rămân UNKNOWN. Pragul 0,15, politica WER, preview-ul 240 și structura șapte module + Core binar sunt păstrate. [Criterii și dovezi](../assessment/ATF_Speech_Reference_Study.md).
+Expected/evaluated/missing are audit invoices. A partial rate does not decide an outright winner, and unexpected callers remain UNKNOWN. Threshold 0.15, policy WER, preview 240 and structure seven modules + binary Core are retained. [Criteria and evidence](../assessment/ATF_Speech_Reference_Study.md).

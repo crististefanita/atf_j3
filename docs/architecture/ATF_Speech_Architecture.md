@@ -1,62 +1,63 @@
-# ATF Speech — arhitectură și ownership
+<a id="atf-speech--arhitectură-și-ownership"></a>
+# ATF Speech — architecture and ownership
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-`atf-speech` deține PCM, conversia media, procesul bounded, VAD/whisper.cpp, evaluarea pură și contractele de captură.
-`atf-test-speech` compune produsul cu Kit și JAR-ul Reporting.
-JUnit și fixture-urile rămân în source-set-ul de test. Bibliotecile comune sunt descrise în [lib](../../lib/README.md).
+`atf-speech` holds PCM, media conversion, bounded process, VAD/whisper.cpp, pure valuation and capture
+contracts. `atf-test-speech` composes the product with Kit and JAR Reporting. JUnit and fixture remain in
+test source-set. Common libraries are described in [lib](../../lib/README.md).
 
 Source modules: 4.
 
 Test Speech Kit scope: `test`.
 
-Speech Lab oferă o [interfață Web și un adaptor HTTP](ATF_Speech_Interfaces.md).
-HTTP și CLI folosesc cazul de utilizare comun din atf-speech. Contractul HTTP poate fi folosit și de un viitor client Android.
+Speech Lab provides a [web interface and an HTTP adapter](ATF_Speech_Interfaces.md). HTTP and CLI use the
+common use case from atf-speech. The HTTP contract can also be used by a future Android client.
 
-Varianta găzduită reutilizează ecranul și AudioWorklet din `atf-speech`,
-cu un adaptor către decoderul oficial Sherpa WebAssembly într-un worker.
-Acest flux nu cere JVM sau server pe VM. Java HTTP rămâne adaptorul pentru
-profiluri native și fișiere. Probele browserului și auditul recepției
-rămân în `atf-test-speech/src/test`; cele patru module nu se schimbă.
+The hosted variant reuses the screen and AudioWorklet from `atf-speech`, with an adapter to the official
+Sherpa WebAssembly decoder in a worker. This flow does not require a JVM or server on the VM. Java HTTP remains the adapter for native profiles and files. Browser checks and receipt audits remain in
+`atf-test-speech/src/test`; the four modules do not change.
 
-## Traseul contractelor
+<a id="traseul-contractelor"></a>
+## Contract flow
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    File["WAV / MP3 / MP4"] -->|normalizează explicit| Media["PCM canonic"]
-    Media -->|auditează fără ASR| Preparation["Pregătire typed"]
-    Preparation -->|publică observație| Report
-    Media -->|capturează| Snapshot["Input + SHA"]
-    Pin["Runtime + model"] -->|verifică hash| Engine["Proces local"]
-    Snapshot -->|argumente separate| Engine
-    Engine -->|validează JSON| Result["Transcript + evidence"]
-    Result -->|evaluează| Oracle["Referință + WER"]
-    Oracle -->|publică verdict| Report["Reporting JAR"]
+    File["WAV / MP3 / MP4"] -->|explicitly normalizes| Media["Canonical PCM"]
+    Media -->|audits without ASR| Preparation["Typed preparation"]
+    Preparation -->|publishes the observation| Report
+    Media -->|capture| Snapshot["Input + SHA"]
+    Pin["Runtime + model"] -->|check the hash| Engine[Local processl"]
+    Snapshot -->|separate arguments| Engine
+    Engine -->|validate JSON| Result["TTranscript + evidence]
+    Result -->|evaluate| Oracle["Reference + WER]
+    Oracle -->|publish verdict| Report["Reporting JAR"]
 ```
 
 <details>
-<summary><strong>Legendă — responsabilități și refuzuri</strong></summary>
+<summary><strong>Legend — responsibilities and rejection paths</strong></summary>
 
-- Fișierul original nu se modifică; snapshot-ul mărginit previne schimbarea accidentală a intrării între validare și procesare.
-- Procesul primește argumente separate, fără shell; stdout/stderr și JSON au bugete.
-- Parserul refuză output incomplet, limbă/task/model străine și intervale imposibile.
-- Referința nu este produsă de recognizer; rendererul primește verdicturi deja evaluate.
-- `TranscriptAssessment` calculează o singură dată WER și acceptanța; JUnit și assertion-step reutilizează rezultatul.
-- Kit deține politica neutră `TEST_BODY`; adaptorul JUnit Speech o activează per invocare component/E2E. Observația nu înlocuiește comparația.
-- Proveniența fixture și inferența locală rămân distincte.
-- Ramura pregătirii independente publică INFO și receipt; assertions de componentă rămân comparații separate.
+- The original file remains intact. The bounded snapshot prevents accidental input changes between validation and processing.
+- The process receives separate arguments without a shell. Stdout, stderr and JSON have explicit budgets.
+- The parser rejects incomplete output, foreign language/task/model, and impossible ranges.
+- The reference is independent of the recognizer. The renderer receives evaluated verdicts.
+- `TranscriptAssessment` calculates WER and acceptance once; JUnit and assertion-step reuse the result.
+- Test Kit owns the renderer-neutral `TEST_BODY`; the JUnit Speech adapter activates it per component/E2E invocation. Observation does not replace comparison.
+- Fixture provenance and local inference remain distinct.
+- The independent training branch publishes INFO and receipt; component assertions remain separate comparisons.
 
 </details>
 
-| Owner | Contract implementat | Limită rămasă |
+| Owner | Contract implementat | Remaining limit |
 |---|---|---|
-| `atf-speech` | PCM, profil pin-uit, proces, JSON, evidence și WER | calitate streaming integrală, endpointing și fișiere lungi |
-| `atf-test-speech/src/main` | compoziție report, observații speech și adaptor operațional opțional | publicare/flush și scenarii de cleanup simultan |
-| `atf-test-speech/src/test` | JUnit, corpus smoke, componente, E2E și probe negative | audit oracle, V2 orb și acceptanță fizică microphone/loopback |
-| `atf-test-kit` | clasificare, assertion audit, scope, timing și notificare | primitive neutre numai când reutilizarea este demonstrată |
-| `atf-tests` | catalog, boundaries, integritate JAR, corpus, AST Markdown și reguli source assertions | proza factuală, Mermaid, URL-uri externe și modele redenumite |
-| J0 Reporting | renderer și regresii generice | orice defect comun de randare |
+| `atf-speech` | PCM, profile pin-uit, process, JSON, evidence and WER | full streaming quality, endpointing and long files |
+| `atf-test-speech/src/main` | composition report, speech notes and optional operational adapter | publication, flushing and concurrent cleanup scenarios |
+| `atf-test-speech/src/test` | JUnit, corpus smoke, components, E2E and negative samples | oracle audit, blind V2 and physical acceptance microphone/loopback |
+| `atf-test-kit` | classification, assertion audit, scope, timing and notification | neutral primitives only when reuse is demonstrated |
+| `atf-tests` | catalog, boundaries, JAR integrity, corpus, AST Markdown and source assertions rules | factual prose, Mermaid, external URL-uri and renamed models |
+| J0 Reporting | renderer and generic regressions | any shared rendering defect |
 
 The YouTube watch URL enters through the pinned extractor and Deno. The
 extractor delegates HLS audio to pinned FFmpeg, which emits PCM to the existing
@@ -65,46 +66,46 @@ text, and distinguishes local PCM acknowledgement from upstream continuity.
 An unconfirmed end or operator cancellation retains only a partial preview.
 The separate device path requires verified capture bytes before ASR finalization.
 
-`StrictProfileReader` deține citirea bounded și binding-ul strict al ambelor
-profiluri. `PreparationEvidence` și `MediaPreparationReceipt` aparțin Speech;
-proiecția Reporting și persistența observației aparțin main-ului consumerului.
-Pregătirea nu depinde de un rezultat ASR. [Performanța](../assessment/ATF_Speech_Performance.md)
-separă costurile existente de planificarea adaptivă propusă.
+`StrictProfileReader` holds bounded reading and binding strictly both profiles. `PreparationEvidence` and
+`MediaPreparationReceipt` belong to Speech; Reporting projection and observation persistence belong main
+to the consumer. Preparation does not depend on a ASR result.
+[Performance](../assessment/ATF_Speech_Performance.md) separates the existing costs from the proposed
+adaptive planning.
 
-## Lifecycle și timp
+<a id="lifecycle-și-timp"></a>
+## Lifecycle and time
 
-Fiecare apel Whisper deține un director extern și un proces proaspăt.
-Runtime-ul și modelul se verifică înainte de lansare; bibliotecile sistemului
-de operare rămân dependențe ale platformei, nu hash-uri furnizate de J3.
+Each Whisper call has an external directory and a fresh process. Runtime and model are checked before
+release; operating system libraries remain platform dependencies, not hash-uri provided by J3.
 
-Cleanup-ul termină procesul și descendenții observați. Testele probează un copil
-real, timeout și interrupt; nu demonstrează containment Windows Job Object
-pentru copii detașați foarte rapid. Bugetul JSON este verificat periodic și
-înainte de parsare; nu este o cotă de disc impusă de sistemul de operare.
+Cleanup terminates the process and observed descendants. The tests test a real child, timeout and
+interrupt; does not demonstrate containment Windows Job Object for very fast detached children. JSON
+budget is checked periodically and before parsing; it is not a disk quota imposed by the operating system.
 
-Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
-validarea, version probe, process și parsing au surse distincte.
-Faza JUnit nu este confidence sau timp pur de inferență.
+The process includes cold charging. Audio duration comes from frames, and validation, version probe,
+process and parsing have separate sources. JUnit phase is not confidence or pure inference time.
 
-Reporting păstrează separarea assertion-step de observația neutră typed: câmpuri, corpuri și
-referințe externe, vizibile în Extent/fallback. `Phase.detail` rămâne context
-intern. Snapshot-ul semantic păstrează numele, fără copierea valorilor/corpurilor.
-Comanda operațională publică INFO și nu pretinde WER fără referință.
+Reporting preserves the separation of assertion-step from the typed neutral observation: fields, bodies,
+and external references, visible in Extent/fallback. `Phase.detail` remains internal context. Snapshot
+semantically keeps the name, without copying values or bodies. The operational command publishes INFO
+and does not claim WER without reference.
 
-## Starea acceptanței
+<a id="starea-acceptanței"></a>
+## Acceptance status
 
-Șase fișiere smoke trec pe profilul CPU pin-uit, inclusiv tăcerea/zgomotul.
-VAD-ul poate schimba punctuația; JFK are S/D/I 2/0/0, nu WER zero.
-Pragurile originale nu au fost relaxate. Parserul păstrează intervalele în
-timeline-ul intrării și cuantizarea nativă de 10 ms, fără clamp ori regex.
+Six smoke files run on the pin-uit CPU profile, including silence/noise. VAD may change punctuation; JFK
+are S/D/I 2/0/0, nu WER zero. Pragurile originale nu au fost relaxate. The parser keeps the intervals in
+timeline inputs and the native quantization of 10ms, without clamp or regex.
 
-[Cerințele](ATF_Speech_Requirements.md) separă fluxurile operațional și de
-acceptanță. [Feedback-ul](../feedback/README.md) păstrează corpusul reprezentativ,
-containment-ul, fișierele lungi și capturarea fizică drept limite deschise.
+[The requirements](ATF_Speech_Requirements.md) separates operational and acceptance flows.
+[Feedback-ul](../feedback/README.md) keeps the representative corpus, containment, long files and physical
+capture as open limits.
 
-Pentru cererea de timp real, [harta sesiunii](../assessment/ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul)
-separă sursa PCM, lifecycle-ul ASR și proiecția Reporting. Prototipul sherpa livrează acum sesiune incrementală izolată; captura fizică
-rămâne separată, iar `Transcript` este numai rezultatul complet. Nu se adaugă stare de sesiune în renderer.
+For real-time demand, [session
+map](../assessment/ATF_Speech_Streaming_Decision.md#sesiunea-propusă-și-ownership-ul) separates source
+PCM, lifecycle ASR and projection Reporting. The sherpa prototype now delivers isolated incremental
+session; the physical capture remains separate and `Transcript` is only the full output. No session state
+is added to the renderer.
 
 ## Incremental implementation
 
@@ -116,14 +117,14 @@ for the current Reporting pair. The [YouTube preview](../execution/ATF_Speech_So
 uses the same incremental session through a network-specific PCM source.
 Quality adoption, long-stream rotation and real broadcast acceptance remain open.
 
-## Politica finalului Sherpa
+<a id="politica-finalului-sherpa"></a>
+## Sherpa end policy
 
-Speech deține `SherpaTextFormatter` și capabilitatea explicită a profilului:
-text punctuat nativ sau restaurare prin model separat. `StreamEvidence` și
-receipt-ul transportă modul efectiv; main-ul consumerului îl proiectează în
-raport. Rendererul nu îl deduce din text. Profilurile schema 1 și constructorii
-existenți păstrează restaurarea originală; schema 2 cere mod și pinuri exacte.
-Nu se adaugă un recognizer ascuns sau o regulă lexicală dependentă de fixture.
+Speech has `SherpaTextFormatter` and explicit profile capability: native punctuated text or separate model
+restoration. `StreamEvidence` and receipt carry the effective mode; main of the consumer projects it in
+the report. The renderer uses the reported mode. Scheme 1 profiles and existing builders retain original
+restoration; schema 2 requires the exact mode and pins. No hidden recognizer or fixture-dependent lexical rule is
+added.
 
 ## Device boundary
 
@@ -145,11 +146,12 @@ Native failure, blocked publication or a deadline remains terminal without
 replay. The requested live target is the current VirtualBox guest; its
 continuity and acoustic acceptance require their own evidence.
 
-## Coverage și oracolele study
+<a id="coverage-și-oracolele-study"></a>
+## Coverage and study oracles
 
-SpeechCorpusCoverage și proiecția completitudinii aparțin main-ului Test Speech; nu modifică rendererul J0. UNKNOWN păstrează lipsa unui expected la callerii legacy. Comparările și verdicturile rămân independente de observațiile descriptive.
+SpeechCorpusCoverage and completeness projection belong to main Test Speech; The J0 renderer remains independent. UNKNOWN preserves the lack of an expected in legacy callers. Comparisons and verdicts remain independent of descriptive observations.
 
-OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy și BlindStudyGate sunt oracole/fixture-uri în test. Pregătirea și review-ul nu sunt noi componente Maven sau un recognizer. [Atlasul](../assessment/ATF_Speech_Reference_Study.md) separă corespondența structurală de validarea semantică a sunetului.
+OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy and BlindStudyGate are oracole/fixture-uri in test. Preparation and review are not new components Maven or a recognizer. [The Atlas](../assessment/ATF_Speech_Reference_Study.md) separates structural correspondence from semantic sound validation.
 
 ## Native model selection and startup diagnostics
 

@@ -1,144 +1,133 @@
-# Speech Lab — feedback pentru interfețe
+<a id="speech-lab--feedback-pentru-interfețe"></a>
+# Speech Lab — feedback for interfaces
 
-[Contractul Web și Android](../architecture/ATF_Speech_Interfaces.md) descrie captura din
-browser, transcrierea de fișier și criteriile pentru Android. Proba Web folosește
-aceleași repere de navigare și dimensionare ca meniul Chess Lab.
+[The Web and Android Contract](../architecture/ATF_Speech_Interfaces.md) describes the browser capture,
+file transcript, and criteria for Android. The Web sample uses the same navigation and sizing cues as the
+Chess Lab menu.
 
-| Prioritate | Criteriu deschis | Dovadă necesară |
+| Prioritate | Open criterion | Evidence required |
 |---:|---|---|
-| 1 | Închide calitatea fragmentului Sintel C, după auditul audio–referință. | Replay-ul WASM real are WER strict 12/29 = 41,38%, față de 13/29 pe baseline. Sunt prezente substituții, segmentarea `some one` și finalul `lonely` în loc de `lone hunter`. Separă alinierea ferestrei de decoder printr-o probă cu context fixată înaintea inferenței; păstrează cazul C și pragul 0,20. Owner: referințe în test, motor/endpoint în Speech. |
-| 2 | Califică punctuația semantică și numele proprii. | Prezentarea cu litere mici, punctul la endpoint și păstrarea segmentelor sunt implementate. Sintel B rămâne 3/17 erori, inclusiv `travelling`/`traveling` și punctuație; Sintel C nu trece. Un model de punctuație trebuie să păstreze integritatea lexicală/numerică și să justifice costul, fără reguli dependente de referință. |
-| 1 | Califică traseul fizic VM și Web-ul găzduit. | Repetă pe URL-ul din README cu o frază identificabilă la intrarea microfonului real. Înregistrează dispozitivul, nivelul, prima revizie, STOP și TXT. Compară textul complet cu referința independentă prin evaluatorul Java. PCM livrat sau un motor deschis nu închid calitatea acustică. |
-| 2 | Verifică sesiuni lungi și întreruperi de conexiune. | Confirmă pozițiile PCM, oprirea imediat după vorbire, deschiderea unei a doua sesiuni și refuzul de a exporta un rezultat parțial după o întrerupere. |
-| 2 | Compară profilul Web cu Kroko și corpusul reprezentativ. | Pachetul oficial Web folosește modelul EN din 2023, distinct de Kroko din JVM. Rulează manifestul nemodificat, tăcere/zgomot și EN non-nativ. Publică WER Java, latența, memoria și costul primei descărcări; păstrează fiecare eșec explicit. |
-| 2 | Califică STOP sub încărcare și recuperarea după timeout. | O probă HTTP concurentă cu build-ul nu a ajuns la starea finală; repetarea izolată a trecut. Corelează starea AudioContext și flush-ul workletului, păstrând bugetele. Un worker închis după timeout cere acum reîncărcarea paginii; rezultatul parțial nu trebuie exportat ca final. |
-| 3 | Califică APK-ul pe telefon. | Adaugă și instalează clientul Android. Verifică certificatul și cheia, selectorul de fișiere, TalkBack și exportul TXT. Captura Android necesită propriile permisiuni și o probă fizică. |
-| 4 | Separă blocajul Whisper din fluxul de fișier. | Reproduce profilul fixat direct și prin HTTP. Închide cu un WAV de referință, un TXT real și limitele profilului curent. |
+| 1 | Close the quality of the Sintel C fragment, after the audio-reference audit. | Actual Replay WASM has strict WER 12/29 = 41.38%, vs. 13/29 on baseline. Substitutions are present, segmentation `some one` and ending `lonely` instead of `lone hunter`. Separates decoder window alignment printr-o sample with context fixed before inference; keep case C and threshold 0.20. Owner: references in test, motor/endpoint in Speech. |
+| 2 | Qualify semantic punctuation and proper names. | Lower case presentation, point to endpoint, and segment preservation are implemented. Sintel B remains 3/17 errors, including `travelling`/`traveling` and punctuation; Sintel C does not pass. A punctuation model must preserve lexical/numeric integrity and justify the cost, without reference-dependent rules. |
+| 1 | Qualifies the hosted VM and Web physical route. | Repeat on URL from the README with an identifiable phrase to the real microphone input. Records device, level, first revision, STOP and TXT. Compare the full text with the independent reference through the Java evaluator. PCM delivered or an open motor does not close the acoustic quality. |
+| 2 | Check for long sessions and connection drops. | Confirms PCM positions, stopping immediately after speaking, opening a second session, and refusing to export a partial result after an interruption. |
+| 2 | Compare the Web profile with Kroko and the representative corpus. | The official Webpack uses the 2023 EN model, distinct from JVM's Kroko. Runs manifest unmodified, silence/noise and EN non-nativ. Public WER Java, Latency, Memory and First Download Cost; keep each failure explicit. |
+| 2 | Qualifies STOP under load and recovery after timeout. | A sample HTTP competing with build did not reach the final state; isolated repetition passed. Correlate the AudioContext and flush status of the worklet, keeping the budgets. A worker closed after timeout now requires page reload; the partial result should not be exported as final. |
+| 3 | Qualify APK on phone. | Add and install the Android client. Checks certificate and key, file picker, TalkBack and export TXT. Android capture requires its own permissions and a physical sample. |
+| 4 | Separates the Whisper deadlock from the file stream. | It reproduces the fixed profile directly and via HTTP. It closes with a reference WAV, an actual TXT, and the limits of the current profile. |
 
-## SPEECH-WEB-01 — sesiuni cumulative și controale explicite
+<a id="speech-web-01--sesiuni-cumulative-și-controale-explicite"></a>
+## SPEECH-WEB-01 — cumulative sessions and explicit controls
 
-**Prioritate:** 89/100 = impact 36 + lacună 27 + lucrabilitate 18 + documentare 8.
-**Owner:** lifecycle-ul Web în `atf-speech`; compoziția și probele component/E2E
-în `atf-test-speech`. Cerința este deschisă; interfața curentă nu o implementează.
+**Priority:** 89/100 = impact 36 + gap 27 + workability 18 + documentation 8. **Owner:** lifecycle Web in
+`atf-speech`; composition and samples component/E2E in `atf-test-speech`. The requirement is open; the
+current interface does not implement it.
 
-- [ ] Start păstrează transcriptul existent. Fiecare partial actualizează
-  segmentul activ în loc să-l concateneze repetat; STOP finalizează acel
-  segment o singură dată, apoi îl adaugă separat de textul anterior.
-- [ ] Adaugă **Pauză/Continuă**. Pauza nu finalizează sesiunea și nu șterge
-  textul; nu mai acceptă audio nou până la reluare. Dacă motorul nu poate
-  continua aceeași sesiune ASR, delimitarea noii sesiuni trebuie să fie
-  explicită și fără pierderea textului finalizat.
-- [ ] Adaugă **Curăță textul**. Curăță editorul și bufferul exportului următor,
-  fără a șterge TXT-uri deja salvate. Callback-urile întârziate ale generației
-  vechi nu trebuie să refacă textul; vorbirea de după curățare poate fi afișată.
-- [ ] Componentează secvența Start → mai multe partial-uri → STOP → Start →
-  partial-uri → STOP; verifică exact o copie din fiecare text final și
-  separatorul dintre sesiuni. Probează și pauză, reluare, curățare, callback
-  întârziat și exportul TXT după curățare.
-- [ ] E2E-ul Web verifică interacțiunea și stările vizibile, nu calitatea
-  acustică. Calificarea microfonului real și WER-ul rămân porți separate.
+- [ ] Start keeps the existing transcript. Each partial updates the active segment instead of repeatedly
+  concatenating it; STOP completes that segment only once, then appends it separately from the previous
+  text.
+- [ ] Add **Pause/Continue**. Pause does not end the session or delete the text; stop accepting new audio
+  until restart. If the engine cannot continue the same ASR session, the delimitation of the new session
+  must be explicit and without loss of the completed text.
+- [ ] Add **Clear text**. Clears the editor and buffer of the next export, without deleting already saved
+  TXT-uri. Callback old generation lags don't need to redo the text; speech after cleaning can be
+  displayed.
+- [ ] Compose the sequence Start → more partial-uri → STOP → Start → partial-uri → STOP; check exactly one
+  copy of each end text and session separator. Also try pause, resume, cleanup, delayed callback and
+  export TXT after cleanup.
+- [ ] E2E Web checks interaction and visible states, not acoustic quality. The actual microphone
+  qualification and the WER remain separate ports.
 
-## Limită de calibrare YouTube
+<a id="limită-de-calibrare-youtube"></a>
+## YouTube calibration limit
 
-Recepțiile curente sunt replay incremental WASM al audio-ului MDN Sintel,
-comparat cu VTT-ul EN public. Nu reprezintă captură live din playerul YouTube
-și nu confirmă offsetul acelui excerpt în filmul întreg. Următorul gate trebuie
-să fixeze aceeași fereastră audio YouTube și subtitrarea umană originală,
-apoi să verifice alinierea cue-urilor înainte de a atribui o pauză sau o
-eroare decoderului. Offsetul reviziei este capătul blocului PCM confirmat
-când apare, nu o aliniere exactă pe cuvinte. Comanda YouTube Live acceptă broadcast-uri active; nu
-dovedește fluxul pentru un VOD. Până la acea probă, rezultatele rămân
-calibrare de replay, nu acceptanță YouTube live.
+Current receptions are WASM incremental replay of audio MDN Sintel compared to VTT EN public. It does not
+represent live capture from the YouTube player and does not confirm the offset of that clip in the full
+movie. The next gate must fix the same YouTube audio window and the original human subtitle, then check
+the cue alignment before assigning a pause or error to the decoder. The revision offset is the end of the
+block PCM confirmed when it occurs, not an exact word alignment. YouTube Live command supports active
+broadcast-uri; it does not prove the stream for a VOD. Until that test, results remain replay calibration,
+not live YouTube acceptance.
 
-## Scope și calibrare — 17 noiembrie 2026
+<a id="scope-și-calibrare--17-noiembrie-2026"></a>
+## Scope and Calibration — November 17, 2026
 
-Recunoașterea Web rămâne EN-only. Profilul RO și selectorul de limbă sunt
-suspendate la cererea utilizatorului; diacriticele păstrate de formatter nu
-înseamnă recunoaștere română.
+Web recognition remains EN-only. The RO profile and language selector are suspended at the user's request;
+diacritics preserved by the formatter do not mean Romanian recognition.
 
-Pentru punctuație s-a măsurat un candidat Sherpa Online Punctuation separat,
-fără a-l lega de produs. Folosind aceleași trei transcripturi reale și
-subtitrări publicate Sintel, cu WER strict și pragul 0,20 neschimbat:
+For punctuation s-a measured a candidate Sherpa Online Punctuation separately, without a-l linked to the
+product. Using the same three actual transcripts and Sintel published subtitles, with strict WER and the
+0.20 threshold unchanged:
 
-| Fragment | Formatter curent | Candidat pe segmente endpoint | Prag |
+| Fragment | Formatter curent | Candidate by endpoint segments | Prag |
 |---|---:|---:|---:|
 | Sintel A | 0/12 | 0/12 | 0,20 |
 | Sintel B | 3/17 | 2/17 | 0,20 |
 | Sintel C | 12/29 | 12/29 | 0,20 |
 
-Câștigul este un token într-un singur fragment. Candidatul păstrează cuvintele,
-dar nu rezolvă elipsa din „So...”, întrebările retorice sau finalul omis din C.
-Procesarea transcriptului deja punctuat, ca text întreg, a degradat A la 1/12
-și C la 13/29; nu o folosim ca fallback. Nu adoptăm încă al doilea runtime de
-14,9 MB WebAssembly plus modelul de punctuație de 7,1 MB. Recalibrarea cere
-mai multe filme EN și comparații complete înainte de orice integrare.
+The win is a token in a single shard. The candidate retains the words but does not resolve the ellipsis in
+'So...', the rhetorical questions or the omitted ending in C. Processing the already scored transcript as
+a whole text degraded A to 1/12 and C to 13/29; we don't use it as a fallback. We are not yet adopting the
+second 14.9 MB WebAssembly runtime plus the 7.1 MB punctuation model. Recalibration requires more EN films
+and full comparisons before any integration.
 
-Gap-urile timestamp-urilor VTT sunt 1300 ms în A; 300/450 ms în B; și
-400/1200/500/1200/2850 ms în C. Energia PCM RMS mediană pe ferestre de 10 ms
-din aceste intervale variază între 0,00071 și 0,00290. Măsurarea nu este un
-VAD și nu stabilește un prag de tăcere; timestamp-urile subtitrării nu sunt
-granițe exacte ale fonemelor. Harness-ul nou leagă fiecare revizie de poziția
-PCM sursă, ca să putem compara timpul audio cu timpul de procesare fără a
-deduce pauza doar din text.
+Gap timestamp VTT are 1300ms in A; 300/450 ms in B; and 400/1200/500/1200/2850 ms in C. The median PCM RMS
+energy over 10 ms windows in these ranges ranges from 0.00071 to 0.00290. The measurement is not a VAD and
+does not set a silence threshold; timestamp subtitles are not exact phoneme boundaries. The new Harness
+links each revision to the source PCM position so we can compare the audio time to the processing time
+without inferring the pause from just the text.
 
-În Chromium, audio-ul de referință livrat prin dispozitivul de test a
-trecut prin AudioWorklet, HTTP și Sherpa. Un test separat cu 70 de rânduri
-a verificat poziția de scroll în timpul actualizărilor și revenirea la
-final de la tastatură. Vezi [jurnalul](../execution/ATF_Speech_Implementation_Journal.md).
+In Chromium, the benchmark audio shipped through the test device went through AudioWorklet, HTTP, and
+Sherpa. A separate 70-row test checked the scroll position during updates and keyboard back-to-end. See
+[the journal](../execution/ATF_Speech_Implementation_Journal.md).
 
 
-Proba fizică Web a deschis microfonul High Definition Audio al VM-ului și
-a finalizat captura. La redarea locală a referinței cu volum 1%, ambele
-variante de captură au dat text gol. Maximele PCM au fost 354 și 483 din
-32768. Reglajul automat de nivel și reducerea zgomotului au fost verificate
-în proba B. Amplificarea separată fără clipping a acelei capturi a dat
-tot text gol. Închiderea criteriului fizic cere o frază identificabilă la
-intrarea microfonului VM și aceeași referință independentă.
+The physical Web sample opened the High Definition Audio microphone of the VM and completed the capture.
+When rendering the reference locally with 1% volume, both capture variants yielded blank text. PCM maxima
+were 354 and 483 din
+32768. Automatic leveling and noise reduction were checked in sample B. Separate amplification without
+       clipping of that capture gave all empty text. Closing the physical criterion requires an
+       identifiable phrase at the VM microphone input and the same independent reference.
 
-Indicatorul din pagină arată nivelul PCM capturat, iar timerul arată
-audio-ul confirmat de server. Comparația HTTP cu motorul real a procesat
-80 de fragmente în 2256 ms, cu mediană 10 ms per fragment.
+The indicator on the page shows the level PCM captured and the timer shows audio confirmed by the server.
+The HTTP comparison with the real engine processed 80 fragments in 2256 ms, with a median of 10 ms per
+fragment.
 
-## Găzduire și fidelitatea probelor
+<a id="găzduire-și-fidelitatea-probelor"></a>
+## Evidence hosting and fidelity
 
-Varianta statică folosește workerul oficial Sherpa WebAssembly și același
-ecran de microfon. Linkul găzduit nu depinde de serviciul Java al VM-ului.
-Modelul și runtime-ul se încarcă local în browser; permisiunea și comanda
-de captură rămân explicite. APK-ul este încă ToDo pentru acceptanță și
-descărcare publicată; un build debug local nu este un release calificat.
+The static variant uses the official Sherpa WebAssembly worker and the same microphone screen. The hosted
+link does not depend on the Java service of VM. The model and runtime load locally in the browser; the
+capture permission and command remain explicit. APK is still ToDo for published acceptance and download; a
+local debug build is not a qualified release.
 
-A/B-ul dispozitivului Chromium de test a izolat `NotSupportedError` la
-lipsa opțiunii sale `--use-fake-ui-for-media-stream`. Cu aceeași captură,
-activarea acestei opțiuni deschide atât WAV-ul original, cât și o copie
-cu header simplificat. Produsul păstrează permisiunile reale ale browserului.
-Această problemă a harness-ului nu explică semnalul fizic slab al VM-ului.
+A/B on the Chromium test device isolated `NotSupportedError` to the lack of its
+`--use-fake-ui-for-media-stream` option. With the same catch, enabling this option opens both the original
+WAV and a copy with a simplified header. The product retains the actual browser permissions. This problem
+of harness does not explain the weak physical signal of VM.
 
-Proba WebAssembly pe JFK a produs 21 de revizii, prima la 921 ms și
-STOP la 519 ms. WER contractual este 3/22, adică 13,64%, cu pragul original
-20%. Punctuația se păstrează în comparație. Nota anterioară de zero erori
-pentru proba JVM/Web a folosit o comparație exploratorie fără punctuație;
-nu trebuie citată ca WER canonic. `SpeechBrowserEvidenceComponentTest`
-reevaluează recepția Web cu evaluatorul Java și publică assertions Extent.
+Sample WebAssembly on JFK produced 21 revisions, first at 921ms and STOP at 519ms. WER contract is 3/22
+i.e. 13.64% with original threshold 20%. Punctuation is preserved in the comparison. The previous zero
+error score for sample JVM/Web used an exploratory comparison without scoring; should not be cited as
+canonical WER. `SpeechBrowserEvidenceComponentTest` reevaluates the Web reception with the Java evaluator
+and publishes assertions Extent.
 
-Repetarea calificării la AudioContext forțat la 16 kHz a dat și un eșec:
-6/22 = 27,27%, cu final de frază incomplet la 13 s confirmate. Acest rezultat
-nu este ascuns de proba anterioară reușită. Varianta cu rata nativă 44,1 kHz
-și resamplerul oficial Sherpa a păstrat fraza completă: 3/22 = 13,64%,
-20 de revizii și STOP 347 ms, cu 590.976 eșantioane trimise și confirmate.
-Este o probă A/B favorabilă, nu demonstrarea cauzei unice a tuturor
-discontinuităților VM. Capturile PCM și offseturile per fragment rămân
-externe. Cere repetări la 44,1/48 kHz și fraze fizice independente înainte
-de închiderea robusteții. Nu crește timpul de captură până trece WER și nu
-elimina punctuația din evaluator.
-## APK Android și review de impact
+Retrying the qualification at AudioContext forced to 16 kHz also failed: 6/22 = 27.27%, with incomplete
+end of phrase at 13 s confirmed. This result is not hidden by the previous successful test. The 44.1
+native rate variant kHz and official resampler Sherpa retained the full phrase: 3/22 = 13.64%, 20
+revisions and STOP 347ms, with 590,976 samples submitted and confirmed. It is favorable A/B evidence, not
+proof of the single cause of all VM discontinuities. PCM captures and per-shard offsets remain external.
+Ask for repeats at 44.1/48 kHz and independent physical phrases before robustness closure. Do not increase
+the capture time until WER passes and do not remove the punctuation from the evaluator.
+<a id="apk-android-și-review-de-impact"></a>
+## APK Android and impact review
 
-- Califică WebView pe Android cu conectivitate confirmată înainte de lansare.
-  Sanity-ul inițial a instalat build-ul de test și a pornit Activity. WebView
-  nu a încărcat pagina în prima rulare. Repetarea cu APK-ul public a afișat
-  interfața EN la Loading local engine. Verifică READY și urmărește
-  descărcarea modelului și callback-urile Worker dacă motorul nu pornește.
-- Califică pe telefon acordarea și refuzul microfonului, STOP, TXT în
-  directorul ales și WER cu referință independentă.
-- Verifică regăsirea lexicală RAG pe parafraze independente și măsoară relevanța.
-  Abținerea, deriva sursei și selecția de impact au teste de componentă.
-  [Strategia RAG](../ATF_Speech_Rag_Review.md#matrice-de-verificare)
+- Qualifies WebView on Android with confirmed connectivity prior to release. Sanity initially installed
+  test build and started Activity. WebView did not load the page on the first run. Repeating with APK
+  public showed the EN interface at Loading local engine. Check READY and watch the model download and
+  callback Worker if the engine does not start.
+- It qualifies on the phone to enable and disable the microphone, STOP, TXT in the chosen directory and
+  WER with independent reference.
+- It checks RAG lexical retrieval on independent paraphrases and measures relevance. Abstention, source
+  drift, and impact selection have component tests. [RAG
+  strategy](../ATF_Speech_Rag_Review.md#matrice-de-verificare)

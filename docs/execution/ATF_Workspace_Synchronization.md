@@ -1,52 +1,56 @@
-# ATF J3 — reutilizare selectivă
+<a id="atf-j3--reutilizare-selectivă"></a>
+# ATF J3 — selective reuse
 
-[Owner, feedback și sincronizare](../../lib/README.md) descrie contractul celor cinci biblioteci; această pagină păstrează protocolul workspace-urilor.
+[Owner, feedback and synchronization](../../lib/README.md) describes the five library contract; this page preserves the workspace protocol.
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-J0 este referința curentă pentru platforma comună și implementarea Reporting.
-J2 este exemplul de consumer fără UI și sursa perechii binare deja distribuite.
-J3 are domeniu speech și propriul catalog; Eventuate și Setup nu sunt copiate.
+J0 is the current reference for the common platform and Reporting implementation. J2 is the example
+consumer without UI and the source of the already distributed binary pair. J3 has a speech domain and its
+own catalog; Eventuate and Setup are not copied.
 
-| Intrare | Ce preluăm | Ce păstrăm separat |
+| Entrance | What we take | What we keep separate |
 |---|---|---|
-| J0 | surse și teste Kit/Mock/Validation/Console; Core binar | source Reporting, harness-ul său și consumerii web |
-| J2 | structură de consumer binar și modelul de compoziție a auditului | broker, Kafka, Eventuate, Docker și acceptanța lor |
-| JAR Reporting | perechea J20 din `lib`, cu istoricul J6/J7 păstrat | acceptanța J3 și orice viitoare versiune |
-| J3 | port speech, evaluator, acceptanță și feedback | corpus, modele și output-uri runtime |
+| J0 | sources and tests Kit/Mock/Validation/Console; Core binary | source Reporting, its harness and web consumers |
+| J2 | binary consumer structure and audit composition model | broker, Kafka, Eventuate, Docker and their support |
+| JAR Reporting | J20 pair of `lib`, with J6/J7 history preserved | J3 support and any future release |
+| J3 | port speech, evaluator, acceptance and feedback | corpus, models and output-uri runtime |
 
-Corpusul operațional rămâne extern; fixture-urile mici de component/E2E sunt
-versionate exclusiv în source-set-ul de test, cu manifest și proveniență.
-Jurnalul este în [ATF_Speech_Implementation_Journal.md](ATF_Speech_Implementation_Journal.md).
+The operational corpus remains external; fixture smaller than component/E2E are exclusively versioned in
+test source-set with manifest and provenance. The log is in
+[ATF_Speech_Implementation_Journal.md](ATF_Speech_Implementation_Journal.md).
 
-## Proveniență
+<a id="proveniență"></a>
+## Provenance
 
-`bootstrap-provenance.json` înregistrează commit-ul și hash-urile efective
-ale surselor comune copiate, inclusiv starea dirty. README-urile locale sunt
-adaptate domeniului; nu reproduc contractele Shop/AutoEx sau backlog-ul J2.
+`bootstrap-provenance.json` records the actual commit and hash of the copied common sources, including the
+dirty state. README locales are adapted to the domain; do not reproduce Shop/AutoEx or backlog J2
+contracts.
 
-`library-provenance.json` descrie Core și Reporting curente și păstrează obiectele originale J6/J7 în `history`, fără rescrierea datelor istorice.
-Câmpurile sale de build și acceptanță nu sunt redenumite ca și cum J6 ar fi
-fost construit acum în J0 ori verificat deja în J3.
+`library-provenance.json` describes the current Core and Reporting and preserves the original J6/J7
+objects in `history` without overwriting the historical data. Its build and accept fields are not renamed
+as if J6 was now built in J0 or already checked in J3.
 
-## Increment viitor
+<a id="increment-viitor"></a>
+## Future increment
 
-1. Recitește J3 live și ownerul J0 afectat; capturează diferențele înaintea oricărei scrieri.
-2. Creează staging TMP propriu și validează pe JAR-ul fizic ales.
-3. Repară comportamentul la owner și păstrează proba permanentă acolo.
-4. Reconcilează hash-urile și promovează selectiv, cu manifest; fără propagarea POM-ului ori Git-ului unui alt deployment.
-5. Actualizează documentația J3 numai cu dovada propriului consumer.
+1. Reread J3 live and affected J0 owner; capture the differences before any writing.
+2. Create own TMP staging and validate on chosen physical JAR.
+3. Fix the behavior in the owner and keep the permanent sample there.
+4. Reconcile hash and promote selectively, with manifest; without propagating POM or Git to another deployment.
+5. Update J3 documentation only with your own consumer proof.
 
-O modificare exclusivă de documentație nu justifică o versiune Reporting nouă.
-Un defect generic de reporting identificat în J3 se ridică în feedback-ul
-J0; adaptorul și testele speech rămân în J3.
+A sole documentation change does not warrant a new Reporting version. A generic reporting defect
+identified in J3 is raised in feedback J0; the adapter and speech tests remain in J3.
 
-## Retragerea Core sursă
+<a id="retragerea-core-sursă"></a>
+## Withdrawal Core source
 
-- Comparația Java/POM/native între J0 și J3 este identică înaintea migrării.
-- J3 păstrează cinci module; Core și Reporting sunt aceiași bytes ca în J1/J2/J4, direct în lib.
-- Folderul Core anterior se arhivează recuperabil în TMP.
-- Bootstrap-ul inițial rămâne istoric în bootstrap-provenance.json; noua proveniență binară este în coreLibrary, fără rescrierea importului original.
+- Java/POM/native comparison between J0 and J3 is identical before migration.
+- J3 retains five modules; Core and Reporting are the same bytes as in J1/J2/J4, directly in the lib.
+- The previous Core folder is archived recoverable in TMP.
+- The original Bootstrap remains historically in bootstrap-provenance.json; the new binary provenance is in coreLibrary, without rewriting the original import.
 
 ## Current navigation library
 

@@ -1,223 +1,211 @@
-# ATF Speech — alegerea transcrierii în timp real
+<a id="atf-speech--alegerea-transcrierii-în-timp-real"></a>
+# ATF Speech — choosing real-time transcription
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Ținta solicitată este **audio EN → text EN incremental, local**, pe Windows.
-Fluxul pe fișiere rămâne baza verificată. Există replay PCM și buffer bounded;
-[prototipul sherpa](ATF_Speech_Sherpa_Prototype.md) are acum sesiune persistentă,
-partial/final, EOF/cancel și formatare EN. Captura fizică rămâne deschisă.
-Acest document păstrează comparația inițială și protocolul reutilizabil;
-contractul adaptorului livrat este în atlasul prototipului.
+Requested target is **audio EN → text EN incremental, local**, on Windows. The flow on files remains the
+verified basis. There is replay PCM and buffer bounded; [prototipul
+sherpa](ATF_Speech_Sherpa_Prototype.md) now has persistent session, partial/final, EOF/cancel and EN
+formatting. Physical capture remains open. This document preserves the original comparison and reusable
+protocol; the supplied adapter contract is in the prototype atlas.
 
-**Prototipul CPU implementat: sherpa-onnx/Zipformer EN,
-prin port de sesiune și worker JVM separat.** Nemotron/NeMo-Speech.cpp a avut mai puține
-erori lexicale, dar latență locală mai mare. Moonshine Streaming EN rămâne
-alternativă nemăsurată. Niciun candidat nu este încă înlocuitor acceptat al
-profilului pe fișiere: contractele smoke de formatare nu trec integral.
-[Decizia pe fișiere](ATF_Speech_Engine_Decision.md) rămâne separată.
+**Deployed CPU prototype: sherpa-onnx/Zipformer EN, via session port and separate JVM worker.**
+Nemotron/NeMo-Speech.cpp had fewer lexical errors but higher local latency. Moonshine Streaming EN remains
+unmeasured alternative. No candidate is yet an accepted replacement for profile on files: formatting smoke
+contracts do not pass fully. [Decision on files](ATF_Speech_Engine_Decision.md) remains separate.
 
-## Boundary-uri și adaptorul incremental
+<a id="boundary-uri-și-adaptorul-incremental"></a>
+## Boundary-uri and the incremental adapter
 
-| Boundary live | Dovadă implementată | Distanța până la streaming |
+| Boundary live | Proof implemented | Distance to streaming |
 |---|---|---|
-| `SpeechTranscriber` | apel blocant pe `AudioFile`, un `Transcript` complet | nu are sesiune, acceptare de frame-uri, partial/final sau flush |
-| `WhisperCppTranscriber` | hash, snapshot, version probe, proces proaspăt și model încărcat per apel | repetarea lui per fereastră repetă I/O/load și nu împacă automat textele |
-| `PcmFrame` / `ReplayPcmSource` | imutabilitate, index de eșantion, ultim fragment păstrat | replay-ul în memorie nu este captură sau replay ritmat în wall-clock |
-| `BoundedPcmBuffer` | ofertă neblocantă, refuz explicit gap/duplicate/overflow | lipsesc o sesiune terminală și relația dintre EOF, buffer gol și rezultat final |
-| `TranscriptionEvidence` | audio, model, VAD, segmente și timpi pe fișier | nu măsoară momentul emiterii textului ori backlog-ul audio continuu |
-| `SpeechStreamEngine` / sherpa | worker persistent, sesiuni seriale, revizii, finish/cancel și formatare | calitatea integrală, endpointing și captură fizică rămân deschise |
-| acceptanță / J7 | assertions și observații typed în Extent/fallback, probe native sherpa | un PASS de lifecycle nu închide pragurile de calitate |
+| `SpeechTranscriber` | blocking call on `AudioFile`, a full `Transcript` | has no session, support of frames, partial/final or flush |
+| `WhisperCppTranscriber` | hash, snapshot, version probe, fresh process and loaded model per call | repeating it per window repeats I/O/load and does not automatically wrap the texts |
+| `PcmFrame` / `ReplayPcmSource` | immutability, sample index, last fragment kept | replay in memory is not capture or paced replay in wall-clock |
+| `BoundedPcmBuffer` | non-blocking offer, explicitly refuse gap/duplicate/overflow | a terminal session and the relationship between EOF, empty buffer and final result are missing |
+| `TranscriptionEvidence` | audio, pattern, VAD, segments and times per file | it does not measure the time of text emission or backlog continuous audio |
+| `SpeechStreamEngine` / sherpa | persistent worker, serial sessions, revisions, finish/cancel and formatting | full quality, endpointing and physical capture remain open |
+| acceptance / J7 | assertions and observations typed in Extent/fallback, native sherpa samples | a lifecycle PASS does not close the quality thresholds |
 
-Acestea sunt contracte sănătoase pentru scope-ul lor. Nu trebuie extins
-`Transcript`, definit ca rezultat complet, pentru a publica un prefix drept
-rezultat final. Portul de sesiune poate fi separat, cu adapter către rezultatul
-complet numai după finalizare reușită.
+These are healthy contracts for their scope. `Transcript`, defined as full result, should not be expanded
+to publish a prefix as final result. The session port can be separated, with adapter to full result only
+after successful completion.
 
-## Candidații verificați în surse primare
+<a id="candidații-verificați-în-surse-primare"></a>
+## Candidates verified in primary sources
 
-Surse consultate la **2026-10-31**. Versiunile și hash-urile se fixează înaintea
-oricărei rulări; `main`, `latest` și numele comercial nu sunt profiluri runtime.
+Sources consulted on **2026-10-31**. Versions and hash are fixed before any run; `main`, `latest` and the
+trade name are not runtime profiles.
 
-| Candidat | Potrivire pentru J3 | Condiția de alegere |
+| Candidat | Fit for J3 | The choice condition |
 |---|---|---|
-| [Nemotron EN](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) + [NeMo-Speech.cpp v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.2.0) | model cache-aware, C++ local, distribuție Windows, protocol incremental documentat; fără Python obligatoriu | WER, non-speech, retenție de context, latență și resurse măsurate pe hostul țintă; API-ul este încă timpuriu |
-| [sherpa-onnx Java](https://k2-fsa.github.io/sherpa/onnx/java-api/non-android-java.html) + [Zipformer EN online](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html) | integrare Java/Windows și modele online explicite | pinning JVM/JNI/ONNX/model, acuratețe și endpointing; suportul unui model offline nu îl face streaming |
-| [Moonshine Streaming EN](https://moonshine-voice.readthedocs.io/en/latest/models/available-models/) | modele streaming cu dimensiuni distincte; [exemplu Windows](https://moonshine-voice.readthedocs.io/en/latest/quickstart/) | runtime/model și licență pe artifact; API-ul Java Android nu certifică JVM Windows; comparator dacă primul candidat depășește bugetul |
-| whisper.cpp existent + ferestre | reutilizează baza J3 și poate produce un comparator buffered | sesiune persistentă, reconciliere și flush demonstrate; exemplul upstream `whisper-stream` nu este un protocol J3 gata de consum |
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) / [SimulStreaming](https://github.com/ufal/SimulStreaming) | opțiuni de throughput / politică streaming Whisper | avantaj local demonstrat care justifică Python; SimulStreaming recomandă GPU pentru profilul său puternic |
-| [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | candidat ulterior pentru scope multilingv sau hardware diferit | runtime/deployment și cerințe noi demonstrate; nu introducem acum o a doua platformă doar pentru un scor public |
+| [Nemotron EN](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) + [NeMo-Speech.cpp v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.2.0) | model cache-aware, native C++, distribution Windows, documented incremental protocol; no Python required | WER, non-speech, context retention, latency and resources measured on the target host; API is still early days |
+| [sherpa-onnx Java](https://k2-fsa.github.io/sherpa/onnx/java-api/non-android-java.html) + [Zipformer EN online](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html) | Java/Windows integration and explicit online models | JVM/JNI/ONNX/model pinning, accuracy and endpointing; supporting an offline model does not make it streaming |
+| [Moonshine Streaming EN](https://moonshine-voice.readthedocs.io/en/latest/models/available-models/) | streaming models with distinct sizes; [exemplu Windows](https://moonshine-voice.readthedocs.io/en/latest/quickstart/) | runtime/model and artifact license; API Java Android does not certify JVM Windows; comparator if the first candidate exceeds the budget |
+| whisper.cpp existing + windows | reuses the J3 base and can produce a buffered comparator | persistent session, reconciliation and flush demonstrated; the upstream example `whisper-stream` is not a ready-to-use J3 protocol |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) / [SimulStreaming](https://github.com/ufal/SimulStreaming) | throughput options / streaming policy Whisper | demonstrated local advantage justifying Python; SimulStreaming recommends GPU for its powerful profile |
+| [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | later candidate for multilingual scope or different hardware | runtime/deployment and new requirements demonstrated; we are not now introducing a second platform just for a public score |
 
-Catalogul de opțiuni nu este o competiție executată integral. Parakeet TDT
-offline, Parakeet Realtime EOU și Nemotron sunt modele diferite. Nu transferăm
-suportul sau scorul între ele și nu schimbăm scope-ul EN prin simpla existență
-a unui model multilingv.
+The options catalog is not a fully executed competition. Parakeet TDT offline, Parakeet Realtime EOU and
+Nemotoron are different models. We do not transfer support or score between them and do not change scope
+EN simply by having a multilingual model.
 
-NVIDIA publică un [benchmark separat](https://github.com/NVIDIA/NeMo-Speech.cpp/blob/v0.2.0/BENCHMARK.md):
-CPU i7-11700K, opt fire și subset de 100 de enunțuri; calculul per chunk și
-throughput-ul nu reprezintă latența până la text stabil pe acest Windows.
-Normalizarea lor este diferită de politica conservatoare J3. Valorile nu
-devin SLA-ul proiectului.
+NVIDIA publishes a [benchmark
+separat](https://github.com/NVIDIA/NeMo-Speech.cpp/blob/v0.2.0/BENCHMARK.md): i7-11700K CPU, eight threads
+and subset of 100 statements; per chunk calculation and throughput does not represent latency to stable
+text on this Windows. Their normalization is different from the conservative J3 policy. Values ​​do not
+become SLA to the project.
 
 [Exemplul whisper-stream](https://github.com/ggml-org/whisper.cpp/blob/v1.9.5/examples/stream/README.md)
-folosește SDL2, ferestre și un output dependent de mod; ieșirea rolling cu ANSI
-nu este JSON-ul strict al adaptorului actual. Silero din profilul de fișier
-nu este automat detectorul folosit de acel exemplu. Nu parsăm consola drept
-un protocol stabil și nu trimitem microfonul în teste implicite.
+uses SDL2, windows and a mode-dependent output; the rolling output with ANSI is not strictly JSON of the
+current adapter. Silero in the profile file is not automatically the detector used by that example. We
+don't parse the console as a stable protocol, and we don't send the microphone in default tests.
 
-## Sesiunea propusă și ownership-ul
+<a id="sesiunea-propusă-și-ownership-ul"></a>
+## Proposed session and ownership
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["Replay / device explicit"] -->|PCM indexat| Buffer["Buffer bounded"]
-    Buffer -->|frame-uri ordonate| Session["Sesiune ASR locală"]
-    Session -->|revizuiri| Partial["Text parțial"]
-    Session -->|final + coordonate| Final["Transcript complet"]
-    Session -->|evenimente + timpi| Receipt["Receipt extern"]
-    Final -->|referință independentă| Oracle["Evaluare unică"]
-    Receipt -->|proiecție| Report["Extent / fallback"]
+    Source["Replay / explicit device"] -->|PCM indexat| Buffer["Buffer bounded"]
+    Buffer -->|frame-uri ordonate| Session["Local ASR session"]
+    Session -->|revizuiri| Partial["Partial text"]
+    Session -->|final + coordonate| Final["Full transcript"]
+    Session -->|events + times| Receipt["ReceExternal receipt
+    Final -->|independent reference| Oracle["EUnique rating]
+    Receipt -->|projection| Report["Extent / fallback"]
     Oracle -->|assertions| Report
 ```
 
 <details>
-<summary><strong>Legendă — protocoale și finalizare</strong></summary>
+<summary><strong>Caption—Protocols and Completion</strong></summary>
 
-- Speech deține captura, sesiunea, procesul, mapping-ul temporal și evaluarea;
-  main-ul consumerului proiectează rezultatele în J7. JUnit și corpusul rămân în test.
-- Sesiunea are identitate, secvență/revizie, index de eșantion și terminal unic.
-  Audio-ul lipsă, răspunsul străin ori vechi nu devin continuitate inventată.
-- `finish` finalizează audio-ul rezidual; `cancel`, overflow și crash păstrează
-  un rezultat incomplet explicit. Prefixul confirmat nu certifică restul capturii.
-- Captura nu așteaptă inferența. Buffer gol, EOF și anulare trebuie distinse;
-  `Optional.empty()` fără un contract de lifecycle nu este suficient la device.
-- VAD/endpointing sunt politici versionate. Vorbirea neîntreruptă are și ea
-  limite bounded; nu se așteaptă o pauză la nesfârșit și nu se elimină cuvinte.
-- Reporting nu primește fiecare frame ca node. Receipt-ul integral păstrează
-  evenimentele; raportul arată politica, rezumatul, refuzurile și assertions colapsabile.
+- Speech owns capture, session, process, temporal mapping, and evaluation; main consumer projects the
+  results in J7. JUnit and corpus remain in test.
+- Session has identity, sequence/revision, sample index and unique terminal. Audio missing, foreign or old
+  response does not become contrived continuity.
+- `finish` completes residual audio; `cancel`, overflow and crash keep explicit incomplete result. The
+  confirmed prefix does not certify the rest of the catch.
+- Capture does not wait for inference. Empty buffer, EOF, and cancellation must be distinguished;
+  `Optional.empty()` without a lifecycle contract is not enough for the device.
+- VAD/endpointing are versioned policies. Uninterrupted speech also has bounded limits; no endless pause
+  is expected and no words are deleted.
+- Reporting does not receive every frame as a node. Receipt integrally preserves events; the report shows
+  the policy, summary, denials and collapsible assertions.
 
 </details>
 
-Experimentele au folosit WebSocket pentru NeMo și API Java/JNI pentru sherpa,
-în procese externe deținute de harness. Adaptorul livrat alege acum un copil
-JVM persistent cu protocol, readiness, deadline și shutdown verificate.
-Beneficiul JNI din experiment nu certifică automat latența workerului;
-probele native ale prototipului măsoară separat această cale.
-Nu se creează un modul nou ori un decoder ATF.
+Experiments used WebSocket for NeMo and Java/JNI API for sherpa, in external processes owned by the
+harness. The delivered adapter now chooses a persistent child JVM with protocol, readiness, deadline, and
+shutdown checked. The JNI benefit from the experiment does not automatically certify worker latency;
+native prototype samples measure this pathway separately. No new module or ATF decoder is created.
 
-Protocolul [NeMo v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/blob/v0.2.0/docs/api.md)
-are endpoint dedicat transcrierii, configurare înaintea audio-ului, fragmente
-PCM și eveniment de commit. Nu este API-ul OpenAI Realtime. Adaptorul J3 trebuie
-să valideze evenimentele efective, inclusiv erori, final lipsă, duplicat, cancel
-și reset; asemănarea numelor nu înlocuiește un contract testat.
+The [NeMo v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/blob/v0.2.0/docs/api.md) protocol has a
+dedicated transcript endpoint, audio preconfiguration, PCM fragments, and a commit event. It is not API
+OpenAI Realtime. The J3 adapter must validate the actual events, including errors, end missing, duplicate,
+cancel, and reset; similarity of names does not replace a tested contract.
 
-## Comparația externă inițială și condiția de adoptare
+<a id="comparația-externă-inițială-și-condiția-de-adoptare"></a>
+## Initial external comparison and adoption condition
 
-Au fost măsurate 12 clipuri LibriSpeech, patru vorbitori, 85,125 s și 210
-cuvinte de referință, plus cele șase fixture-uri existente. Hostul observat:
-Windows/VirtualBox, patru procesoare logice vizibile și aproximativ 8 GiB RAM;
-ambele candidate au folosit CPU/patru fire. Este un set de development mic,
-nu holdout de generalizare, test de semnificație sau host de performanță izolat.
+12 LibriSpeech clips, four speakers, 85.125 s and 210 reference words were measured, plus the existing six
+fixture-uri. Observed host: Windows/VirtualBox, four visible logical processors and about 8 GiB RAM; both
+candidates used CPU/patru threads. It's a small development kit, not a generalization holdout,
+significance test, or isolated performance host.
 
-| Configurație | Erori lexicale / 210 | Micro-WER lexical | Dovada de timp |
+| Configuration | Lexical errors / 210 | Micro-WER lexical | Proof of time |
 |---|---:|---:|---|
-| J3 whisper.cpp 1.9.5 / base.en + VAD | 13 | 6,19% | fișier complet, proces nou per apel; fără emitere incrementală |
-| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | text stabil în trei repetări accelerate; coadă la EOS de 1,12–6,50 s în șapte replay-uri ritmate |
-| sherpa-onnx 1.13.5 / Zipformer EN 2023-06-26 INT8, left-64 | 10 | 4,76% | trei repetări seriale prin Java/JNI; RTF agregat 0,102–0,118; coadă la EOS 0,082–0,150 s în șapte replay-uri ritmate |
+| J3 whisper.cpp 1.9.5 / base.en + VAD | 13 | 6,19% | full file, new process per call; no incremental emission |
+| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | stable text in three accelerated repetitions; tail at EOS of 1.12–6.50 s in seven paced replay-uri |
+| sherpa-onnx 1.13.5 / Zipformer EN 2023-06-26 INT8, left-64 | 10 | 4,76% | three serial repetitions through Java/JNI; Aggregate RTF 0.102–0.118; tail at EOS 0.082–0.150 s in seven paced replay-uri |
 
-Scorul lexical diagnostic elimină punctuația, păstrează apostroful ASCII și
-nu rescrie numerele. Sub politica J3 nemodificată, baza are 38/210 erori
-(18,10%); diferența față de 13/210 este în principal de punctuație. Nu am
-înlocuit politica din produs cu această normalizare. JiWER a confirmat distanța
-integrală a celor 12 rezultate J3.
+The diagnostic lexical score removes punctuation, preserves the ASCII apostrophe, and does not rewrite
+numbers. Under the unmodified J3 policy, the baseline has 38/210 errors (18.10%); the difference from
+13/210 is mainly punctuation. We have not replaced the policy in the product with this normalization.
+JiWER confirmed the integral distance of the 12 J3 results.
 
-Coada la EOS este `emitere finală − momentul disponibilității ultimului sample`,
-nu doar timpul după apelul de commit: un `send` blocat poate întârzia deja
-ingress-ul. La NeMo, coada după commit a fost 0,719–4,578 s; aceste valori nu
-trebuie confundate cu întârzierea totală față de audio. Primul partial include
-eventuala tăcere de la început; nu este latență lexicală față de un onset validat.
+The queue at EOS is `emitere finală − momentul disponibilității ultimului sample`, not just the time after
+the commit call: a stuck `send` can already delay ingress. On NeMo, the queue after commit was 0.719–4.578
+s; these values ​​should not be confused with the total delay to the audio. The first partial includes the
+eventual silence from the beginning; there is no lexical latency to a validated onset.
 
-Modelul sherpa a primit explicit 0,5 s context zero la început și 0,8 s padding
-la flush, separat de samples originale. Nu există încă mapping temporal de
-produs pentru acest profil. Rularea CLI multi-file decodează în batch; timpii
-săi pe fișier se suprapun și nu sunt benchmark-ul unei singure sesiuni.
-Comparația de latență folosește numai harness-ul serial Java/JNI.
+The sherpa model explicitly received 0.5 s zero context at start and 0.8 s padding at flush, separate from
+the original samples. There is no product time mapping yet for this profile. Running CLI multi-file
+decodes in batch; its times per file overlap and are not benchmark of a single session. Latency comparison
+uses only harness serial Java/JNI.
 
-**Rezultat istoric al comparației inițiale:** sub politica/pragurile originale, profilul Nemotron
-cu punctuație dezactivată are WER 0,20 pe cele trei variante sintetice
-(maximum 0,15). sherpa are 0,30 pe acestea și 0,227 pe JFK (maximum 0,20),
-inclusiv `today → to day`. Un scor lexical mai bun pe LibriSpeech nu închide
-aceste eșecuri. O eventuală punctuație/capitalizare finală trebuie să fie o
-etapă explicită, fixată și evaluată, cu raw păstrat și fără a corecta prin
-expected erorile lexicale. Nu adăugăm automat un al doilea recognizer pentru a le ascunde.
+**Historical result of initial comparison:** under the original politica/pragurile, the Nemotron profile
+with disabled scoring has WER 0.20 on the three synthetic variants (maximum 0.15). sherpa has 0.30 on
+these and 0.227 on JFK (max 0.20) including `today → to day`. A better lexical score on LibriSpeech does
+not close these failures. Any final punctuation/capitalization must be an explicit stage, fixed and
+evaluated, with raw preserved and without correcting lexical errors by expected. We don't automatically
+add a second recognizer to hide them.
 
-Controlul NeMo cu batching dezactivat nu a emis finalul și a încheiat prin
-timeout de keepalive. Este un refuz al acelei configurații experimentale;
-cauza exactă în runtime/protocol nu este izolată. Nu îl declarăm defect J3
-și nu eliminăm timeout-ul ca să obținem succes. [Jurnalul](../execution/ATF_Speech_Implementation_Journal.md)
-păstrează profilurile fixate, probele și artifactele externe.
+NeMo control with batching disabled did not issue final and ended with keepalive timeout. It is a refusal
+of that experimental setup; the exact cause in runtime/protocol is not isolated. We do not declare J3
+defective and remove timeout to achieve success.
+[Jurnalul](../execution/ATF_Speech_Implementation_Journal.md) preserves pinned profiles, samples and
+external artifacts.
 
-## Protocol de comparație reutilizabil
+<a id="protocol-de-comparație-reutilizabil"></a>
+## Reusable comparison protocol
 
-1. Fixați înaintea ASR-ului manifestul, referințele, hash-urile, cohortele,
-   punctuația, regulile de numere și câmpurile critice. Separați development
-   de holdout; un dataset public poate fi prezent în antrenarea modelului.
-2. Comparați calitatea pe același audio. Schimbarea modelului, a cuantizării,
-   a VAD-ului și a motorului se declară separat; nu este o comparație izolată
-   de runtime când checkpoint-urile sunt diferite.
-3. Măsurați integritatea/download/build separat de startup, readiness, procesare
-   și publicare. Proces nou și sesiune încălzită sunt categorii distincte.
-4. Replay-ul accelerat măsoară throughput și continuitate. Replay-ul ritmat
-   trimite un chunk numai când ultimul său eșantion ar fi devenit disponibil;
-   timpul continuă în timpul inferenței. Fără această regulă, latența live este falsă.
-5. Înregistrați primul partial non-empty, fiecare revizie, finalul după EOF,
-   coada după ultimul sample, backlog maxim, overflow/drop, anulări și RSS
-   pentru întregul arbore. Timestamp-ul recunoscut al unui cuvânt nu este
-   momentul emiterii și nici referință independentă pentru latență lexicală.
-6. Repetați separat sesiuni și modele/hosturi. Raportați toate rezultatele,
-   numărul de clipuri/voci și repetiții; repetițiile aceleiași voci nu extind
-   diversitatea. Cu puține cazuri, păstrați valori/range, fără p95 reprezentativ.
-7. Un câștigător trebuie să satisfacă împreună calitatea, cuvintele critice,
-   non-speech, continuitatea, resursele și bugetele de latență configurate de
-   operator. Un RTF sub 1 cu drop sau un final greșit nu trece acceptanța.
+1. Fix manifest, references, hash, cohorts, punctuation, number rules and critical fields before ASR.
+   Separate development from holdout; a public dataset may be present in model training.
+2. Compare the quality on the same audio. Change of model, quantization, VAD and engine is declared
+   separately; it is not an isolated runtime comparison when checkpoint are different.
+3. Measure integritatea/download/build separately from startup, readiness, processing and publishing. New
+   trial and heated session are distinct categories.
+4. The accelerated Replay measures throughput and continuity. The paced Replay sends a chunk only when its
+   last sample would have become available; time continues during inference. Without this rule, live
+   latency is false.
+5. Log first partial non-empty, each revision, end after EOF, queue after last sample, maximum backlog,
+   overflow/drop, undos and RSS for the entire tree. Recognized Timestamp of a word is neither time of
+   emission nor independent reference for lexical latency.
+6. Repeat sessions and modele/hosturi separately. Report all results, number of clipuri/voci and
+   repetitions; repetitions of the same voice do not expand diversity. With few cases, keep valori/range,
+   no representative p95.
+7. A winner must jointly satisfy the quality, critical words, non-speech, continuity, resource, and
+   latency budgets configured by the operator. An RTF below 1 with a drop or a wrong ending does not pass
+   acceptance.
 
-Pentru J3, S/D/I integral sub `EN_CASE_WHITESPACE_NFC_V1` rămâne canalul de
-audit. Un scor lexical de benchmark poate fi publicat **separat**, cu politică
-fixată și ambii timpi de evaluare; nu schimbă expected-ul, pragurile smoke ori
-textul brut. [JiWER](https://jitsi.github.io/jiwer/) oferă un oracle independent;
-pentru empty-reference comparăm inserțiile, nu forțăm convenția sa numerică
-peste rata absentă J3. Egalitățile pot avea alinieri S/D/I diferite la aceeași distanță.
+For J3, S/D/I fully under `EN_CASE_WHITESPACE_NFC_V1` remains the audit channel. A benchmark lexical score
+can be published **separately**, with fixed policy and both assessment times; does not change expected,
+smoke thresholds or raw text. [JiWER](https://jitsi.github.io/jiwer/) provides an independent oracle; for
+empty-reference we compare the inserts, we do not force its numerical convention over the J3 absent rate.
+Ties can have different S/D/I alignments at the same distance.
 
-## Corpus public și YouTube
+<a id="corpus-public-și-youtube"></a>
+## Public corpus and YouTube
 
-[LibriSpeech](https://www.openslr.org/12/) oferă audio EN și referințe aliniate,
-cu CC BY 4.0; clean/other sunt utile pentru o primă comparație. Pentru
-diversitate, [FLEURS en_us](https://huggingface.co/datasets/google/fleurs) are
-referințe normalizate și raw distincte. Niciunul nu înlocuiește vocabularul și
-condițiile noastre reale ori un holdout separat de tuning.
+[LibriSpeech](https://www.openslr.org/12/) provides EN audio and aligned references, with CC BY 4.0;
+clean/other are useful for a first comparison. For diversity, the [FLEURS
+en_us](https://huggingface.co/datasets/google/fleurs) has distinct normalized and raw references. None
+replaces our actual vocabulary and conditions or a separate tuning holdout.
 
-Un link YouTube este o sursă de selecție, nu expected verificat. Pentru un clip
-aprobat: fixați video ID, owner, drepturile de utilizare, bytes/hash, intervalul
-exact, track-ul și referința revizuită înaintea ASR. Subtitrarea automată a
-aceluiași recognizer nu este oracle independent. Rețeaua/linkul mutabil nu
-intră în testul implicit; clipurile operaționale rămân externe. Preferăm
-arhiva ownerului când oferă audio și transcript verificabile.
+A YouTube link is a selection source, not expected checked. For an approved clip: set video ID, owner,
+usage rights, bytes/hash, exact range, track and revised reference before ASR. Automatic subtitling of the
+same recognizer is not oracle independent. The mutable network/link does not enter the default test;
+operational clips remain external. We prefer the owner's archive when it provides verifiable audio and
+transcript.
 
-## Livrare în ordine
+<a id="livrare-în-ordine"></a>
+## Delivery in order
 
-Mai întâi comparație externă reproductibilă și protocol de sesiune/replay,
-apoi adaptor persistent cu negative de lifecycle, apoi device explicit.
-Același replay probează ambele motoare și ultimul fragment înaintea microfonului.
-Un smoke real pe device închide numai integrarea de captură, nu acuratețea
-generală sau latența pe alte calculatoare.
+First reproducible external comparison and protocol of sesiune/replay, then persistent adapter with
+lifecycle negatives, then explicit device. The same replay samples both engines and the last bit before
+the mic. A real smoke on the device only shuts down capture integration, not overall accuracy or latency
+on other computers.
 
-[Restanțe streaming](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
-[calitate](../feedback/ATF_Speech_Quality_Feedback.md) ·
-[performanță](ATF_Speech_Performance.md) · [jurnalul probelor](../execution/ATF_Speech_Implementation_Journal.md).
+[Backlog streaming](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
+[calitate](../feedback/ATF_Speech_Quality_Feedback.md) · [performance](ATF_Speech_Performance.md) ·
+[evidence log](../execution/ATF_Speech_Implementation_Journal.md).
 
-## Profilul Sherpa remediat ulterior
+<a id="profilul-sherpa-remediat-ulterior"></a>
+## Sherpa profile fixed later
 
-Profilul Kroko EN și politica `RECOGNIZER_NATIVE` trec acum cele opt cazuri
-de calitate originale, inclusiv cele cinci eșecuri anterioare. Comparația de
-mai sus rămâne legată de modelele/configurațiile sale, fără rescrierea valorilor.
-[Atlasul curent](ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy)
-păstrează modelul, licența separată, migrarea strictă și limitele smoke-ului.
+The Kroko EN profile and `RECOGNIZER_NATIVE` policy now pass the original eight quality cases, including
+the previous five failures. The above comparison remains related to its models/configurations without
+rewriting the values. [The current atlas](ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy)
+retains the model, separate license, strict migration and limitations of smoke.

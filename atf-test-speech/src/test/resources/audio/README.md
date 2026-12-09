@@ -9,7 +9,7 @@ The six root files are PCM16 mono at 16 kHz, each below 1 MB. The manifest pins 
 | `silence` | 2 s | Zero PCM and no speech. | Zero insertions, undefined WER. |
 | `synthetic-quiet-en` | 4.47 s | Synthetic PCM divided by 8, truncated toward zero, about −18 dB. | WER ≤ 0.15 |
 | `synthetic-padded-en` | 7.47 s | 2 s zero prefix and 1 s zero suffix around synthetic PCM. | WER ≤ 0.15 |
-| `noise` | 2 s | Deterministic uint32 LCG, amplitude ±2000. | Zero insertions, undefined WER. |
+| `noise` | 2 s | Deterministic uint32 LCG, amplitudes ±2000. | Zero insertions, undefined WER. |
 
 The pinned Whisper VAD smoke observed 2 substitutions over 22 JFK words and 1 punctuation substitution over 10 synthetic words. Silence and noise gave empty text and zero segments. Quiet and padded derivatives share the same synthetic speaker.
 

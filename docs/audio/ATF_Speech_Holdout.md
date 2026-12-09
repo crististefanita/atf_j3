@@ -1,77 +1,82 @@
 # ATF Speech — holdout EN EdAcc V1
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Pilotul proiectului fixează 32 de utterance-uri umane, 16 vorbitori și trei condiții: clean, white-noise 20 dB și 10 dB. Cele 96 de cazuri sunt corelate; nu reprezintă 96 de voci. CLEAN înseamnă fără zgomot sintetic adăugat; păstrează zgomotul și artefactele apelului original. Prioritatea este engleza generală, cu vorbitori non-nativi și zgomot. Prima rulare este roșie: 94/96 de clipuri depășesc pragul original 0,15. Acest rezultat blochează adoptarea profilului pentru scope-ul declarat.
+The pilot project fixed 32 human utterance-uri, 16 speakers and three conditions: clean, white-noise 20 dB and 10 dB. The 96 cases are correlated; it does not represent 96 voices. CLEAN means no synthetic noise added; preserves the noise and artifacts of the original call. Priority is general English with non-nativi speakers and noise. The first run is red: 94/96 clips exceed the original 0.15 threshold. This result blocks adoption of the profile for the declared scope.
 
-[EdAcc](https://groups.inf.ed.ac.uk/edacc/) furnizează conversații naturale în apeluri virtuale, metadate lingvistice și referințe profesionale. [Distribuția Hugging Face](https://huggingface.co/datasets/edinburghcstr/edacc/tree/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66) este fixată la revizia de mai jos. Politica J3 păstrează punctuația, ezitările și etichetele referinței. Scorul nu este comparabil direct cu leaderboard-ul EdAcc.
+[EdAcc](https://groups.inf.ed.ac.uk/edacc/) provides natural conversations in virtual calls, language metadata and professional references. [Hugging Face cast](https://huggingface.co/datasets/edinburghcstr/edacc/tree/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66) is fixed at the revision below. J3 policy preserves punctuation, hesitations, and reference tags. The score is not directly comparable to the leaderboard EdAcc.
 
-Atribuire: Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ondřej Klejch și Peter Bell, EdAcc (2023). Derivatele white-noise păstrează atribuirea și licența sursei; pinurile consemnează transformarea.
+Attribution: Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ondřej Klejch and Peter Bell, EdAcc (2023). white-noise derivatives retain source attribution and license; the pins record the transformation.
 
-## Autoritatea înghețată
+<a id="autoritatea-înghețată"></a>
+## Frozen authority
 
 | Element | Contract V1 |
 |---|---|
 | Dataset / split | edinburghcstr/edacc / test |
 | Revizie | d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66 |
-| Selecție SHA-256 | 614273f2a296357235236ae897a38e1e5f0339cb239246da0c9b5e2122d6652d |
-| Manifest audio SHA-256 | 693ab44683da3c7c714e3270384ebe14d465c307aae938deb8306a1457c16bd2 |
+| Selection SHA-256 | 614273f2a296357235236ae897a38e1e5f0339cb239246da0c9b5e2122d6652d |
+| SHA-256 audio manifest | 693ab44683da3c7c714e3270384ebe14d465c307aae938deb8306a1457c16bd2 |
 | Model | Kroko EN 2025-08-06, sherpa-onnx 1.13.5, RECOGNIZER_NATIVE |
-| Prag | maximum 0.15 per clip și micro-WER; fără compensarea unui clip FAIL prin agregat |
-| Normalizare | EN_CASE_WHITESPACE_NFC_V1, neschimbată |
-| Drepturi | CC-BY-SA 4.0, conform cardului; atribuirea și proveniența derivatelor se păstrează |
-| Overlap de antrenare | necunoscut; held-out pentru proiect, fără dovadă train-disjoint față de Kroko |
+| Prag | maximum 0.15 per clip and micro-WER; without compensating a FAIL clip through the aggregate |
+| Normalizare | EN_CASE_WHITESPACE_NFC_V1, unchanged |
+| Rights | CC-BY-SA 4.0, according to the card; attribution and provenance of derivatives are preserved |
+| Training overlap | unknown; held-out for the project, no proof train-disjoint against Kroko |
 
-[Selecția](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1.json) și [pinurile](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json) rămân în test resources; audio-ul este extern. Nu se descarcă din Maven sau din teste implicite.
+[The selection](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1.json) and [pinurile](../../atf-test-speech/src/test/resources/holdout/edacc-en-v1-pins.json) remain in test resources; audio is external. Not downloaded from Maven or default tests.
 
-Selecția a precedat inferența: pool de 1.600 de rânduri, 12–40 de cuvinte originale, clasare SHA-256 deterministă în straturi fixe, două utterance-uri per vorbitor. Seed-ul este în manifest. Sunt 12 vorbitori cu L1 diferită de engleză, 11 familii L1, și patru controale English-L1; metadatele au opt female și opt male. L1 nu este o măsură individuală de competență. Nu s-a selectat audio după ascultare sau WER.
+Selection preceded inference: pool of 1,600 lines, 12–40 original words, deterministic SHA-256 ranking in fixed layers, two utterance-uri per speaker. Seed is in the manifest. There are 12 speakers with L1 other than English, 11 L1 families, and four English-L1 controls; metadata has eight female and eight male. L1 is not an individual measure of proficiency. Not s-a selected audio after listening or WER.
 
-## Pregătire și evaluare
+<a id="pregătire-și-evaluare"></a>
+## Preparation and assessment
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["EdAcc fixat"] -->|verifică SHA| Clean["PCM integral"]
-    Clean -->|seed + SNR| Noise["Condiții corelate"]
-    Noise -->|verifică manifest| Native["Sherpa real"]
-    Clean -->|referință umană| Evaluation["Evaluare unică"]
-    Native -->|text integral| Evaluation
+    Source["EdAcc fixat"] -->|check the SHA| Clean["PCM integral"]
+    Clean -->|seed + SNR| Noise["Related conditions"]
+    Noise -->|check manifest| Native["Sherpa real"]
+    Clean -->|human reference| Evaluation["Unique rating"]
+    Native -->|full text| Evaluation
     Evaluation -->|S / D / I| Totals["Micro-WER exact"]
-    Evaluation -->|verdict existent| Report["Audit J10"]
-    Totals -->|dovezi derivate| Report
+    Evaluation -->|existing verdict| Report["Audit J10"]
+    Totals -->|derivative evidence| Report
 ```
 
 <details>
-<summary><strong>Legendă — owneri și independență</strong></summary>
+<summary><strong>Caption — owners and independence</strong></summary>
 
-- Speech deține evaluarea pură și suma cu denominator valid; nu mediază procentele clipurilor.
-- Test Speech deține selecția, oracolele, augmentarea deterministă și pinurile. FFmpeg normalizează tot fișierul, fără crop sau plafon artificial al clipului.
-- Zgomotul uniform staționar folosește seed fix și gain comun pentru headroom; SNR-ul realizat după cuantizare trebuie să fie la ±0,05 dB. Gain-ul nu schimbă raportul semnal/zgomot.
-- Main-ul consumerului proiectează proveniența și totalurile; summary-ul declară derivare, fără inferență nouă sau comparație de transcript inventată.
-- J0 deține rendererul. Probele J3 pe J9 și J10 verifică preview-ul 240 și accesul la textul complet; acceptanța ASR rămâne separată de renderer.
+- Speech holds pure evaluation and sum with valid denominator; does not average clip percentages.
+- Test Speech owns selection, oracles, deterministic augmentation, and pins. FFmpeg normalizes the entire file, without cropping or artificially capping the clip.
+- Stationary uniform noise uses fixed seed and common gain for headroom; SNR achieved after quantization should be within ±0.05 dB. Gain does not change report semnal/zgomot.
+- Main consumer projects provenance and totals; summary declares derivation, no new inference or invented transcript comparison.
+- J0 owns the renderer. Samples J3 on J9 and J10 verify preview 240 and full text access; ASR support remains separate from the renderer.
 
 </details>
 
-`CorpusWordErrorRate` însumează S/D/I și cuvintele de referință în contoare long exacte, cu overflow refuzat. Empty-reference rămâne nedefinit; inserțiile pe tăcere sunt separate. WER pe corpus folosește suma erorilor / suma cuvintelor; condițiile și grupurile L1/populație rămân separate. `ALL` etichetează explicit variantele corelate.
+`CorpusWordErrorRate` sums S/D/I and reference words into exact long counters with overflow denied. Empty-reference remains undefined; silent inserts are separated. WER on corpus uses sum of errors / sum of words; conditions and L1/population groups remain separate. `ALL` explicitly tags related variants.
 
-## Prima rulare și limite
+<a id="prima-rulare-și-limite"></a>
+## First run and limits
 
-| Condiție | Cazuri | Cuvinte referință | S / D / I | Micro-WER |
+| Condition | Cazuri | Reference words | S / D / I | Micro-WER |
 |---|---:|---:|---|---:|
 | CLEAN | 32 | 785 | 167 / 129 / 84 | 48,41% |
 | WHITE_SNR20 | 32 | 785 | 176 / 130 / 84 | 49,68% |
 | WHITE_SNR10 | 32 | 785 | 184 / 151 / 84 | 53,38% |
 | ALL, corelat | 96 | 2355 | 527 / 410 / 252 | 50,49% |
 
-Toate cele 96 de intrări au ajuns la evaluare, fără ERROR/SKIP; două au trecut. Summary-ul FAIL păstrează eșecurile individuale. Prima suită avea trei componente și 97 de scenarii native/derivate: 100 total, 95 FAIL. Suita actuală adaugă două probe de cadență; repetarea acelorași intrări validează integrarea/randarea, nu constituie un al doilea holdout orb.
+All 96 entries reached evaluation, excluding ERROR/SKIP; two passed. Summary FAIL keeps individual failures. The first suite had three components and 97 native/derivate scenarios: 100 total, 95 FAIL. The current suite adds two cadence samples; repeating the same entries validates integrarea/randarea, does not constitute a second blind holdout.
 
-Cele două replay-uri ritmate fixate anterior au text raw/final și frame-uri identice cu cele accelerate. Nu certifică toate cele 96 de cazuri sau p95. La `edacc-06607`, circa 42 secunde, există mult mai mult text recunoscut decât cele 32 de cuvinte ale referinței. Alinierea temporală și scope-ul pe vorbitor cer audit uman față de sursa originală; nu atribuim întregul exces recognizerului înainte de verificare. Nu eliminăm cazul și nu îi rescriem expected-ul după ASR. WER poate depăși 100% prin inserții; nu îl limităm artificial la 1.
+The two paced replay-uris previously fixed have text raw/final and frames identical to the paced ones. Does not certify all 96 cases or p95. At `edacc-06607`, around 42 seconds, there is much more recognized text than the 32 words of the reference. Time alignment and scope per speaker require human audit against original source; we do not assign the entire excess to the recognizer before verification. We are not removing the case and rewriting it expected after ASR. WER can exceed 100% by inserts; we don't artificially limit it to 1.
 
-Setul este un pilot stratificat de apeluri adulte, cu zgomot sintetic staționar. Nu certifică muzică, copii, device-uri fizice, ore de audio, diarizare sau achiziție YouTube/Teams. Pragul rămâne neschimbat chiar când diferențele verbatim/punctuație sunt raportate diagnostic.
+The set is a layered pilot of adult calls with stationary synthetic noise. Does not certify music, copies, physical device-uri, hours of audio, journaling or purchase YouTube/Teams. The threshold remains unchanged even when verbatim/punctuation differences are diagnostically reported.
 
-## Lansare reproductibilă
+<a id="lansare-reproductibilă"></a>
+## Reproducible release
 
-PowerShell 7, Java 21 și Maven sunt prerequisite existente. Pregătește explicit profilurile externe prin [tools](../../tools/speech/README.md); build-urile lansatorului au checkout și cache Maven TMP proprii. Alege corpus nou la pregătire:
+PowerShell 7, Java 21 and Maven are existing prerequisites. Explicitly prepare external profiles via [tools](../../tools/speech/README.md); build launchers have their own checkout and Maven TMP cache. Choose a new corpus for preparation:
 
 ```powershell
 .\tools\speech\Invoke-SpeechHoldout.ps1 -PrepareCorpus -PrepareOnly `
@@ -83,14 +88,16 @@ PowerShell 7, Java 21 și Maven sunt prerequisite existente. Pregătește explic
   -CorpusDirectory C:\ATF-data\edacc-en-v1 -Renderer BOTH
 ```
 
-Cu `-SourceCache C:\ATF-cache\edacc-source`, cele 32 de WAV-uri originale sunt numai citite și verificate; cache lipsă/corupt refuză fără fallback de rețea. Fără cache, pregătirea explicită reia metadata viewer, verifică revizia/textul/metadatele și bytes pin-uiți. Dacă upstream schimbă serializarea, operația refuză; nu acceptă automat hash-uri noi.
+With `-SourceCache C:\ATF-cache\edacc-source`, the original 32 WAV-uri are read and verified only; missing/corrupted cache refuses without network fallback. Without cache, explicit preparation resumes metadata viewer, checks for revizia/textul/metadatele and pin-forgotten bytes. If the upstream changes the serialization, the operation refuses; does not automatically accept new hash-uri.
 
-Runnerul listează căile absolute la corpus, loguri, HTML și summary; încearcă ambele renderere chiar dacă primul gate de calitate este roșu. Exit 1 rămâne obligatoriu când calitatea eșuează. IntelliJ poate lansa `SpeechHoldoutSuite` cu aceleași opt-in-uri din [consumer](../../atf-test-speech/README.md). Nu există instalare de modele sau microfon implicit.
+The runner lists the absolute paths to corpus, logs, HTML, and summary; try both renders even if the first quality gate is red. Exit 1 remains mandatory when quality fails. IntelliJ can launch `SpeechHoldoutSuite` with the same opt-in-uri from [consumer](../../atf-test-speech/README.md). There is no default microphone or pattern installation.
 
-## Regula incrementului următor
+<a id="regula-incrementului-următor"></a>
+## The next increment rule
 
-V1 a fost văzut. Pentru alegerea modelului/parametrilor folosim speakeri de development separați; apoi fixăm V2 orb înainte de inferență, după audit audio–referință independent. V1 devine regresie. Fără filtrare retrospectivă, reference repair prin ASR sau relaxarea pragurilor. [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) păstrează criteriile rămase.
+V1 was seen. For the modelului/parametrilor selection we use separate development speakers; then we fix V2 blind before inference, after independent audio–reference audit. V1 becomes regression. No retrospective filtering, reference repair via ASR or threshold relaxation. [CORPUS-01](../feedback/ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) retains the remaining criteria.
 
-## Audit ulterior fără rescriere V1
+<a id="audit-ulterior-fără-rescriere-v1"></a>
+## Subsequent audit without rewriting V1
 
-[Auditul STM/PCM și study-ul disjunct](../assessment/ATF_Speech_Reference_Study.md) păstrează întregul V1. Cazul 06607 este semantic neconfirmat, cu intervalul original upstream; nu este utilizat pentru alegerea parametrilor. Controlul JFK are referință separată și nu înlocuiește retrospectiv cazul. Development și V2 au alte conversații.
+[STM/PCM audit and disjoint study](../assessment/ATF_Speech_Reference_Study.md) retains the entire V1. Case 06607 is semantically unconfirmed, with the original range upstream; is not used for parameter selection. The JFK control is separately referenced and does not retrospectively supersede the case. Development and V2 have other conversations.

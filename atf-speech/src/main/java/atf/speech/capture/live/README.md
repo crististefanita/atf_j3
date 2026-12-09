@@ -75,7 +75,7 @@ flowchart LR
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
     Packet["Native packet"] -->|copy / release| Ingress["Strict ingress"]
-    Ingress -->|terminal snapshot| Trace["Diagnostic TSV"]
+    Ingress -->|terminal snapshot| Trace["TSV diagnosis"]
     Qpc["Guest QPC"] -->|correlates| Trace
     Ingress -.->|loss| Fail["Capture failure"]
 ```

@@ -1,8 +1,9 @@
 # ATF — platform library consumption
 
-[Owner, feedback și sincronizare](../../lib/README.md) descrie fluxul comun cu J0; această pagină detaliază integrarea tehnică.
+[Owner, feedback and synchronization](../../lib/README.md) describes the joint flow with J0; this page details the technical integration.
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
 This workspace is a 5-module binary consumer. J0 owns Core, Reporting, Console, Mock and Test Kit implementation and native tests. J1–J5 consume exactly one current JAR/POM pair per library directly in `lib`; their application adapters, configuration and acceptance remain local.
 
@@ -81,4 +82,4 @@ The consumer supplies the original action/observation phase, setup facts and ind
 
 ## Maintenance ownership
 
-J0 deține implementarea, testele native, împachetarea și feedback-ul tuturor celor cinci biblioteci. [Ghidul bibliotecilor](../../lib/README.md) indică destinațiile canonice și acceptanța proprie J3, fără un backlog local duplicat.
+J0 owns the implementation, native tests, packaging, and feedback of all five libraries. [The library guide](../../lib/README.md) indicates canonical destinations and native J3 support, without a duplicate local backlog.

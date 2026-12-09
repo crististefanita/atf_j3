@@ -1,9 +1,11 @@
-# Core C3 și profilurile consumer J2 — verificare 2026-11-02
+<a id="core-c3-și-profilurile-consumer-j2--verificare-2026-11-02"></a>
+# Core C3 and J2 consumer profiles — check 2026-11-02
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-J0 păstrează sursa Core și Reporting și testele lor permanente.
-J1–J4 consumă aceeași pereche Core C3; Reporting rămâne J12, fără release artificial pentru adopția unui API existent.
+J0 keeps the source of Core and Reporting and their permanent tests. J1–J4 consume the same Core C3 pair;
+Reporting remains J12, no artificial release to adopt an existing API.
 
 | Artifact | Identitate |
 |---|---|
@@ -13,47 +15,52 @@ J1–J4 consumă aceeași pereche Core C3; Reporting rămâne J12, fără releas
 | Reporting neschimbat | atf.api:atf-reporting:1.0.0-j12 |
 | SHA-256 JAR Reporting | 1F1B7B5502FEFEA02F500C2FC80494859D4E57E38261306B57FA7AD2D5AB38B1 |
 
-## Contracte probate
+<a id="contracte-probate"></a>
+## Proven contracts
 
-- Core redactează numele START/COMPLETE și string-urile JSON publice decodate folosind politica configurată; request-ul și response-ul originale rămân intacte.
-- HttpClientTransport transmite best effort anularea către upstream, o dată pentru caller, cu interrupt flag păstrat; completarea concurentă nu înlocuiește verdictul terminal.
-- Eșecul cleanup este suppressed pe anularea primară. GET-ul local blocat păstrează un singur dispatch, CANCELLED și absența unui răspuns inventat.
-- Profilurile J2 sunt declarate de autor, înaintea citirii HTML; oracolele de identitate, efecte business, SQL typed și valori complete rămân independente.
+- Core redacts public START/COMPLETE and string JSON decoded names using configured policy; The original request and response remain intact.
+- HttpClientTransport transmits the best effort cancellation to the upstream, once for the caller, with the interrupt flag preserved; concurrent completion does not supersede the final verdict.
+- The cleanup failure is suppressed on the primary undo. Local locked GET retains only one dispatch, CANCELLED, and the absence of a contrived response.
+- J2 profiles are declared by the author, before reading HTML; the identity oracles, business effects, SQL typed and full values ​​remain independent.
 
-## Matricea executată
+<a id="matricea-executată"></a>
+## The matrix executed
 
-| Probă | Rezultat / limită |
+| Sample | Result / limit |
 |---|---|
-| Core sursă | 286 native, zero fail/error/skip |
-| Core parentless | două build-uri noi independente, 286 native fiecare, JAR byte-identic |
-| Core JAR fizic | aceleași 286 native plus un control CodeSource; fără surse Core |
-| API C2 → C3 | zero simboluri public/protected eliminate |
-| Reporting pe Core C3 | 16 cazuri sursă, 43 cazuri JAR și un control de identitate; zero fail/error/skip în gate-urile acceptate |
-| J2 Eventuate | 14 rapoarte, 18 invocări, șase FAIL-uri JUnit controlate |
-| J2 Mock | 14 rapoarte, comparații și verdicturi din probele independente; fără HTTP fictiv |
-| J2 SQL | 12 rapoarte, 36 invocări, patru excepții JDBC controlate |
-| Profiluri J2 | 40/40 conforme; fiecare mutant ACTUAL refuzat; cinci contracte unitare suplimentare |
-| Browser | Extent suită/FAIL, Mock combinat și mesaje/SQL fallback; mouse, Enter/Space, ultimul rând și backlink exact |
+| Core source | 286 native, zero fail/error/skip |
+| Core parentless | two new independent build-uri, 286 native each, JAR byte-identic |
+| Core Physical JAR | same native 286 plus a CodeSource control; without sources Core |
+| API C2 → C3 | zero symbols public/protected removed |
+| Reporting on Core C3 | 16 source cases, 43 JAR cases and an identity check; zero fail/error/skip in gate supported |
+| J2 Events | 14 reports, 18 summons, six FAIL-uri JUnit controlled |
+| J2 Mock | 14 reports, comparisons and verdicts from independent trials; without dummy HTTP |
+| J2 SQL | 12 reports, 36 invocations, four JDBC exceptions caught |
+| Profiles J2 | 40/40 compliant; each CURRENT mutant denied; five additional unit contracts |
+| Browser | Extent suite/FAIL, combined Mock and mesaje/SQL fallback; mouse, Enter/Space, last row and exact backlink |
 
-## Limite și documentație
+<a id="limite-și-documentație"></a>
+## Limits and Documentation
 
-SQL nu are dependență runtime Core sau Reporting. Eventuate încarcă Core C3, iar ambele module consumă Reporting J12 fizic.
-Anularea unui future nu dovedește rollback server-side; aceste probe nu certifică aplicația Kafka, ASR sau Android.
+SQL has no runtime dependency Core or Reporting. Eventuate loads Core C3, and both modules consume
+physical Reporting J12. Canceling a future does not prove rollback server-side; these samples do not
+certify the Kafka application, ASR or Android.
 
-- Feedback-ul activ J0 păstrează numai Core/Reporting. Test Kit, guvernanța comună, AI și coordonarea consumerilor sunt transferate în registrul J1.
-- Istoricul auditului rămâne document datat; contractele probate se citesc la owner. Transferul nu închide criteriile fără implementare și probă.
+- Feedback active J0 keeps only Core/Reporting. Test Kit, joint governance, AI and consumer coordination are transferred to the J1 register.
+- The audit history remains a dated document; the proven contracts are read by the owner. Transfer does not close criteria without implementation and trial.
 
-Dovezi TMP: ATF_ADOPTION_CORE_C3_ACTIVE_DO_NOT_CLEAN_HjeEfO — gate-uri, XML, core-binary-api.json, matricile C3, inventar și promovare guarded.
-Regresiile Reporting pe sursă/JAR și guvernanța finală sunt consemnate în receiptele incrementului.
+TMP evidence: ATF_ADOPTION_CORE_C3_ACTIVE_DO_NOT_CLEAN_HjeEfO — gate-uri, XML, core-binary-api.json, C3
+matrices, inventory and promotion guarded. Reporting source/JAR regressions and final governance are
+recorded in the increment receipts.
 
 
 <details>
-<summary><strong>Rulări excluse și limitele acceptanței</strong></summary>
+<summary><strong>Excluded Runs and Limits of Acceptance</strong></summary>
 
-- Un replay sursă a atins limita DOM de 5 s la JsonEvidenceFidelityComponentTest în context concurent. Repetarea izolată are 16/16 verzi, cu același prag; logul inițial este păstrat.
-- Două gate-uri documentare au țintit alt staging și sunt excluse în invalid-documentation-gates.json. Gate-urile corecte verifică explicit identitatea proiectului; runnerul refuză nepotrivirea nume/workdir.
-- Cache-ul TMP J4 copiat conținea POM/JAR invalide; verificarea acceptată folosește cache nou și două contracte Core/Reporting verzi.
-- Publisherul Core intermediar a fost înlocuit înaintea livrării. Numai publisher-3/4 produc candidatul final, byte-identic, cu toate cele 149 intrări fixate.
-- Cerințele Reporting noi de memorie la volum mare și ACTION/OBSERVE integral rămân deschise în J0; mitigările J4 și Core C3 nu le închid.
+- A source replay reached the 5s DOM limit at JsonEvidenceFidelityComponentTest in concurrent context. The isolated repeat has 16/16 greens, with the same threshold; the original log is preserved.
+- Two gate-uri documentaries targeted other staging and are excluded in invalid-documentation-gates.json. Correct Gate explicitly checks the identity of the project; runner rejects mismatch nume/workdir.
+- Cache TMP J4 copied contained invalid POM/JAR; accepted check uses new cache and two green Core/Reporting contracts.
+- The intermediate Core publisher was replaced prior to delivery. Only publisher-3/4 produce the final candidate, byte-identic, with all 149 inputs fixed.
+- New Reporting high volume memory and full ACTION/OBSERVE requirements remain open in J0; the J4 and Core C3 mitigations do not close them.
 
 </details>

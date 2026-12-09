@@ -1,17 +1,20 @@
-# Registrul schimbărilor de teste J3
+<a id="registrul-schimbărilor-de-teste-j3"></a>
+# J3 Test Change Log
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## Overview
 
-Testele pentru transcriere, captură audio, corpusuri, metrici și Validation aparțin acestui proiect. J0 întreține [bibliotecile comune](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Governance_Library.md) și [registrul lor de teste](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
+The tests for transcription, audio capture, corpora, metrics and Validation belong to this project. J0 maintains [common libraries](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Governance_Library.md) and [their test record](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
 
-[Guvernanța Speech](../../atf-tests/README.md) verifică reactorul, corpusurile și documentația. Revizuirea Git păstrează baza și dovada asociată fiecărei schimbări de test.
+[Speech Governance](../../atf-tests/README.md) checks the reactor, corpora and documentation. The Git revision records the baseline and evidence for each test change.
 
-Revizuirea cere o bază Git imuabilă, regula păstrată, căile exacte și verificarea locală în TMP. Controalele istorice care acoperă alte proiecte se consultă în [registrul original](https://github.com/crististefanita/atf_j3/blob/e7d829c17724edf63eb330fba2fea724cd8f8d13/docs/ATF_Test_Changes_Baseline.md).
+The review requires an immutable Git baseline, compliance with the rules, exact paths and local verification in TMP. Historical controls covering other projects are consulted in [the original register](https://github.com/crististefanita/atf_j3/blob/e7d829c17724edf63eb330fba2fea724cd8f8d13/docs/ATF_Test_Changes_Baseline.md).
 
-## Controale tehnice verificate
+<a id="controale-tehnice-verificate"></a>
+## Technical controls verified
 
 <details>
-<summary><strong>Controale locale cu baza Git, căi și dovezi</strong></summary>
+<summary><strong>Local controls with the Git base, paths and proofs</strong></summary>
 
 ```yaml
 testChanges:
@@ -19,7 +22,7 @@ testChanges:
     status: CLOSED
     base: 64364270459bde03888c2aaca163e7a64dac3326
     expires: 2026-11-30
-    reason: Închide bypass-ul substring target cu inventar relativ la J3 și output-uri declarate; reutilizează descoperirea Core fără modificarea ei. Protejează binarele și Markdown în checkout-uri cu target în nume, cu nominale și probe negative; păstrează 8 module, J8 fizic și preview 240.
+    reason: Close the target substring bypass with a J3-relative inventory and declared output directories. Reuse Core discovery unchanged. Verify binaries and Markdown in checkouts with target in their name using positive and negative checks. Retain the eight modules, the physical J8 artifact and the 240-character preview.
     proof: 'mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechWorkspaceInventoryTest,SpeechWorkspaceGovernanceTest,SpeechCorpusGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
     paths:
       - atf-tests/pom.xml
@@ -31,7 +34,7 @@ testChanges:
     status: VERIFIED
     base: 64364270459bde03888c2aaca163e7a64dac3326
     expires: 2026-11-30
-    reason: Profil Sherpa Kroko pin-uit și politici finale explicite, cu migrare schema 1 strictă; previne punctuația dublă fără rescrieri lexicale. Păstrează corpusul, expected, WER/praguri, 8 module, J8 și preview 240. Probe negative pentru mod, pinuri și text; metadatele declară politica reală.
+    reason: Use a pinned Sherpa Kroko profile, explicit final-text policies and strict schema 1 migration. Avoid duplicate punctuation while preserving words, corpus, expected text, WER and its thresholds, eight modules, J8 and the 240-character preview. Negative checks cover mode, pins and text. Metadata declares the applied policy.
     proof: 'mvn -B -ntp test'
     paths:
       - atf-speech/src/test/java/atf/speech/sherpa/SherpaFinalTextProfileTest.java
@@ -43,7 +46,7 @@ testChanges:
     status: VERIFIED
     base: c44d7550c303720a8dd472cbae92769d9b87ca01
     expires: 2026-11-30
-    reason: Holdout EN preregistrat, micro-WER exact și probe de proveniență, zgomot, replay și audit. Păstrează referințele, pragul 0.15, politica WER și preview 240; 7 module plus Core binar. Eșecul acustic rămâne eșec, fără selecție după rezultat.
+    reason: Preregister the English holdout and use exact micro-WER with provenance, noise, replay and audit checks. Preserve references, the 0.15 threshold, WER policy and the 240-character preview with seven modules plus the Core binary. Keep acoustic failures in the result and freeze the selection before execution.
     proof: 'mvn -B -ntp -pl atf-speech,atf-test-speech,atf-tests -am "-Dtest=CorpusWordErrorRateTest,CorpusObservationTest,ControlledNoiseTest,FrozenHoldoutTest,*GovernanceTest,Markdown*Test,SpeechAssertionSourceRulesTest,SpeechWorkspaceInventoryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
     paths:
       - atf-speech/src/test/java/atf/speech/quality/CorpusWordErrorRateTest.java
@@ -65,9 +68,9 @@ testChanges:
     base: 9f5cd2f75a46f930d39f8fdaa8e1d765c8f71d48
     expires: 2026-11-30
     reason: >
-      Audit original STM/PCM, development/V2 fără conversații comune și control JFK independent; prag 0.15 și WER V1 intacte.
-      Coverage explicit fără false completitudine; pregătire reproductibilă, 7 module plus Core binar, preview 240.
-      Format-only în fixture-ul capture existent; fără schimbarea expected-urilor sau a runtime-ului Reporting.
+      Audit original STM/PCM, disjoint development and V2 conversations, and an independent JFK control. Retain the 0.15 threshold and V1 WER.
+      Report actual coverage and reproducible preparation for seven modules plus the Core binary and a 240-character preview.
+      The existing capture fixture receives formatting changes only. Preserve expected values and the Reporting runtime.
     proof: 'mvn -B -ntp -pl atf-speech,atf-test-speech,atf-tests -am "-Dtest=CorpusWordErrorRateTest,CorpusObservationTest,CorpusCoverageTest,SupportingArtifactObservationTest,FrozenStudyTest,BlindStudyGateTest,OriginalReferenceAuthorityTest,PcmPayloadAuditTest,*GovernanceTest,Markdown*Test,SpeechAssertionSourceRulesTest,SpeechWorkspaceInventoryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test'
     paths:
       - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/CorpusCoverageTest.java
@@ -153,7 +156,7 @@ testChanges:
     status: VERIFIED
     base: 57a822aa1756a29088a4df0710b191d76dd7582c
     expires: 2026-11-30
-    reason: Verifică fișierele și microfonul prin HTTP, inclusiv originea, cheia, limitele, ordinea PCM, reviziile, oprirea și anularea.
+    reason: Verify files and microphone input over HTTP, including origin, key, limits, PCM ordering, revisions, stopping and cancellation.
     proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=SpeechWebComponentTest,SpeechWebComponentSuite -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
       - atf-test-speech/src/test/java/atf/speech/web/SpeechWebComponentTest.java
@@ -165,8 +168,8 @@ testChanges:
     status: VERIFIED
     base: 73e43ca3d8bf4d0029c9243450883a6dbe02074e
     expires: 2026-11-30
-    reason: Adaugă componente pentru workerul Sherpa, sanity cu inferență WASM reală și audit Java pentru referință, WER, revizii, STOP și TXT. Microfonul fizic rămâne separat.
-    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; browser-wasm-sanity.cjs; mvn -pl atf-test-speech -am -Dtest=SpeechBrowserEvidenceComponentTest test cu recepție explicită'
+    reason: Add Sherpa worker component checks, a smoke check with actual WASM inference and a Java audit for reference, WER, revisions, STOP and TXT. Physical microphone acceptance is separate.
+    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; browser-wasm-sanity.cjs; mvn -pl atf-test-speech -am -Dtest=SpeechBrowserEvidenceComponentTest test with an explicit receipt'
     paths:
       - atf-test-speech/src/test/js/browser-session.test.mjs
       - atf-test-speech/src/test/js/browser-wasm-sanity.cjs
@@ -177,8 +180,8 @@ testChanges:
     status: VERIFIED
     base: 07389525751bad610a77e8067eef818fccfcda9e
     expires: 2026-11-30
-    reason: Adaugă cinci componente pentru referințe și audit opt-in al inferenței WASM reale. WER și preview 240 rămân neschimbate; două recepții trec, C rămâne FAIL. Nu este acceptanță fizică sau RO.
-    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; mvn -pl atf-test-speech -am -Dtest=SpeechWebComponentSuite test; audit explicit CaptionInferenceEvidenceComponentTest: 2 PASS / 1 FAIL / 0 ERROR'
+    reason: Add five component checks for references and opt-in audit of actual WASM inference. Preserve WER and the 240-character preview. Two receipts pass and C remains FAIL. The evidence covers neither physical capture nor Romanian recognition.
+    proof: 'node --test atf-test-speech/src/test/js/*.test.mjs; mvn -pl atf-test-speech -am -Dtest=SpeechWebComponentSuite test; explicit CaptionInferenceEvidenceComponentTest audit: 2 PASS / 1 FAIL / 0 ERROR'
     paths:
       - atf-test-speech/src/test/js/browser-session.test.mjs
       - atf-test-speech/src/test/js/speech-text.test.mjs
@@ -194,7 +197,7 @@ testChanges:
 </details>
 
 <details>
-<summary><strong>Control verificat pentru navigarea documentației Speech</strong></summary>
+<summary><strong>Checked control for navigating the Speech documentation</strong></summary>
 
 ```yaml
 testChanges:
@@ -202,7 +205,7 @@ testChanges:
     status: VERIFIED
     base: e7d829c17724edf63eb330fba2fea724cd8f8d13
     expires: 2026-12-29
-    reason: Regrupează documentația Speech și actualizează țintele testului factual, cu aceleași oracole de build și același inventar local.
+    reason: Regroup Speech documentation and update the links used by the build facts test while retaining its build oracles and local inventory.
     proof: mvn -B -pl atf-tests -am "-Dtest=SpeechBuildFactsTest,SpeechWorkspaceGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
     paths:
       - atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java

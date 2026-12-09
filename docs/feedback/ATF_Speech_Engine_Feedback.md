@@ -1,138 +1,143 @@
-# ATF Speech — tăcere, hardening și alegerea motorului
+<a id="atf-speech--tăcere-hardening-și-alegerea-motorului"></a>
+# ATF Speech — silence, hardening and engine choice
 
-## Pe scurt
+<a id="pe-scurt"></a>
+## In short
 
-Adaptorul local există: profil pin-uit, PCM canonic, snapshot, hash-uri,
-proces mărginit și JSON verificat. Contractele stabile sunt în
-[README-ul Speech](../../atf-speech/README.md). Nu mai cerem existența portului
-ori a adaptorului; prioritatea este robustețea dincolo de smoke-ul VAD.
+Local adapter exists: profile pin-uit, PCM canonical, snapshot, hash-uri, bounded process and JSON
+verified. Stable contracts are in [README-ul Speech](../../atf-speech/README.md). We no longer require the
+existence of the port or the adapter; the priority is robustness beyond smoke VAD.
 
-## SPEECH-SILENCE-02 — robustețe dincolo de smoke
+<a id="speech-silence-02--robustețe-dincolo-de-smoke"></a>
+## SPEECH-SILENCE-02 — robustness beyond smoke
 
-**Prioritate:** 91/100 = impact 38 + lacună 26 + lucrabil 19 + documentare 8.
-**Owner:** politica VAD/ASR în Speech; corpusul și expected-ul în test.
+**Priority:** 91/100 = impact 38 + gap 26 + workable 19 + documentation 8. **Owner:** policy VAD/ASR in
+Speech; the corpus and expected in the test.
 
-Contractul VAD și limitele smoke-ului sunt în [README-ul Speech](../../atf-speech/README.md)
-și în [corpus](../../atf-test-speech/src/test/resources/audio/README.md).
+Contract VAD and limits smoke are in [README-ul Speech](../../atf-speech/README.md) and in
+[corpus](../../atf-test-speech/src/test/resources/audio/README.md).
 
-- [ ] Adăugați tăcere lungă, muzică, ventilație și zgomot impulsiv cu referințe independente.
-- [ ] Probați falsurile negative VAD pe voci, accente și niveluri distincte; varianta PCM / 8 a aceleiași voci nu certifică toate vocile slabe.
-- [ ] Evaluați debut/final de cuvinte și pauze interne, păstrând offset-urile originale și cuantizarea 10 ms.
-- [ ] Fixați pragurile pe un set de development; raportați holdout-ul separat, fără tuning după inferență.
+- [ ] Add long silence, music, ventilation and impulsive noise with independent references.
+- [ ] Sample VAD false negatives on distinct voices, accents, and levels; the PCM / 8 variant of the same voice does not certify all weak voices.
+- [ ] Evaluate debut/final of internal words and pauses, keeping original offset and 10ms quantization.
+- [ ] Fix thresholds on a development set; report holdout separately without tuning after inference.
 
-**Închidere:** avantajul VAD și limitele sale au probe reprezentative pentru
-non-speech și vorbire reală, fără halucinații ascunse ori pierderi tăcute.
+**Close:** VAD advantage and its limits have samples representative of non-speech and real speech, without
+hidden hallucinations or silent losses.
 
-## SPEECH-ENGINE-01 — integrarea rămasă după PCM canonic
+<a id="speech-engine-01--integrarea-rămasă-după-pcm-canonic"></a>
+## SPEECH-ENGINE-01 — remaining integration after canonical PCM
 
-**Prioritate:** 88/100 = impact 38 + lacună 23 + lucrabil 20 + documentare 7.
-**Owner:** `atf-speech`; process-unit fixtures remain in Speech test, while
-acoustic oracles and acceptance fixtures remain in the consumer test source set.
+**Priority:** 88/100 = impact 38 + gap 23 + workable 20 + documentation 7. **Owner:** `atf-speech`;
+process-unit fixtures remain in the Speech test, while acoustic oracles and acceptance fixtures remain in
+the consumer test source set.
 
-- [ ] Extindeți profilul modelului typed înainte de Distil/multilingual: tipul și metadatele așteptate se verifică explicit; nu eliminați verificarea ca să accepte orice JSON.
-- [ ] Extindeți mapping-ul temporal de 10 ms demonstrat la viitoare transformări/chunks; nu reutilizați implicit toleranțe sau offset-uri pentru un pipeline diferit.
-- [ ] Probați crash/start parțial și eșec de cleanup simultan pe adaptorul complet, cu cauza primară păstrată.
-- [ ] Păstrați stdout/stderr parțiale și un receipt structurat de eșec la timeout/output limit, cu buget; actualmente există loguri pentru procese terminate și cauza/calea artifactelor.
-  The C2/J9 device investigation also reproduced a broad-run deadline failure
-  in the real legacy-charset console probe; its unchanged ten-second gate passed
-  in the focused 53-case run. This is not evidence of corrupt Unicode or an
-  accepted startup SLA. Retain startup/partial-output diagnostics and repeat
-  under declared cold/warm contention before calling the environment stable.
-  Do not replace the intended error with an accepted TIMEOUT or raise the gate.
-- [ ] Evaluați containment OS pentru descendenți detașați foarte rapid; proba actuală acoperă numai copiii observați. Nu declarați Job Object/kill complet garantat.
-- [ ] Documentați și măsurați overshoot-ul monitorizării fișierului JSON; polling-ul nu este o cotă de disc OS.
-- [ ] Probați execuția cu egress extern blocat după prefetch și repetați pe un runtime curat; faptul că JUnit nu face download nu înlocuiește această probă.
-- [ ] Probați concurrent requests bounded, model/runtime modificate în timpul execuției și politica de retenție/cleanup a artifactelor externe.
+- [ ] Extend typed model profile before Distil/multilingual: expected type and metadata are checked explicitly; do not remove the check to accept any JSON.
+- [ ] Extend 10ms temporal mapping demonstrated to future transforms/chunks; do not reuse default tolerances or offset-uri for a different pipeline.
+- [ ] Try partial crash/start and cleanup failure simultaneously on full adapter with root cause preserved.
+- [ ] Keep partial stdout/stderr and a structured failure receipt at limit timeout/output, with budget;
+  currently there are logs for finished processes and cauza/calea artifacts. The C2/J9 device
+  investigation also reproduced a broad-run deadline failure in the real legacy-charset console sample;
+  its unchanged ten-second gate passed in the focused 53-case run. This is not evidence of corrupt Unicode
+  or an accepted startup SLA. Retain startup/partial-output diagnostics and repeat under declared
+  cold/warm contention before calling the environment stable. Do not replace the intended error with an
+  accepted TIMEOUT or raise the gate.
+- [ ] Evaluate OS containment for detached descendants very quickly; the current sample covers only observed children. Do not declare Job Object/kill fully guaranteed.
+- [ ] Document and measure overshoot file monitoring JSON; polling is not an OS disk share.
+- [ ] Try execution with external egress blocked after prefetch and repeat on a clean runtime; the fact that JUnit does not download does not replace this sample.
+- [ ] Try bounded concurrent requests, modified model/runtime at runtime, and external artifact retention/cleanup policy.
 
-### Checkpoint proces — rezultat complet și rezultat izolat
+<a id="checkpoint-proces--rezultat-complet-și-rezultat-izolat"></a>
+### Checkpoint process — full result and isolated result
 
-- Reactorul implicit din auditul de referințe a oprit în Speech: patru FAIL și un ERROR în `NativeProcessTest`, cu bugetele existente de cinci secunde.
-- Trei repetări ale overflow-ului au primit TIMEOUT în loc de OUTPUT_LIMIT; proba stdout/stderr a expirat, iar PID-ul probei de interrupt nu a fost observat la timp.
-- Aceeași clasă, nemodificată, a trecut separat 14/14.
-- Aceste rezultate nu demonstrează singure o cauză de mediu sau un SLA stabil.
+- The default reactor in the reference audit stopped in Speech: four FAILs and one ERROR in `NativeProcessTest`, with the existing budgets of five seconds.
+- Three iterations of overflow received TIMEOUT instead of OUTPUT_LIMIT; sample stdout/stderr timed out, and sample interrupt PID was not observed in time.
+- The same class, unmodified, passed separately 14/14.
+- These results alone do not demonstrate an environmental cause or stable ALS.
 
-- [ ] Capturați cold/warm, disponibilitatea CPU și fazele de startup/readiness
-  pentru aceleași probe, înainte de clasificarea cauzei. Păstrați logul
-  complet eșuat și rularea izolată; nu acceptați TIMEOUT în loc de overflow
-  și nu măriți bugetul ca să obțineți verde.
-- [ ] Separați acest startup de copil JVM de exchange deadline-ul Sherpa
-  după 22/48 evaluări development. Nu sunt aceeași fază și nu justifică
-  replay automat sau comparația WER a unui corpus incomplet.
+- [ ] Capture cold/warm, CPU availability and startup/readiness phases for the same samples, before cause
+  classification. Keep the full fail log and isolated run; don't accept TIMEOUT instead of overflow and
+  don't increase the budget to get green.
+- [ ] Separate this JVM child startup from exchange deadline Sherpa after 22/48 development evaluations.
+  They are not the same phase and do not warrant automatic replay or WER comparison of an incomplete
+  corpus.
 
-- Reverificarea controlului JFK pe sursa reconciliată are două PASS și un startup TIMEOUT la BASELINE; prima selecție avea 3/3 în fiecare renderer.
-- Worker stderr păstrează încărcarea encoder/decoder/joiner, iar adaptorul încadrează cauza în startup, cu bugetul existent 30 s.
-- Mesajul interior generic „exchange deadline” nu trebuie interpretat automat ca request AUDIO de 5 s.
-- Probe permanente pentru delimitarea READY/AUDIO/FINISH și diagnostice cu faza, bugetul efectiv și elapsed rămân necesare înainte de o concluzie de stabilitate.
+- The JFK control recheck on the reconciled source has two PASS and a TIMEOUT startup at BASELINE; the first selection had 3/3 in each renderer.
+- Worker stderr keeps loading encoder/decoder/joiner and adapter frames cause in startup with existing budget 30s.
+- The generic internal message "exchange deadline" should not be automatically interpreted as a 5 s AUDIO request.
+- Continued testing for READY/AUDIO/FINISH delineation and diagnostics with phase, effective and elapsed budget remain necessary before a stability conclusion.
 
-**Închidere:** limitele sunt demonstrate pe formatul și lifecycle-ul declarate,
-iar dovada efectivă înlocuiește afirmațiile generale.
+**Close:** limits are demonstrated on the format and lifecycle declared, and actual proof supersedes
+general statements.
 
-## SPEECH-ENGINE-CHOICE-02 — default pe holdout
+<a id="speech-engine-choice-02--default-pe-holdout"></a>
+## SPEECH-ENGINE-CHOICE-02 — default to holdout
 
-**Prioritate:** 98/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 8.
-**Owner:** evaluatorul și manifestul de benchmark.
+**Priority:** 98/100 = impact 40 + gap 30 + workable 20 + documentation 8. **Owner:** benchmark evaluator
+and manifest.
 
-- [ ] Comparați small.en, Distil și candidatul Sherpa pe development cu speakeri disjuncți de holdout; fixați apoi V2 orb înaintea inferenței. V1 EdAcc este deja văzut și rămâne regresie. Separați schimbarea motorului de model.
-- [ ] Raportați WER și erorile critice înaintea latenței, apoi cold/warm, RTF, RAM totală și repetabilitate pe CPU țintă.
-- [ ] Înregistrați și candidații respinși. Smoke-ul cu șase fișiere corelate parțial nu declară un câștigător general.
-- [ ] Fixați default-ul numai după praguri prestabilite și măsurători; păstrați selecția în portul existent.
+- [ ] Compare small.en, Distil and candidate Sherpa on development with disjoint holdout speakers; then fix blind V2 before inference. V1 EdAcc is already seen and remains regression. Separate the engine change from the model.
+- [ ] Report WER and critical errors before latency, then cold/warm, RTF, total RAM and repeatability on target CPU.
+- [ ] Also register rejected candidates. Smoke with six partially correlated files does not declare an overall winner.
+- [ ] Fix default only after preset thresholds and measurements; keep the selection in the existing port.
 
-- [Development-ul disjunct](../assessment/ATF_Speech_Reference_Study.md) este pregătit și executat pentru trei valori EOF.
-- Niciuna nu justifică adoptarea: două au 48/48 quality FAIL, a treia pierde 26 evaluări după deadline.
-- Păstrați aceste rezultate respinse; nu comparați o rată 22/48 cu una 48/48.
-- Nu mai este un ToDo de simplă creare a corpusului, micro-WER-ului sau separării V2.
+- [Development-ul disjunct](../assessment/ATF_Speech_Reference_Study.md) is prepared and executed for three EOF values.
+- None of them justify adoption: two have 48/48 quality FAIL, the third loses 26 evaluations after the deadline.
+- Keep these rejected results; don't compare a 22/48 rate to a 48/48.
+- It is no longer a ToDo of simple corpus creation, micro-WER or V2 separation.
 
-- [ ] Preregistrați următorul decoder/model și criteriile pe development-ul
-  existent: aceleași audio/referințe, 48/48 rezultate, zero erori tehnice,
-  WER per clip și pe condiție, negații/numere și cost CPU/RSS. Separați o
-  îmbunătățire reală de schimbarea normalizării sau a tokenurilor oracle.
-- [ ] Extindeți diagnosticul EOF numai pe finaluri independente și cazuri
-  development justificate. Controlul JFK trece deja toate cele trei valori
-  la 0,15, inclusiv ultimul token; nu demonstrează remedierea erorilor EdAcc.
-  T=141/chunk=128 rămâne o ipoteză, fără retry sau adoptare după rata parțială.
-- [ ] Abia după review-ul referințelor fixați profilul și evidence-ul ales,
-  apoi deschideți V2 prin gate-ul explicit. Nu folosiți V2 ca development.
+- [ ] Pre-register the next decoder/model and the criteria on the existing development: same
+  audio/references, 48/48 results, zero technical errors, WER per clip and per condition,
+  negations/numbers and cost CPU/RSS. Separate a real improvement from changing normalization or oracle
+  tokens.
+- [ ] Extend EOF diagnosis only to independent endings and justified development cases. The JFK control
+  already passes all three values ​​to 0.15, including the last token; does not prove to fix EdAcc errors.
+  T=141/chunk=128 remains a guess, no retry or adoption after partial rate.
+- [ ] Only after review references pin the profile and evidence chosen, then open V2 through gate
+  explicitly. Do not use V2 as development.
 
-- Pentru cererea streaming, [comparația locală](../assessment/ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare) separă whisper pe fișier, Nemotron/WebSocket și sherpa/Java/JNI.
-- Candidatele inițiale nu închideau pragurile smoke.
-- Profilul Kroko EN le trece acum; [CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) deține oracle-ul și V2; STREAM-02 deține acceptanța continuă, fără a dubla aici implementarea.
-- Un profil cu mai puține erori lexicale poate avea latență mai mare sau un protocol neacceptabil.
+- For streaming request, [local comparison](../assessment/ATF_Speech_Streaming_Decision.md#comparația-externă-inițială-și-condiția-de-adoptare) separate whisper per file, Nemotron/WebSocket and sherpa/Java/JNI.
+- The initial candidates did not close the smoke thresholds.
+- The Kroko EN profile now passes them; [CORPUS-01](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) owns oracle and V2; STREAM-02 holds the continuous acceptance without duplicating the implementation here.
+- A profile with fewer lexical errors may have higher latency or an unacceptable protocol.
 
-## SPEECH-PYTHON-01 — opțiune condiționată de benchmark
+<a id="speech-python-01--opțiune-condiționată-de-benchmark"></a>
+## SPEECH-PYTHON-01 — benchmark conditional option
 
-**Stare:** opțiune de arhitectură; fără prioritate de defect până la avantaj demonstrat.
-**Owner:** adaptorul engine; JVM păstrează scenariile, evaluarea și auditul.
+**Status:** architecture option; no defect priority until demonstrated advantage. **Owner:** engine
+adapter; JVM keeps scenarios, evaluation and auditing.
 
-- [ ] Comparați whisper.cpp și faster-whisper pe același checkpoint EN, corpus și normalizare, cu beam/threads/quantization raportate.
-- [ ] Separați cold/warm; consumați integral generatorul faster-whisper înaintea opririi cronometrului.
-- [ ] Dacă avantajul justifică Python, fixați Python/CTranslate2/PyAV și distribuțiile cu hash-uri într-un mediu izolat.
-- [ ] Probați protocolul versionat, crash/restart, cancel, rezultat străin/trunchiat și bugetul de output; workerul nu decide verdictul.
+- [ ] Compare whisper.cpp and faster-whisper on the same EN checkpoint, corpus and normalization, with beam/threads/quantization reported.
+- [ ] Separate cold/warm; use up the faster-whisper generator before the timer stops.
+- [ ] If the benefit justifies Python, pin Python/CTranslate2/PyAV and distributions with hash-uri in an isolated environment.
+- [ ] Try versioned protocol, crash/restart, cancel, extraneous/truncated result and output budget; the worker does not decide the verdict.
 
-[Decizia de motor](../assessment/ATF_Speech_Engine_Decision.md) și
-[jurnalul](../execution/ATF_Speech_Implementation_Journal.md) păstrează recomandarea și proba actuală.
+[Engine decision](../assessment/ATF_Speech_Engine_Decision.md) and [the
+journal](../execution/ATF_Speech_Implementation_Journal.md) retain the current recommendation and sample.
 
-## SPEECH-PERFORMANCE-02 — cost repetat și măsurători comparabile
+<a id="speech-performance-02--cost-repetat-și-măsurători-comparabile"></a>
+## SPEECH-PERFORMANCE-02 — repeated cost and comparable measurements
 
-**Prioritate:** 90/100 = impact 37 + lacună 26 + lucrabil 19 + documentare 8.
-**Owner:** execuția/proveniența în Speech; bootstrap-ul distribuției în UX-02.
+**Priority:** 90/100 = impact 37 + gap 26 + workable 19 + documentation 8. **Owner:** execution/provenance
+in Speech; bootstrap of distribution in UX-02.
 
-- Fiecare apel Whisper reverifică prin SHA runtime-ul și ASR/VAD, lansează version probe și un proces cu model proaspăt încărcat.
-- Audio-ul poate fi inspectat/hash-uit în pregătire, recognizer și snapshot.
-- Raportul nu include costul Maven din launcher.
-- Aceste operații sunt reale; nu sunt încă un benchmark cold/warm.
-- Sherpa are acum [worker persistent și replay ritmat](../assessment/ATF_Speech_Sherpa_Prototype.md), cu intervale măsurate separat.
-- Comparația robustă și calitatea integrală rămân deschise; nu mai este un ToDo de simplă existență a workerului.
+- Each Whisper call checks through SHA runtime and ASR/VAD, launches trials and a process with a freshly loaded model.
+- Audio can be inspectat/hash-uit in preparation, recognizer and snapshot.
+- The report does not include the cost of the Maven in the launcher.
+- These operations are real; not yet a cold/warm benchmark.
+- Sherpa now has [persistent worker and rhythmic replay](../assessment/ATF_Speech_Sherpa_Prototype.md), with separately measured ranges.
+- Robust comparison and integral quality remain open; it is no longer a ToDo of simple worker existence.
 
-- [ ] Măsurați separat integritatea, I/O, load, decoder, evaluare, publicare și
-  flush conform [metodologiei](../assessment/ATF_Speech_Performance.md); declarați cache-ul OS.
-- [ ] Comparați sesiune verificată/worker persistent cu proces per apel,
-  păstrând identitatea fișierelor, invalidarea și refuzul modificărilor. Nu
-  înlocuiți SHA cu mtime și nu rehash-uiți întregul input per fereastră.
-- [ ] Limitați concurența după consumul măsurat și verificați cancel/crash/restart.
-  Păstrați calitatea, offset-urile și verdicturile, nu doar throughput-ul.
+- [ ] Measure integrity, I/O, load, decoder, evaluation, publish and flush separately according to
+  [metodologiei](../assessment/ATF_Speech_Performance.md); declare cache OS.
+- [ ] Compare verified session/persistent worker with process per call, preserving file identity,
+  invalidation and denial of changes. Don't replace SHA with mtime and don't rehash the entire input per
+  window.
+- [ ] Limit concurrency by metered consumption and check cancel/crash/restart. Keep the quality, offset and
+  verdicts, not just throughput.
 
-**Închidere:** un benchmark repetabil justifică strategia aleasă și arată
-costul end-to-end, resursele și calitatea; nu există o promisiune arbitrară de viteză.
+**Closing:** a repeatable benchmark justifies the chosen strategy and shows end-to-end cost, resources and
+quality; there is no arbitrary promise of speed.
 
 ## SPEECH-PROCESS-BOUNDARY-03 — terminal structured-output budget
 

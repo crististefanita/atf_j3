@@ -1,64 +1,60 @@
-# Strategia de testare Speech Lab
+<a id="strategia-de-testare-speech-lab"></a>
+# Speech Lab testing strategy
 
-Speech Lab transcrie audio în engleză. Alege proba după afirmația de
-verificat și păstrează verdictul la nivelul care a produs observația.
-[Ghidul de testare](ATF_Speech_Testing.md) inventariază modulele și selecțiile.
+Speech Lab transcribes English audio. Choose the check that can support the claim and record the verdict at the level that produced the observation. The [testing guide](ATF_Speech_Testing.md) lists the modules and test selections.
 
-## Alege nivelul de verificare
+<a id="alege-nivelul-de-verificare"></a>
+## Choose the test level
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
 flowchart TD
-    Claim{"Ajung intrări controlate?"}
-    Claim -->|da| Local["Unit / componentă"]
-    Claim -->|frontieră reală| Boundary["Integrare locală"]
-    Claim -->|motor sau platformă| Runtime{"Ce se verifică?"}
-    Runtime -->|acuratețe| Replay["Replay cu WER"]
-    Runtime -->|parcurs livrat| Device["Sanity pe platformă"]
+    Claim{"Are controlled inputs sufficient?"}
+    Claim -->|yes| Local["Unit / component"]
+    Claim -->|real boundary| Boundary["Local integration"]
+    Claim -->|engine or platform| Runtime{"What is being verified?"}
+    Runtime -->|accuracy| Replay["Replay with WER"]
+    Runtime -->|delivered workflow| Device["Platform sanity check"]
 ```
 
 <details>
-<summary><strong>Legendă — cât de departe ajunge dovada</strong></summary>
+<summary><strong>Legend — scope of the evidence</strong></summary>
 
-- Frontieră reală înseamnă, de exemplu, serverul HTTP local cu motor injectat.
-  Stiva HTTP rulează; răspunsul recognizerului rămâne controlat.
-- Un replay pornește dintr-un PCM identificat. Proba de platformă păstrează
-  identitatea site-ului sau a APK-ului și precizează sursa audio folosită.
-- WER cere text complet și o referință independentă pentru aceeași fereastră.
-  Pentru un final incomplet, păstrează diagnosticul și motivul lipsei scorului.
+- The local HTTP server with an injected engine exercises a real boundary. The HTTP stack runs with a controlled recognizer response.
+- A replay starts from an identified PCM input. A platform check records the site or APK identity and the audio source used.
+- WER requires the full transcript and an independent reference for the same window. For an incomplete final result, record the diagnostic and the reason a score is unavailable.
 
 </details>
 
-| Nivel | Întrebarea pe care o poate închide | Dovadă |
+| Level | Question it can answer | Evidence |
 |---|---|---|
-| Unitar | Regula PCM, configurarea, punctuația sau formula WER respectă contractul? | Caz repetabil cu intrare fixă și așteptare explicită. |
-| Componentă | Adaptorul sau controllerul se comportă corect, inclusiv la refuz și întrerupere? | Fixture controlat, aserțiuni Kit la componenta JUnit și verdict TAP la Node. |
-| Integrare | Resursele reale comunică prin HTTP, proces sau runner? | Contractul frontierei, starea terminală și eliberarea resurselor. Motorul injectat limitează dovada la acea frontieră. |
-| E2E cu motor | Fișierul sau media intră prin traseul real și produce un transcript evaluabil? | Identitatea audio, profilul motorului, textul complet, referința, S/D/I și WER. |
-| Sanity de platformă | Build-ul servit sau instalat permite captură, text dinamic, STOP și TXT? | Recepție pe build-ul respectiv, cu dispozitivul sau intrarea controlată și rezultatul exact al fiecărui pas. |
-| Guvernanță | Se păstrează responsabilitățile, sursele de adevăr și structura documentației? | Rezultate native pentru inventar, proveniență și reguli Markdown. Randarea Mermaid se verifică separat. |
+| Unit | Does the PCM rule, configuration, punctuation or WER formula meet its contract? | Repeatable case with fixed input and an explicit expectation. |
+| Component | Does the adapter or controller handle the expected behavior, rejection and interruption? | Controlled fixture, Test Kit assertions for JUnit and TAP verdicts for Node. |
+| Integration | Do the real resources interact over HTTP, a process boundary or the runner? | Boundary contract, terminal state and resource release. An injected engine limits the evidence to that boundary. |
+| E2E with an engine | Does the file or media follow the real path and produce a transcript that can be scored? | Audio identity, engine profile, full text, reference, S/D/I and WER. |
+| Platform sanity check | Does the served or installed build support capture, live text, STOP and TXT export? | Receipt for that build, recording the device or controlled input and the result of each step. |
+| Governance | Do ownership, sources of truth and documentation structure agree? | Native results for inventory, provenance and Markdown rules. Verify Mermaid rendering separately. |
 
-## Potrivește schimbarea cu proba
+<a id="potrivește-schimbarea-cu-proba"></a>
+## Match the change to the check
 
-| Schimbare | Prima verificare | Când urci un nivel |
+| Change | First check | When to move up a level |
 |---|---|---|
-| Sesiune Web, Stop/Clear sau text incremental | Componenta Node cu PARTIAL și terminale injectate | Smoke headless pentru DOM, tastatură și TXT. Captură reală când se schimbă audio sau permisiunile. |
-| Media, resampling, cozi sau întreruperi PCM | Intrări controlate și control negativ la granița modificată | Replay ritmat pentru latență sau pierderi. Probă fizică pentru driver, QPC ori dispozitiv. |
-| Model, profil sau formatare care poate schimba acuratețea | Ferestre de dezvoltare, cu transcript și referință comparabile | E2E cu motor și prag preînregistrat. Păstrează [holdout-ul](../audio/ATF_Speech_Holdout.md) separat de reglaj. |
-| Audit sau proiecție Extent | Caz componentă cu PASS și cauză de eșec verificabilă | Inspectează HTML-ul original. Un defect generic al rendererului revine ownerului J0. |
-| Review RAG sau documentație | Sursele și [contractul citărilor](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Recitește grafurile, selecțiile și ancorele. Rulează probele afectate de o schimbare executabilă. |
+| Web session, Stop/Clear or incremental text | Node component with injected PARTIAL and terminal events | Headless smoke check for DOM, keyboard and TXT. Use real capture when audio or permissions change. |
+| Media, resampling, queues or PCM interruptions | Controlled inputs and a negative control at the affected boundary | Paced replay for latency or loss. Physical check for the driver, QPC or device. |
+| Model, profile or formatting that can affect accuracy | Development windows with comparable transcripts and references | E2E with the engine and a preregistered threshold. Keep the [holdout](../audio/ATF_Speech_Holdout.md) separate from tuning. |
+| Audit or Extent projection | Component case with PASS and an independently verifiable failure cause | Inspect the original HTML. Send generic renderer defects to J0. |
+| RAG review or documentation | Sources and [citation contract](../ATF_Speech_Rag_Review.md#matrice-de-verificare) | Review diagrams, selections and anchors. Run the checks affected by changes to executable behavior. |
 
-## Admite și păstrează dovezile
+<a id="admite-și-păstrează-dovezile"></a>
+## Admit and retain evidence
 
-1. Leagă selecția, build-ul și fixture-ul de același snapshot. Pentru audio real, păstrează profilul, hash-ul și fereastra referinței.
-2. Reconciliază numărul de cazuri executate, `FAIL`, `ERROR`, `SKIP` și exit code. O selecție goală, o omitere și o execuție întreruptă au dovezi distincte.
-3. La componentă și E2E JUnit, deschide `TEST BODY` și zona de aserțiuni colapsabilă. Verifică expected/actual, ultimul rând și cauza originală. Preview-ul este limitat la 240 de caractere, iar evaluatorul citește textul integral.
-4. Păstrează rezultatul nativ, HTML-ul Extent și recepția brută disponibilă din aceeași rulare. În jurnal consemnează verdictul și limita. În feedback păstrează criteriul care mai cere dovadă.
+1. Link the selection, build and fixture to the same snapshot. For real audio, retain the profile, hash and reference window.
+2. Reconcile executed case totals, `FAIL`, `ERROR`, `SKIP` and the exit code. Record an empty selection, a skip and an interrupted execution distinctly.
+3. For JUnit component and E2E tests, open `TEST BODY` and expand the assertions. Check expected and actual values, the final row and the original cause. The preview has a 240-character limit. The evaluator reads the full text.
+4. Retain the native result, Extent HTML and any raw receipt available from the same run. Record the verdict and scope in the journal. Keep any criterion that still needs evidence in feedback.
 
-Pentru latență consemnează reperele măsurate, de la pornire și READY până la
-PARTIAL, STOP și TXT. Pentru audio continuu separă pierderile PCM de scorul
-cuvintelor. Un replay WAV în Chromium acoperă aplicația și motorul pe intrarea
-controlată. Microfonul fizic și capturarea WASAPI au probe proprii.
+For latency, record the measured milestones from startup and READY through PARTIAL, STOP and TXT. In continuous audio, record PCM loss and word accuracy separately. A WAV replay in Chromium covers the application and engine with controlled input. Physical microphones and WASAPI capture have their own checks.
 
-[Rețete și suite](ATF_Speech_Testing.md) · [Dovezi de captură](../audio/ATF_Speech_Device_Capture.md) ·
-[Jurnal](ATF_Speech_Implementation_Journal.md) · [Feedback](../feedback/README.md)
+[Recipes and suites](ATF_Speech_Testing.md) · [Capture evidence](../audio/ATF_Speech_Device_Capture.md) ·
+[Journal](ATF_Speech_Implementation_Journal.md) · [Feedback](../feedback/README.md)

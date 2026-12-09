@@ -24,7 +24,7 @@ flowchart LR
 
 - [Host collector](Collect-HostAudioTrace.ps1)
 - [Guest exporter](Export-GuestProbeEvidence.ps1)
-- [WPR profile](HostAudio.wprp)
+- [WPR profiles](HostAudio.wprp)
 
 </details>
 
@@ -32,7 +32,7 @@ flowchart LR
 | --- | --- |
 | [Collector composition](SpeechDiagnostics.psm1) | Collection, recovery and export. |
 | [Evidence helpers](DiagnosticEvidence.ps1) | Local paths, read-only snapshots, hashes and bounded native operations. |
-| [WPR profile](HostAudio.wprp) | Audio/glitch events, process/thread/image context, CSwitch, ReadyThread, DPC and ISR. |
+| [WPR profiles](HostAudio.wprp) | Audio/glitch events, process/thread/image context, CSwitch, ReadyThread, DPC and ISR. |
 
 ## Host preparation and collection
 
