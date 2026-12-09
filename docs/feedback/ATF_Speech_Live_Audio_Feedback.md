@@ -2,10 +2,10 @@
 
 ## Pe scurt
 
-- Microphone and selected Windows system output have an explicit isolated WASAPI adapter and persistent-session composition.
-- The [device atlas](../audio/ATF_Speech_Device_Capture.md) owns implemented contracts.
-- Physical continuity, independent acoustic quality and sustained latency remain separate acceptance criteria.
-- Default tests do not touch devices; failed capture never becomes a complete transcript.
+- Microfonul și ieșirea sistemului Windows selectată au un adaptor WASAPI izolat explicit și o compoziție persistent-session.
+- [atlasul dispozitivului](../audio/ATF_Speech_Device_Capture.md) deține contracte implementate.
+- Continuitatea fizică, calitatea acustică independentă și latența susținută rămân criterii de acceptare separate.
+- Testele implicite nu ating dispozitivele; captura eșuată nu devine niciodată o transcriere completă.
 
 ## SPEECH-STREAM-02 — sesiune persistentă și text incremental verificabil
 
@@ -23,24 +23,24 @@ rezolvată prin cititorul strict comun; nu mai este prerequisite activă.
 - Contractele și reproducerea vechi/nou sunt în [atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#formatting-and-refusal-policy).
 - Nu mai este ToDo să reparăm `to day` prin rescriere literală sau după expected.
 
-- The [startup atlas](../assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) owns the implemented schema-3 model family, canonical child JSON, absolute exchange deadline and shared bounded phase trace.
-- Functional adversaries prepare their real control codec before READY; no disposable warmup or retry is delivered.
-- Fourteen connection regressions cover typed startup/requests, no replay and late diagnostic overflow during CLOSE.
-- Those code gaps are no longer separate implementation ToDos.
+- [atlas de pornire](../assessment/ATF_Speech_Sherpa_Prototype.md#guest-startup-investigation) deține familia de modele schema-3 implementată, copil canonic JSON, termen de schimb absolut și urmă de fază mărginită partajată.
+- Adversarii funcționali își pregătesc codecul de control real înainte de READY; nu se livrează nicio încălzire de unică folosință sau reîncercare.
+- Paisprezece regresii de conexiune acoperă startup/requests tipizat, fără reluare și depășire de diagnosticare cu întârziere în timpul ÎNCHIS.
+- Acele lacune de cod nu mai sunt implementări separate ToDos.
 
-- [ ] Establish cold startup and request/cleanup behavior under declared guest
-  pressure. ABBA model-construction measurements show an explicit-family cost
-  reduction, not a universal SLA. The first explicit/YAML matrix still records
-  one 30000 ms TIMEOUT at CREATING_RECOGNIZER; it is retained. The final canonical-JSON matrix has 12/12 worker READY, six quality and four
-  session/timing PASS per renderer. Retain those finite results with phase,
-  stderr, CPU policy and per-case outcomes together. Do not attribute a source
-  or worker startup failure to Extent/fallback without causal evidence.
-- [ ] Close the earlier pressure-run lifecycle gap: one exchange failure left
-  later cases on an invalid owner; another completed comparisons but failed
-  CLOSE. The adapter now preserves late diagnostic overflow/termination
-  uncertainty, but that deterministic regression is not the full pressure
-  experiment. Keep the primary error, owner health and missing acceptance
-  visible. No uncertain AUDIO/FINISH is resent and no budget is increased.
+- [ ] Stabiliți pornirea la rece și comportamentul request/cleanup sub presiunea declarată a oaspeților.
+  Măsurătorile ABBA model-construction arată o reducere a costurilor explicit-family, nu un SLA universal.
+  Prima matrice explicit/YAML înregistrează încă un TIMEOUT de 30000 ms la CREATING_RECOGNIZER; se retine.
+  Matricea finală canonical-JSON are 12/12 lucrători PREGĂTIT, șase de calitate și patru session/timing
+  PASS per randament. Păstrați acele rezultate finite împreună cu rezultatele de fază, stderr, politica
+  CPU și per-case. Nu atribuiți Extent/fallback o sursă sau eșec de pornire a lucrătorului fără dovezi
+  cauzale.
+- [ ] Închideți diferența anterioară a ciclului de viață pressure-run: o eroare a schimbului a lăsat cazuri
+  ulterioare pentru un proprietar invalid; un alt a finalizat comparațiile, dar a eșuat ÎNCHIS. Adaptorul
+  păstrează acum incertitudinea de diagnosticare tardivă overflow/termination, dar acea regresie
+  deterministă nu este experimentul complet de presiune. Păstrați vizibile eroarea principală, sănătatea
+  proprietarului și acceptarea lipsă. Niciun AUDIO/FINISH nesigur nu este retrimis și niciun buget nu este
+  mărit.
 - [ ] Repetați calitatea și latența împreună pe corpus extins: cuvinte tăiate
   la frontiere, numere/nume/negații, vorbire continuă și pauze lungi. Nu
   extrapolați cele trei replay-uri ritmate la p95/SLA sau microphone.
@@ -57,94 +57,85 @@ FAIL. Captura fizică are criterii separate mai jos.
 
 ## SPEECH-MICROPHONE-01 — captură și transcript final fără pierderi ascunse
 
-**Priority:** 98/100 = impact 40 + gap 29 + actionable 20 + documentation 9.
-**Owner:** production capture/ASR composition in Speech main; projection in
-consumer main; JUnit, device fixtures and independent oracles in test.
+**Prioritate:** 98/100 = impact 40 + gap 29 + acționabil 20 + documentație 9. **Proprietar:** producție
+capture/ASR compoziție în Speech principal; proiecție în principal de consum; JUnit, dispozitive de fixare
+și oracole independente în test.
 
-Implemented settings, endpoint/direction selection, shared conversion,
-start/STOP/cancel, bounded ingress/pipe, typed diagnostics, native cleanup and
-count/hash proof belong to the [source atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md).
-Worker-control and process negatives cover false EOF/zero exit, malformed
-receipt, loss/overflow, blocked pipe, timeout, native stop/close failure,
-interrupt and STOP racing a failed worker. These are not physical-device PASS.
+Setările implementate, selecția endpoint/direction, conversia partajată, start/STOP/cancel, ingress/pipe
+delimitat, diagnosticarea tipărită, curățarea nativă și dovada count/hash aparțin [atlasul
+surselor](../../atf-speech/src/main/java/atf/speech/capture/live/README.md). Worker-control și negativele
+de proces acoperă ieșirea falsă EOF/zero, primirea defectuoasă, loss/overflow, conductă blocată, expirarea
+timpului, eșecul stop/close nativ, întreruperea și STOP cursa unui lucrător eșuat. Acestea nu sunt
+physical-device PASS.
 
-### Remaining criteria
+<a id="remaining-criteria"></a>
+### Criteriile rămase
 
-- [ ] Close microphone and loopback continuity in this VirtualBox 7.2.22 guest.
-  The first current matrix rejects twelve source attempts; eight have observed
-  Java ingress gaps below the native 100 ms buffer and four exceed it. A bounded
-  Java Sound zero-render/preroll experiment still rejects both sources and is
-  not delivered. The new bounded trace measures Start entry/return and first observed packet;
-  host/backend timing remains unmeasured.
-  The [guest atlas](../audio/ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
-  defines the next host/guest-correlated Audio/HDA/timing trace. The operator
-  confirms host Windows 11 Home 10.0.26300, WASAPI/HostAudioWas, Realtek output,
-  Intel Smart Sound input and HDA/STAC9221. Rates/buffers and correlated host
-  timing remain unmeasured; the operator confirms VBox.log is not mapped into
-  the guest, and owned guest ETW session creation is denied; guest loopback is not the entire host mix. Do not claim a
-  sole driver cause, add an unproven duplex policy, suppress flags, enlarge
-  deadlines, stop unrelated workloads or replay a prefix. The final matrix is
-  recorded separately in the journal; isolated finite delivery is not steady
-  continuity acceptance.
-  The 2026-11-08 microphone trials reproduced the native discontinuity at
-  buffers of 100 and 250 ms. The larger-buffer trial reached packet sequence
-  36 and rejected the prefix, even though queue drops were zero. Do not
-  promote that buffer change. Use the retained native packet positions and
-  clock values to align a new host/guest trace before attempting a fix.
-  A fresh guest-only probe rejected packet 20 with the default 100 ms
-  buffer. Its maximum observed ingress gap was 49.864 ms and queue drops
-  were zero. Its metadata export is prepared. Pair a fresh guest launch
-  with a host WPR window using the shared ID before collection ends, then
-  verify marker coverage and clock-offset uncertainty before attributing
-  the discontinuity or attempting a native fix.
-- [ ] Complete the parent preparation/native-open and host/guest scheduling
-  comparison. The [packet timing atlas](../audio/ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
-  now owns Start entry/return, first packet delay, bounded raw rejected packet,
-  split event/clock-service calls and inline Extent/fallback diagnostics.
-  These are delivered mechanisms, not open implementation ToDos. The split
-  trace separates a long event wait from short clock service; an ABBA clock-
-  first variant still glitches and is not delivered. A retained terminal
-  native receipt after a transport timeout is now secondary context with JSON
-  projection; four negatives forbid replacing TIMEOUT or accepting a prefix. Guest ETW
-  starts are denied and host VBox.log is not mapped into the guest; keep this
-  evidence gap explicit. The [host diagnostic bundle](../../tools/speech/diagnostics/README.md)
-  now supplies scoped WPR/VBox collection, interrupted-owner recovery and
-  explicit metadata-only guest export. Preparation/profile validation and
-  controlled lifecycle tests are delivered; actually collect on the host,
-  review ETL loss/coverage, establish clock-offset uncertainty and correlate
-  a fresh unchanged-gate J3 attempt. Do not reopen script preparation as an
-  implementation ToDo or mark host acquisition/causality complete. Sherpa phase context and source READY/count/hash/STOP
-  proof retain their own gates.
-  READY_PUBLISHED alone does not prove timely parent receipt. Earlier polling,
-  scheduling, timer and dispatcher-cache experiments established no general
-  fix. A startup timeout is not measured PCM loss or a renderer defect.
-- [x] Correlate source failure with its ASR session before the first partial.
-  The live failure artifact now records the identity exposed after OPEN,
-  acknowledged samples, and the terminal receipt URI and SHA-256 when
-  available. Failure before PCM and after a partial both retain the original
-  source error and cancel the same session. The existing artifact links and
-  guest export carry the failure metadata.
-- [ ] Prove microphone acoustic quality with independent, attested speech,
-  pauses/noise and complete-text comparison. Finite physical microphone
-  delivery smoke has passed, but does not certify intelligibility. Controlled
-  playback probes for both sources keep the original synthetic reference and WER maximum 0.15;
-  source failure prevents a quality result instead of inventing PASS.
-  A microphone probe requires an actual speaker-to-microphone path; attest
-  Java Sound/default-output routing before attributing an empty or wrong
-  transcript solely to ASR. This finite synthetic probe does not replace
-  independently transcribed human speech and representative holdout.
-- [ ] Extend physical probes to permission refusal, unsupported format,
-  device removal/change, suspend, long silence and rapid stop/cancel.
-  Typed binding/fixture coverage is not the corresponding physical experiment.
-- [ ] Measure cold/warm startup, stop tail, source-to-caption delay, peak RSS
-  and both independent sources under declared CPU contention. QPC regressions
-  remain raw/unreliable, not repaired timestamps. Short finite smoke and the
-  separate 1000 ms ASR-final budget are not a p95/SLA. Other owned deployments
-  may run concurrently on this host; no unrelated process may be stopped to
-  make a benchmark pass.
-- [ ] Add bounded endpointing/utterance rotation and operator retention for
-  continuous use. Both source types are supported as separate owners, without
-  implicit mixing, echo cancellation, speaker separation or all-output claims.
+- [ ] Închideți microfonul și continuitatea loopback-ului în acest oaspete VirtualBox 7.2.22. Prima matrice
+  curentă respinge douăsprezece încercări de sursă; opt au observat lacune de intrare Java sub tamponul
+  nativ de 100 ms și patru îl depășesc. Un experiment cu sunet Java limitat zero-render/preroll respinge
+  în continuare ambele surse și nu este livrat. Noul următor delimitat măsoară Start entry/return și
+  primul pachet observat; Timpul host/backend rămâne nemăsurat. [atlasul
+  oaspeților](../audio/ATF_Speech_Device_Capture.md#guest-continuity-evidence-beyond-java-scheduling)
+  definește următoarea urmărire host/guest-correlated Audio/HDA/timing. Operatorul confirmă gazda Windows
+  11 Home 10.0.26300, WASAPI/HostAudioWas, ieșire Realtek, intrare Intel Smart Sound și HDA/STAC9221.
+  Rates/buffers și sincronizarea gazdei corelate rămân nemăsurate; operatorul confirmă că VBox.log nu este
+  mapat în oaspeți, iar crearea sesiunii ETW pentru invitatul deținut este refuzată; loopback-ul
+  invitaților nu este întregul mix de gazdă. Nu revendicați o cauză unică a șoferului, adăugați o politică
+  duplex nedovedită, suprimați semnalizările, măriți termenele limită, opriți încărcăturile de lucru care
+  nu au legătură sau redați un prefix. Matricea finală este înregistrată separat în jurnal; livrare finită
+  izolată nu este o acceptare continuă a continuității. Testele de microfon din 2026-11-08 au reprodus
+  discontinuitatea nativă la tampon de 100 și 250 ms. Încercarea larger-buffer a atins secvența de pachete
+  36 și a respins prefixul, chiar dacă căderile de coadă au fost zero. Nu promovați schimbarea tamponului.
+  Utilizați pozițiile de pachete native reținute și valorile ceasului pentru a alinia o nouă urmărire
+  host/guest înainte de a încerca o remediere. O proaspătă sondă guest-only a respins pachetul 20 cu
+  tampon implicit de 100 ms. Decalajul maxim observat de intrare a fost de 49,864 ms, iar scăderile în
+  coadă au fost zero. Exportul de metadate este pregătit. Asociați o nouă lansare invitată cu o fereastră
+  WPR gazdă folosind ID-ul partajat înainte de încheierea colecției, apoi verificați acoperirea markerului
+  și incertitudinea clock-offset înainte de a atribui discontinuitatea sau de a încerca o remediere
+  nativă.
+- [ ] Finalizați comparația de programare preparation/native-open și host/guest părinte. [atlas de
+  sincronizare a
+  pachetelor](../audio/ATF_Speech_Device_Capture.md#packet-timing-investigation-and-inaccessible-host-evidence)
+  deține acum Start entry/return, întârzierea primului pachet, pachetul respins brut delimitat, apelurile
+  event/clock-service divizate și diagnosticarea Extent/fallback în linie. Acestea sunt mecanisme livrate,
+  nu implementare deschisă ToDos. Urmărirea divizată separă o așteptare lungă de eveniment de serviciul de
+  ceas scurt; un ceas ABBA - prima variantă încă se defectează și nu este livrat. O chitanță nativă a
+  terminalului reținută după un timeout de transport este acum context secundar cu proiecția JSON; patru
+  negative interzic înlocuirea TIMEOUT sau acceptarea unui prefix. Pornirile ETW pentru invitați sunt
+  refuzate și gazda VBox.log nu este mapată în invitat; păstrați acest decalaj de dovezi explicit. [pachet
+  de diagnostic gazdă](../../tools/speech/diagnostics/README.md) furnizează acum colecția WPR/VBox,
+  recuperarea interrupted-owner și exportul explicit pentru invitați metadata-only. Se livrează validarea
+  Preparation/profile și teste de ciclu de viață controlat; colectați de fapt pe gazdă, examinați ETL
+  loss/coverage, stabiliți incertitudinea clock-offset și corelați o nouă încercare unchanged-gate J3. Nu
+  redeschideți pregătirea scriptului ca implementare ToDo și nu marcați gazda acquisition/causality
+  finalizată. Contextul de fază Sherpa și dovada sursă READY/count/hash/STOP își păstrează propriile
+  porți. Numai READY_PUBLISHED nu dovedește primirea la timp a părinților. Experimentele anterioare de
+  sondare, programare, cronometru și dispatcher-cache nu au stabilit nicio soluție generală. Un timeout de
+  pornire nu este măsurat pierderea PCM sau un defect de redare.
+- [x] Corelați eșecul sursei cu sesiunea sa ASR înainte de primul parțial. Artefactul de eșec în timp real
+  înregistrează acum identitatea expusă după DESCHIS, mostre confirmate și URI-ul de primire a
+  terminalului și SHA-256 atunci când sunt disponibile. Eșecul înainte de PCM și după un parțial, ambele
+  păstrează eroarea sursă inițială și anulează aceeași sesiune. Legăturile artefactelor existente și
+  exportul invitaților transportă metadatele eșecului.
+- [ ] Demonstrați calitatea acustică a microfonului cu vorbire independentă, atestată, comparație
+  pauses/noise și complete-text. Fumul de livrare a microfonului fizic finit a trecut, dar nu certifică
+  inteligibilitatea. Sondele de redare controlate pentru ambele surse păstrează referința sintetică
+  originală și WER maxim 0,15; defectarea sursei împiedică un rezultat de calitate în loc să inventeze
+  PASS. O sondă de microfon necesită o cale reală speaker-to-microphone; atestă rutarea Java
+  Sound/default-output înainte de a atribui o transcriere goală sau greșită exclusiv ASR. Această sondă
+  sintetică finită nu înlocuiește vorbirea umană transcrisă independent și rezistența reprezentativă.
+- [ ] Extindeți probele fizice la refuzul permisiunii, format neacceptat, dispozitiv removal/change,
+  suspendare, tăcere lungă și rapid stop/cancel. Acoperirea tip binding/fixture nu este experimentul fizic
+  corespunzător.
+- [ ] Măsurați pornirea cold/warm, stop tail, întârzierea source-to-caption, vârful RSS și ambele surse
+  independente aflate în conflict declarat CPU. Regresiile QPC rămân raw/unreliable, nu marcajele de timp
+  reparate. Fumul finit scurt și bugetul separat de 1000 ms ASR-final nu sunt un p95/SLA. Alte
+  implementări deținute pot rula simultan pe această gazdă; niciun proces care nu are legătură nu poate fi
+  oprit pentru a trece la un etalon de referință.
+- [ ] Adăugați rotația endpointing/utterance delimitată și reținerea operatorului pentru utilizare
+  continuă. Ambele tipuri de sursă sunt acceptate ca proprietari separati, fără amestecare implicită,
+  anulare a ecoului, separarea difuzoarelor sau revendicări all-output.
 
 #### Handoff către implementarea VM — captura host/guest din 2026-11-01
 
@@ -177,10 +168,10 @@ continuitatea sau cauza audio din VM.
 
 Detaliile și hash-ul ETL-ului recuperat sunt în [jurnalul implementării](../execution/ATF_Speech_Implementation_Journal.md).
 
-**Closure:** the same declared profiles pass physical continuity, independent
-quality, complete tail/cleanup and resource/latency gates together. A negative
-capture report demonstrates honest rejection, not accepted live transcription.
-The concurrent Kroko/native-text increment closed the former five smoke failures; capture does not reopen that resolved criterion.
+**Închidere:** aceleași profile declarate trec continuitate fizică, calitate independentă, porți complete
+tail/cleanup și resource/latency împreună. Un raport de captură negativ demonstrează respingerea sinceră,
+transcrierea live neacceptată. Creșterea concomitentă Kroko/native-text a închis fostele cinci defecțiuni
+de fum; captura nu redeschide acel criteriu rezolvat.
 
 ## SPEECH-SPEAKER-01 — schimbarea vocii și segment nou
 
@@ -251,12 +242,13 @@ refuzul unui input marcat ca nelive înaintea transferului media.
 **Închidere:** dovezi distincte de achiziție, continuitate, latență și calitate
 pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 
-### STREAM-02 — long-session revision cost
+<a id="stream-02--long-session-revision-cost"></a>
+### STREAM-02 — costul reviziei long-session
 
-- Current JSONL and IPC retain full revisable text snapshots.
-- Their cumulative cost grows with both frame count and text length; explicit budgets reject overflow correctly, but do not prove hour-long throughput.
-- Benchmark this path before long-session adoption.
-- Reconstructable revision deltas or bounded utterance rotation must preserve every auditable revision and final text, with no silent truncation, append-only assumption or uncertain replay.
+- JSONL și IPC actuale păstrează instantanee de text complet revizuibile.
+- Costul lor cumulat crește atât cu numărul de cadre, cât și cu lungimea textului; bugetele explicite resping depășirea corect, dar nu dovedesc debitul hour-long.
+- Analizați această cale înainte de adoptarea long-session.
+- Delta de revizuire reconstructivă sau rotația de enunț mărginită trebuie să păstreze fiecare revizuire auditabilă și text final, fără trunchiere silențioasă, presupunerea append-only sau reluare incertă.
 
 ## Holdout și folosire practică
 
@@ -265,23 +257,24 @@ pe sursa declarată, fără a extinde implicit certificarea fișierelor locale.
 - [Ghidul surselor](../execution/ATF_Speech_Source_Workflows.md) separă file replay, prototipul Windows, transcrierea nativă Teams/Windows și preview-ul direct din URL.
 - Incrementul holdout nu a pornit capturi fizice/de ședință; probele agentului device sunt documentate separat.
 
-### Review of the host improvement handoff — scope and missing evidence
+<a id="review-of-the-host-improvement-handoff--scope-and-missing-evidence"></a>
+### Revizuirea transferului de îmbunătățire a gazdei — domeniul de aplicare și dovezi lipsă
 
-- The current selector correction and journalled host attempt are useful
-  evidence. COLLECTED is still unproved: stop exceeded 60 seconds, scoped cancel
-  succeeded and only a recovered partial ETL is reported.
-- A proposed measured timeout is not acceptance under the current unchanged
-  60-second stop gate. Diagnose stop/merge/storage phases separately; a larger
-  budget cannot retrospectively close this run or the current task's gate.
-- The journal reports zero lost events in its parsed data. That alone does not
-  prove marker/window coverage, no memory-ring overwrite or matched guest audio.
-- Before a new coordinated attempt, precompile exactly one probe per source
-  outside the measurement window. Bind readiness, explicit guest artifact and
-  host receipt to one ID; inspect clock offset/drift and trace coverage before
-  inferring causality. Do not replay an uncertain capture.
-- The preceding review did not independently inspect the host ETL from this
-  guest. Keep journal/operator evidence distinct from locally read raw artifacts.
+- Corecția curentă a selectorului și încercarea gazdă în jurnal sunt dovezi utile. COLLECTED este încă
+  nedovedit: oprirea a depășit 60 de secunde, anularea scoped a reușit și este raportat doar un ETL
+  parțial recuperat.
+- Un timeout măsurat propus nu este acceptat sub poarta de oprire actuală neschimbată de 60 de secunde.
+  Diagnosticați separat fazele stop/merge/storage; un buget mai mare nu poate închide retroactiv această
+  rulare sau poarta sarcinii curente.
+- Jurnalul raportează zero evenimente pierdute în datele analizate. Numai asta nu dovedește acoperirea
+  marker/window, nicio suprascriere memory-ring sau audio pentru invitați potrivit.
+- Înainte de o nouă încercare coordonată, precompilați exact o sondă per sursă în afara ferestrei de
+  măsurare. Legați pregătirea, artefactul explicit al invitatului și chitanța gazdei la un singur ID;
+  inspectați ceasul offset/drift și urmăriți acoperirea înainte de a deduce cauzalitatea. Nu reda o
+  captură incertă.
+- Evaluarea anterioară nu a inspectat independent ETL-ul gazdă față de acest oaspete. Păstrați dovezile
+  journal/operator distincte de artefactele brute citite local.
 
-No VM, audio backend, WPR policy, threshold or capture implementation is changed
-by this review. The safe next proof is a bounded, paired capture/trace attempt;
-it is not another ASR benchmark or a claim of repeatable audio acceptance.
+Nicio implementare a VM, backend audio, politică WPR, prag sau captură nu este modificată de această
+revizuire. Următoarea dovadă sigură este o încercare capture/trace delimitată, pereche; nu este un alt
+punct de referință ASR sau o pretenție de acceptare audio repetabilă.

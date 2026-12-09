@@ -1,74 +1,79 @@
-# Large report navigation — retained evidence, incremental work
+<a id="large-report-navigation--retained-evidence-incremental-work"></a>
+# Navigare în rapoarte mari - dovezi reținute, muncă incrementală
 
 ## Contract
 
-Large HTML reports retain every supplied comparison and original inline PNG.
-Navigation changes when layout and timing metadata are prepared, not which
-evidence is published or how a test verdict is evaluated.
+Rapoartele mari HTML păstrează fiecare comparație furnizată și PNG inline original. Navigarea se modifică
+atunci când sunt pregătite metadatele de aspect și sincronizare, nu care dovezi sunt publicate sau cum
+este evaluat un verdict de testare.
 
 | Responsibility | Invariant |
 |---|---|
-| assertion cells | native default preview remains 240; independent captured verdicts and complete supplied bodies remain unchanged |
-| hidden tables | no eager wrapper, intrinsic measurement or resize subscription before visibility; known hidden views also skip geometry reads |
-| layout changes | coalesce affected roots once per animation frame; descendants of a pending ancestor do not trigger another subtree scan |
-| screenshot dialogs | unrelated appended UI does not rescan every table in the document; original PNG bytes, local captions and return context remain intact |
-| timing | resolve a card's original execution marker once per aggregation pass; reset the cache at the next pass, including absent markers |
-| projected views | capture the source-owner/scenario index once per projection pass and share it across Category, Fails and Overview |
-| dynamic content | identical class/open writes are ignored; actual mutations are coalesced before content invalidation; real child/text mutations increment a content revision; new/reopened/resized tables receive native column allocation; removed tables retire resize observations |
-| renderer scope | the table allocator is shared by Extent and fallback; duration aggregation belongs to Extent |
+| celule de afirmare | previzualizarea implicită nativă rămâne 240; verdictele independente capturate și corpurile complete furnizate rămân neschimbate |
+| mese ascunse | fără abonament nerăbdător, măsurare intrinsecă sau redimensionare înainte de vizibilitate; vederile ascunse cunoscute omit și citirile geometriei |
+| modificări de aspect | adună rădăcinile afectate o dată pe cadru de animație; descendenții unui strămoș în așteptare nu declanșează o altă scanare subarbore |
+| casete de dialog pentru capturi de ecran | UI anexat fără legătură nu rescanează fiecare tabel din document; octeții PNG originali, subtitrările locale și contextul returnat rămân intacte |
+| timing | rezolvați marcatorul de execuție original al unei cărți o dată pe trecere de agregare; resetați memoria cache la următoarea trecere, inclusiv marcatorii absenți |
+| vederi proiectate | capturați indexul source-owner/scenario o dată pentru fiecare trecere de proiecție și partajați-l în categorii, eșecuri și prezentare generală |
+| continut dinamic | scrierile identice class/open sunt ignorate; mutațiile reale se unesc înainte de invalidarea conținutului; mutațiile reale child/text incrementează o revizuire a conținutului; Tabelele new/reopened/resized primesc alocare nativă de coloane; tabelele eliminate retrag observațiile de redimensionare |
+| domeniul de aplicare a randamentului | alocatorul tabelului este partajat de Extent și de rezervă; agregarea duratei aparține Extent |
 
-The report stays self-contained. This change does not move evidence to another
-file, virtualize away owners, remove screenshots or substitute observations
-for assertion rows.
+Raportul rămâne self-contained. Această modificare nu mută dovezile într-un alt fișier, nu virtualizează
+proprietarii, nu elimină capturi de ecran sau nu înlocuiește observațiile cu rândurile de afirmații.
 
-## Permanent verification
+<a id="permanent-verification"></a>
+## Verificare permanenta
 
 | Owner | Proof |
 |---|---|
-| LargeNavigationFixture | four original owners, 600 comparison groups, 12,004 captured comparison rows and four complete synthetic PNG checkpoints |
-| LargeReportNavigationBrowserComponentTest | repeated owner switches, targeted assertion/PNG paths and return; bulk expansion on the neutral fixture or at most two explicitly selected external owners; per-owner SHA-256 inventory of original cells/bodies and canonical PNG payloads/references before/after; a one-character payload mutation is rejected |
-| EvidenceTableVisibilityComponentTest | identical presentation writes do not remeasure; actual cell-style changes do; known hidden views skip geometry; closed evidence remains structurally untouched; opening/reopening and direct text-node mutation receive full measured columns |
-| RecordedPublicationTimingComponentTest | execution and transport stay independent of publication; removed/replaced markers refresh at a subsequent aggregation |
-| adjacent browser families | standard UI/API tables, fallback layout, disclosure state, source labels and J16 screenshot viewport/return contracts |
+| LargeNavigationFixture | patru proprietari originali, 600 de grupuri de comparare, 12.004 rânduri de comparație capturate și patru puncte de control PNG sintetice complete |
+| LargeReportNavigationBrowserComponentTest | comutări repetate de proprietar, căi vizate assertion/PNG și întoarcere; extindere în vrac pe corpul neutru sau cel mult doi proprietari externi selectați în mod explicit; per-owner SHA-256 inventarul cells/bodies original și PNG canonic payloads/references before/after; o mutație a sarcinii utile one-character este respinsă |
+| EvidenceTableVisibilityComponentTest | scrierile de prezentare identice nu remasoara; modificările reale cell-style fac; vederile ascunse cunoscute ignoră geometria; dovezile închise rămân structural neatinse; opening/reopening și mutația directă text-node primesc coloane măsurate complete |
+| RecordedPublicationTimingComponentTest | execuția și transportul rămân independente de publicare; Markerii removed/replaced se reîmprospătează la o agregare ulterioară |
+| familii de browsere adiacente | tabele standard UI/API, aspect alternativ, starea dezvăluirii, etichete sursă și captură de ecran J16 viewport/return contracte |
 
-- The optional atf.navigation.input property defaults to targeted paths.
-- An explicit atf.navigation.expandOwners accepts at most two distinct, zero-based owner indices; duplicates, negative/out-of-range indices and unbounded requests are rejected.
-- Each selected owner is expanded once, with the same canonical evidence inventory before and after.
-- This verifies publication/rendering, not a fresh business or device execution.
+- Proprietatea opțională atf.navigation.input este implicită la căile vizate.
+- Un atf.navigation.expandOwners explicit acceptă cel mult doi indici de proprietar zero-based distincti; duplicatele, indicii negative/out-of-range și cererile nelimitate sunt respinse.
+- Fiecare proprietar selectat este extins o dată, cu același inventar de dovezi canonice înainte și după.
+- Acest lucru verifică publication/rendering, nu o afacere nouă sau execuția dispozitivului.
 
-## Measurement and boundaries
+<a id="measurement-and-boundaries"></a>
+## Măsurarea și limitele
 
-- Browser readiness, owner interaction and publication clocks have different scopes.
-- A passing screenshot contract does not certify a fresh Android execution or its business oracle.
-- Very large required evidence still consumes parser, layout and image memory; a content budget is not a total HTML or browser-heap guarantee.
-- Performance observations never turn a captured FAIL into PASS.
+- Pregătirea browserului, interacțiunea cu proprietarul și ceasurile de publicare au domenii diferite.
+- Un contract de captură de ecran care trece nu certifică o nouă execuție Android sau oracolul său de afaceri.
+- Dovezile necesare foarte mari încă consumă analizatorul, aspectul și memoria de imagine; un buget de conținut nu este o garanție totală HTML sau browser-heap.
+- Observațiile de performanță nu transformă niciodată un FAIL capturat în PASS.
 
-The producer owns permanent source/JAR regressions. Consumer provenance records the current binary and independent acceptance; archived Android rendering does not certify a fresh device run.
+Producătorul deține regresii permanente source/JAR. Proveniența consumatorului înregistrează acceptarea curentă binară și independentă; redarea Android arhivată nu certifică o nouă rulare a dispozitivului.
 
-## Cold startup and readiness
+<a id="cold-startup-and-readiness"></a>
+## Pornire la rece și pregătire
 
-| Lifecycle | Required behavior |
+| Lifecycle | Comportament obligatoriu |
 |---|---|
-| DOMContentLoaded/load | initialize once and activate only the requested hash target; an empty hash opens Overview |
-| native Spark load | reconcile the four navigation hrefs after the vendor rewrites them; do not reactivate or restart the readiness clock |
-| readiness | publish only after successful normalization; a controlled failure remains unready until real recovery |
-| page load | record the completed navigation timing independently; an unfinished load remains unknown rather than zero |
-| dynamic content | retain observers, revision invalidation and scheduled normalization for later mutations |
-| deadlines | readiness/action 10,000 ms; navigation 45,000 ms; existing API matrices retain 5,000 ms |
+| DOMContentLoaded/load | inițializați o dată și activați doar ținta hash solicitată; un hash gol se deschide Prezentare generală |
+| sarcină nativă Spark | reconciliază cele patru href-uri de navigare după ce vânzătorul le rescrie; nu reactivați și nu reporniți ceasul de pregătire |
+| readiness | publicați numai după normalizarea cu succes; o defecțiune controlată rămâne nepregătită până la recuperarea reală |
+| page load | înregistrați în mod independent cronometrarea de navigare finalizată; o sarcină neterminată rămâne mai degrabă necunoscută decât zero |
+| continut dinamic | păstrarea observatorilor, invalidarea revizuirii și normalizarea programată pentru mutațiile ulterioare |
+| deadlines | readiness/action 10.000 ms; navigatie 45.000 ms; matricele API existente păstrează 5.000 ms |
 
-J0 maintains ColdStartReadinessComponentTest, documented in
-[The producer contract](ATF_Large_Report_Navigation.md) defines the same source/JAR boundaries; dated execution evidence remains with the packaged release.
-The permanent test checks five initial destinations, startup scenario deep links, native link
-repair, repeated load and failure/recovery. An external atf.cold.input runs
-three fresh Chromium processes against the same complete artifact.
+J0 menține ColdStartReadinessComponentTest, documentat în [Contractul de
+producător](ATF_Large_Report_Navigation.md) definește aceleași limite source/JAR; dovezile de execuție
+datate rămân cu eliberarea ambalată. Testul permanent verifică cinci destinații inițiale, legăturile
+profunde pentru scenariul de pornire, repararea legăturilor native, încărcarea repetată și
+failure/recovery. Un atf.cold.input extern rulează trei procese noi Chromium împotriva aceluiași artefact
+complet.
 
-## Native timeline labels
+<a id="native-timeline-labels"></a>
+## Etichete native ale cronologiei
 
 | Boundary | Invariant |
 |---|---|
-| Spark template | encode the full timeline owner key as a JSON string; preserve quotes, line breaks, backslashes and Unicode |
-| captured data | retain the exact caller label and original duration; no trimming or inferred verdict |
-| vendor upgrade | fail explicitly when the pinned native key expression changes, instead of silently publishing invalid script |
-| permanent proof | TimelineTitleEncodingComponentTest executes the real embedded script and rejects browser errors; timestamp regressions stay separate |
+| Șablon Spark | codificați cheia completă a proprietarului cronologiei ca șir JSON; păstrați ghilimele, rupturile de rând, barele oblice inverse și Unicode |
+| captured data | păstrează eticheta exactă a apelantului și durata originală; fără tăiere sau verdict dedus |
+| vendor upgrade | eșuează în mod explicit atunci când expresia cheie nativă fixată se modifică, în loc să publice în tăcere un script nevalid |
+| dovada permanenta | TimelineTitleEncodingComponentTest execută scriptul încorporat real și respinge erorile de browser; regresiile marcajului de timp rămân separate |
 
-The producer owns implementation and permanent source/JAR tests. Consumers retain independent application oracles; dated external witnesses do not become fresh acceptance.
+Producătorul deține teste de implementare și permanente source/JAR. Consumatorii păstrează oracole independente de aplicare; martorii externi datați nu devin proaspăt acceptare.

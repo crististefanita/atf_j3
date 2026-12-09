@@ -98,7 +98,7 @@ testChanges:
     status: VERIFIED
     base: b287f5217f1b58fe0cf450f88ee73b488c190843
     expires: 2026-11-30
-    reason: Adopt the verified J20 pair without Reporting source or harness; retain local scope and Core C3.
+    reason: Adoptă perechea J20 verificată și păstrează scopul local și Core C3. Sursele și infrastructura de test Reporting rămân la producător.
     proof: mvn -B -pl atf-test-speech,atf-tests -am "-Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
     paths:
       - pom.xml
@@ -107,7 +107,7 @@ testChanges:
     status: VERIFIED
     base: 4425658da3bd70f9c70e3fa67748be1d0fc5a3a9
     expires: 2026-11-30
-    reason: Require exactly four flat JAR/POM pairs plus the dedicated README and J0 ownership of library source and feedback; preserve physical binary identity, independent negative oracles and consumer acceptance.
+    reason: Cere exact patru perechi JAR/POM la același nivel și fișierul README dedicat. J0 răspunde de sursele bibliotecilor și de feedback. Păstrează identitatea binarelor, oracolele negative independente și acceptanța consumatorului.
     proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=PlatformLibraryContractTest,PlatformLibraryIntegrityTest -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
       - atf-tests/src/test/java/atf/libraries/PlatformLibraryContractTest.java
@@ -119,7 +119,7 @@ testChanges:
     status: VERIFIED
     base: 00eaf0402cf92c05825d95cf621d6fe2e9bb353d
     expires: 2026-11-30
-    reason: Keep the exact flat binary inventory and require only the index plus four named usage guides; retain independent missing, directory and extra-file negatives, physical CodeSource and source/feedback ownership.
+    reason: Păstrează inventarul exact al binarelor la același nivel și cere doar indexul și cele patru ghiduri nominale. Păstrează controalele negative independente pentru fișiere lipsă, directoare și fișiere suplimentare, originea fizică CodeSource și responsabilitatea pentru surse și feedback.
     proof: 'mvn -B -ntp -Dtest=PlatformLibraryContractTest,PlatformLibraryIntegrityTest,LibraryDocumentationExampleTest test'
     paths:
       - atf-tests/src/test/java/atf/libraries/PlatformLibraryContractTest.java
@@ -130,7 +130,7 @@ testChanges:
     status: VERIFIED
     base: 255e164fded548f72acabd5f9375dacc65b07562
     expires: 2026-11-30
-    reason: Reject unconfirmed source completion before FINAL, verify PCM and failure receipt identity at the ASR boundary, and reconcile documented build facts with the POM.
+    reason: Refuză finalizarea neconfirmată a sursei înainte de FINAL, verifică PCM și identitatea recepției de eșec la limita ASR și aliniază proprietățile de compilare documentate cu POM-ul.
     proof: 'mvn -B -ntp -pl atf-test-speech,atf-tests -am -Dtest=LivePcmPipeTest,LiveSpeechTranscriberTest,LivePartialFeedComponentTest,LiveCaptureContractComponentTest,SpeechBuildFactsTest -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
       - atf-speech/src/test/java/atf/speech/media/live/LivePipeChild.java
@@ -143,7 +143,7 @@ testChanges:
     status: VERIFIED
     base: 255e164fded548f72acabd5f9375dacc65b07562
     expires: 2026-11-30
-    reason: Reject a changed Deno pin before launch, reconcile the failing packet with the retained trace, and bound the STOP fixture to its intended four packets.
+    reason: Refuză înainte de lansare o versiune Deno diferită de cea fixată, corelează pachetul eșuat cu trasarea păstrată și limitează datele de test STOP la cele patru pachete prevăzute.
     proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=LivePcmPipeTest,CaptureWorkerLifecycleTest -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
       - atf-speech/src/test/java/atf/speech/media/live/LivePcmPipeTest.java

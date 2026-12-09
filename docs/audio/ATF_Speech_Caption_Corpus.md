@@ -10,7 +10,7 @@ development, separată de V2 orb și de acceptanța microfonului fizic.
 | Sursă | Acces la referință | Utilizare curentă |
 |---|---|---|
 | [Sintel, Blender, 14:48](https://www.youtube.com/watch?v=eRsGyueVLvQ) | Transcript atașat accesat în Browser MCP; [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Adding_captions_and_subtitles_to_HTML5_video) publică un fragment de două minute și WebVTT EN | Trei ferestre EN fixate înainte de inferență; video și WAV în colecție externă |
-| [Tears of Steel](https://www.youtube.com/watch?v=R6MlUcmOul8) | [Autorul publică subtitrări SRT](https://mango.blender.org/download/) | Candidat următor; bytes, segment și aliniere audio încă necalificate |
+| [Lacrimi de oțel](https://www.youtube.com/watch?v=R6MlUcmOul8) | [Autorul publică subtitrări SRT](https://mango.blender.org/download/) | Candidat următor; bytes, segment și aliniere audio încă necalificate |
 
 Doar sursele EN intră acum în calibrare; cererea RO și selectorul de limbă
 sunt suspendate. Filmele fără dialog nu sunt probe pozitive de recunoaștere. Pistele automate,
@@ -29,7 +29,7 @@ flowchart LR
     Worker --> Receipt["Revizii · STOP · TXT"]
     Select --> Quality["Evaluator Java · WER strict"]
     Receipt --> Quality
-    Quality --> Extent["Extent · PASS / FAIL"]
+    Quality --> Extent["Extent · RECESAT / RECEPT"]
 ```
 
 <details>

@@ -1,253 +1,246 @@
-# ATF Speech — persistent sherpa-onnx prototype
+<a id="atf-speech--persistent-sherpa-onnx-prototype"></a>
+# Vorbire ATF — prototip persistent sherpa-onnx
 
-## At a glance
+<a id="at-a-glance"></a>
+## Dintr-o privire
 
-The opt-in Windows x64 CPU prototype accepts local EN PCM and exposes
-replaceable partial snapshots plus one explicitly finished transcript.
-One owned child JVM keeps the recognizer and any required formatter loaded across
-serial independent sessions. The default file command still uses whisper.cpp.
+Prototipul CPU opt-in Windows x64 acceptă EN PCM local și expune instantanee parțiale înlocuibile plus o
+transcriere finalizată în mod explicit. Un JVM copil deținut păstrează dispozitivul de recunoaștere și
+orice formatator necesar încărcate în sesiuni independente de serie. Comanda implicită de fișier încă
+folosește whisper.cpp.
 
-The current prepared profile is **Kroko EN 2025-08-06**, using native casing
-and punctuation. The original six WAV and two codec quality cases pass under
-the unchanged references, WER policy and thresholds. The previous five failures
-remain reproducible with the legacy profile; their proof is historical.
-This is smoke acceptance, not representative acoustic certification or a change
-to the default Whisper file command.
+Profilul pregătit curent este **Kroko EN 2025-08-06**, folosind majuscule și semne de punctuație native.
+Cele șase cazuri originale de calitate WAV și două codec trec sub referințele neschimbate, politica și
+pragurile WER. Cele cinci eșecuri anterioare rămân reproductibile cu profilul moștenit; dovada lor este
+istorică. Aceasta este acceptarea fumului, nu o certificare acustică reprezentativă sau o modificare a
+comenzii implicite de fișier Whisper.
 
-## Contract atlas
+<a id="contract-atlas"></a>
+## Atlas de contracte
 
-| Responsibility | Entry point | Authority / boundary |
+| Responsibility | Punct de intrare | Autoritate / hotar |
 |---|---|---|
-| PCM and public lifecycle | [streaming package](../../atf-speech/src/main/java/atf/speech/streaming/README.md) | sample coordinates, revisions, explicit finish/cancel |
-| Persistent worker and final-text policy | [sherpa package](../../atf-speech/src/main/java/atf/speech/sherpa/README.md) | pinned SDK/JNI/models; native text or a separate punctuation model; no reference |
-| Strict profile | `StrictProfileReader` / `SherpaSettings` | one bounded typed document; every runtime/model file pinned |
-| File replay | `StreamingFileTranscriber` | verified bounded snapshot, exact final fragment; accelerated or paced |
-| Complete-text assessment | `TranscriptAssessment` | existing WER policy and independent corpus thresholds |
-| Audit composition | [consumer reporting package](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observations and existing verdicts projected through J10 |
-| Native tests | `SherpaSessionComponentTest`, `SherpaFileE2eSuite` | lifecycle/latency and acoustic quality are separate claims |
+| PCM și ciclul de viață public | [pachet de streaming](../../atf-speech/src/main/java/atf/speech/streaming/README.md) | coordonate eșantion, revizuiri, finish/cancel explicit |
+| Lucrător persistent și politică final-text | [pachet sherpa](../../atf-speech/src/main/java/atf/speech/sherpa/README.md) | fixat SDK/JNI/models; text nativ sau un model de punctuație separat; nicio referinta |
+| Profil strict | `StrictProfileReader` / `SherpaSettings` | un document dactilografiat mărginit; fiecare fișier runtime/model fixat |
+| Reluare fișier | `StreamingFileTranscriber` | instantaneu mărginit verificat, fragment final exact; accelerat sau ritmat |
+| Complete-text assessment | `TranscriptAssessment` | politica WER existentă și pragurile corpus independente |
+| Compoziția auditului | [pachet de raportare a consumatorilor](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) | observațiile și verdictele existente proiectate prin J10 |
+| Teste native | `SherpaSessionComponentTest`, `SherpaFileE2eSuite` | lifecycle/latency și calitatea acustică sunt revendicări separate |
 
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
 flowchart LR
-    PCM["Owned PCM snapshot"] -->|ordered frames| Session["Speech session"]
-    Session -->|bounded JSONL| Worker["Persistent child JVM"]
-    Worker -->|revisions| Partial["Raw partial snapshot"]
-    Worker -->|explicit EOF| Mode["Declared final-text policy"]
-    Mode -->|native casing / punctuation| Format["Preserve native text"]
-    Mode -->|unpunctuated ASR| Restore["Pinned punctuation model"]
-    Restore -->|word integrity| Final["Complete transcript"]
-    Format -->|word integrity| Final["Complete transcript"]
-    Final -->|unchanged oracle| Quality["Quality verdict"]
+    PCM["Instantaneu PCM deținut"] -->|cadre comandate| Session[Sesiune de discursn"]
+    Session -->|JSONL mărginit| Worker[JVM copil persistentM"]
+    Worker -->|revisions| Partial["Instantaneu parțial brut"]
+    Worker -->|explicit EOF| Mode["Politica declarată final-text"]
+    Mode -->|majuscule/punctuația native| Format["Păstrați textul nativ"]
+    Mode -->|unpunctuated ASR| Restore["Model de punctuație fixat"]
+    Restore -->|integritatea cuvântului| Final["Complete transcript"]
+    Format -->|integritatea cuvântului| Final["Complete transcript"]
+    Final -->|oracol neschimbat| Quality[Verdict de calitatet"]
     Session -->|PCM + events| Receipt["Terminal receipt"]
     Receipt --> Audit["Extent / fallback"]
     Quality --> Audit
 ```
 
 <details>
-<summary><strong>Legend — lifecycle and evidence</strong></summary>
+<summary><strong>Legendă – ciclul de viață și dovezi</strong></summary>
 
-- Partial text replaces the previous snapshot; concatenation duplicates words.
-- `finish` flushes once; close/cancel never promotes a prefix to a transcript.
-- Startup, per-request exchange, text, diagnostics, PCM/event bytes, frames
-  and total input samples have explicit independent budgets.
-- A stale, malformed, missing, over-budget or interrupted reply invalidates
-  the entire owner. Recovery requires an explicit new owner; no audio replay.
-- Native code loads only inside the child. Java pipe I/O uses dedicated
-  daemon platform threads because blocking pipes can pin Java 21 carriers.
-- `stream-receipt.json` is terminal authority. An observed FINAL event is
-  not a returned result or a quality verdict if later persistence fails.
+- Textul parțial înlocuiește instantaneul anterior; concatenarea dublează cuvintele.
+- `finish` se clătește o dată; close/cancel nu promovează niciodată un prefix la o transcriere.
+- Pornirea, schimbul per-request, textul, diagnosticarea, octeții PCM/event, cadrele și eșantioanele de
+  intrare totale au bugete independente explicite.
+- Un răspuns învechit, malformat, lipsă, over-budget sau întrerupt, anulează întregul proprietar.
+  Recuperarea necesită un nou proprietar explicit; fără reluare audio.
+- Codul nativ se încarcă numai în interiorul copilului. Conducta Java I/O folosește fire de execuție
+  dedicate platformei demon, deoarece blocarea conductelor poate fixa suporturile Java 21.
+- `stream-receipt.json` este autoritatea terminală. Un eveniment FINAL observat nu este un rezultat
+  returnat sau un verdict de calitate dacă persistența ulterioară eșuează.
 
 </details>
 
 ## Prepare explicitly
 
-From an owned TMP source stage with JDK 21, Maven and Windows `tar`:
+Dintr-o etapă sursă TMP deținută cu JDK 21, Maven și Windows `tar`:
 
 ```powershell
 ./tools/speech/Prepare-SherpaRuntime.ps1 -Destination C:/ATF-runtime/sherpa-new
 ```
 
-The destination must be new and external. The script verifies the pinned
-manifest and writes `sherpa.yaml` plus `preparation.json`. `-ArtifactCache`
-can reuse a read-only directory containing the six direct runtime/model files;
-every copy is checked against the same digest. Native-text preparation needs
-no punctuation archive or tar executable.
-An invalid cache entry fails without a network fallback or overwrite.
+Destinația trebuie să fie nouă și externă. Scriptul verifică manifestul fixat și scrie `sherpa.yaml` plus
+`preparation.json`. `-ArtifactCache` poate reutiliza un director read-only care conține cele șase fișiere
+directe runtime/model; fiecare copie este verificată cu același rezumat. Pregătirea Native-text nu
+necesită arhivă de punctuație sau executabil tar. O intrare nevalidă în cache nu reușește fără o
+alternativă de rețea sau o suprascriere.
 
-The profile pins sherpa-onnx 1.13.5 and
-[Kroko EN 2025-08-06](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/tree/572aaf4e2e0c603c3fc2a574d096e755a178faa1).
-Encoder, decoder, joiner and vocabulary use immutable revision URLs and SHA-256.
-The [model owner](https://huggingface.co/Banafo/Kroko-ASR) declares community
-weights CC-BY-SA, separately from the Apache-2.0 runtime. Attribution/license
-provenance remains in the preparation manifest; no model bytes enter source.
-This profile does not download/load the older punctuation model.
+Pinii de profil sherpa-onnx 1.13.5 și [Kroko EN
+2025-08-06](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/tree/572aaf4e2e0c603c3fc2a574d096e755a178faa1).
+Codificatorul, decodorul, unitorul și vocabularul folosesc revizuirea imuabilă URLs și SHA-256.
+[proprietarul modelului](https://huggingface.co/Banafo/Kroko-ASR) declară ponderile comunității CC-BY-SA,
+separat de timpul de execuție Apache-2.0. Proveniența Attribution/license rămâne în manifestul de
+pregătire; nici un model de octeți nu intră sursă. Acest profil nu download/load modelul de punctuație mai
+vechi.
 
-The pure JVM SDK is a versioned compile dependency from JitPack; its bytes
-were compared with the official release. JNI and model files are never
-downloaded or executed by the default Maven lifecycle. Preparation is not
-quality certification, and the model identity is not an independent oracle.
+SDK-ul JVM pur este o dependență de compilare versiunea de la JitPack; octeții săi au fost comparați cu
+ediția oficială. JNI și fișierele model nu sunt niciodată descărcate sau executate după ciclul de viață
+implicit Maven. Pregătirea nu este certificare de calitate, iar identitatea modelului nu este un oracol
+independent.
 
-## Run quality and latency separately
+<a id="run-quality-and-latency-separately"></a>
+## Calitatea și latența rulează separat
 
-From the stage root; use an owned private Maven cache as required by the build
-process. The paths below are examples, not machine-specific defaults.
+De la rădăcina scenei; utilizați o memorie cache Maven privată deținută, așa cum este cerut de procesul de
+construire. Căile de mai jos sunt exemple, nu valorile implicite machine-specific.
 
 ```powershell
 mvn -B "-Dtest=SherpaFileE2eSuite,SherpaSessionComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.sherpa=true" "-Datf.speech.sherpa.config=C:/ATF-runtime/sherpa-new/sherpa.yaml" "-Datf.speech.report.directory=C:/TEMP/sherpa-extent" test
 ```
 
-Add `-Datf.speech.report.renderer=FALLBACK` for the second renderer. In IntelliJ,
-select the same class, suite or individual method, use JDK 21 and the imported
-Maven classpath, and set the same VM properties and module working directory.
-`ATF_REPORT_PATH=` appears after report close. Without the opt-in property,
-native tests are SKIP and provide no acoustic evidence.
+Adăugați `-Datf.speech.report.renderer=FALLBACK` pentru al doilea randament. În IntelliJ, selectați
+aceeași clasă, suită sau metodă individuală, utilizați JDK 21 și calea de clasă Maven importată și setați
+aceleași proprietăți VM și director de lucru al modulului. `ATF_REPORT_PATH=` apare după închiderea
+raportului. Fără proprietatea opt-in, testele native sunt SKIP și nu oferă dovezi acustice.
 
-`SherpaSessionComponentTest` has four native cases: three paced replays and
-cancel followed by two independent sessions on the same loaded owner.
-The default measured EOF-tail budget is **1000 ms**, configured before the run
-by `atf.speech.sherpa.final.max.ms`; this is a smoke budget, not a production
-SLA. The native quality gate always uses the existing six fixture thresholds.
+`SherpaSessionComponentTest` are patru cazuri native: trei reluări ritmate și anulare, urmate de două
+sesiuni independente pe același proprietar încărcat. Bugetul EOF-tail măsurat implicit este **1000 ms**,
+configurat înainte de rulare de către `atf.speech.sherpa.final.max.ms`; acesta este un buget de fum, nu un
+SLA de producție. Poarta de calitate nativă folosește întotdeauna cele șase praguri de fixare existente.
 
-Paced frames are offered only after their final sample becomes available.
-The measured tail is replay wall time minus original audio duration. This
-clock starts after OPEN and ends after finish returns, including ingress
-backlog, EOF decode, formatting and the terminal receipt write. Engine/session
-timing remains a separate diagnostic interval and is not used as the replay
-tail. Startup/readiness is outside paced audio timing. First non-empty partial
-includes initial silence and is not a word-level latency measurement.
+Cadrele ritmate sunt oferite numai după ce eșantionul lor final devine disponibil. Coada măsurată este
+timpul de reluare minus durata audio originală. Acest ceas începe după DESCHIS și se termină după
+returnările de terminare, inclusiv înregistrările de intrare, decodificarea EOF, formatarea și scrierea
+chitanței terminalului. Cronometrarea Engine/session rămâne un interval de diagnosticare separat și nu
+este utilizat ca coadă de reluare. Startup/readiness este sincronizarea audio în afara ritmului. Primul
+parțial non-empty include liniștea inițială și nu este o măsurare a latenței word-level.
 
-## Formatting and refusal policy
+<a id="formatting-and-refusal-policy"></a>
+## Politica de formatare și refuz
 
-The raw recognizer text is retained in `transcript.raw.txt`.
-`SherpaTextFormatter` selects one explicit capability policy:
+Textul de recunoaștere brut este păstrat în `transcript.raw.txt`. `SherpaTextFormatter` selectează o
+politică explicită de capacitate:
 
-| Profile / mode | Finalization and required artifacts |
+| Profile / mode | Finalizare și artefacte necesare |
 |---|---|
-| schema 2 or 3 / RECOGNIZER_NATIVE | preserve native casing and punctuation; add a terminal mark only if absent; exactly six runtime/acoustic pins |
-| schema 2 or 3 / RESTORE_PUNCTUATION | use a separate pinned EN model; exactly eight pins including punctuation/vocabulary |
-| legacy schema 1 | preserve its original restoration policy and eight pins; missing mode migrates explicitly before strict binding |
+| schema 2 sau 3 / RECOGNIZER_NATIVE | păstrează majusculele și semnele de punctuație native; adăugați un marcaj terminal numai dacă este absent; exact șase pini runtime/acoustic |
+| schema 2 sau 3 / RESTORE_PUNCTUATION | utilizați un model EN fixat separat; exact opt pini, inclusiv punctuation/vocabulary |
+| schema moștenită 1 | păstrează politica inițială de restaurare și opt știfturi; modul lipsă migrează în mod explicit înainte de legarea strictă |
 
-Schemas 2/3 require the exact final-text enum name. Schema 3 additionally
-requires an explicit native model family; schemas 1/2 keep AUTO compatibility. Null, ordinal numbers, whitespace-altered
-values, unknown properties and mixed/missing artifact sets are rejected before
-starting a worker. Root null/array/scalar cannot become an absent profile.
-Existing Java constructors and schema-1 profiles remain compatible.
+Schemele 2/3 necesită numele exact de enumerare final-text. Schema 3 necesită în plus o familie de modele
+native explicite; schemele 1/2 păstrează compatibilitatea AUTO. Numerele nule, ordinale, valorile
+whitespace-altered, proprietățile necunoscute și seturile de artefacte mixed/missing sunt respinse înainte
+de a începe un lucrător. Root null/array/scalar nu poate deveni un profil absent. Constructorii Java
+existenți și profilurile schema-1 rămân compatibile.
 
-Applying a punctuation model to the Kroko text produced `folder..` and
-`today,.` in the diagnostic probe. Native mode prevents that second pass;
-it does not strip punctuation, rewrite words, merge `to day` or consult an oracle.
-`FinalTextIntegrity` still rejects lexical/boundary/quantity changes.
-Silence remains empty and does not call a formatting model.
+Aplicarea unui model de punctuație textului Kroko a produs `folder..` și `today,.` în sonda de
+diagnosticare. Modul nativ împiedică a doua trecere; nu dezlipește semnele de punctuație, nu rescrie
+cuvintele, nu îmbină `to day` sau nu consultă un oracol. `FinalTextIntegrity` încă respinge modificările
+lexical/boundary/quantity. Tăcerea rămâne goală și nu apelează la un model de formatare.
 
-The old 2023 profile still reports WER 0.30 on the five correlated variants.
-The new profile reports WER **0.00** on those same cases; JFK is **1/22**
-(0.04545) and silence/noise remain empty. Thresholds stay 0.15 / 0.20 / 0.00.
-The earlier native-text checkpoint passes 23 component/E2E cases per renderer, including
-the original codec tolerance and paced/cancel controls. No tuning of the WER
-policy or expected-dependent rewriting was introduced.
+Vechiul profil din 2023 raportează încă WER 0,30 pentru cele cinci variante corelate. Noul profil
+raportează WER **0,00** pentru aceleași cazuri; JFK este **1/22** (0,04545) și silence/noise rămân goale.
+Pragurile rămân 0,15 / 0,20 / 0,00. Punctul de control native-text anterior trece de 23 de cazuri
+component/E2E per randament, inclusiv toleranța codecului original și controalele paced/cancel. Nu a fost
+introdusă nicio ajustare a politicii WER sau rescrierea expected-dependent.
 
-## Evidence and limits
+<a id="evidence-and-limits"></a>
+## Dovezi și limite
 
-Each engine owns profile/command/diagnostic files. Each session retains
-original PCM, revisions, raw/formatted text and schema-1 terminal receipt.
-Receipts and Extent/fallback expose the actual final-text mode and declared
-native model selection, without inferring a family for legacy AUTO evidence.
-Original sample counts exclude the explicit 8000-sample prefix and
-12800-sample EOF padding in the prepared profile. PCM, profile and artifact
-hashes identify actual inputs and policy. Cancellation/failure receipts
-retain offered versus acknowledged samples and never return `Transcript`.
+Fiecare motor deține fișiere profile/command/diagnostic. Fiecare sesiune păstrează originalul PCM,
+revizuirile, textul raw/formatted și chitanța terminalului schema-1. Chitanțe și Extent/fallback expun
+modul real final-text și selecția modelului nativ declarat, fără a deduce o familie pentru dovezile AUTO
+moștenite. Numărările de eșantioane originale exclud prefixul explicit de 8000 de eșantioane și umplutura
+EOF de 12800 de eșantioane în profilul pregătit. PCM, hashurile de profil și artefacte identifică
+intrările reale și politica. Chitanțele Cancellation/failure păstrează mostrele oferite față de cele
+confirmate și nu returnează niciodată `Transcript`.
 
-The caller owns the engine and serializes session use. One active session is
-allowed; concurrent audio callers, multiplexing, VAD endpointing, word-time
-alignment and bounded long-running rotation remain outside the ASR prototype. The separate [device adapter](../audio/ATF_Speech_Device_Capture.md) owns explicit microphone/loopback acquisition and backpressure, with its own acceptance. The file adapter's immutable
-snapshot is external; it does not modify or delete the input.
+Apelantul deține motorul și serializează utilizarea sesiunii. Este permisă o singură sesiune activă;
+apelanții audio concurenți, multiplexarea, punctul final VAD, alinierea word-time și rotația long-running
+limitată rămân în afara prototipului ASR. [device adapter](../audio/ATF_Speech_Device_Capture.md) separat
+deține achiziția și contrapresiune explicită microphone/loopback, cu propria sa acceptare. Instantaneul
+imuabil al adaptorului de fișiere este extern; nu modifică sau șterge intrarea.
 
-Full transcripts/events stay external. Report bodies have their existing
-display budget, assertions keep the effective 240-character default, and WER
-uses complete text before projection. The renderer never runs ASR or changes
-a verdict. The fallback contrast issue remains owned by J0.
+transcripts/events complet rămâne extern. Corpurile de raport au bugetul de afișare existent, aserțiile
+păstrează valoarea implicită efectivă de 240 de caractere, iar WER utilizează textul complet înainte de
+proiectare. Redarea nu rulează niciodată ASR și nici nu modifică un verdict. Problema contrastului de
+rezervă rămâne deținută de J0.
 
-[Testing](../execution/ATF_Speech_Testing.md) · [streaming decision](ATF_Speech_Streaming_Decision.md) ·
-[remaining criteria](../feedback/ATF_Speech_Live_Audio_Feedback.md) ·
-[implementation journal](../execution/ATF_Speech_Implementation_Journal.md).
+[Testing](../execution/ATF_Speech_Testing.md) · [decizie de streaming](ATF_Speech_Streaming_Decision.md) ·
+[criteriile rămase](../feedback/ATF_Speech_Live_Audio_Feedback.md) · [jurnal de
+implementare](../execution/ATF_Speech_Implementation_Journal.md).
 
-## Incremental conversion of local media
+<a id="incremental-conversion-of-local-media"></a>
+## Conversie incrementală a mass-media locale
 
-The [media decoder atlas](../../atf-speech/src/main/java/atf/speech/media/streaming/README.md)
-documents `StreamingMediaTranscriber`: WAV, MP3, MP4, M4A, FLAC, OGG, AAC and
-WebM to canonical PCM through a pipe, with partial callbacks before completion.
-The source snapshot is bounded/verified; no full canonical WAV is generated.
-Decoder failure cancels ASR without finalizing or replaying the prefix.
+[media decoder atlas](../../atf-speech/src/main/java/atf/speech/media/streaming/README.md) documentează
+`StreamingMediaTranscriber`: WAV, MP3, MP4, M4A, FLAC, OGG, AAC și WebM la PCM canonic printr-o conductă,
+cu apeluri parțiale înainte de finalizare. Instantaneul sursă este bounded/verified; nu este generat
+niciun WAV canonic complet. Eșecul decodorului anulează ASR fără a finaliza sau a reda prefixul.
 
-Prepare an explicit pinned `FfmpegSettings` profile using the existing media
-preparation workflow. The current prototype Java API is in the atlas; it does
-not add a second operational CLI or alter `Transcribe-Speech.ps1`.
+Pregătiți un profil `FfmpegSettings` fixat explicit utilizând fluxul de lucru existent pentru pregătirea
+suportului. Actualul prototip Java API se află în atlas; nu adaugă un al doilea CLI operațional sau nu
+modifică `Transcribe-Speech.ps1`.
 
-For codec tests, generate the external fixtures from the pinned synthetic WAV,
-record source/tool/output hashes and commands in `streaming-manifest.json`,
-and set `atf.speech.media.inputs` to that directory. Tests verify the manifest
-against the original independent corpus. Generated names are `synthetic` with
-extensions mp3/mp4/flac/ogg/m4a/aac/webm, `stereo.wav`, `silent-video.mp4` and
-`corrupt.mp4`. Codecs are not independent voices or a representative holdout.
+Pentru testele de codec, generați dispozitivele externe din WAV sintetic fixat, înregistrați hash-urile și
+comenzile source/tool/output în `streaming-manifest.json` și setați `atf.speech.media.inputs` în acel
+director. Testele verifică manifestul față de corpus independent original. Numele generate sunt
+`synthetic` cu extensiile mp3/mp4/flac/ogg/m4a/aac/webm, `stereo.wav`, `silent-video.mp4` și
+`corrupt.mp4`. Codecurile nu sunt voci independente sau o rezistență reprezentativă.
 
 ```powershell
 mvn -B "-Dtest=StreamingMediaSuite" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.sherpa=true" "-Datf.speech.media.streaming=true" "-Datf.speech.sherpa.config=C:/ATF-runtime/sherpa-new/sherpa.yaml" "-Datf.speech.media.config=C:/ATF-runtime/media.yaml" "-Datf.speech.media.inputs=C:/TEMP/stream-media-fixtures" "-Datf.speech.report.directory=C:/TEMP/stream-media-extent" test
 ```
 
-Use the same VM options with individual classes/methods in IntelliJ; add the
-fallback property for the other renderer. Media EOF-to-final is measured from
-verified decoder EOF and cannot be substituted for the paced WAV adapter's
-original-sample-availability tail. Startup, source hashing and original-media
-PTS/live-edge delay remain separate concerns.
+Utilizați aceleași opțiuni VM cu classes/methods individual în IntelliJ; adăugați proprietatea de rezervă
+pentru celălalt redator. Media EOF-to-final este măsurată din decodorul EOF verificat și nu poate fi
+înlocuită cu coada original-sample-availability a adaptorului WAV ritmat. Pornirea, hashingul sursei și
+întârzierea original-media PTS/live-edge rămân preocupări separate.
 
-## Network live sources and YouTube
+<a id="network-live-sources-and-youtube"></a>
+## Surse live în rețea și YouTube
 
-The confirmed first source is local files. HTTPS/HLS acquisition and YouTube
-Live are not implemented or certified by these codec tests. A watch page needs
-a source resolver; it is not a demuxer input. The current
-[yt-dlp EJS documentation](https://github.com/yt-dlp/yt-dlp/wiki/EJS) also requires
-a supported external JavaScript runtime for YouTube extraction. That deployment
-cost belongs to a separate pinned acquisition adapter, not the ASR worker.
+Prima sursă confirmată sunt fișierele locale. Achiziția HTTPS/HLS și YouTube Live nu sunt implementate sau
+certificate de aceste teste de codec. O pagină de vizionare are nevoie de un solutor sursă; nu este o
+intrare de demuxer. Actualul [yt-dlp EJS documentation](https://github.com/yt-dlp/yt-dlp/wiki/EJS)
+necesită, de asemenea, un timp de rulare extern JavaScript acceptat pentru extragerea YouTube. Costul
+respectiv de implementare aparține unui adaptor de achiziție fixat separat, nu lucrătorului ASR.
 
-A later authorized live-source increment must establish URL expiry/reconnect,
-segment identity, discontinuities, partial cancellation, bounded backlog and
-source-to-caption timing. It must not replay uncertain media after reconnect
-or call a controlled HLS fixture YouTube Live acceptance.
-The [FFmpeg protocol contract](https://ffmpeg.org/ffmpeg-protocols.html) and
-[format contract](https://ffmpeg.org/ffmpeg-formats.html) describe the decoder
-capabilities; they do not certify source acquisition or ASR quality.
+O creștere live-source autorizată ulterioară trebuie să stabilească adresa URL expiry/reconnect,
+identitatea segmentului, discontinuitățile, anularea parțială, acumularea limitată și sincronizarea
+source-to-caption. Nu trebuie să redea conținut media incert după reconectare sau să apeleze un dispozitiv
+HLS controlat YouTube Acceptare live. [FFmpeg protocol contract](https://ffmpeg.org/ffmpeg-protocols.html)
+și [format contract](https://ffmpeg.org/ffmpeg-formats.html) descriu capacitățile decodorului; nu
+certifică achiziția la sursă sau calitatea ASR.
 
-## Guest startup investigation
+<a id="guest-startup-investigation"></a>
+## Investigație la pornirea invitaților
 
-The requested target is the current VirtualBox Windows guest. The preparation
-manifest now emits schema 3 with modelType ZIPFORMER2 and the already exercised
-two-thread guest policy. This aligns the generated profile with the effective
-two-thread verification profile; it is not a measured claim that two threads
-outperform every other setting. All six artifact pins, references, decoding,
-prefix/flush, frame/resource limits, startup/request deadlines and the 1000 ms
-final-tail smoke gate remain unchanged.
+Ținta solicitată este oaspetele actual VirtualBox Windows. Manifestul de pregătire emite acum schema 3 cu
+modelType ZIPFORMER2 și politica de oaspeți two-thread deja exercitată. Acest lucru aliniază profilul
+generat cu profilul de verificare efectiv two-thread; nu este o afirmație măsurată că două fire depășesc
+orice altă setare. Toate cele șase pini de artefact, referințele, decodarea, limitele prefix/flush,
+frame/resource, termenele limită startup/request și poarta de fum final-tail de 1000 ms rămân neschimbate.
 
-[Sherpa 1.13.5 initialization](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/csrc/online-transducer-model.cc)
-constructs an extra ONNX session to discover an omitted model family. Its
-[Java configuration](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/java-api/src/main/java/com/k2fsa/sherpa/onnx/OnlineModelConfig.java)
-supports explicit selection. A diagnostic ABBA comparison used the same six
-artifacts, CPU threads and 30000 ms deadline: AUTO 13066.6 / 18526.1 ms;
-ZIPFORMER2 8629.0 / 7852.2 ms. These four fresh model-construction probes are
-not a p95, quality or continuous-capture benchmark. They accept no audio and
-cannot replay a prefix.
+[Inițializare Sherpa
+1.13.5](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/csrc/online-transducer-model.cc)
+construiește o sesiune suplimentară ONNX pentru a descoperi o familie de modele omise. [Java
+configuration](https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v1.13.5/sherpa-onnx/java-api/src/main/java/com/k2fsa/sherpa/onnx/OnlineModelConfig.java)
+acceptă selecția explicită. O comparație ABBA de diagnosticare a folosit aceleași șase artefacte, fire CPU
+și termen limită de 30000 ms: AUTO 13066,6 / 18526,1 ms; ZIPFORMER2 8629.0 / 7852.2 ms. Aceste patru
+proaspete sonde model-construction nu sunt un etalon p95, de calitate sau continuous-capture. Aceștia nu
+acceptă sunet și nu pot reda un prefix.
 
-The first explicit-family matrix still records one real cold startup TIMEOUT:
-operator-profile YAML parsing reached about 11 s and native loading another
-7 s before recognizer construction. That failure remains recorded. The final
-worker consumes parent-written canonical JSON, keeps strict bounded binding,
-verifies every pin again and omits YAML dependencies. No validation, model
-hash or native construction work is relabeled READY or moved after readiness.
-Per-request reader preparation belongs before READY, not first OPEN.
+Prima matrice explicit-family încă înregistrează o singură pornire la rece TIMEOUT: operator-profile YAML
+parsing a ajuns la aproximativ 11 s și încărcarea nativă cu încă 7 s înainte de construirea recunoașterii.
+Acel eșec rămâne înregistrat. Lucrătorul final consumă parent-written canonic JSON, păstrează legăturile
+strict limitate, verifică din nou fiecare pin și omite dependențele YAML. Nicio validare, model de hash
+sau lucrări de construcție native nu sunt reetichetate PREGATA sau mutate după pregătire. Pregătirea
+cititorului Per-request aparține înainte de READY, nu mai întâi DESCHIS.
 
-A startup marker records process entry, profile read, each artifact verification,
-native load, recognizer/formatter creation and READY publication. The parent
-retains the last complete observed marker together with the original typed
-failure and external stderr. READY_PUBLISHED alone is not acceptance if parent
-observation misses the deadline. Native capture retains its own independent
-loss/deadline gates. Current result scopes belong to the implementation journal;
-model initialization progress cannot close the guest audio-continuity criterion.
+Un marcator de pornire înregistrează intrarea procesului, citirea profilului, verificarea fiecărui
+artefact, încărcarea nativă, crearea recognizer/formatter și publicarea READY. Părintele reține ultimul
+marker complet observat împreună cu eșecul introdus original și stderr extern. Numai READY_PUBLISHED nu
+este acceptat dacă observația părinților pierde termenul limită. Captura nativă își păstrează propriile
+porți independente loss/deadline. Domeniile curente ale rezultatelor aparțin jurnalului de implementare;
+progresul inițializării modelului nu poate închide criteriul audio-continuity pentru oaspeți.

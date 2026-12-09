@@ -33,22 +33,23 @@ Inventarul relativ și protecția bypass-ului target rămân livrate.
 **Închidere:** contractele factuale rămase au probe negative legate la owner,
 fără fals PASS și fără extinderea artificială a catalogului de patru module.
 
-### Model artifact extensions — reproduced remaining coverage gap
+<a id="model-artifact-extensions--reproduced-remaining-coverage-gap"></a>
+### Model de extensii de artefact — reproduce decalajul de acoperire rămas
 
-- The relative inventory fix is preserved.
-- A separate post-delivery probe on the current compiled inventory placed harmless text at `atf-speech/src/main/resources/runtime/harmless.onnx` plus a `.bin` control inside an owned TMP workspace.
-- The `.bin` control is rejected; `.onnx` is not.
-- The current forbidden-extension policy covers bin/exe/dll/pyc, while the new runtime actually uses ONNX models.
-- This is a policy coverage gap, not evidence that a real model was delivered into the checkout.
+- Se păstrează corecția relativă a inventarului.
+- O sondă separată post-delivery din inventarul compilat curent a plasat text inofensiv la `atf-speech/src/main/resources/runtime/harmless.onnx` plus un control `.bin` într-un spațiu de lucru TMP deținut.
+- Controlul `.bin` este respins; `.onnx` nu este.
+- Politica actuală forbidden-extension acoperă bin/exe/dll/pyc, în timp ce noul timp de execuție utilizează de fapt modele ONNX.
+- Acesta este un decalaj de acoperire a politicii, nu o dovadă că un model real a fost livrat în casă.
 
-- [ ] Cover the model artifacts actually used by J3, including mixed-case
-  ONNX names, with negative source/resource fixtures and positive generated-
-  root controls. Preserve the approved Reporting pair and audio fixture policy.
-- [ ] Document the extension-based scope precisely; do not claim detection
-  of every renamed binary. Keep the existing relative-output exclusions.
+- [ ] Acoperiți artefactele model utilizate efectiv de J3, inclusiv numele mixed-case ONNX, cu dispozitive
+  negative source/resource și controale pozitive generate de rădăcină. Păstrați politica aprobată de
+  pereche și dispozitiv audio Reporting.
+- [ ] Documentați cu precizie scopul extension-based; nu pretindeți detectarea fiecărui binar redenumit.
+  Păstrați excluderile relative-output existente.
 
-Proof: `audit/live-delivery-verification.json` under the prototype TMP root
-recorded in the journal; the probe path and compiled-source context are retained.
+Dovada: `audit/live-delivery-verification.json` sub prototipul rădăcină TMP înregistrată în jurnal; calea
+sondei și contextul compiled-source sunt reținute.
 
 ## SPEECH-OOP-02 — separați noile motive de schimbare înainte de chunking
 
@@ -78,74 +79,75 @@ fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clas
 [Audit media livrat](../../atf-test-speech/README.md#contractul-raportului) ·
 [performanță](../assessment/ATF_Speech_Performance.md) · [index](README.md).
 
-## SPEECH-DIAGNOSTICS-03 — retain failed script-contract evidence
+<a id="speech-diagnostics-03--retain-failed-script-contract-evidence"></a>
+## SPEECH-DIAGNOSTICS-03 — păstrați dovezile script-contract nereușite
 
-**Priority: 87/100** = impact 35 + gap 24 + actionable 20 + documentation 8.
-**Owner:** SpeechDiagnosticScriptsTest and controlled PowerShell fixtures;
-collection implementation remains in tools/speech/diagnostics.
+**Prioritate: 87/100** = impact 35 + decalaj 24 + acționabil 20 + documentație 8. **Proprietar:**
+SpeechDiagnosticScriptsTest și corpuri de iluminat PowerShell controlate; implementarea colectării rămâne
+în tools/speech/diagnostics.
 
-- The initial selected reactor executes 505 tests: 478 pass, 26 explicit opt-in skips and one failure.
-- The functional diagnostic-script contract exceeds its existing 60-second wrapper budget.
-- A separate isolated selection retains a failure at Controlled literal argument child failed, using the existing 10-second child budget.
-- These outcomes do not prove an argument-quoting defect or a host ETW failure; the missing phase evidence prevents that conclusion.
+- Reactorul selectat inițial execută 505 teste: 478 de trecere, 26 de ochiuri explicite opt-in și o defecțiune.
+- Contractul funcțional diagnostic-script depășește bugetul actual de 60 de secunde.
+- O selecție izolată separată reține un eșec la Argumentul literal controlat Child failed, utilizând bugetul copil existent de 10 secunde.
+- Aceste rezultate nu dovedesc un defect argument-quoting sau o eroare ETW gazdă; dovezile fazei lipsă împiedică această concluzie.
 
-- The timeout message contains only a @TempDir log path.
-- That directory is removed after JUnit completion.
-- The fixture's failing Check also omits the native result, stdout/stderr references and elapsed phase.
-- Historical passes do not certify the failed reactor selection; the later isolated 2/2 pass has its own explicit scope.
+- Mesajul timeout conține doar o cale de jurnal @TempDir.
+- Directorul respectiv este eliminat după finalizarea JUnit.
+- Verificarea eșuată a dispozitivului omite, de asemenea, rezultatul nativ, referințele stdout/stderr și faza scursă.
+- Trecerile istorice nu certifică selecția reactorului eșuat; trecerea 2/2 izolată ulterioară are propriul său domeniu de aplicare explicit.
 
-- [ ] Preserve a bounded failure bundle outside automatic @TempDir cleanup,
-  with stage, effective executable/budget, elapsed, exit/timeout state and raw
-  diagnostic hashes. Keep synthetic HOST_TRACE_READY markers labelled fixture.
-- [ ] Surface the original failing native result before Check throws. Include
-  controlled nonzero, timeout and wrapper-timeout paths in the permanent test.
-- [ ] Diagnose parent/child startup versus operation cost on the declared
-  runtime. Do not inflate thresholds, silently skip the functional branch,
-  change ExecutionPolicy or classify a subsequent pass as the first result.
-- [ ] Verify owned descendants actually terminate and report incomplete cleanup;
-  do not infer their termination solely from the parent exit.
+- [ ] Păstrați un pachet de eșec limitat în afara curățării automate @TempDir, cu etapă, executable/budget
+  efectiv, scurs, stare exit/timeout și hashuri de diagnosticare brute. Păstrați marcajele sintetice
+  HOST_TRACE_READY etichetate dispozitiv.
+- [ ] Evidențiați rezultatul nativ inițial eșuat înainte de aruncările de verificare. Includeți căile
+  controlate non-zero, timeout și wrapper-timeout în testul permanent.
+- [ ] Diagnosticați pornirea parent/child în comparație cu costul de funcționare în timpul de rulare
+  declarat. Nu umflați praguri, săriți în tăcere ramura funcțională, schimbați ExecutionPolicy sau
+  clasificați o trecere ulterioară ca prim rezultat.
+- [ ] Verificați că descendenții deținuți chiar încetează și raportați curățarea incompletă; nu deduceți
+  încetarea lor numai din ieșirea părintelui.
 
-Proof: preflight-build.log and diagnostics-classpath-fixed.log under
-j3-host-run-c79f1aaffbba in TMP. An earlier launcher classpath failure is an
-operator diagnostic, not a product test result. This review did not start real ETW/capture.
+Dovada: preflight-build.log și diagnostics-classpath-fixed.log sub j3-host-run-c79f1aaffbba în TMP. O
+defecțiune anterioară a căii de clasă a lansatorului este un diagnostic al operatorului, nu un rezultat al
+testului de produs. Această recenzie nu a început real ETW/capture.
 
-### DIAGNOSTICS-03 — live selector update and bounded retest
+<a id="diagnostics-03--live-selector-update-and-bounded-retest"></a>
+### DIAGNOSTICS-03 — actualizare live a selectorului și retestare limitată
 
-- A concurrent owner change corrects the WPR selector to .Light. This review's read-only profiledetails call accepts it; the old .Light.Memory selector is rejected. No ETW recording is started.
-- After reconciling that live change into the owned stage, the same isolated JUnit selection passes 2/2 in 15.266 seconds with all 60 controlled checks. Keep both earlier failures and this passing selection; repeatability and failure-diagnostic retention remain open.
-- Add a bounded read-only selector/profile contract where the installed Windows tool is explicitly available. Controlled WPR mocks do not validate the real selector grammar. Do not enable a recording or elevate merely to validate a profile.
-- The owner's current journal records a host stop timeout, scoped cancel and recovered partial ETL, without a matched guest probe. Keep the existing host/guest handoff at MICROPHONE-01; a parsed salvage file does not become COLLECTED or a clock/causality proof.
+- O schimbare simultană a proprietarului corectează selectorul WPR la .Light. Apelul pentru detaliile profil read-only al acestei recenzii îl acceptă; vechiul selector .Light.Memory este respins. Nicio înregistrare ETW nu este începută.
+- După reconcilierea acelei modificări live în etapa deținută, aceeași selecție izolată JUnit trece 2/2 în 15.266 secunde cu toate cele 60 de verificări controlate. Păstrați atât eșecurile anterioare, cât și această selecție trecătoare; repetabilitatea și reținerea failure-diagnostic rămân deschise.
+- Adăugați un contract read-only selector/profile limitat în care instrumentul Windows instalat este disponibil în mod explicit. Bateriile WPR controlate nu validează gramatica reală a selectorului. Nu activați o înregistrare sau ridicați doar pentru a valida un profil.
+- Jurnalul curent al proprietarului înregistrează un timeout de oprire a gazdei, o anulare a domeniului și un ETL parțial recuperat, fără o sondă de invitat potrivită. Păstrați transferul host/guest existent la MICROPHONE-01; un fișier de salvare analizat nu devine COLECTAT sau o dovadă clock/causality.
 
-The latest live module, journal and Live Audio feedback are preserved unchanged
-by this feedback promotion. Their hashes are retained in the review's
-j3-concurrent-live-changes.json. No larger timeout or replay is proposed to
-close these criteria.
+Cel mai recent modul live, jurnal și feedback Live Audio sunt păstrate neschimbate prin această promovare
+de feedback. Hashurile lor sunt păstrate în j3-concurrent-live-changes.json al recenziei. Nu se propune un
+timeout mai mare sau reluare pentru a închide aceste criterii.
 
-## J0 producer review — reuse and adoption boundaries
+<a id="j0-producer-review--reuse-and-adoption-boundaries"></a>
+## Revizuirea producătorului J0 – limite de reutilizare și adoptare
 
-- J0 now owns distinct console-channel and upstream HTTP cancellation findings.
-  Speech does not thereby acquire a demonstrated HTTP defect in its device path;
-  those generic fixes cannot explain or close HDA discontinuity or ASR quality.
-- The deployed Test Kit pair documents Unicode-safe preview in its [usage guide](../../lib/README.TestKit.md). Speech keeps the complete evaluation inputs and the configured display limit.
-- Keep JUnit property scope and failure-reference support in Kit. Native
-  process ownership, PCM/ASR state, WPR policy and production checkpoint recovery
-  remain in Speech/tools, without a production dependency on test support.
-- Reporting metadata/profile acceptance stays in J0. A Speech CSS override,
-  manufactured HTTP exchange or larger preview does not close those gaps.
+- J0 deține acum constatări distincte de anulare console-channel și HTTP în amonte. Prin urmare, vorbirea
+  nu dobândește un defect HTTP demonstrat în calea dispozitivului său; acele remedieri generice nu pot
+  explica sau închide discontinuitatea HDA sau calitatea ASR.
+- Perechea Test Kit implementată documentează previzualizarea Unicode-safe în [ghid de utilizare](../../lib/README.TestKit.md). Discursul păstrează intrările complete de evaluare și limita de afișare configurată.
+- Păstrați domeniul de aplicare al proprietății JUnit și suportul failure-reference în Kit. Proprietatea
+  nativă a procesului, starea PCM/ASR, politica WPR și recuperarea punctului de control al producției
+  rămân în Speech/tools, fără o dependență de producție de suportul de testare.
+- Acceptarea Reporting metadata/profile rămâne în J0. O modificare CSS Speech, un schimb HTTP fabricat sau
+  o previzualizare mai mare nu elimină aceste lacune.
 
-The canonical maintenance reference is
-atf_j0/docs/feedback/ATF_Common_Test_Support_Feedback.md. It is not a local link
-or a new dependency of standalone J3 documentation. No binaries are changed.
+Referința canonică de întreținere este atf_j0/docs/feedback/ATF_Common_Test_Support_Feedback.md. Nu este o
+legătură locală sau o nouă dependență a documentației J3 autonome. Nu sunt modificate binare.
 
 ## SPEECH-AUDIT-LIVE-04 — compoziția auditului în probele lungi
 
-**Prioritate:** 90/100. **Owner:** autorul testului de performanță din consumer;
+**Prioritate:** 90/100. **Responsabil:** autorul testului de performanță din proiectul consumator;
 Kit păstrează politica neutră și Reporting rămâne la J0.
 
-Snapshot-ul live din 17 noiembrie include un fișier paralel încă neversionat,
-`LongFilePerformanceE2eTest.java`, cu import direct JUnit `assertAll`.
-Guvernanța l-a respins: 80 de verificări, un FAIL și un SKIP. Nu relaxați
-regula și nu publicați întregul workspace drept verde. Compoziția trebuie
-să treacă prin assertions Kit auditate, păstrând toate cazurile și cauza
-originală. Revalidați fișierul autorului înaintea promovării lui; incrementul
-Web/caption nu îl suprascrie și nu îl include în publicare.
+Testele pentru fișiere lungi grupează verificările prin aserțiunile auditate
+ale Test Kit, astfel încât raportul să păstreze fiecare caz și cauza inițială
+a eșecului. O verificare locală de guvernanță a găsit un import direct JUnit
+`assertAll` într-o versiune nepublicată a fișierului
+`LongFilePerformanceE2eTest.java` (80 de verificări, un FAIL și un SKIP).
+Validează modificarea care deține fișierul înainte de promovare și publică
+dovezi pentru sursele din selecția verificată.

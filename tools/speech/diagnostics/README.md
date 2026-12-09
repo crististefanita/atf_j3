@@ -22,7 +22,7 @@ flowchart LR
 <details>
 <summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Colector host](Collect-HostAudioTrace.ps1)
+- [Gazdă colecționar](Collect-HostAudioTrace.ps1)
 - [Exportator guest](Export-GuestProbeEvidence.ps1)
 - [Profil WPR](HostAudio.wprp)
 

@@ -49,7 +49,7 @@ Pentru o configurație externă existentă și toate sidecar-urile:
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["Fișier EN"] -->|copie + hash| Media["PCM canonic"]
+    Source["Fișier EN"] -->|copiere + hash| Media["PCM canonic"]
     Media -->|Silero VAD| Engine["whisper.cpp"]
     Engine -->|text complet| Txt["TXT lângă sursă"]
     Engine -->|opțional| Audit["JSON + Extent INFO"]
@@ -93,11 +93,12 @@ distinge funcțiile J3 de subtitrările Teams/Windows disponibile extern.
 [feedback UX](../feedback/ATF_Speech_Usability_Feedback.md) ·
 [microfon](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
-## Explicit live Windows sources
+<a id="explicit-live-windows-sources"></a>
+## Surse explicite live Windows
 
-Use `LiveSpeechCommand <capture.yaml> <sherpa.yaml>` with the resolved Java
-runtime classpath and external work directories. The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
-contains the full profile and controls. Enter stops; EOF/shutdown cancels.
-The existing file PowerShell command keeps its own behavior. Sources are
-separate: no implicit mixing, all-output claim, URL resolver, background
-recording or model preparation is enabled.
+Folosiți `LiveSpeechCommand <capture.yaml> <sherpa.yaml>` cu calea de clasă de rulare Java rezolvată și
+directoarele de lucru externe. [atlasul
+dispozitivului](../../atf-speech/src/main/java/atf/speech/capture/live/README.md) conține profilul complet
+și controalele. Introdu opriri; EOF/shutdown se anulează. Comanda existentă a fișierului PowerShell își
+păstrează propriul comportament. Sursele sunt separate: nu este activată amestecarea implicită,
+revendicarea all-output, soluția URL, înregistrarea în fundal sau pregătirea modelului.

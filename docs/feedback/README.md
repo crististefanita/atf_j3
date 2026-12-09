@@ -31,7 +31,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1 | [YouTube live](ATF_Speech_Live_Audio_Feedback.md#speech-source-live-03--acceptanță-youtube-live) | 99 | Previzualizarea pe pipe există. Verifică o transmisie reală, continuitatea și poziția față de live edge. |
 | 2 | [Microfon și continuitate](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse) | 98 | PCM-ul este verificat înainte de FINAL. Acceptanța fizică cere împreună continuitate, calitate și latență. |
-| 3 | [Benchmark de modele](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 98 | Califică un candidat pe date de dezvoltare și protejează V2 orb de reglaj. |
+| 3 | [Benchmark de model](ATF_Speech_Engine_Feedback.md#speech-engine-choice-02--default-pe-holdout) | 98 | Califică un candidat pe date de dezvoltare și protejează V2 orb de reglaj. |
 | 4 | [Corpus și oracol](ATF_Speech_Quality_Feedback.md#speech-corpus-01--de-la-smoke-la-acceptanță-reprezentativă) | 97 | Auditul structural acoperă 32/96. Revizia semantică, candidatul și acceptanța V2 rămân deschise. |
 | 5 | [Fișiere lungi și resurse](ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar) | 95 | Demonstrează planificarea adaptivă și îmbinarea fără pierderi pe durata completă. |
 | 6 | [Sesiune în timp real](ATF_Speech_Live_Audio_Feedback.md#speech-stream-02--sesiune-persistentă-și-text-incremental-verificabil) | 94 | Smoke-ul Kroko a trecut și 5 eșecuri anterioare au fost remediate. Verifică endpointing, holdout și calitatea/latența continuă. |

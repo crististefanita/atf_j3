@@ -120,7 +120,7 @@ Browserul rulează modelul EN într-un worker WASM. HTTP în Java transmite PCM 
 | --- | --- |
 | Fișiere lungi | Segmentare în limitele resurselor și dovadă pentru durata integrală a intrării. |
 | Captură fizică | Continuitate, calitatea transcriptului final și latență, verificate împreună pe un dispozitiv și o configurație identificate. |
-| Motor alternativ | O comparație controlată care justifică costul de deployment înaintea introducerii unui worker Python. |
+| Alternativa motorului | O comparație controlată care justifică costul de deployment înaintea introducerii unui worker Python. |
 
 [Cerințe](../architecture/ATF_Speech_Requirements.md) · [Prototip de streaming](../assessment/ATF_Speech_Sherpa_Prototype.md) · [Decizia motorului](../assessment/ATF_Speech_Engine_Decision.md)
 

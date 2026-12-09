@@ -48,17 +48,19 @@ J0; adaptorul și testele speech rămân în J3.
 - Folderul Core anterior se arhivează recuperabil în TMP.
 - Bootstrap-ul inițial rămâne istoric în bootstrap-provenance.json; noua proveniență binară este în coreLibrary, fără rescrierea importului original.
 
-## Current navigation library
+<a id="current-navigation-library"></a>
+## Biblioteca de navigare curentă
 
-[current library provenance](../../library-provenance.json) separates the delivered
-binary, local PCM/component checks and acoustic/device execution. The flat
-Core pair and this checkout's speech scope are preserved.
+[proveniența actuală a bibliotecii](../../library-provenance.json) separă binarul livrat, verificările
+locale PCM/component și execuția acoustic/device. Perechea plată Core și sfera de vorbire a acestei casete
+sunt păstrate.
 
-## Release evidence retention
+<a id="release-evidence-retention"></a>
+## Eliberați păstrarea dovezilor
 
-- Project README files, atlases and `docs` describe current contracts and ownership; they do not accumulate per-release Reporting verification notes.
-- Keep only `ATF_Reporting_Verification.md` for the current Reporting JAR in its producer packaging stage, beside the effective publication POM. Builds, logs and HTML evidence stay in owned TMP.
-- Consumer `library-provenance.json` records the current coordinate, hashes, original `buildStage` and `currentAcceptance.evidence` location. Consumer `lib` retains the latest Core, Reporting, Console, Mock and Test Kit JAR/POM pairs plus its dedicated README; no release notes are stored there.
-- Superseded notes are retired after their durable contracts have been reconciled. Historical build/test facts and original evidence paths remain provenance, explicitly marked as retired; they are not current document targets or fresh acceptance.
+- Fișierele README ale proiectului, atlasele și `docs` descriu contractele curente și proprietatea; nu acumulează note de verificare per-release Reporting.
+- Păstrați numai `ATF_Reporting_Verification.md` pentru actualul Reporting JAR în etapa de ambalare a producătorului, alături de publicația efectivă POM. Construcțiile, jurnalele și dovezile HTML rămân în TMP deținut.
+- Consumatorul `library-provenance.json` înregistrează coordonatele curente, hashurile, locația originală `buildStage` și `currentAcceptance.evidence`. Consumerul `lib` păstrează cele mai recente perechi Core, Reporting, Console, Mock și Test Kit JAR/POM plus README dedicat; acolo nu sunt stocate note de lansare.
+- Notele înlocuite sunt retrase după ce contractele lor durabile au fost reconciliate. Faptele istorice build/test și căile dovezilor originale rămân proveniența, marcate în mod explicit ca fiind retrase; nu sunt ținte actuale ale documentelor sau o nouă acceptare.
 
-The current note is retained with the J20 package; its coordinate and JAR/POM hashes must match the distributed pair. Documentation maintenance alone neither rebuilds a library nor repeats its recorded tests.
+Nota actuală este păstrată cu pachetul J20; coordonatele sale și hashurile JAR/POM trebuie să se potrivească cu perechea distribuită. Numai întreținerea documentației nu reconstruiește o bibliotecă și nici nu repetă testele înregistrate.

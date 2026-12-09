@@ -7,7 +7,7 @@ J0 deține implementarea comună. J3 consumă surse și teste selectate. Proveni
 flowchart LR
     Data["Corp răspuns"] -->|parsează o dată| Context["Context de evaluare"]
     Context -->|aplică| Rule["Regulă de validare"]
-    Rule --> Result["Strict / warning"]
+    Rule --> Result["Strict/avertisment"]
 ```
 
 <details>

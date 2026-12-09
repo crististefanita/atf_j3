@@ -10,10 +10,10 @@ J3 convertește local fișiere EN în text EN. Comanda operațională folosește
 | PCM / media locală incrementală | API Sherpa și teste opt-in | partial/final, replay și frame-uri; calitatea are gate separat |
 | YouTube finit → fișier → TXT | achiziție explicită cu yt-dlp, apoi comanda J3 | numai etapa locală; achiziția YouTube nu a fost executată în acceptanță |
 | Teams în timpul ședinței | transcrierea nativă Teams | serviciu Microsoft separat de J3 |
-| Sunet redat acum → subtitrări | Windows 11 Live captions | facilitate Windows separată; fără export TXT J3 |
+| Sunet redat acum → subtitrări | Windows 11 subtitrări live | facilitate Windows separată; fără export TXT J3 |
 | Browser / Teams redat pe un output Windows → J3 | LiveSpeechCommand, SYSTEM_LOOPBACK explicit | prototip WASAPI; continuitatea și calitatea fizică rămân neacceptate |
 | Microfon → J3 | LiveSpeechCommand, MICROPHONE explicit | sursă separată; fără mix/echo cancellation sau calitate certificată |
-| YouTube watch URL → previzualizare live | YouTubeLiveCommand, extractor și FFmpeg pin-uite | PCM incremental și refuzul EOF neconfirmat; acceptanța pe un stream YouTube real rămâne deschisă |
+| YouTube urmărire URL → previzualizare live | YouTubeLiveCommand, extractor și FFmpeg pin-uite | PCM incremental și refuzul EOF neconfirmat; acceptanța pe un stream YouTube real rămâne deschisă |
 
 ## Fișier local
 
@@ -29,7 +29,8 @@ Rezultatele sunt `clip.txt`, `clip.speech.json` și `clip.extent.html` lângă s
 
 Bugetele actuale de fișier/sesiune sunt protecții explicite, nu o politică de trunchiere. Dacă un fișier lung depășește resursele configurate, comanda refuză; rotația adaptivă care păstrează tot audio-ul este încă [LONGFILE-01](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar). Nu promitem suport nelimitat prin creșterea oarbă a timeout-ului.
 
-## YouTube direct — preview incremental
+<a id="youtube-direct--preview-incremental"></a>
+## YouTube direct — previzualizare incrementală
 
 Pregătește separat `yt-dlp` cu solverul EJS inclus, Deno, FFmpeg și profilul
 Sherpa EN. Folosește un URL public canonic `https://www.youtube.com/watch?v=<id>`.
@@ -87,13 +88,13 @@ dependințele de extracție și comportamentul live de la poziția curentă.
 
 ```mermaid
 flowchart LR
-    URL["YouTube watch URL"] --> Select["yt-dlp + pinned Deno: active HLS"]
-    Select --> Decode["Pinned FFmpeg: HLS to PCM"]
-    Decode --> Frames["Bounded PCM reads"]
+    URL["Adresa URL de vizionare YouTube"] --> Select["yt-dlp + Deno fixat: HLS activ"]
+    Select --> Decode["Fixat FFmpeg: HLS la PCM"]
+    Decode --> Frames["Citește PCM delimitat"]
     Frames --> Sherpa["Sherpa session"]
     Sherpa --> Partial["Replaceable PARTIAL"]
-    Frames -->|EOF or timeout| Stop["Cancel; preserve last partial"]
-    Operator["Enter or console EOF"] --> Stop
+    Frames -->|EOF sau timeout| Stop[Anulează; păstrează ultimul parțiall"]
+    Operator["Introduceți sau consolați EOF"] --> Stop
 ```
 
 ## YouTube finit
@@ -136,10 +137,10 @@ Profilele capture/ASR trebuie să aibă bugete compatibile. Receipt-urile
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Device["Microfon / render mix explicit"] -->|WASAPI izolat| PCM["PCM + index original"]
-    PCM -->|buffer bounded| Session["Sesiune Sherpa"]
+    Device["Mixul microfon/redare explicit"] -->|WASAPI izolat| PCM["PCM + index original"]
+    PCM -->|tampon delimitat| Session["Sesiune Sherpa"]
     Session -->|partial revizuibil| Display["Afișare operator"]
-    PCM -->|STOP + count + SHA| Proof["Completare sursă verificată"]
+    PCM -->|STOP + numărare + SHA| Proof["Completare sursă verificată"]
     Proof -->|autorizează finish| Output["FINAL + receipt extern"]
     Session --> Output
     Output -->|adaptorul de acceptanță| Reporting["Extent / fallback în teste"]

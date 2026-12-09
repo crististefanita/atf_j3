@@ -7,7 +7,7 @@ Politica verifică inventarul celor patru module, granițele sursă și binar, i
 flowchart LR
     Inventory["Inventar relativ"] -->|parsează| AST["CommonMark + GFM"]
     AST -->|verifică| Docs["Legături și structură"]
-    Test["Componentă / E2E"] -->|evaluează| Audit["Kit TEST BODY"]
+    Test["Componentă / E2E"] -->|evaluează| Audit["Kit CORP DE TEST"]
     Audit --> Report["JUnit + Extent"]
 ```
 

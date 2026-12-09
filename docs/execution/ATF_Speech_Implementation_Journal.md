@@ -226,11 +226,11 @@ comparație izolată între două runtime-uri ale aceluiași checkpoint.
 
 ### Proveniență și continuitate
 
-| Artifact candidat | Pin verificat |
+| Candidat artefact | Pin verificat |
 |---|---|
 | NeMo-Speech.cpp Windows CPU | 0.2.0; arhivă SHA-256 `82c80451086e86194aba9af19f800da77cd66d1c28d993d0efceffd6cdb49bb8` |
 | Nemotron EN Q8_0 | revision `ebe59e5a817142986528bbbee5dba8db7b38ed50`; SHA-256 `d9a01898d2a611c8764e23a1c2f45e70bbd5a425dc4de93692ac951dd603812d` |
-| sherpa Windows Release | 1.13.5; arhivă SHA-256 `4687600d9c5fbedd400db31a61424e0c2821a949f424e4a3b1a0d847daae8e7c` |
+| Sherpa Windows Lansare | 1.13.5; arhivă SHA-256 `4687600d9c5fbedd400db31a61424e0c2821a949f424e4a3b1a0d847daae8e7c` |
 | Zipformer EN INT8 left-64 | revision `672fbf1b30579d6585301139bb363f42a0ad4a24`; SHA-uri distincte pentru encoder/decoder/joiner și tokens |
 | LibriSpeech ASR mirror | revision `71cacbfb7e2354c4226d01e70d77d5fca3d04ba1`; CC BY 4.0; original FLAC și PCM au SHA-uri distincte |
 
@@ -275,10 +275,10 @@ binari păstrează exact bytes existenți. Nu a fost activat microfonul.
 
 | Owner | Comportament livrat și probă |
 |---|---|
-| Validation / J0 | document JSON complet, duplicate refuzate, missing/null/invalid distincte; preflight de schemă în toate ramurile; const nesuportat produce refuz explicit |
+| Validare / J0 | document JSON complet, duplicate refuzate, missing/null/invalid distincte; preflight de schemă în toate ramurile; const nesuportat produce refuz explicit |
 | Scalar comun / J0 | corecția concurentă J2 a fost adoptată cu helper comun pentru ambele reguli; containerele nu devin șir gol, iar JSON-ul lor rămâne diagnostic vizibil |
 | Configurație / Speech | un singur snapshot bounded 65.536 bytes, fără document suplimentar, coerciții, duplicate, unknown ori null/missing obligatoriu; ambele profiluri probate fără runtime |
-| Media / Speech | PreparationEvidence și conversion.json schema 2, inclusiv WAV canonic fără tool/ASR; frame-uri/bytes numerice, hash-uri și timing înaintea receipt-ului |
+| Media / Discurs | PreparationEvidence și conversion.json schema 2, inclusiv WAV canonic fără tool/ASR; frame-uri/bytes numerice, hash-uri și timing înaintea receipt-ului |
 | Audit / consumer main | observație independentă de ASR, proiecție și store separate, receipt schema 3, fără Transcript/quality PASS fictiv; referințele persistă după închiderea testului |
 | Kit / J0 | toleranța double cu mesaj păstrează expected ± delta și actual numeric; JUnit se execută o dată, cu verdictul/cauza originală și preview 240 |
 | WER / Speech | fast paths exacte, două rânduri primitive, AlignmentBudget explicit; 3969 perechi comparate cu matrice/backtracking independent, fără schimbarea normalizării ori tie-break-ului |
@@ -358,11 +358,11 @@ ori distribuția rendererului.
 
 | Owner | Livrare și dovadă |
 |---|---|
-| Validation / J0 | candidatul MIME J2 este reconciliat la owner și J1/J3; cele cinci contracte folosesc tipul/subtipul Core, fără parser duplicat |
-| Native Validation | 31 cazuri semantice pe fiecare deployment, JSON valid cu header fals, sufix JSON, missing/wildcard/listă, strict/warning, identitate distinctă și 240 după evaluare |
-| Native Core / J0 | clock-ul existent forțează expirare înainte/după dispatch la 10 ms; diagnosticul verifică calls/cancel/history/cauza în 20 repetări |
-| Probe negative | trei mutații externe refuzate de assertion; 50 execuții directe pozitive per probă, separat de numărul testelor JUnit |
-| J3 Speech | un component fără ASR și un E2E MP4 cu inferență reală per renderer; fixture-uri existente și output proaspăt în TMP |
+| Validare / J0 | candidatul MIME J2 este reconciliat la owner și J1/J3; cele cinci contracte folosesc tipul/subtipul Core, fără parser duplicat |
+| Validare nativă | 31 cazuri semantice pe fiecare deployment, JSON valid cu header fals, sufix JSON, missing/wildcard/listă, strict/warning, identitate distinctă și 240 după evaluare |
+| Nativ Core / J0 | clock-ul existent forțează expirare înainte/după dispatch la 10 ms; diagnosticul verifică calls/cancel/history/cauza în 20 repetări |
+| Sonda negativă | trei mutații externe refuzate de assertion; 50 execuții directe pozitive per probă, separat de numărul testelor JUnit |
+| J3 Discurs | un component fără ASR și un E2E MP4 cu inferență reală per renderer; fixture-uri existente și output proaspăt în TMP |
 | Audit API | fixture-uri sintetice prin portul public și JAR-ul fizic; nu sunt inferență speech sau transport HTTP real |
 
 Implementarea Core nu s-a schimbat și nu cere un Core nou. Failsafe-ul JUnit
@@ -417,7 +417,7 @@ generate/metadata sunt excluse. Catalogul rămâne la opt module.
 | reactor implicit | 774 cazuri: 768 PASS, 6 SKIP opt-in, zero FAIL/ERROR |
 | guvernanță | 7 gates existente + 15 regresii ale inventarului; sursă cu target în nume, nominale generate, POM invalid și DTD |
 | mutații | substring absolut și orice segment target sunt fiecare refuzate pentru binare și Markdown; patru assertions negative |
-| Speech J8 | 1 component canonic + 1 E2E MP4 per renderer: 4 PASS, 4 HTML-uri; WER 0,10 / prag 0,15 |
+| Vorbire J8 | 1 component canonic + 1 E2E MP4 per redare: 4 PASS, 4 HTML-uri; WER 0,10 / prag 0,15 |
 | API J8 | 40 HTML-uri sintetice, oracles și mutații; fără HTTP real sau ASR atribuit fixture-ului |
 | browser | toate cele 4 Speech, Enter/Space, evidence și ultimul rând; API fallback colapsat inițial și verdicturi independente |
 | raw | 29 referințe distincte există după close |
@@ -450,120 +450,113 @@ Un raport verde parțial nu închide un criteriu cu familii rămase roșii.
 
 ## 2026-10-31 — SHERPA-J3-PROTOTYPE-01
 
-Implemented in an owned TMP stage, then reconciled with 57 concurrent live
-file changes before validation. The shared strict profile reader, bounded WER,
-typed media preparation, Kit numeric audit and schema-3 observation store
-were preserved. Four source overlaps were merged by responsibility; no
-Reporting source, binary, module catalog or fixture/oracle was changed.
+Implementat într-o etapă TMP deținută, apoi reconciliat cu 57 de modificări simultane de fișiere live
+înainte de validare. S-au păstrat cititorul de profil strict partajat, WER mărginit, pregătirea
+materialelor dactilografiate, auditul numeric Kit și magazinul de observare schema-3. Patru suprapuneri de
+surse au fost comasate prin responsabilitate; nicio sursă Reporting, binar, catalog de module sau
+fixture/oracle nu a fost modificată.
 
-The new Speech session port and persistent child JVM own native ASR/EN
-punctuation, replaceable partial snapshots, explicit finish/cancel, sample
-continuity, bounded JSONL, deadlines, diagnostics and terminal evidence.
-Java 21 Windows pipes use dedicated platform daemon threads; virtual-thread
-pipe reads produced startup stalls in the test fixture before that correction.
-The final unit run includes those negative exchanges without timeout growth
-of the prepared native profile or acoustic thresholds.
+Noul port de sesiune Speech și JVM copil persistentă dețin punctuația nativă ASR/EN, instantanee parțiale
+înlocuibile, finish/cancel explicit, continuitate eșantion, JSONL limitat, termene limită, diagnosticare
+și dovezi terminale. Țevile Java 21 Windows folosesc fire de demon platforme dedicate; Țeava
+virtual-thread citește blocaje produse de pornire în dispozitivul de testare înainte de acea corecție.
+Runda finală a unității include acele schimburi negative fără creșterea timeout a profilului nativ
+pregătit sau a pragurilor acustice.
 
-Preparation is explicit, external and SHA-pinned. The cache-only preparation
-passed; checkout destination, existing destination and a deliberately invalid
-cached SDK were rejected without writing an invalid profile. Native models
-are not Maven lifecycle downloads. The JVM API dependency is pinned to
-1.13.5; the model manifest declares the ATF-observed punctuation archive digest.
+Pregătirea este explicită, externă și SHA-pinned. Pregătirea cache-only a trecut; destinația de plată,
+destinația existentă și un SDK memorat în cache în mod deliberat nevalid au fost respinse fără a scrie un
+profil nevalid. Modelele native nu sunt descărcări ale ciclului de viață Maven. Dependența API-ului JVM
+este fixată la 1.13.5; manifestul model declară rezumatul arhivei de punctuație ATF-observed.
 
-Validation on the reconciled stage:
+Validarea în etapa de reconciliere:
 
 | Selection | Result | Meaning |
 |---|---|---|
-| default Maven reactor | 739 discovered / 730 PASS / 9 opt-in SKIP (intermediate snapshot) / zero FAIL or ERROR | deterministic contracts and default lifecycle; no acoustic claim from SKIP |
-| native sherpa, Extent | 10 cases / 7 PASS / 3 quality FAIL / zero ERROR or SKIP | four lifecycle cases pass; strict acoustic gate remains red |
-| native sherpa, fallback | same counts and verdicts | independent new reports preserve the same failures |
-| paced sessions in the two native runs | six / EOF tail 145.9–523.6 ms | fixed 1000 ms smoke budget, not p95/SLA |
+| default Maven reactor | 739 descoperit / 730 PASS / 9 opt-in SKIP (instantaneu intermediar) / zero FAIL sau EROARE | contracte deterministe și ciclu de viață implicit; nicio pretenție acustică de la SKIP |
+| nativ sherpa, Extent | 10 cazuri / 7 PASS / 3 calitate FAIL / zero EROARE sau SKIP | patru cazuri de ciclu de viață trec; poarta acustică strictă rămâne roșie |
+| nativ sherpa, alternativă | aceleași capturi și verdicte | rapoarte noi independente păstrează aceleași eșecuri |
+| sesiuni ritmate în cele două curse native | șase / EOF coadă 145,9–523,6 ms | buget de fum fix de 1000 ms, nu p95/SLA |
 
-The three synthetic variants have WER 0.30 at maximum 0.15: `today → to day`
-and comma versus sentence boundary remain visible. JFK has WER 4/22 under
-maximum 0.20; silence/noise remain empty. Raw text and original complete
-assessment precede display truncation. EN formatting is pinned and cannot
-merge words, change numbers or insert speech on silence. No expected-driven
-orthography, hidden second recognizer or replay was introduced.
+Cele trei variante sintetice au WER 0,30 la maximum 0,15: `today → to day` și granița virgulă versus
+propoziție rămân vizibile. JFK are WER 4/22 sub maxim 0,20; silence/noise rămâne gol. Textul brut și
+evaluarea completă originală preced trunchierea afișajului. Formatarea EN este fixată și nu poate îmbina
+cuvinte, nu poate schimba numere sau nu poate introduce vorbire în tăcere. Nu a fost introdusă nicio
+ortografie expected-driven, un al doilea dispozitiv de recunoaștere ascuns sau reluare.
 
-External diagnostic comparisons also tried left-128, FP32/small and larger
-Zipformer, LSTM and Conformer profiles. They did not close the original
-synthetic gate; modified beam search added non-speech text. These probes are
-not counted as JUnit acceptance or a reason to replace the greedy profile.
+Comparațiile de diagnostic extern au încercat, de asemenea, left-128, FP32/small și profile mai mari
+Zipformer, LSTM și Conformer. Nu au închis poarta sintetică originală; Căutarea fasciculului modificat a
+adăugat text non-speech. Aceste sonde nu sunt considerate ca acceptare JUnit sau un motiv pentru a înlocui
+profilul lacom.
 
-Browser QA on new Extent/fallback reports verified individual nested
-disclosures, original verdicts, complete raw/formatted bodies, public hash
-values, artifact references and keyboard collapse. Overview retains the
-effective 240-character assertion preview. The known fallback navigation
-contrast issue remains J0-owned; no consumer CSS override was added.
+Calitatea browserului pentru noile rapoarte Extent/fallback a verificat dezvăluiri individuale imbricate,
+verdicte originale, corpuri complete raw/formatted, valori hash publice, referințe la artefacte și colaps
+al tastaturii. Prezentare generală păstrează previzualizarea efectivă a afirmației de 240 de caractere.
+Problema cunoscută a contrastului navigației de rezervă rămâne J0-owned; nu a fost adăugată nicio
+modificare CSS pentru consumatori.
 
-Evidence, staged builds, models and reports remain under
-`C:/Users/Cristi/AppData/Local/Temp/j3-sherpa-impl-062f654bb0bb`.
-`audit/default-final.log`, `audit/native-final-extent.log`,
-`audit/native-final-fallback.log`, `audit/native-observations-summary.json`
-and `audit/prepare-negative-controls.json` delimit the measured claims.
-The [prototype atlas](../assessment/ATF_Speech_Sherpa_Prototype.md) owns implementation and
-operating contracts; STREAM-02 retains quality, endpointing, long-stream
-continuity and joint representative acceptance as active criteria.
+Dovezile, versiunile în etape, modelele și rapoartele rămân sub
+`C:/Users/Cristi/AppData/Local/Temp/j3-sherpa-impl-062f654bb0bb`. `audit/default-final.log`,
+`audit/native-final-extent.log`, `audit/native-final-fallback.log`,
+`audit/native-observations-summary.json` și `audit/prepare-negative-controls.json` delimitează creanțele
+măsurate. [Atlas prototip](../assessment/ATF_Speech_Sherpa_Prototype.md) deține contracte de implementare
+și operare; STREAM-02 păstrează calitatea, endpointingul, continuitatea long-stream și acceptarea
+reprezentativă comună ca criterii active.
 
-## 2026-11-01 — local incremental media and current J8 reconciliation
+<a id="2026-11-01--local-incremental-media-and-current-j8-reconciliation"></a>
+## 2026-11-01 — media locală incrementală și reconcilierea actuală J8
 
-The user selected local MP3/MP4/WAV as the first source. The decoder additionally
-verified FLAC, OGG, M4A, AAC and WebM using external generated fixtures pinned
-to the original synthetic WAV and FFmpeg. No full intermediate canonical WAV
-is produced. PCM counts/hash match the ASR receipt exactly; codec padding is
-reported with the original 2048-sample tolerance, never trimmed silently.
+Utilizatorul a selectat local MP3/MP4/WAV ca primă sursă. Decodorul a verificat în plus FLAC, OGG, M4A,
+AAC și WebM folosind dispozitive externe generate fixate pe WAV sintetic original și FFmpeg. Nu este
+produs niciun WAV canonic intermediar complet. PCM counts/hash se potrivește exact cu chitanța ASR;
+Umplutura de codec este raportată cu toleranța originală de 2048 de eșantion, niciodată tăiată în tăcere.
 
-The final source snapshot also consumes the delivered J8 pair and the later
-15 inventory regressions from live. Reporting implementation/binary was not
-changed by this task. Historical J6/J7 proof remains historical. New source,
-profile and decoder-request evidence persists before decoding, including
-failed sources; stderr and terminal receipts are linked in both renderers.
+Instantaneul final al sursei consumă și perechea J8 livrată și ultimele 15 regresii de inventar din live.
+Reporting implementation/binary nu a fost modificat de această sarcină. Dovada istorică J6/J7 rămâne
+istorică. Noua sursă, profil și dovezi decoder-request persistă înainte de decodare, inclusiv sursele
+eșuate; Stderr și chitanțele terminale sunt legate în ambele randare.
 
-| Final J8 selection | Result |
+| Selecția finală J8 | Result |
 |---|---|
-| default reactor | 820 discovered / 807 PASS / 13 explicit opt-in SKIP / zero FAIL or ERROR |
-| persistent sherpa + media suites, each renderer | 23 / 18 PASS / five strict quality FAIL / zero ERROR or SKIP |
-| media component subset | 11 PASS: eight formats, two rejections, one paced incremental check |
-| Whisper baseline, each renderer | eight PASS / zero FAIL, ERROR or SKIP |
-| final focused individual decoder methods | three PASS per renderer; failures retain input/runtime pins, stderr and receipt |
+| default reactor | 820 descoperit / 807 PASS / 13 explicit opt-in SKIP / zero FAIL sau EROARE |
+| sherpa persistente + suite media, fiecare randare | 23 / 18 PASS / cinci calitate strictă FAIL / zero EROARE sau SKIP |
+| media component subset | 11 PASS: opt formate, două respingeri, o verificare incrementală ritmată |
+| Whisper linie de bază, fiecare randament | opt PASS / zero FAIL, EROARE sau SKIP |
+| metode de decodor individual focalizate final | trei PASS pe redare; defecțiunile rețin pinii input/runtime, stderr și chitanța |
 
-The paced WAV adapter now measures after OPEN through return of finish,
-including the ASR receipt. Six final J8 sessions measured 75.8–187.1 ms from
-original last-sample availability. The separate paced decoder EOF-to-ASR-final
-interval was 58.1–63.8 ms in its two suite runs. Earlier session-minus-audio
-ranges above were intermediate and are not the final replay metric. Neither
-range is a p95, microphone latency, network live-edge latency or general SLA.
+Adaptorul WAV ritmic măsoară acum după DESCHIS până la returnarea finisajului, inclusiv chitanța ASR. Șase
+sesiuni finale J8 au măsurat 75,8–187,1 ms față de disponibilitatea originală last-sample. Intervalul
+separat al decodorului EOF-to-ASR-final a fost de 58,1–63,8 ms în cele două rulări ale sale. Intervalele
+session-minus-audio anterioare de mai sus au fost intermediare și nu reprezintă valoarea finală a
+reluării. Niciun interval nu este p95, latența microfonului, latența rețelei live-edge sau SLA general.
 
-All five synthetic/codec quality gates retain WER 0.30 against maximum 0.15;
-JFK/silence/noise pass. Context `to day` and comma/sentence boundary remain
-visible, with raw retained and no expected-driven rewriting. Beam-profile
-hallucinations from external diagnostics were not hidden by filtering.
+Toate cele cinci porți de calitate synthetic/codec păstrează WER 0,30 față de maximum 0,15;
+JFK/silence/noise trece. Limita contextului `to day` și comma/sentence rămân vizibile, cu reținerea brută
+și fără rescriere expected-driven. Halucinațiile Beam-profile din diagnostice externe nu au fost ascunse
+prin filtrare.
 
-The source is finite and local. HTTPS/HLS/YouTube Live is a separate conditional
-acquisition increment, with no download, resolver or capture in default tests.
-The [assessment](../assessment/ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores)
-separates code/documentation scores from the still-rejected model readiness.
+Sursa este finită și locală. HTTPS/HLS/YouTube Live este o creștere condiționată separată de achiziție,
+fără descărcare, rezolvare sau capturare în testele implicite.
+[evaluare](../assessment/ATF_Speech_Assessment.md#incremental-prototype--separate-readiness-scores) separă
+scorurile code/documentation de pregătirea modelului still-rejected.
 
-Final evidence is in the owned TMP root already recorded above:
-`audit/final-default-2.log`, `audit/j8-native-EXTENT.log`,
-`audit/j8-native-FALLBACK.log`, `audit/j8-whisper-EXTENT.log`,
-`audit/j8-whisper-FALLBACK.log`, `audit/final-audit-*.log` and
-`audit/final-evidence.json`. Source manifests and Core promotion receipts
-delimit selective delivery; runtime, captures, reports and build output stay external.
+Dovezile finale se află în rădăcina TMP deținută deja înregistrată mai sus: `audit/final-default-2.log`,
+`audit/j8-native-EXTENT.log`, `audit/j8-native-FALLBACK.log`, `audit/j8-whisper-EXTENT.log`,
+`audit/j8-whisper-FALLBACK.log`, `audit/final-audit-*.log` și `audit/final-evidence.json`. Manifestele
+sursa si bonurile de promovare Core delimiteaza livrarea selectiva; timpul de execuție, capturile,
+rapoartele și rezultatul de compilare rămân externe.
 
-## 2026-11-01 — post-promotion verification
+<a id="2026-11-01--post-promotion-verification"></a>
+## 2026-11-01 — Verificare post-promotion
 
-The Core guard promoted 74 approved source/documentation files and verified
-their SHA-256. Twelve critical context files (J8 pair/provenance/root POM and
-the audio corpus) remained byte-identical. The current declared binary
-inventory is clean. A separate harmless ONNX-extension probe exposed an
-uncovered model-artifact suffix; its `.bin` control was rejected. That finding
-is now retained in Governance feedback without reopening the resolved
-relative-target bypass or importing a runtime model into the project.
+Paznicul Core a promovat 74 de fișiere source/documentation aprobate și le-a verificat SHA-256.
+Douăsprezece fișiere de context critic (J8 pair/provenance/root POM ​​și corpus audio) au rămas
+byte-identical. Inventarul binar declarat curent este curat. O sondă separată inofensivă ONNX-extension a
+expus un sufix model-artifact neacoperit; controlul său `.bin` a fost respins. Această constatare este
+acum reținută în feedback-ul guvernanței fără a redeschide ocolirea relative-target rezolvată sau a
+importa un model de rulare în proiect.
 
-`audit/live-delivery-verification.json`, the two promotion manifests and
-promotion result receipts delimit delivery and this documentation follow-up.
+`audit/live-delivery-verification.json`, cele două manifeste de promovare și bonuri de rezultat
+promoțional delimitează livrarea și această documentație follow-up.
 
 ## 2026-11-01 — ancore Markdown, tabele și audit TEST BODY
 
@@ -585,7 +578,7 @@ originală, erorile consumate/prinse și SKIP rămân corecte. Nu se modifică J
 
 | Probă nouă | Rezultat și limită |
 |---|---|
-| reactor J3 | 876 descoperite: 863 PASS, 13 SKIP opt-in, zero FAIL/ERROR; opt module |
+| reactorul J3 | 876 descoperite: 863 PASS, 13 SKIP opt-in, zero FAIL/ERROR; opt module |
 | Kit owner J0 și consum separat J1/J2/J3 | 133 PASS per deployment, inclusiv zece cazuri noi; fără Reporting în Kit |
 | guvernanță documente/control J0/J1/J2 | 14 PASS per workspace; controalele noi au bazele originale |
 | Markdown/source/corpus/workspace selectat | 51 PASS; împreună cu inventarul, 66 regresii de guvernanță |
@@ -647,7 +640,7 @@ precede preview-ul 240. J8 și rendererul nu sunt modificate.
 |---|---|
 | reactor implicit reconciliat | 883 cazuri: 870 PASS, 13 SKIP opt-in, zero FAIL/ERROR; opt module |
 | native Extent | 23 component/E2E PASS; plus patru regresii de adaptor fără ASR |
-| native fallback | aceleași 23 component/E2E PASS; zero ERROR/SKIP |
+| alternativă nativă | aceleași 23 component/E2E PASS; zero ERROR/SKIP |
 | cele cinci cazuri originale | WER 0,00, maximum 0,15 neschimbat; expected/actual identice în ambele HTML-uri |
 | JFK și non-speech | JFK 1/22 = 0,04545 sub maximum 0,20; tăcere/zgomot fără inserții |
 | HTML semantic | câte opt rânduri quality în fiecare renderer, zero FAIL; profilul vechi are opt rânduri și cinci FAIL |
@@ -820,115 +813,115 @@ Replay-ul DTO este marcat TEST_FIXTURE/ARTIFACT_REPLAY, cu text integral
 527 și preview 240; nu este numărat ca inferență. Dovezile native și
 verdictul original rămân separate. Sursa este înghețată pentru promovare.
 
-## 2026-11-01 — device prototype before concurrent live reconciliation
+<a id="2026-11-01--device-prototype-before-concurrent-live-reconciliation"></a>
+## 2026-11-01 — prototipul dispozitivului înainte de reconcilierea în direct simultană
 
-Owned staging: `j3-devices-adc0676a2639` under TMP, with a private Maven cache,
-external runtime/model references, run directories and fresh reports. The live
-baseline contained 502 source/deployment files. This initial stage used eight modules/J8. Concurrent live migrated to seven modules with Core C2, Reporting J9 and Kroko/native text; the device increment was subsequently rebased without restoring old sources, binaries or resolved quality TODOs.
+Staging deținut: `j3-devices-adc0676a2639` sub TMP, cu un cache privat Maven, referințe externe
+runtime/model, directoare de rulare și rapoarte noi. Linia de bază live conținea 502 fișiere
+source/deployment. Această etapă inițială a folosit opt ​​modules/J8. Live concomitent a migrat la șapte
+module cu text Core C2, Reporting J9 și Kroko/native; incrementul dispozitivului a fost ulterior rebazat
+fără a restaura sursele vechi, binare sau calitatea rezolvată TODOs.
 
-The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
-records explicit source/role/ID, isolated JNA 5.19.1 child, shared conversion,
-STA/MMCSS ownership, native zero render keepalive, bounded producer/pipe,
-STOP/cancel and independent count/hash delivery. Source proof precedes ASR
-finish; empty PCM, later loss, invalid protocol, cleanup or correlation failure
-cannot publish a complete composite result. Raw and formatted ASR text retain
-the original independent quality contract and effective preview default 240.
+[atlasul dispozitivului](../../atf-speech/src/main/java/atf/speech/capture/live/README.md) înregistrează
+source/role/ID explicit, copil izolat JNA 5.19.1, conversie partajată, proprietatea STA/MMCSS, menținerea
+în viață a redării native zero, producer/pipe delimitat, STOP/cancel și livrare independentă count/hash.
+Dovada sursei precede finisajul ASR; PCM gol, pierdere ulterioară, protocol nevalid, curățare sau eșec de
+corelare nu pot publica un rezultat compozit complet. Textul brut și formatat ASR păstrează contractul
+original de calitate independent și previzualizarea efectivă implicită 240.
 
-The capture boundary has 45 unit/controlled-process regressions. The generic
-observed-child timeout test moved to the process owner with an injectable
-package-private monotonic clock and a separate real-clock check. The fixture
-publishes its PID atomically and uses bounded JVM resources. Shared bounded
-process drains/termination now use dedicated platform threads, avoiding Java
-21 Windows virtual-carrier pipe pinning. Product deadlines did not increase.
+Limita de captare are 45 de regresii unit/controlled-process. Testul de expirare generic observed-child a
+fost mutat proprietarului procesului cu un ceas monoton package-private injectabil și o verificare
+separată real-clock. Dispozitivul își publică PID-ul atomic și utilizează resurse JVM limitate. Procesul
+delimitat partajat drains/termination utilizează acum fire de execuție a platformei dedicate, evitând Java
+21 Windows virtual-carrier fixarea conductelor. Termenele limită pentru produse nu au crescut.
 
-The complete default reactor passed: **927 discovered, 911 PASS, 16 opt-in
-SKIP, zero FAIL/ERROR**, eight modules. Native buffer experiments used
-100/250/1000 ms; a capture-only interpreter experiment did not help and was
-reverted. Two ASR threads completed one finite microphone/ASR smoke; this is
-technical delivery, not microphone acoustic acceptance. Other physical probes
-retained their actual discontinuity verdicts and cancelled prefixes.
+Reactorul complet implicit a trecut: **927 descoperit, 911 PASS, 16 opt-in SKIP, zero FAIL/ERROR**, opt
+module. Experimentele tampon native utilizate 100/250/1000 ms; un experiment de interpret capture-only nu
+a ajutat și a fost anulat. Două fire ASR au completat un fum finit microphone/ASR; aceasta este livrarea
+tehnică, nu acceptarea acustică a microfonului. Alte sonde fizice și-au păstrat verdictele actuale de
+discontinuitate și au anulat prefixele.
 
-An independent TMP-only NAudio 2.2.1 comparator recorded five later glitches
-at native 44.1 kHz/stereo float and six at canonical PCM in two-second runs.
-It had no JNA/ASR and saved no audio. NuGet package/assembly provenance stays
-in the owned diagnostic directory; no .NET product runtime was introduced.
-This rejects a Java-only explanation, without proving a sole hardware cause.
+Un comparator independent TMP-only NAudio 2.2.1 a înregistrat cinci erori ulterioare la 44.1 kHz/stereo
+float nativ și șase la PCM canonic în rulările two-second. Nu avea JNA/ASR și nu a salvat audio. NuGet
+package/assembly proveniența rămâne în directorul de diagnostic deținut; nu a fost introdus niciun produs
+.NET runtime. Acest lucru respinge o explicație Java-only, fără a dovedi o singură cauză hardware.
 
-Component fixture receipts were moved under the external report directory;
-links survive invocation cleanup. Consumer projection keeps the complete typed
-capture request/statistics and neutral INFO, with independent collapsed Kit
-comparisons. Overview still shows the effective 240-character preview.
-The old-profile synthetic failures in this historical stage do not reopen the concurrent Kroko/native-text fix.
+Încasările pentru dispozitivele componente au fost mutate în directorul de rapoarte externe; legăturile
+supraviețuiesc curățării invocării. Proiecția consumatorilor păstrează captura completă tip
+request/statistics și INFO neutru, cu comparații independente de kit restrânse. Prezentare generală arată
+în continuare previzualizarea efectivă de 240 de caractere. Eșecurile sintetice old-profile din această
+etapă istorică nu redeschid corecția concomitentă Kroko/native-text.
 
-Physical continuity and joint quality/latency remain open in
-[active feedback](../feedback/ATF_Speech_Live_Audio_Feedback.md). No native loss
-was hidden, no capture prefix replayed and no default/background recording
-or volume/privacy-setting change introduced.
+Continuitatea fizică și articulația quality/latency rămân deschise în [feedback
+activ](../feedback/ATF_Speech_Live_Audio_Feedback.md). Nicio pierdere nativă nu a fost ascunsă, nici un
+prefix de captură nu a fost reluat și nicio înregistrare default/background sau modificare
+volume/privacy-setting nu a fost introdusă.
 
-## 2026-11-01 — device delivery on the reconciled binary consumer
+<a id="2026-11-01--device-delivery-on-the-reconciled-binary-consumer"></a>
+## 2026-11-01 — livrarea dispozitivului pe consumatorul binar reconciliat
 
-All builds, caches, models, process diagnostics and HTML remain in the owned
-TMP increment. Two live changes were reconciled explicitly: first the
-seven-module Core C2/J9 deployment and Kroko/native-text policy, then the
-delivered J10 pair. Root POM, current binary bytes and historical provenance
-are preserved; no Reporting/Core implementation or removed Core source returns.
+Toate versiunile, cache-urile, modelele, diagnosticarea proceselor și HTML rămân în incrementul TMP
+deținut. Două modificări live au fost reconciliate în mod explicit: mai întâi implementarea seven-module
+Core C2/J9 și politica Kroko/native-text, apoi perechea J10 livrată. POM rădăcină, octeții binari actuali
+și proveniența istorică sunt păstrate; nicio implementare Reporting/Core sau sursă Core eliminată.
 
-### C2/J9 checkpoint before J10
-
-| Run scope | Actual result |
-|---|---|
-| complete default reactor | 773 cases: 756 PASS, 17 opt-in SKIP, zero FAIL/ERROR |
-| capture/process focus | 53 PASS; includes all 45 capture-boundary cases |
-| independent Sherpa wire/cleanup regression | 11 PASS |
-| native Extent consumer | 14 cases: four PASS, ten ERROR; plus the separate 11 protocol-unit PASS |
-| native fallback source suite | eight cases: two fixture PASS, six physical ERROR |
-
-Earlier current-stage broad checkpoints failed: 662 cases had 11 FAIL/20
-ERROR, then 729 cases had four ERROR. The final default PASS follows the
-JDK-only capture/Sherpa wire adversaries and bounded child JVM resources,
-without increased product deadlines. Sherpa termination now uses a dedicated
-daemon platform thread, matching the other Windows process boundaries.
-The real legacy-charset console probe passed focused/final runs but exceeded
-its gate in prior broad runs; this remains performance context, not a charset
-defect or a measured startup SLA. Earlier logs are retained.
-
-All twelve J9 physical probes reject later native discontinuities. Four file
-cases exceed cold startup; the completed padded speech case retains WER 0.00
-at maximum 0.15 and noise stays empty. Those are context-specific results,
-not a reopening of the concurrent Kroko lexical fix or continuous acceptance.
-
-### Current C2/J10 reconciliation and acceptance
+<a id="c2j9-checkpoint-before-j10"></a>
+### Punct de control C2/J9 înainte de J10
 
 | Run scope | Actual result |
 |---|---|
-| complete consumer test selection plus governance | 111 cases: 94 PASS, 17 explicit SKIP, zero FAIL/ERROR |
-| capture component classes, Extent | two fixture PASS, two physical ERROR from later discontinuity |
-| same capture classes, fallback | two fixture PASS, two startup-deadline ERROR before native completion receipt |
+| complete default reactor | 773 cazuri: 756 PASS, 17 opt-in SKIP, zero FAIL/ERROR |
+| capture/process focus | 53 PASS; include toate cele 45 de carcase capture-boundary |
+| regresie independentă Sherpa wire/cleanup | 11 PASS |
+| consumator nativ Extent | 14 cazuri: patru PASS, zece EROARE; plus 11 protocol-unit PASS separat |
+| suită nativă de sursă alternativă | opt cazuri: două PASS, șase EROARE fizică |
 
-The J10 selection initially matched no cases; that empty green log is archived
-as `j10-empty-selector.log` and is not acceptance. Exact class names produced
-the 111-case gate. Upstream `failIfNoSpecifiedTests=false` never authorizes
-an empty consumer selection. The 773-case full-reactor proof is J9; J10 has
-the targeted gates above, not an attributed rerun of every unchanged module.
+Punctele de control ample current-stage anterioare au eșuat: 662 de cazuri au avut 11 ERORE FAIL/20, apoi
+729 de cazuri au avut patru ERORE. PASS final implicit urmează adversarii de cablu JDK-only capture/Sherpa
+și resursele JVM secundare limitate, fără termene limită crescute ale produsului. Terminarea Sherpa
+utilizează acum un fir dedicat platformei demon, care se potrivește cu celelalte granițe ale procesului
+Windows. Sonda reală a consolei legacy-charset a depășit rulările focused/final, dar și-a depășit poarta
+în rulările anterioare; acesta rămâne contextul de performanță, nu un defect de set de caractere sau un
+SLA de pornire măsurat. Jurnalele anterioare sunt păstrate.
 
-Sixteen rejected source directories publish neither `capture-delivery.json`
-nor composite `live-speech-receipt.json`. Fourteen have native FAILED /
-DISCONTINUITY receipts; the two J10 fallback startups retain parent failure,
-request/command and bounded diagnostics without inventing a worker receipt.
-Persistent external fixture references were checked after invocation cleanup,
-including the displayed request SHA-256.
+Toate cele douăsprezece sonde fizice J9 resping discontinuitățile native ulterioare. Patru cazuri de
+fișiere depășesc pornirea la rece; carcasa de vorbire completată păstrează WER 0,00 la maximum 0,15 și
+zgomotul rămâne gol. Acestea sunt rezultatele context-specific, nu o redeschidere a corecției lexicale
+Kroko concomitente sau o acceptare continuă.
 
-Both fresh J10 renderers were inspected in TAB. Five-row assertion tails and
-complete capture JSON remain accessible. In Extent, mouse/Enter/Space on the
-microphone scenario preserve the system scenario's expanded body and final
-assertion; AX state and rendered geometry were checked. Native fallback
-disclosures remain independent and keyboard operable. Both show effective
-preview 240. The common System asymmetry remains six fields versus one,
-raised historically as METADATA-05 at J0; the [display contract](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) defines the subsequently adopted behavior; the existing navigation-contrast gap remains separate.
+<a id="current-c2j10-reconciliation-and-acceptance"></a>
+### Reconciliere și acceptare curentă C2/J10
 
-The next acceptance priority is stable declared microphone/loopback operation
-with independent speech, complete tail, startup and source-to-caption budgets
-together. Neither a bigger buffer nor ignored flags closes this criterion.
+| Run scope | Actual result |
+|---|---|
+| selecție completă de testare a consumatorilor plus guvernare | 111 cases: 94 PASS, 17 explicit SKIP, zero FAIL/ERROR |
+| capture component classes, Extent | două PASS de fixare, două ERORE fizice de la discontinuitate ulterioară |
+| aceleași clase de captură, alternativă | două PASS, două startup-deadline EROARE înainte de primirea finalizării native |
+
+Selecția J10 nu s-a potrivit inițial cu niciun caz; acel jurnal verde gol este arhivat ca
+`j10-empty-selector.log` și nu este acceptare. Numele exacte ale clasei au produs poarta cu 111 cazuri.
+`failIfNoSpecifiedTests=false` în amonte nu autorizează niciodată o selecție goală de consumator. Dovada
+full-reactor 773-case este J9; J10 are porțile vizate de mai sus, nu o reluare atribuită fiecărui modul
+neschimbat.
+
+Șaisprezece directoare sursă respinse nu publică nici `capture-delivery.json`, nici
+`live-speech-receipt.json` compozit. Paisprezece au chitanțe native FAILED / DISCONTINUITY; cele două
+startup-uri J10 de rezervă păstrează eșecul părintelui, request/command și diagnosticarea limitată, fără a
+inventa o chitanță a lucrătorului. Referințele persistente ale dispozitivelor externe au fost verificate
+după curățarea invocării, inclusiv solicitarea afișată SHA-256.
+
+Ambele dispozitive de redare J10 proaspete au fost inspectate în TAB. Cozile de afirmare Five-row și
+captura completă JSON rămân accesibile. În Extent, mouse/Enter/Space în scenariul microfon păstrează
+corpul extins și afirmația finală a scenariului de sistem; S-au verificat starea AX și geometria redată.
+Dezvăluirile native de rezervă rămân independente și operabile de la tastatură. Ambele arată
+previzualizarea efectivă 240. Asimetria comună a sistemului rămâne șase câmpuri față de unul, ridicată
+istoric ca METADATA-05 la J0; [contract de
+afișare](../libraries/ATF_Platform_Libraries.md#reporting-evidence-contract) definește comportamentul
+adoptat ulterior; decalajul existent navigation-contrast rămâne separat.
+
+Următoarea prioritate de acceptare este funcționarea stabilă declarată microphone/loopback cu vorbire
+independentă, coadă completă, pornire și bugete source-to-caption împreună. Nici un buffer mai mare, nici
+steaguri ignorate nu închide acest criteriu.
 
 ## 2026-11-01 — reconciliere comună holdout/device pe C2/J10
 
@@ -989,74 +982,66 @@ document, cu hash verificat; nu s-a modificat implementarea Reporting.
 
 ## 2026-11-01 - VirtualBox capture publication and startup diagnostics
 
-The requested target is the current VirtualBox Windows guest, not a proposed
-physical Windows replacement. The owned stage is
-`%TEMP%/j3-capture-fix-58603d01f967/stage`; source, builds, device/inference
-runs, reports, diagnostic CSVs and rejected variants are separated there.
-Core C2/Reporting J10 and the seven-module catalog remain unchanged.
+Ținta solicitată este oaspetele actual VirtualBox Windows, nu un înlocuitor fizic propus de Windows. Scena
+deținută este `%TEMP%/j3-capture-fix-58603d01f967/stage`; sursa, versiunile, rulările device/inference,
+rapoartele, diagnosticul CSVs și variantele respinse sunt separate acolo. Core C2/Reporting J10 și
+catalogul seven-module rămân neschimbate.
 
-The corrected producer no longer writes READY synchronously after native
-Start. A dedicated writer owns the start gate, header and PCM pipe; blocked
-publication cannot prevent native draining. Queue exhaustion still invalidates
-the stream. Failed native Start emits neither READY nor PCM. The child now
-uses a bounded JDK-only request/readiness/terminal wire, while the parent
-retains JSON audit and both binary references. Startup failure keeps the last
-observed phase and typed cause. Artifact annotation is idempotent for the same
-run, preserving the cause chain without duplicated directory suffixes.
+Producătorul corectat nu mai scrie READY sincron după Start nativ. Un scriitor dedicat deține poarta de
+pornire, antetul și conducta PCM; publicarea blocată nu poate împiedica scurgerea nativă. Epuizarea cozii
+încă invalidează fluxul. Start nativ eșuat nu emite nici READY, nici PCM. Copilul folosește acum un fir
+delimitat JDK-only request/readiness/terminal, în timp ce părintele păstrează auditul JSON și ambele
+referințe binare. Eșecul de pornire păstrează ultima fază observată și cauza introdusă. Adnotarea
+artefactului este idempotent pentru aceeași rulare, păstrând lanțul cauzelor fără sufixe de director
+duplicate.
 
-The first focused checkpoint has 55 PASS, zero FAIL/ERROR. The final capture
-selection in the clean reactor has 60 PASS, including 21 real child-process
-protocol cases. An independent JDK-only byte fixture verifies the exact
-161-sample tail and parent JSON projection, and rejects wrong hash, truncated
-receipt and trailing bytes. It does not reuse the production codec/receipt
-constructors. The legacy JSON adversary prepares its real deterministic reply
-before READY; STOP measures transport/cleanup without disposable warmup calls.
-Production and existing negative-test budgets are unchanged.
+Primul punct de control focalizat are 55 PASS, zero FAIL/ERROR. Selecția finală de captură în reactorul
+curat are 60 PASS, inclusiv 21 de cazuri reale de protocol child-process. Un dispozitiv independent de
+octeți JDK-only verifică exact 161 de eșantioane de proiecție JSON părinte și de coadă și respinge hash
+greșit, primirea trunchiată și octeții de urmă. Nu reutiliza constructorii de producție codec/receipt.
+Adversarul moștenit JSON își pregătește răspunsul determinist real înainte de READY; STOP măsoară
+transport/cleanup fără apeluri de încălzire de unică folosință. Bugetele de producție și negative-test
+existente sunt neschimbate.
 
-| Fresh renderer | Fixture projection | Actual source components | Device/persistent-ASR E2E |
+| Redare proaspăt | Proiectie fix | Componentele sursei reale | Device/persistent-ASR E2E |
 |---|---|---|---|
-| Extent | 2 PASS | 2 TIMEOUT before timely READY; last phases READING_REQUEST / OPENING_DEVICE | 2 ERROR at Sherpa startup before device open |
-| Fallback | 2 PASS | microphone TIMEOUT at OPENING_DEVICE; loopback DISCONTINUITY after packet 17, flags 1 | 2 ERROR at Sherpa startup before device open |
+| Extent | 2 PASS | 2 TIMEOUT înainte de READY în timp util; ultimele faze READING_REQUEST / OPENING_DEVICE | 2 ERROR at Sherpa startup before device open |
+| Fallback | 2 PASS | TIMEOUT microfon la OPENING_DEVICE; Loopback DISCONTINUITY după pachetul 17, steagurile 1 | 2 ERROR at Sherpa startup before device open |
 
-Each selection executes six cases, zero SKIP/container failures: two fixture
-PASS and four ERROR. The ASR startup errors retain exchange TIMEOUT and
-external stderr; they are not new measured WER or caption latency. These
-separate source attempts do not replay a previously uncertain prefix. Across
-the eight task-owned capture directories (including earlier rejected startup
-experiments), zero complete capture-delivery or composite FINAL receipts exist.
+Fiecare selecție execută șase cazuri, zero eșecuri SKIP/container: două PASS de fixare și patru ERORE.
+Erorile de pornire ASR rețin TIMEOUT de schimb și stderr extern; nu sunt noi măsurate WER sau latența
+subtitrării. Aceste încercări de sursă separate nu redă un prefix anterior incert. În cele opt directoare
+de captură task-owned (inclusiv experimente de pornire respinse anterior), nu există chitanțe
+capture-delivery complete sau FINALE compuse.
 
-Diagnostic-only two-second native probes still observed later flags and long
-waits. Polling at 2 ms, Pro Audio, fixed heap and timer-resolution variants
-showed no demonstrated continuity fix and are not delivered. The timer probe
-overlapped a build; no causal isolation is claimed for it. Dispatcher caching
-also failed to demonstrate an advantage and is not delivered. The delivered
-worker retains Audio/HIGH, 50 ms event waiting and the original source gates.
-No volume/privacy/driver/VM settings or unrelated workloads were changed.
-Guest scheduling, Windows audio engine/driver and the host audio backend need
-joint evidence; the guest identity alone does not identify the sole cause.
+Diagnostic-only Sondele native two-second au observat încă semnale ulterioare și așteptări lungi. Sondajul
+la 2 ms, variantele Pro Audio, heap fix și timer-resolution nu au arătat nicio remediere de continuitate
+demonstrată și nu sunt livrate. Sonda temporizatorului a suprapus o construcție; nu se pretinde o izolare
+cauzală pentru aceasta. De asemenea, stocarea în cache a dispecerului nu a reușit să demonstreze un
+avantaj și nu este furnizată. Lucrătorul livrat păstrează Audio/HIGH, 50 ms de așteptare a evenimentului
+și porțile sursei originale. Nu au fost modificate setări volume/privacy/driver/VM sau încărcături de
+lucru fără legătură. Programarea invitaților, Windows audio engine/driver și backend-ul audio gazdă au
+nevoie de dovezi comune; numai identitatea oaspetelui nu identifică singura cauză.
 
-Fresh browser QA covered both native failure reports and both fixture reports:
-collapsed assertions, all five comparison rows, mouse/Enter/Space disclosure,
-independent neighboring scenario state, complete capture JSON and End through
-`workerCpuNanos` plus closing brace. JSON scroll reaches 496.8/995 px in Extent
-and 476/976 px in fallback. The native failed receipt reference retains its
-full URI and SHA-256. Effective preview is 240 in both renderers. The existing
-System metadata asymmetry remains six fields versus one, already owned by J0;
-no Reporting implementation or library bytes are changed here.
+Calitatea actuală a browserului a acoperit atât rapoartele native de eșec, cât și ambele rapoarte:
+afirmații restrânse, toate cele cinci rânduri de comparație, dezvăluire mouse/Enter/Space, stare
+independentă a scenariului vecin, captura completă JSON și sfârșit prin `workerCpuNanos` plus bretele de
+închidere. Derularea JSON atinge 496,8/995 px în Extent și 476/976 px în rezervă. Referința nativă de
+primire eșuată își păstrează URI-ul complet și SHA-256. Previzualizarea efectivă este 240 în ambele
+randare. Asimetria existentă a metadatelor Sistemului rămâne șase câmpuri față de unul, deja deținut de
+J0; nicio implementare Reporting sau octeți de bibliotecă nu sunt modificați aici.
 
-Continuous microphone/loopback transcription in this guest remains unaccepted.
-The producer correction and honest diagnostic containment are delivered code
-improvements, not a claim that the observed endpoint or recognizer met the
-unchanged acoustic/continuity/latency gates.
+Transcrierea continuă microphone/loopback în acest invitat rămâne neacceptată. Corecția producătorului și
+limitarea diagnosticului onest sunt îmbunătățiri ale codului furnizate, nu o afirmație că punctul final
+observat sau dispozitivul de recunoaștere a îndeplinit porțile acoustic/continuity/latency neschimbate.
 
-The clean seven-module checkpoint executes 806 cases: 784 PASS, 21 explicit
-opt-in SKIP and one documentation FAIL. All code-module checks pass. Governance
-correctly detects an invalid UTF-8 byte in this new journal heading; that byte
-is corrected, not accepted by weakening the guard. The complete final
-67-case governance selection then passes, zero FAIL/ERROR/SKIP. This is a
-scoped rerun after a documentation-only correction; the original failed log
-is retained. Across the reconciled per-module results, 785 PASS and 21 opt-in
-SKIP remain; no default device or model inference is claimed.
+Punctul de control curat seven-module execută 806 cazuri: 784 PASS, 21 explicit opt-in SKIP și o
+documentație FAIL. Toate controalele code-module trec. Guvernanța detectează corect un octet UTF-8 nevalid
+în acest nou titlu de jurnal; acel octet este corectat, nu este acceptat prin slăbirea gărzii. Selecția
+finală completă de guvernare a 67 de cazuri trece apoi, zero FAIL/ERROR/SKIP. Aceasta este o reluare cu
+scop după o corecție documentation-only; jurnalul inițial eșuat este păstrat. În rezultatele reconciliate
+per-module, rămân 785 PASS și 21 opt-in SKIP; nu se revendică niciun dispozitiv implicit sau inferență de
+model.
 
 ## 2026-11-01 — audit original, development disjunct și V2 păstrat orb
 
@@ -1094,229 +1079,207 @@ Dovezile includ final-extent-audit.png, extent-coverage-browser.png, preparation
 
 Promovarea selectivă prin AtfPromotionGuard a livrat 42 de fișiere, păstrând contribuțiile paralele. post-promotion-integrity.json verifică toate cele 431 de intrări baseline și cele 42 de rezultate aprobate: zero diferențe. post-live-governance.log are 67/67 PASS, zero FAIL/SKIP/container failure, cu clase compilate în TMP și citire efectivă din live; nu s-a compilat în checkout. Core C2, Reporting J10, cele șapte module și fixture-urile audio protejate sunt nemodificate. Manifestul aprobat, backup-urile și promotion.log rămân în rădăcina TMP a acestui increment.
 
-## 2026-11-01 - Explicit native family and canonical JSON startup
+<a id="2026-11-01---explicit-native-family-and-canonical-json-startup"></a>
+## 2026-11-01 - Familie nativă explicită și pornire canonică JSON
 
-Owned source stage: %TEMP%/j3-runtime-2c47fd9403bd/stage. Live starts from
-431 source/deployment files. Core C2, Reporting J10, root catalog and historical
-provenance remain protected. No Recording/ASR/model preparation is enabled in
-default tests. English README/atlas changes preserve the separate holdout work.
+Etapă sursă deținută: %TEMP%/j3-runtime-2c47fd9403bd/etapă. Live începe de la 431 de fișiere
+source/deployment. Core C2, Reporting J10, catalogul rădăcină și proveniența istorică rămân protejate.
+Nicio pregătire Recording/ASR/model nu este activată în testele implicite. Schimbările în limba engleză
+README/atlas păstrează munca de reținere separată.
 
-The pinned SDK autodetection constructs an additional ONNX session. Four
-native no-audio ABBA probes use the same artifacts, two threads and 30000 ms
-budget: AUTO 13066.6 / 18526.1 ms; explicit ZIPFORMER2 8629.0 / 7852.2 ms.
-This motivates schema 3 with exact modelType and compatible schema-1/2 AUTO
-migration, without inferring from modelName. The preparation manifest/script
-now generate that explicit two-thread profile. All six hashes, corpus
-references, text policy, padding and resource/time limits are unchanged.
-Both independent pin-verification passes remain.
+Autodetecția SDK fixată construiește o sesiune ONNX suplimentară. Patru sonde native no-audio ABBA
+folosesc aceleași artefacte, două fire și un buget de 30000 ms: AUTO 13066,6 / 18526,1 ms; explicit
+ZIPFORMER2 8629.0 / 7852.2 ms. Aceasta motivează schema 3 cu migrarea modelType exactă și schema-1/2
+compatibilă, fără a deduce din modelName. Pregătirea manifest/script generează acum acel profil explicit
+two-thread. Toate cele șase hashuri, referințele la corpus, politica de text, padding și limitele
+resource/time sunt neschimbate. Ambele permise independente pin-verification rămân.
 
-The first real explicit-family matrix still contains one 30000 ms startup
-TIMEOUT; last phase CREATING_RECOGNIZER follows about 11 s of YAML profile
-loading and another 7 s before native construction. Extent has 11 PASS / seven
-ERROR; fallback 12 PASS / six ERROR, eighteen cases each. All six file quality
-cases pass in each renderer. Those failures are retained, not relabeled.
-The final child reads only canonical bounded JSON and no longer loads YAML
-or SnakeYAML; strict binding, full pins and actual native construction still
-precede READY. Codecs prepare their real readers/writers before readiness.
+Prima matrice explicit-family reală conține încă un TIMEOUT de pornire de 30000 ms; ultima fază
+CREATING_RECOGNIZER urmează aproximativ 11 s de încărcare a profilului YAML și alte 7 s înainte de
+construcția nativă. Extent are 11 PASS / șapte ERORE; fallback 12 PASS / șase EROARE, câte optsprezece
+cazuri. Toate cele șase cazuri de calitate a fișierelor trec în fiecare redare. Aceste eșecuri sunt
+păstrate, nu reetichetate. Copilul final citește doar JSON delimitat canonic și nu mai încarcă YAML sau
+SnakeYAML; legarea strictă, pini plini și construcția nativă reală preced încă READY. Codecurile își
+pregătesc adevăratul readers/writers înainte de a fi pregătiți.
 
-Startup and request operations use one monotonic budget including preparation,
-write and reply parsing rather than restarting the wait after those costs.
-Timeout context identifies startup or command/sequence. Speech-owned bounded
-phase markers are shared with capture; incomplete markers cannot replace the
-last complete record. CLOSE preserves diagnostic overflow and unconfirmed
-cleanup. Native uncertainty poisons the owner without resend/replay.
+Operațiunile de pornire și de solicitare utilizează un buget monoton, inclusiv pregătirea, scrierea și
+analizarea răspunsurilor, mai degrabă decât repornirea așteptării după aceste costuri. Contextul timeout
+identifică pornirea sau command/sequence. Markerii de fază mărginită Speech-owned sunt partajați cu
+captura; markerii incompleti nu pot înlocui ultima înregistrare completă. CLOSE păstrează depășirea de
+diagnosticare și curățarea neconfirmată. Incertitudinea nativă otrăvește proprietarul fără resend/replay.
 
-The first targeted selection passes 95 Speech and four consumer tests; three
-native opt-ins skip. After canonical JSON, the focused selection passes 61
-Speech and four consumer tests; three native opt-ins skip. The 14 connection
-regressions require malformed cases to execute rather than accept TIMEOUT,
-prove one failed OPEN was not resent, preserve startup phase/cause, contain a
-missing runtime and retain late CLOSE diagnostic overflow. Schema/type and
-owned JSON negatives reject null/coerced/unknown/missing/oversized/truncated
-input. No gate is increased.
+Prima selecție vizată trece de 95 de teste de vorbire și patru teste de consum; trei sari native opt-ins.
+După JSON canonic, selecția focalizată trece 61 de teste de vorbire și patru teste de consum; trei sari
+native opt-ins. Cele 14 regresii de conexiune necesită ca cazurile malformate să fie executate în loc să
+accepte TIMEOUT, să demonstreze că un OPEN eșuat nu a fost retrimis, să păstreze pornirea phase/cause, să
+conțină un timp de execuție lipsă și să păstreze depășirea de diagnosticare CLOSE tardivă. Schema/type și
+negativele JSON deținute resping intrarea null/coerced/unknown/missing/oversized/truncated. Nicio poartă
+nu este mărită.
 
-Final real matrix uses the generated profile in prepared-guest-runtime,
-with every effective thread/frame/resource/deadline setting compared with the
-original two-thread run profile before execution. Both renderers execute
-18 cases, zero SKIP or container failures. Twelve independently started native
-workers publish READY; no startup TIMEOUT remains in that finite matrix.
-Six original WAV quality cases and all four paced/cancel session cases PASS
-in each renderer, preserving the 1000 ms tail and original WER gates.
-Extent has 13 PASS / five ERROR: the two projection fixtures and one finite
-microphone capture/ASR lifecycle pass; five source attempts reject a later
-native discontinuity. Fallback has 12 PASS / six ERROR: all six source
-attempts reject later discontinuity. No failed source becomes a complete
-transcript. One finite microphone technical result is not stable continuity
-or independent acoustic acceptance.
+Matricea reală finală utilizează profilul generat în prepared-guest-runtime, cu fiecare setare efectivă
+thread/frame/resource/deadline în comparație cu profilul de rulare original two-thread înainte de
+execuție. Ambele redare execută 18 cazuri, zero SKIP sau eșecuri ale containerului. Doisprezece lucrători
+nativi care au început în mod independent publică READY; nici un TIMEOUT de pornire nu rămâne în acea
+matrice finită. Șase cazuri originale de calitate WAV și toate cele patru cazuri de sesiune paced/cancel
+TREC în fiecare randament, păstrând coada de 1000 ms și porțile originale WER. Extent are 13 PASS / 5
+ERORI: cele două dispozitive de proiecție și un microfon finit capture/ASR trece de ciclul de viață; cinci
+încercări de sursă resping o discontinuitate nativă ulterioară. Fallback are 12 PASS / șase ERORI: toate
+cele șase încercări de sursă resping discontinuitatea ulterioară. Nicio sursă eșuată nu devine o
+transcriere completă. Un rezultat tehnic finit al microfonului nu este continuitatea stabilă sau
+acceptarea acustică independentă.
 
-The initial source matrix has twelve discontinuity receipts: eight maximum
-observed Java ingress gaps below the 100 ms buffer, four above. This statistic
-does not measure start-to-first-packet, host backend or driver service. A
-separate two-source diagnostic keeps real zero output active after a one-second
-initial preroll; both still reject a later flag. No guessed capture silence,
-VM/timer/volume/privacy/driver change or duplex workaround is delivered.
-The operator confirms Windows 11 Home 10.0.26300 host, WASAPI/HostAudioWas,
-Realtek output, Intel Smart Sound input and HDA/STAC9221. Guest/host version
-7.2.22 is observed separately. Host rates/buffers/ISR timing remain unmeasured;
-no whole-host audio acquisition or upstream physical continuity is claimed.
+Matricea sursă inițială are douăsprezece chitanțe de discontinuitate: opt intervale maxime de intrare Java
+observate sub tamponul de 100 ms, patru deasupra. Această statistică nu măsoară start-to-first-packet,
+backend gazdă sau serviciul de driver. Un diagnostic separat two-source menține ieșirea zero reală activă
+după un preroll inițial one-second; amândoi încă resping un steag ulterior. Nu se livrează nicio tăcere de
+captură ghicită, schimbarea VM/timer/volume/privacy/driver sau soluția duplex. Operatorul confirmă gazda
+Windows 11 Home 10.0.26300, WASAPI/HostAudioWas, ieșire Realtek, intrare Intel Smart Sound și
+HDA/STAC9221. Guest/host versiunea 7.2.22 este respectată separat. Timpul gazdei rates/buffers/ISR rămâne
+nemăsurat; nu se revendică nicio achiziție audio whole-host sau continuitate fizică în amonte.
 
-A separate audit-chain gap is documented: a rejected source and cancelled ASR
-session retain raw files separately, but have no OPEN identity/reference link
-before first partial. This does not weaken the existing failure/no-final rule.
-Continuous guest capture, correlated host timing, broader pressure and
-independent source quality remain acceptance work, not claims of this fix.
+Este documentat un decalaj separat audit-chain: o sursă respinsă și o sesiune ASR anulată păstrează
+fișierele brute separat, dar nu au o legătură OPEN identity/reference înainte de prima parțială. Acest
+lucru nu slăbește regula existentă failure/no-final. Captarea continuă a oaspeților, sincronizarea
+corelată a gazdei, presiunea mai largă și calitatea sursei independente rămân munca de acceptare, nu
+revendicările acestei remedieri.
 
-The original affected-module clean reactor passes 468 cases: 447 PASS and
-21 explicit opt-in SKIP, zero FAIL/ERROR; governance is 67/67. No task capture
-directory was added by the default run. A final live drift audit then observes
-42 concurrent changes (455 files), including the independent reference-study
-increment. The four shared paths are reconciled in a fresh owned
-reconciled-stage: the consumer adds only native model-selection metadata on
-top of the new coverage/supporting-artifact code; three document EOF additions
-retain both increments. Speech production Java initially matches the final
-real matrix. A last invalid-input hardening then rejects a canonical JSON null
-root explicitly rather than exposing a later NullPointerException; valid
-profile parsing is unchanged. The original stage and logs are kept.
+Reactorul curat affected-module original trece 468 de cazuri: 447 PASS și 21 explicit opt-in SKIP, zero
+FAIL/ERROR; guvernanța este 67/67. Nu a fost adăugat niciun director de captură de activități prin
+executarea implicită. Un audit final de deriva în direct observă apoi 42 de modificări concurente (455 de
+fișiere), inclusiv incrementul independent reference-study. Cele patru căi partajate sunt reconciliate
+într-un nou reconciled-stage deținut: consumatorul adaugă numai metadate native model-selection peste noul
+cod coverage/supporting-artifact; trei adăugiri EOF document păstrează ambele incremente. Producerea
+vorbirii Java se potrivește inițial cu matricea reală finală. O ultimă întărire invalid-input respinge
+apoi o rădăcină nulă canonică JSON în mod explicit, mai degrabă decât să expună o NullPointerException
+ulterioară; analiza profilului validă este neschimbată. Se păstrează stadiul inițial și jurnalele.
 
-The reconciled affected-module reactor is BUILD SUCCESS: 491 cases, 465 PASS,
-26 explicit opt-in SKIP and zero FAIL/ERROR; governance is 67/67. Default tests
-add no capture directory. The final null-root/missing-modelType negatives and
-connection/projection selection pass 24/24 without native opt-ins. The merged
-consumer separately repeats six original native WAV quality cases and two
-projection fixtures: 8/8 PASS per renderer, zero SKIP or container failures.
-No V2 holdout inference is consumed by this increment.
+Reactorul affected-module reconciliat este CONSTRUIRE SUCCES: 491 cazuri, 465 PASS, 26 explicit opt-in
+SKIP și zero FAIL/ERROR; guvernanța este 67/67. Testele implicite nu adaugă nici un director de captură.
+Negativele finale null-root/missing-modelType și selecția connection/projection trec 24/24 fără opt-ins
+nativ. Consumatorul fuzionat repetă separat șase cutii originale de calitate WAV nativă și două
+dispozitive de proiecție: 8/8 PASS per renderer, zero SKIP sau defecțiuni ale containerului. Nu este
+consumată nicio inferență de reținere V2 de această creștere.
 
-Browser QA covers both final native matrices and the merged six-file quality
-reports. Expected/actual model selection is ZIPFORMER2; the original WER limits
-and final comparison row remain visible. Assertion groups start collapsed,
-open through mouse/Enter, close through Space and preserve neighbor state.
-Worker profile/settings/command/stderr references remain available. The finite
-microphone receipt scrolls through its final workerCpuNanos field and closing
-brace; source discontinuity retains ERROR and no complete-result claim. System
-still displays effective preview 240. The existing Extent/fallback System-row
-parity gap belongs to J0; Reporting implementation and binaries are untouched.
+Browser QA acoperă atât matricele native finale, cât și rapoartele de calitate six-file îmbinate.
+Selectarea modelului Expected/actual este ZIPFORMER2; limitele originale WER și rândul final de comparație
+rămân vizibile. Grupurile de afirmații încep prăbușite, se deschid prin mouse/Enter, se închid prin Space
+și păstrează starea vecină. Referințele lucrătorului profile/settings/command/stderr rămân disponibile.
+Chitanța finită a microfonului defilează prin câmpul final workerCpuNanos și prin bretele de închidere;
+discontinuitatea sursei păstrează EROARE și nicio revendicare complete-result. Sistemul afișează în
+continuare previzualizarea efectivă 240. Decalajul de paritate existent Extent/fallback System-row
+aparține lui J0; Implementarea Reporting și binarele sunt neatinse.
 
-Delivery uses the reconciled 455-file live manifest, an explicit 33-path
-approval list, recoverable backups and Core AtfPromotionGuard. Task-local
-promotion/integrity logs and the separate live-reading governance result are
-the delivery evidence; builds, models, captures and reports remain in TMP.
-Continuous guest capture, pre-partial source/ASR identity correlation and
-independent physical-source quality remain active feedback with no PASS claim.
+Livrarea folosește manifestul live reconciliat de 455 de fișiere, o listă explicită de aprobare cu 33 de
+căi, copii de siguranță recuperabile și Core AtfPromotionGuard. Jurnalele Task-local promotion/integrity
+și rezultatul separat al guvernării live-reading sunt dovezile de livrare; versiunile, modelele, capturile
+și rapoartele rămân în TMP. Captarea continuă a oaspeților, corelarea identității pre-partial source/ASR
+și calitatea independentă physical-source rămân feedback activ fără nicio revendicare PASS.
 
-## 2026-11-01 - Guest packet timing and timeout diagnostic retention
+<a id="2026-11-01---guest-packet-timing-and-timeout-diagnostic-retention"></a>
+## 2026-11-01 - Timpul pachetului de invitat și reținerea diagnosticului de expirare
 
-Owned stage: %TEMP%/j3-continuity-1bbeb962e79b/stage; baseline 459 files.
-All builds, runtime, audio diagnostics and reports stay in this task's TMP.
-Core C2, Reporting J10, seven modules, provenance and audio fixtures remain
-unchanged. No startup/stop/wall/native-loss/ASR-tail/WER gate is increased.
+Etapă deținută: %TEMP%/j3-continuity-1bbeb962e79b/etapă; 459 de fișiere de bază. Toate versiunile, timpul
+de execuție, diagnosticele audio și rapoartele rămân în TMP-ul acestei sarcini. Core C2, Reporting J10,
+șapte module, proveniența și dispozitivele audio rămân neschimbate. Nicio poartă
+startup/stop/wall/native-loss/ASR-tail/WER nu este mărită.
 
-CapturePacketTrace retains a fixed 32-row raw packet timing tail. Native
-Start entry/return, first observed packet, event/clock-service calls,
-read/ingress and the rejected original flags/position/QPC remain distinct.
-Only terminal persistence touches disk; no waveform is added. Consumer main
-projects a bounded complete text body and SHA reference in both renderers.
-The [atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
-defines UNKNOWN, omitted diagnostic rows, UTC bracket and per-packet ACCEPTED.
-The source completion protocol and PCM queue policy are unchanged.
+CapturePacketTrace păstrează o coadă fixă de sincronizare a pachetului brut pe 32 de rânduri. Native Start
+entry/return, primul pachet observat, apelurile event/clock-service, read/ingress și originalul respins
+flags/position/QPC rămân distincte. Numai persistența terminalului atinge discul; nu se adaugă nicio formă
+de undă. Consumerul principal proiectează un corp de text complet mărginit și o referință SHA în ambele
+randare.
+[atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#bounded-packet-timing-diagnostics)
+definește NECUNOSCUT, rândurile de diagnostic omise, paranteza UTC și per-packet ACCEPTAT. Protocolul de
+finalizare a sursei și politica de coadă PCM sunt neschimbate.
 
-The first aggregate trace matrices execute fourteen cases per renderer:
-eight PASS (six original WAV quality and two projection fixtures), six source
-ERROR each. Seven of twelve observed maximum packet gaps are below 100 ms.
-Two separate bounded GC/safepoint probes yield finite microphone delivery
-and a loopback discontinuity after 230.02 ms, with no recorded loopback GC or
-safepoint. The later split trace separates a 279.27 ms event-wait call from
-clock service below 0.97 ms in that same source attempt. These are observed
-call durations, not isolated OS/VM causation or a latency SLA.
+Primele matrice de urmărire agregate execută paisprezece cazuri per randament: opt PASS (șase WAV de
+calitate originală și două dispozitive de proiecție), șase surse ERORI fiecare. Șapte dintre cele
+douăsprezece intervale maxime de pachete observate sunt sub 100 ms. Două sonde GC/safepoint delimitate
+separate produc o livrare finită a microfonului și o discontinuitate de loopback după 230,02 ms, fără GC
+sau punct de siguranță înregistrat. Urmărirea divizată ulterioară separă un apel event-wait de 279,27 ms
+de serviciul de ceas sub 0,97 ms în aceeași încercare sursă. Acestea sunt duratele de apel observate, nu
+cauzalitatea izolată OS/VM sau un SLA de latență.
 
-The clock-start-order ABBA diagnostic yields A1 reject, B1/B2 reject and A2
-finite delivery. The variant remains TMP-only. A finite technical microphone
-or loopback result does not certify sustained continuity or acoustic quality.
-All four attempted owned guest ETW session starts are denied (2147942405);
-none is created. The operator supplies the host VBox.log locator and confirms
-it is outside the sole X: mapping. No host log was read, no unrelated session
-stopped and no OS/VM/driver/privilege/volume/privacy change made.
+Diagnosticul clock-start-order ABBA produce respingere A1, respingere B1/B2 și livrare finită A2. Varianta
+rămâne TMP-only. Un microfon tehnic finit sau un rezultat de loopback nu certifică continuitatea susținută
+sau calitatea acustică. Toate cele patru încercări de pornire a sesiunii ETW deținute de oaspeți sunt
+refuzate (2147942405); niciunul nu este creat. Operatorul furnizează locatorul gazdă VBox.log și confirmă
+că se află în afara unicului X: mapare. Niciun jurnal de gazdă nu a fost citit, nicio sesiune fără
+legătură nu a fost oprită și nicio modificare OS/VM/driver/privilege/volume/privacy nu a fost efectuată.
 
-The split standalone matrices again pass all six WAV quality and both
-projection fixtures per renderer. One source shows primary transport TIMEOUT
-while its failed native receipt remains only as wire. The final parent now
-retains that receipt after bounded termination as secondary diagnostic and
-JSON. FAILED, STOPPED, truncated and foreign late-receipt negatives retain
-TIMEOUT, deny evidence/final, retain primary cause and release artifacts.
-No uncertain prefix/control is replayed. The original failed checkpoint is
-preserved; its wire is not retrospectively rewritten as a successful case.
+Matricele autonome împărțite trec din nou toate cele șase calitate WAV și ambele dispozitive de proiecție
+per randament. O sursă arată TIMEOUT transport primar, în timp ce primirea sa nativă eșuată rămâne doar ca
+fir. Părintele final păstrează acum acea chitanță după terminarea limitată ca diagnostic secundar și JSON.
+Negativele late-receipt FAILED, OPRIT, trunchiate și străine păstrează TIMEOUT, resping evidence/final,
+păstrează cauza principală și eliberează artefacte. Nu se reda prefix/control nesigur. Punctul de control
+inițial eșuat este păstrat; firul său nu este rescris retroactiv ca un caz de succes.
 
-The full seven-module clean reactor before the final parent hardening passes
-848 cases: 822 PASS, 26 explicit opt-in SKIP, zero FAIL/ERROR. Default capture
-directory count remains twelve. The final affected-module reactor passes
-503 cases: 477 PASS, 26 opt-in SKIP, zero FAIL/ERROR; governance is 67/67.
-Logs: default.log, final-default.log, pre-split, native-*, order-probe.json
-and gc-probe-* under the owned task root. No V2 holdout inference is consumed.
+Reactorul complet seven-module curăță înainte de întărirea parentală finală trece de 848 de cazuri: 822
+PASS, 26 explicit opt-in SKIP, zero FAIL/ERROR. Numărul implicit de director de captură rămâne
+douăsprezece. Reactorul final affected-module trece 503 cazuri: 477 PASS, 26 opt-in SKIP, zero FAIL/ERROR;
+guvernanța este 67/67. Jurnale: default.log, final-default.log, pre-split, native-*, order-probe.json și
+gc-probe-* sub rădăcina de activitate deținută. Nu se consumă nicio inferență de reținere V2.
 
-Fresh combined LiveCaptureSuite results on the final source, eight cases per
-renderer, including two fixture cases and six actual source attempts:
+Rezultate LiveCaptureSuite proaspete combinate la sursa finală, opt cazuri per redare, inclusiv două case
+de fixare și șase încercări reale de sursă:
 
 | Renderer | PASS | FAIL | ERROR | SKIP |
 |---|---:|---:|---:|---:|
 | EXTENT | 2 | 0 | 6 | 0 |
 | FALLBACK | 2 | 0 | 6 | 0 |
 
-These physical failures remain failed acceptance. Browser QA, the selective
-promotion manifest/backups, final live SHA inventory and live-reading
-governance are retained as separate delivery evidence. Host/guest scheduling
-correlation, continuous native continuity, pre-partial source/ASR identity
-correlation and independent physical-source quality remain active feedback.
+Aceste eșecuri fizice rămân acceptarea eșuată. Calitatea browserului, promovarea selectivă
+manifest/backups, inventarul SHA final live și guvernarea live-reading sunt păstrate ca dovezi separate de
+livrare. Corelația de planificare Host/guest, continuitatea nativă continuă, corelarea identității
+pre-partial source/ASR și calitatea independentă physical-source rămân feedback activ.
 
-## 2026-11-01 - Portable host ETW and VBox collection preparation
+<a id="2026-11-01---portable-host-etw-and-vbox-collection-preparation"></a>
+## 2026-11-01 - Gazdă portabilă ETW și VBox pregătirea colectării
 
-Owned staging: %TEMP%/j3-hostdiag-9dc894059327/stage, baseline 462 files.
-The increment changes operational tools, test-only script contracts and
-documentation. Core C2, Reporting J10, seven modules, speech implementation,
-audio fixtures, native profiles and all existing acceptance gates are intact.
+Montare deținută: %TEMP%/j3-hostdiag-9dc894059327/etapă, 462 de fișiere de bază. Incrementul modifică
+instrumentele operaționale, contractele de script test-only și documentația. Core C2, Reporting J10, șapte
+module, implementarea vorbirii, dispozitivele audio, profilele native și toate porțile de acceptare
+existente sunt intacte.
 
-The [diagnostic atlas](../../tools/speech/diagnostics/README.md) owns the portable
-collector, WPR profile, interruption recovery and explicit guest metadata
-export. Host commands always include their ID-derived named instance. A
-controller lease refuses concurrent recovery; manifest/profile tampering,
-existing/checkout/VM output, invalid ownership, zero-without-ETL, denied start
-and failed cleanup remain explicit failures. No default/global WPR cancel,
-VM command, elevation, execution-policy change or transfer service is added.
+[diagnostic atlas](../../tools/speech/diagnostics/README.md) deține colectorul portabil, profilul WPR,
+recuperarea întreruperii și exportul explicit de metadate ale invitaților. Comenzile gazdă includ
+întotdeauna instanța lor numită ID-derived. Un contract de închiriere de controlor refuză recuperarea
+concomitentă; Falsificarea manifest/profile, ieșirea existing/checkout/VM, proprietatea nevalidă,
+zero-without-ETL, pornirea refuzată și curățarea eșuată rămân eșecuri explicite. Nu este adăugat niciun
+serviciu de anulare WPR default/global, comanda VM, elevație, modificare sau transfer execution-policy.
 
-Snapshots retain exact initial-length prefixes from shared read-only handles,
-hashes and clock brackets. Native stdout/stderr retain original bytes, unique
-names and hashes. WPR observes audio and scheduling/DPC/ISR through bounded
-memory buffers, without sampled-profile interval changes. Host markers carry
-the shared ID; guest export keeps missing files explicit and excludes PCM,
-transcripts and models. Export does not infer an ASR identity or source PASS.
+Instantaneele păstrează prefixele exacte initial-length din mânerele, hash-urile și parantezele de ceas
+partajate read-only. stdout/stderr nativ păstrează octeții originali, nume unice și hash-uri. WPR observă
+sunetul și scheduling/DPC/ISR prin intermediul bufferelor de memorie limitate, fără modificări ale
+intervalului sampled-profile. Markerii gazdă poartă ID-ul partajat; Exportul pentru oaspeți păstrează în
+mod explicit fișierele lipsă și exclude PCM, transcrierile și modelele. Exportul nu deduce o identitate
+ASR sau un PASS sursă.
 
-governance.log and final-governance.log are BUILD SUCCESS: 133 Kit plus 69
-governance cases, zero FAIL/ERROR/SKIP with the explicit allowed PowerShell.
-The final source focus final-contracts.log passes 40 cases, including 60
-controlled PowerShell contract checks. They exercise actual files, leases,
-hashes, literal arguments, nonzero stderr and owned-helper timeout; ETW and
-host boundaries are controlled fixtures. default-opt-in.log independently
-has parser PASS and functional SKIP without the explicit executable property.
-These tests never open audio or create an ETW session.
+governance.log și final-governance.log sunt CONSTRUIRE SUCCES: 133 Kit plus 69 cazuri de guvernare, zero
+FAIL/ERROR/SKIP cu PowerShell explicit permis. Focalizarea finală a sursei final-contracts.log trece 40 de
+cazuri, inclusiv 60 de verificări ale contractelor PowerShell controlate. Ei exercită fișiere reale,
+leasing, hashe-uri, argumente literale, stderr nonzero și timeout owned-helper; ETW și limitele gazdei
+sunt dispozitive controlate. default-opt-in.log are în mod independent PASS parser și SKIP funcțional fără
+proprietatea executabilă explicită. Aceste teste nu deschid niciodată audio și nu creează o sesiune ETW.
 
-Windows PowerShell 5.1 parses all four scripts. Its local -File policy blocks
-execution; no policy is changed. Functional checks execute the already
-permitted PowerShell 7 runtime. Read-only WPR enumeration accepts the generated
-profile on this guest. A ZIP containing the six portable source/docs files
-and a bundle manifest is CRC/SHA verified, extracted outside the checkout and
-successfully exercised in PLAN_ONLY; profile enumeration passes there too.
-bundle-proof.json retains the archive SHA and per-file manifest verification.
+Windows PowerShell 5.1 analizează toate cele patru scripturi. Politica locală -File blochează execuția;
+nicio politică nu este schimbată. Verificările funcționale execută timpul de execuție deja permis
+PowerShell 7. Enumerarea Read-only WPR acceptă profilul generat pentru acest invitat. Un ZIP care conține
+cele șase fișiere portabile source/docs și un manifest de pachet este verificat CRC/SHA, extras în afara
+plății și exercitat cu succes în PLAN_ONLY; enumerarea profilului trece si acolo. bundle-proof.json
+păstrează arhiva SHA și verificarea manifestului per-file.
 
-Actual elevated host acquisition, ETL coverage/loss review, measured clock
-offset/drift, causal attribution and continuous physical acceptance remain
-open. The host VBox.log locator remains operator-provided and was not read
-from this guest. Current X: mapping, VM/audio settings, privileges and source
-quality/latency policies remain unchanged. Tracing overhead and independent
-clock domains are explicit review limits. Script preparation is documented
-as delivered rather than duplicated as an active implementation ToDo.
+Achiziția efectivă a gazdei, revizuirea ETL coverage/loss, ceasul măsurat offset/drift, atribuirea cauzală
+și acceptarea fizică continuă rămân deschise. Localizatorul gazdă VBox.log rămâne operator-provided și nu
+a fost citit de la acest oaspete. X actual: cartografierea, setările VM/audio, privilegiile și politicile
+quality/latency sursă rămân neschimbate. Urmărirea overhead și domeniile de ceas independente sunt limite
+explicite de revizuire. Pregătirea scriptului este documentată ca livrat, mai degrabă decât duplicat ca
+implementare activă ToDo.
 
-Selective Core promotion uses the explicit live manifest, backups and full
-SHA inventory. Live-reading governance is run separately with the same
-explicit permitted PowerShell. The portable ZIP and all test/build artifacts
-remain in this task's TMP; only source and documentation are synchronized.
+Promovarea selectivă Core utilizează manifestul live explicit, copiile de rezervă și inventarul SHA
+complet. Guvernarea Live-reading se desfășoară separat cu același PowerShell permis explicit. ZIP portabil
+și toate artefactele test/build rămân în TMP-ul acestei sarcini; numai sursa și documentația sunt
+sincronizate.
 
 ## 2026-11-01 — host trace stop timeout și handoff către VM
 
@@ -1358,113 +1321,105 @@ Componentele WAV au publicat șapte invocări cu aserțiuni în fiecare renderer
 
 Retenția dovezii la eșec este urmărită în [DIAGNOSTICS-03](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence). Corelarea fizică rămâne la [MICROPHONE-01](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse).
 
-## 2026-11-08 — YouTube direct preview, device PCM identity and J0 build facts
+<a id="2026-11-08--youtube-direct-preview-device-pcm-identity-and-j0-build-facts"></a>
+## 08.11.2026 — previzualizare directă YouTube, identitatea dispozitivului PCM și informații despre construcția J0
 
-The [source workflow](ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental) adds an explicit YouTube watch URL with pinned extractor and FFmpeg. The extractor selects active HLS; FFmpeg publishes PCM directly to the existing streaming session. The initial MPEG-TS remux failed on duplicate DTS with strict error handling in the local probe; direct PCM passed without relaxing that handling. Input loss and unconfirmed EOF retain the latest partial and cannot authorize a complete transcript. The Windows path checks ordered PCM and its digest at the ASR boundary against the capture receipt before calling `finish()`.
+[fluxul de lucru sursă](ATF_Speech_Source_Workflows.md#youtube-direct--preview-incremental) adaugă o adresă URL de ceas YouTube explicită cu extractor fixat și FFmpeg. Extractorul selectează HLS activ; FFmpeg publică PCM direct în sesiunea de streaming existentă. Remixul inițial MPEG-TS a eșuat la DTS duplicat cu gestionarea strictă a erorilor în sonda locală; direct PCM a trecut fără a relaxa această manevrare. Pierderea intrării și EOF neconfirmat păstrează cel mai recent parțial și nu pot autoriza o transcriere completă. Verificările căii Windows au comandat PCM și rezumatul acestuia la limita ASR față de chitanța de capturare înainte de a apela `finish()`.
 
-The factual documentation check adapts the secure direct-child POM reader and independent negative cases from J0's `DocumentedBuildContracts` at commit `6c6cdc94e6a09951054d12afe403d932df9ecabb`. The donor file SHA-256 is `e56632ae711d103d6083383fa2b2631e7fee5c192084ae3764a27152e9b651ec`. J3 checks the declared source module count and Test Speech's direct Test Kit scope. No J0 code, JAR, or Maven structure changes were needed.
+Verificarea documentației faptice adaptează cititorul POM securizat direct-child și cazurile negative independente de la `DocumentedBuildContracts` J0 la commit `6c6cdc94e6a09951054d12afe403d932df9ecabb`. Fișierul donator SHA-256 este `e56632ae711d103d6083383fa2b2631e7fee5c192084ae3764a27152e9b651ec`. J3 verifică numărul de module sursă declarat și domeniul de aplicare direct al Test Speech Test Kit. Nu au fost necesare modificări ale structurii codului J0, JAR sau Maven.
 
-The isolated TMP reactor passed 13 transport/capture tests, four audited component invocations with Extent J24, and 80 governance/library checks. The same four component invocations passed with fallback. A real pinned FFmpeg process decoded a local 4,097-sample WAV and retained its last partial frame. With synthetic metadata on loopback, yt-dlp 2026.10.26 blocked non-live before the first HTTP request and returned 2,048 PCM samples before release of the HLS tail. The total was 193,536 samples. This exercises transport with real binaries and bypasses the YouTube resolver.
+Reactorul izolat TMP a trecut 13 teste transport/capture, patru invocări ale componentelor auditate cu Extent J24 și 80 de verificări governance/library. Aceleași patru invocări ale componentelor au trecut cu fallback. Un proces real FFmpeg fixat a decodificat un WAV local de 4.097 de mostre și și-a păstrat ultimul cadru parțial. Cu metadate sintetice pe loopback, yt-dlp 2026.10.26 a blocat non-live înainte de prima solicitare HTTP și a returnat 2.048 de mostre PCM înainte de lansarea cozii HLS. Totalul a fost de 193.536 de mostre. Acest lucru exersează transportul cu binare reale și ocolește rezolutorul YouTube.
 
-HTML structure retained the collapsed assertion groups and expected/actual values for no FINAL, cancellation and no replay. The checks used no broadcast, model inference or physical device. The real-source proof remains in [live audio feedback](../feedback/ATF_Speech_Live_Audio_Feedback.md).
+Structura HTML a păstrat grupurile de afirmații restrânse și valorile expected/actual fără FINAL, anulare și reluare. Verificările nu au folosit nicio transmisie, inferență de model sau dispozitiv fizic. Dovada real-source rămâne în [feedback audio live](../feedback/ATF_Speech_Live_Audio_Feedback.md).
 
-## 2026-11-08 — public YouTube EN and microphone evidence
+<a id="2026-11-08--public-youtube-en-and-microphone-evidence"></a>
+## 2026-11-08 — public YouTube EN și dovezi cu microfon
 
-The older FRANCE 24 URL `Ap-UM1O9RBU` was unavailable. The resolver confirmed
-that [FRANCE 24 English](https://www.youtube.com/watch?v=HvZt-nh9sGg) was
-live and selected HLS format 234 with yt-dlp 2026.10.26, Deno 2.9.8 and
-FFmpeg 8.1.2. The actual J3 command used the pinned Kroko ZIPFORMER2 profile.
-Schema 2 requires the Deno pin and disables implicit JS runtime selection.
-Operator stop kept both runs partial-only.
+Adresa URL mai veche FRANCE 24 `Ap-UM1O9RBU` nu era disponibilă. Soluția a confirmat că [FRANCE 24
+engleză](https://www.youtube.com/watch?v=HvZt-nh9sGg) a fost live și a selectat formatul HLS 234 cu yt-dlp
+2026.10.26, Deno 2.9.8 și FFmpeg 8.1.2. Comanda J3 reală a folosit profilul Kroko ZIPFORMER2 fixat. Schema
+2 necesită pinul Deno și dezactivează selecția implicită de rulare JS. Oprirea operatorului a păstrat
+ambele curse partial-only.
 
-| Run | First PCM from acquisition | First text from acquisition | PCM to first text | PCM acknowledged / read |
+| Run | Primul PCM de la achiziție | Primul text de la achiziție | PCM la primul text | PCM confirmat / citit |
 |---|---|---|---|---|
 | YouTube window 1 | 7.727 s | 7.991 s | 263 ms | 478,720 / 478,720 |
 | YouTube window 2 | 6.340 s | unavailable | unavailable | 798,720 / 798,720 |
 
-Window 1's external process-start-to-text was 24.056 s. Window 2's worker
-startup was 2.881 s; its 49.92 s PCM prefix was nonzero (peak -15.7 dBFS)
-and no nonblank text was emitted before the operator stop. Neither run
-measured the broadcaster's clock, missing upstream samples or acoustic WER.
-The available English captions were automatic. Both local counts were
-reconciled against the Sherpa cancellation receipt and retained PCM length.
+process-start-to-text extern al ferestrei 1 a fost de 24.056 s. Pornirea lucrătorului ferestrei 2 a fost
+de 2.881 s; prefixul său PCM de 49,92 s a fost diferit de zero (vârf -15,7 dBFS) și nu a fost emis niciun
+text neblank înainte de oprirea operatorului. Nicio rulare nu a măsurat ceasul radiodifuzorului, lipsesc
+mostre din amonte sau WER acustic. Subtitrările în engleză disponibile erau automate. Ambele contorizări
+locale au fost reconciliate cu chitanța de anulare Sherpa și au păstrat lungimea PCM.
 
-The guest exposed `Microphone (High Definition Audio Device)`. The explicit
-speaker-to-microphone fixture could not complete native continuity. With a
-100 ms buffer WASAPI rejected packet 6 after 5 accepted packets, with 780
-samples captured and none published. With a 250 ms diagnostic buffer it
-rejected packet 36 after 35 accepted packets, with 5,656 captured and
-5,120 published and processed. The largest observed ingress gap was
-167.635 ms in the second run. Both receipts record zero queue drops; native
-loss size, physical host routing and microphone WER are unproven. No
-discontinuity rule or default buffer changed. The worker diagnostic now
-matches the trace's one-based packet sequence and distinguishes its cause.
+Invitatul a expus `Microphone (High Definition Audio Device)`. Dispozitivul explicit speaker-to-microphone
+nu a putut finaliza continuitatea nativă. Cu un buffer de 100 ms WASAPI a respins pachetul 6 după 5
+pachete acceptate, cu 780 de mostre capturate și niciuna publicată. Cu un buffer de diagnostic de 250 ms,
+a respins pachetul 36 după 35 de pachete acceptate, cu 5.656 capturate și 5.120 publicate și procesate.
+Cel mai mare decalaj de intrare observat a fost de 167,635 ms în a doua rundă. Ambele chitanțe
+înregistrează zero pierderi de coadă; Dimensiunea pierderii native, rutarea gazdei fizice și microfonul
+WER nu sunt dovedite. Nu s-a schimbat nicio regulă de discontinuitate sau tampon implicit. Diagnosticarea
+lucrătorului se potrivește acum cu secvența de pachete one-based a urmei și îi distinge cauza.
 
-The separate file control passed all six original gates with the same
-runtime/model, including WER 0/10 (S/D/I 0/0/0, maximum 0.15) on the pinned
-playback phrase. This does not certify microphone or YouTube quality.
-Both microphone Extent reports retain the actual failures. The YouTube
-reports carry local transport comparisons as observations, without an
-acoustic verdict. All audio, profiles and reports remain in owned TMP.
+Controlul separat al fișierului a trecut toate cele șase porți originale cu același runtime/model,
+inclusiv WER 0/10 (S/D/I 0/0/0, maxim 0,15) pe fraza de redare fixată. Acest lucru nu certifică calitatea
+microfonului sau YouTube. Ambele rapoarte ale microfonului Extent rețin defecțiunile reale. Rapoartele
+YouTube prezintă comparații de transport local sub formă de observații, fără un verdict acustic. Toate
+sunetul, profilurile și rapoartele rămân în TMP deținut.
 
-## 2026-11-08 — referenced YouTube window and guest trace
+<a id="2026-11-08--referenced-youtube-window-and-guest-trace"></a>
+## 2026-11-08 — fereastră de referință YouTube și urmărirea invitaților
 
-The operator-selected [QA Teams video](https://www.youtube.com/watch?v=efFkyPJzO8w)
-provided automatic captions only. J3 replayed its first 35 s as a separate
-timing observation. The 16 s [NASA Video window](https://www.youtube.com/watch?v=xSdHina-fTk)
-used the publisher's original English caption track `en-Jyun0WSqg2k`. The
-first four cues and the audio window were hashed before inference. Only
-speaker labels were removed from the reference. Both windows were VOD.
+operator-selected [Video cu echipe QA](https://www.youtube.com/watch?v=efFkyPJzO8w) a oferit doar
+subtitrări automate. J3 și-a reluat primele 35 de secunde ca o observație separată de sincronizare.
+[Fereastra video NASA](https://www.youtube.com/watch?v=xSdHina-fTk) din anii 16 a folosit piesa de
+subtitrare în limba engleză originală a editorului, `en-Jyun0WSqg2k`. Primele patru indicii și fereastra
+audio au fost hashing înainte de inferență. Numai etichetele difuzoarelor au fost eliminate din referință.
+Ambele ferestre au fost VOD.
 
-| Window | First text from replay start | Delay after the triggering frame was due | PCM read and acknowledged | WER |
+| Window | Primul text de la începutul reluării | Întârziere după scadența cadrului de declanșare | PCM citit și confirmat | WER |
 |---|---|---|---|---|
-| QA Teams, 0–35 s | 1,037.411 ms | 77.411 ms | 560,000, matching SHA-256 | unavailable |
-| NASA, 0–16 s | 2,313.796 ms | 73.796 ms | 256,000, matching SHA-256 | 45.45%, 10/5/0 S/D/I, 33 words |
+| Echipe QA, 0–35 s | 1.037,411 ms | 77.411 ms | 560.000, potrivit SHA-256 | unavailable |
+| NASA, 0–16 s | 2.313,796 ms | 73.796 ms | 256.000, potrivit SHA-256 | 45,45%, 10/5/0 S/D/I, 33 de cuvinte |
 
-The first text and EOF tail are now measured on the same post-OPEN replay
-clock. The local tails were 157.028 and 92.573 ms, respectively. Both retained
-WebM files had a maximum observed packet timestamp gap of 1 ms and no
-overlap. These observations cover local files and replay. The upstream
-loss and broadcaster-to-text delay are still unmeasured. A separate
-punctuation-insensitive NASA diagnostic gave 40.63% over 32 words. The
-existing WER normalization remains the authority for the 45.45% result.
-Extent and fallback classify both WER observations as informational.
+Primul text și coada EOF sunt acum măsurate pe același ceas de redare post-OPEN. Cozile locale au fost de
+157,028, respectiv 92,573 ms. Ambele fișiere WebM reținute au avut un interval maxim observat de marcaj
+temporal al pachetelor de 1 ms și nicio suprapunere. Aceste observații acoperă fișierele locale și
+reluarea. Pierderea din amonte și întârzierea broadcaster-to-text sunt încă nemăsurate. Un diagnostic
+separat punctuation-insensitive NASA a dat 40,63% peste 32 de cuvinte. Normalizarea existentă WER rămâne
+autoritatea pentru rezultatul de 45,45%. Extent și alternativa clasifică ambele observații WER ca fiind
+informaționale.
 
-The guest microphone E2E probe `b6107ccf-c2c6-4ea0-90c8-f1dd28920a02`
-rejected packet 20 after 19 accepted packets. The worker captured 3,056
-samples, published 2,560 and recorded zero queue drops. The largest
-observed ingress gap was 49.864 ms. The packet carried the native
-discontinuity flag. The probe produced a failure report and a
-metadata-only export of that exact capture. The Windows host and its
-VBox.log were inaccessible from this guest. The collector bundle and
-prebuilt guest launch were prepared, with no matching host ETL available
-for this invocation. Host attribution, native loss size, microphone WER
-and microphone-to-text latency remain unresolved.
+Microfonul invitat E2E sonda `b6107ccf-c2c6-4ea0-90c8-f1dd28920a02` a respins pachetul 20 după 19 pachete
+acceptate. Muncitorul a capturat 3.056 de mostre, a publicat 2.560 și a înregistrat zero scăderi la coadă.
+Cel mai mare decalaj de intrare observat a fost de 49,864 ms. Pachetul a purtat indicatorul de
+discontinuitate nativ. Sonda a produs un raport de eșec și un export metadata-only al acelei capturi
+exacte. Gazda Windows și VBox.log ale acestuia au fost inaccesibile de la acest oaspete. Pachetul de
+colectare și lansarea pentru invitați preconstruită au fost pregătite, fără ETL gazdă potrivită
+disponibilă pentru această invocare. Atribuirea gazdei, dimensiunea pierderii native, latența microfonului
+WER și microphone-to-text rămân nerezolvate.
 
-The worker lifecycle verification exposed a race in the STOP fixture. Its
-synthetic producer could continue after the intended fourth packet until the
-controller consumed STOP and could overflow its queue. The fixture now sends
-exactly four packets in that scenario. The explicit overflow and deadline
-fixtures still produce continuously.
+Verificarea ciclului de viață al lucrătorului a scos la iveală o cursă în fixarea STOP. Producătorul său
+sintetic ar putea continua după al patrulea pachet intenționat până când controlerul a consumat STOP și
+și-ar putea depăși coada. Dispozitivul trimite acum exact patru pachete în acel scenariu. Programele
+explicite de depășire și termen limită produc în continuare continuu.
 
-## 2026-11-08 — correlate microphone failures to the exact ASR session
+<a id="2026-11-08--correlate-microphone-failures-to-the-exact-asr-session"></a>
+## 2026-11-08 — corelați eșecurile microfonului cu sesiunea exactă ASR
 
-The stream port now exposes a diagnostic reference after OPEN. The live
-capture failure artifact links the ASR terminal receipt with the session ID,
-acknowledged sample count and SHA-256 when available. The guest export and
-report use the existing failure artifact. The primary capture error remains
-the thrown error.
+Portul de flux expune acum o referință de diagnosticare după OPEN. Artefactul de eșec al capturii în
+direct leagă chitanța terminalului ASR cu ID-ul sesiunii, numărul de mostre confirmat și SHA-256 atunci
+când este disponibil. Exportul și raportul invitat utilizează artefactul de eșec existent. Eroarea de
+captare principală rămâne eroarea aruncată.
 
-The VM microphone rejected packet 33 after 32 accepted packets. The largest
-observed guest ingress gap was 26.090 ms. The worker captured 5,169 samples,
-published 5,120 and recorded zero queue drops. The linked Sherpa receipt was
-CANCELLED and confirmed 5,120 samples. The ID and hash reconciled with the
-receipt on disk. The exported failure artifact matched the original bytes.
-Native loss size, microphone WER and host attribution remain unresolved.
+Microfonul VM a respins pachetul 33 după 32 de pachete acceptate. Cel mai mare decalaj observat de intrare
+a oaspeților a fost de 26,090 ms. Muncitorul a capturat 5.169 de mostre, a publicat 5.120 și a înregistrat
+zero scăderi la coadă. Chitanța Sherpa conectată a fost ANULAtă și a confirmat 5.120 de mostre. ID-ul și
+hashul au fost reconciliate cu chitanța de pe disc. Artefactul de eroare exportat corespundea octeților
+inițiali. Dimensiunea pierderii native, microfonul WER și atribuirea gazdei rămân nerezolvate.
 
-Controlled checks cover failure before the first frame and after an accepted
-partial. Both cases verify the exact receipt reference and original error,
-one cancellation and zero finalizations.
+Verificările controlate acoperă eșecul înainte de primul cadru și după un parțial acceptat. Ambele cazuri
+verifică referința exactă a chitanței și eroarea originală, o anulare și zero finalizări.
 
 
 ## 2026-11-17 — Speech Lab Web și Android
@@ -1643,7 +1598,7 @@ păstrează textul brut și integrează endpoint-ul oficial Sherpa cu reset care
 reține segmentele precedente. Nu deduce semantic toate întrebările sau
 virgulele. Prefixul, flush-ul, rata, decoderul și pragurile sunt neschimbate.
 
-| Probă locală | Baseline public | Candidat | Stare candidat |
+| Probă locală | Public de referință | Candidat | Stare candidat |
 |---|---:|---:|---|
 | Sintel A · 8,8 s | WER 2/12 = 16,67% | 0/12 = 0%; STOP 416 ms | PASS |
 | Sintel B · 9 s | 5/17 = 29,41% | 3/17 = 17,65%; STOP 283 ms | PASS |

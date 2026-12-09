@@ -1,16 +1,17 @@
-# ATF J3 workspace rules
+<a id="atf-j3-workspace-rules"></a>
+# Reguli pentru spațiul de lucru ATF J3
 
-- This workspace transcribes local English audio into English text. File transcription remains the default; Windows microphone/system loopback are explicit opt-in prototypes with separate physical acceptance.
-- J3 has four source modules and consumes Test Kit as a JAR. Do not copy Shop, AutoEx, Eventuate, Setup, UI, Debug UI, Playwright, Reporting source or the Reporting harness into this consumer.
-- Read docs/execution/ATF_Build_And_Execution_Safety.md, docs/execution/ATF_Workspace_Synchronization.md and docs/architecture/ATF_Speech_Architecture.md before changing code.
-- J0 owns common platform code and Reporting implementation/regressions. J3 consumes the delivered Core and Reporting JAR/POM pairs in lib; keep historical provenance intact.
-- atf-speech owns production audio/ASR adapters and pure quality evaluation. atf-speech owns the production file command and a renderer-neutral optional report port. atf-test-speech owns acceptance composition and the optional Reporting adapter in main; tests, fixtures, oracles and JUnit adapters remain in test.
-- Test Kit remains renderer-neutral; generic Reporting regressions remain in J0. A rendering gap found here becomes feedback at that owner.
-- Build and test in a unique owned TMP stage. Preserve concurrent live changes and use the Core promotion guard with an explicit source manifest.
-- Keep models, native binaries, virtual environments, captures, generated reports and intermediate output outside live source. Do not start recording or download models in default tests.
-- Preserve complete transcripts for evaluation, the 240-character reporting preview, independent references and auditable collapsible assertions.
-- Never call a fixture pass acoustic recognition or E2E acceptance. The local whisper.cpp file adapter exists; the six-file VAD smoke passes, including silence/noise; a representative benchmark, joint physical capture/ASR acceptance and a Python worker remain open. Device delivery PASS is not acoustic quality PASS.
-- Small pinned test WAVs belong only in atf-test-speech/src/test/resources/audio. Operational audio, models, native binaries and run outputs stay external. Keep the implementation journal and active feedback synchronized with demonstrated results.
-- Add Python only after the documented controlled comparison justifies its deployment cost. Do not train a speech model or implement a second decoder inside the ATF.
+- Acest proiect transcrie sunet local din engleză în engleză. Transcrierea fișierelor este implicită. Captura de la microfonul Windows și din ieșirea audio a sistemului sunt prototipuri activate explicit, cu acceptanță separată pe dispozitiv fizic.
+- J3 are patru module sursă și consumă Test Kit ca JAR. Nu copiați Shop, AutoEx, Eventuate, Setup, UI, Debug UI, Playwright, sursa Reporting sau infrastructura de test Reporting în acest proiect.
+- Citiți docs/execution/ATF_Build_And_Execution_Safety.md, docs/execution/ATF_Workspace_Synchronization.md și docs/architecture/ATF_Speech_Architecture.md înainte de a schimba codul.
+- J0 răspunde de codul comun al platformei, implementarea Reporting și testele sale de regresie. J3 consumă perechile JAR/POM livrate pentru Core și Reporting din lib. Păstrați proveniența istorică.
+- atf-speech deține adaptoarele de producție audio și ASR, evaluarea pură a calității, comanda de transcriere a fișierelor și interfața opțională de raportare, independentă de sistemul de redare. atf-test-speech compune fluxurile de acceptanță și oferă adaptorul opțional Reporting în main. Testele, datele de test, oracolele și adaptoarele JUnit rămân în test.
+- Test Kit este independent de sistemul de redare. Regresiile generice Reporting aparțin J0. Trimiteți responsabilului de acolo orice problemă de redare găsită aici.
+- Compilați și testați într-o copie temporară TMP alocată lucrării. Păstrați modificările concurente din checkout-ul live și folosiți verificarea Core înainte de promovare, cu un manifest explicit al surselor.
+- Păstrați modele, binare native, medii virtuale, capturi, rapoarte generate și rezultate intermediare în afara sursei live. Nu începeți înregistrarea sau descărcarea modelelor în testele implicite.
+- Păstrați transcrierile complete pentru evaluare, previzualizarea de 240 de caractere în raport, referințele independente și aserțiunile auditabile din secțiuni care se pot restrânge.
+- O probă pe date de test certifică doar contractul verificat. Adaptorul local de fișiere whisper.cpp este disponibil. Verificarea de bază VAD trece pe șase fișiere, inclusiv tăcere și zgomot. Mai rămân evaluarea pe un corpus reprezentativ, acceptanța comună pentru captură fizică și ASR și un proces de lucru Python. Calitatea acustică se validează separat de livrarea audio de la dispozitiv.
+- Păstrați fișierele WAV mici și fixate pentru teste doar în atf-test-speech/src/test/resources/audio. Fișierele audio operaționale, modelele, binarele native și rezultatele rulărilor rămân externe. Sincronizați jurnalul de implementare și feedbackul activ cu rezultatele demonstrate.
+- Adăugați Python numai după ce comparația controlată și documentată justifică efortul de instalare și operare. Nu antrenați un model de vorbire și nu implementați un al doilea decodor în ATF.
 
-- Keep project README files and docs focused on current contracts. Retain only the current Reporting verification note beside its producer package in owned TMP; record its location in current consumer provenance. Do not accumulate per-release verification Markdown in docs or consumer lib. Preserve historical build/test provenance.
+- Păstrați în fișierele README și în documentație contractele curente. Păstrați doar nota curentă de verificare Reporting lângă pachetul producătorului, în copia TMP alocată, și consemnați locația în proveniența curentă a consumatorului. Țineți notele de verificare individuale ale versiunilor în afara directoarelor docs și lib. Păstrați proveniența istorică a compilărilor și testelor.

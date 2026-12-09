@@ -18,7 +18,7 @@ profilului pe fișiere: contractele smoke de formatare nu trec integral.
 
 ## Boundary-uri și adaptorul incremental
 
-| Boundary live | Dovadă implementată | Distanța până la streaming |
+| Limită în direct | Dovadă implementată | Distanța până la streaming |
 |---|---|---|
 | `SpeechTranscriber` | apel blocant pe `AudioFile`, un `Transcript` complet | nu are sesiune, acceptare de frame-uri, partial/final sau flush |
 | `WhisperCppTranscriber` | hash, snapshot, version probe, proces proaspăt și model încărcat per apel | repetarea lui per fereastră repetă I/O/load și nu împacă automat textele |
@@ -41,7 +41,7 @@ oricărei rulări; `main`, `latest` și numele comercial nu sunt profiluri runti
 | Candidat | Potrivire pentru J3 | Condiția de alegere |
 |---|---|---|
 | [Nemotron EN](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) + [NeMo-Speech.cpp v0.2.0](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.2.0) | model cache-aware, C++ local, distribuție Windows, protocol incremental documentat; fără Python obligatoriu | WER, non-speech, retenție de context, latență și resurse măsurate pe hostul țintă; API-ul este încă timpuriu |
-| [sherpa-onnx Java](https://k2-fsa.github.io/sherpa/onnx/java-api/non-android-java.html) + [Zipformer EN online](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html) | integrare Java/Windows și modele online explicite | pinning JVM/JNI/ONNX/model, acuratețe și endpointing; suportul unui model offline nu îl face streaming |
+| [sherpa-onnx Java](https://k2-fsa.github.io/sherpa/onnx/java-api/non-android-java.html) + [Zipformer RO online](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html) | integrare Java/Windows și modele online explicite | pinning JVM/JNI/ONNX/model, acuratețe și endpointing; suportul unui model offline nu îl face streaming |
 | [Moonshine Streaming EN](https://moonshine-voice.readthedocs.io/en/latest/models/available-models/) | modele streaming cu dimensiuni distincte; [exemplu Windows](https://moonshine-voice.readthedocs.io/en/latest/quickstart/) | runtime/model și licență pe artifact; API-ul Java Android nu certifică JVM Windows; comparator dacă primul candidat depășește bugetul |
 | whisper.cpp existent + ferestre | reutilizează baza J3 și poate produce un comparator buffered | sesiune persistentă, reconciliere și flush demonstrate; exemplul upstream `whisper-stream` nu este un protocol J3 gata de consum |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) / [SimulStreaming](https://github.com/ufal/SimulStreaming) | opțiuni de throughput / politică streaming Whisper | avantaj local demonstrat care justifică Python; SimulStreaming recomandă GPU pentru profilul său puternic |
@@ -69,7 +69,7 @@ un protocol stabil și nu trimitem microfonul în teste implicite.
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Source["Replay / device explicit"] -->|PCM indexat| Buffer["Buffer bounded"]
+    Source["Replay / device explicit"] -->|PCM indexat| Buffer["Buffer limitat"]
     Buffer -->|frame-uri ordonate| Session["Sesiune ASR locală"]
     Session -->|revizuiri| Partial["Text parțial"]
     Session -->|final + coordonate| Final["Transcript complet"]

@@ -60,7 +60,7 @@ Pentru punctuație s-a măsurat un candidat Sherpa Online Punctuation separat,
 fără a-l lega de produs. Folosind aceleași trei transcripturi reale și
 subtitrări publicate Sintel, cu WER strict și pragul 0,20 neschimbat:
 
-| Fragment | Formatter curent | Candidat pe segmente endpoint | Prag |
+| Fragment | Formatator curent | Candidatul pe segmentul final | Prag |
 |---|---:|---:|---:|
 | Sintel A | 0/12 | 0/12 | 0,20 |
 | Sintel B | 3/17 | 2/17 | 0,20 |

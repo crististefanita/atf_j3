@@ -39,11 +39,12 @@ pentru transcriptul complet și preview-ul de 240. Perechea activă și scope-ul
 acceptanței binare sunt în [proveniența consumerului](../../library-provenance.json).
 Geometria Warning și matricea erorilor au acceptanțe separate.
 
-## DOC-REPORTING-HISTORY-01 — readable historical acceptance
+<a id="doc-reporting-history-01--readable-historical-acceptance"></a>
+## DOC-REPORTING-HISTORY-01 — acceptare istorică lizibilă
 
-The release-note cleanup exposed pre-existing prose-governance findings in historical Speech documents and their owner README files. Their dated execution facts remain valid records; narrative cleanup is a J3 documentation task, separate from Reporting library publication.
+Curățarea release-note a expus constatările pre-existing prose-governance din documentele istorice Speech și fișierele README ale proprietarului acestora. Faptele lor de execuție datate rămân înregistrări valabile; curățarea narativă este o sarcină de documentare J3, separată de publicația bibliotecii Reporting.
 
-- [ ] Refine [assessment](../assessment/ATF_Speech_Assessment.md), [device capture](../audio/ATF_Speech_Device_Capture.md) and the [implementation journal](../execution/ATF_Speech_Implementation_Journal.md) and their linked owner README files using the existing prose rules: at most three sentences per rapid-scan paragraph and no consecutive dense narrative blocks.
-- [ ] Restore missing README orientation and canonical Mermaid edge/legend formatting while retaining the original meaning.
-- [ ] Keep dates, unsuccessful attempts, original limits and independent device/ASR acceptance; move durable requirements to owner contracts and place detailed history under explicit disclosure.
-- [ ] Verify the affected documents with the unchanged prose, style, link and anchor governance in TMP; do not recreate per-release Reporting notes in docs or claim a fresh runtime execution.
+- [ ] Rafinați fișierele [evaluare](../assessment/ATF_Speech_Assessment.md), [captura dispozitivului](../audio/ATF_Speech_Device_Capture.md) și [jurnal de implementare](../execution/ATF_Speech_Implementation_Journal.md) și fișierele README ale proprietarului lor asociat utilizând regulile de proză existente: cel mult trei propoziții per alineat rapid-scan și fără blocuri narative dense consecutive.
+- [ ] Restabiliți orientarea README lipsă și formatarea canonică Mermaid edge/legend, păstrând în același timp sensul original.
+- [ ] Păstrați datele, încercările nereușite, limitele originale și acceptarea independentă device/ASR; mutați cerințele durabile în contractele de proprietar și plasați istoricul detaliat sub dezvăluire explicită.
+- [ ] Verificați documentele afectate cu proza, stilul, linkul și guvernanța ancorați neschimbate în TMP; nu recreați notele per-release Reporting în documente și nu revendicați o nouă execuție de rulare.

@@ -22,7 +22,7 @@ fără descărcarea arhivei de aproximativ 5,5 GiB. Hash-urile sunt fixate în
 
 | Nivel verificat | Rezultat | Ce nu certifică |
 |---|---|---|
-| Text + speaker + interval original | 32/32 corespondente unice; NFC/case numai pentru identitate | inteligibilitate, scope acustic sau corectitudinea fiecărei adnotări |
+| Text + difuzor + interval original | 32/32 corespondente unice; NFC/case numai pentru identitate | inteligibilitate, scope acustic sau corectitudinea fiecărei adnotări |
 | Durată PCM | fiecare interval corespunde în limita unui sample resamplat | existența tuturor cuvintelor în sursă |
 | Receipt nativ arhivat | 96/96 WAV payload → PCM native, hashes, sample counts, transcripturi și WER reproduse | inferență nouă sau stabilitate repetată |
 | Verdict strict V1 | 94 FAIL păstrate; două PASS originale | separarea automată a tuturor erorilor de oracle de cele ASR |
@@ -61,10 +61,10 @@ upstream validation. Overlap-ul de antrenare al modelului rămâne necunoscut.
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
 flowchart LR
-    Original["STM + speaker + interval"] --> Audit["Audit structural"]
+    Original["STM + difuzor + interval"] --> Audit["Audit structural"]
     Audit --> V1["V1 păstrat integral"]
     Dev["Development disjunct"] --> Decision["Candidat fixat"]
-    Review["Review acustic independent"] --> Gate["Gate V2"]
+    Review["Examinare acustică independentă"] --> Gate["Gate V2"]
     Decision --> Gate
     Gate -->|doar după release| Blind["V2 / o evaluare nouă"]
 ```
@@ -95,7 +95,7 @@ amendamentul și primul manifest sunt păstrate în jurnalul extern.
 
 | EOF | Evaluări complete | Micro-WER strict | Interpretare |
 |---|---:|---:|---|
-| 0,8 s / 12.800 | 48/48 | 45,64% | 48 quality FAIL; summary FAIL suplimentar |
+| 0,8 s / 12.800 | 48/48 | 45,64% | 48 calitate FAIL; summary FAIL suplimentar |
 | 1,6 s / 25.600 | 48/48 | 45,80% | 48 quality FAIL; mai multe cuvinte nu înseamnă mai puține erori |
 | 2,0 s / 32.000 | 22/48 | neeligibil pentru comparația completă | exchange deadline, apoi owner invalidat; 26 evaluări lipsă |
 
@@ -191,8 +191,8 @@ Aceste profiluri externe păstrează aceleași șase hashes și bugete; diferă 
 | Gate tehnic final | 93 PASS: 26 unitare + 67 guvernanță | fără ASR sau device implicit |
 | Audit suite final | 5 PASS în fiecare renderer | 96 receipt-uri V1, 84 variante study; zero inferențe V2 |
 | Control JFK inițial | 3 PASS în fiecare renderer | prag 0,15 și final independent |
-| Control JFK reconciliat | Extent: 2 PASS + 1 startup ERROR; fallback: 3 PASS | startup-ul rămâne instabil; fără retry ascuns |
-| Witness E2E development | 1 quality FAIL în fiecare renderer, WER 35% | 105.760 sample-uri livrate, zero ERROR/SKIP/container failure |
+| Control JFK reconciliat | Extent: 2 PASS + 1 EROARE la pornire; alternativă: 3 PASS | startup-ul rămâne instabil; fără retry ascuns |
+| Asistați la dezvoltarea E2E | 1 quality FAIL în fiecare renderer, WER 35% | 105.760 sample-uri livrate, zero ERROR/SKIP/container failure |
 | Pregătire portabilă | 84 variante, manifest byte-identic; trei refuzuri preflight | fără ASR, crop, overwrite sau fallback de rețea |
 
 Încercarea completă implicită a oprit în `NativeProcessTest` cu patru FAIL

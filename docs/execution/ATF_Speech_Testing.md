@@ -60,7 +60,7 @@ inventar. Selecția explicită și nivelul declarat sunt informații separate.
 | Pregătire PCM și refuzuri | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java) | WAV și controale locale, fără model. Audit JUnit/Extent. |
 | HTTP Web | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Server local și motor injectat. Răspunsuri HTTP și stări ale sesiunii. |
 | Textul și controllerul Web | [Testele Node](../../atf-test-speech/src/test/js/) | Evenimente controlate pentru punctuație, PARTIAL, întreruperi și Stop/Clear. Verdict TAP. |
-| Interfață în browser | [Probe headless](#dialog-live-ritmat-și-întreruperi-web) | Mock pentru regresia UI. WAV fixat și Sherpa WASM pentru proba audio ritmată. |
+| Interfață în browser | [Sondă fără cap](#dialog-live-ritmat-și-întreruperi-web) | Mock pentru regresia UI. WAV fixat și Sherpa WASM pentru proba audio ritmată. |
 | Corpus cu referințe | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | Sursa, fereastra și PCM-ul local. Inferența folosește selecții explicite. |
 | Fișier prin motorul real | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Profil Whisper pregătit, transcript complet și WER cu referință independentă. |
 | Captură Windows | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Opt-in pentru dispozitiv. Rezultatul transportului PCM și calitatea acustică se citesc separat. |
@@ -119,7 +119,7 @@ Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
 |---|---|---|
 | Componentă Node | `microphone-clear.test.mjs` | PARTIAL protejat, STOP cu text final, revocarea URL-ului TXT și următoarea sesiune fără textul șters. |
 | Componentă HTTP | `SpeechWebComponentTest#placesClearTextBelowTheLiveTranscript` | Ordinea textarea–toolbar, butonul nativ și identități distincte Stop/Clear. |
-| UI headless | `browser-clear-sanity.cjs` | Poziție la 320/390/1180 px, tastatură, TXT identic și fișierul salvat păstrat. |
+| UI fără cap | `browser-clear-sanity.cjs` | Poziție la 320/390/1180 px, tastatură, TXT identic și fișierul salvat păstrat. |
 | RAG | `speech-review.mjs --changed` pe controllerul Web | Citarea secțiunii și selecția probei de browser, cu SHA-256 și linii. |
 
 Regresia generală `browser-microphone-sanity.cjs` folosește backend simulat.
@@ -163,7 +163,7 @@ Matricea Validation/profiluri/media/WER pe J7 a verificat separat Extent și fal
 | Lansare | Cazuri / renderer | Rezultat |
 |---|---:|---|
 | component determinist, suită cu 3 clase | 11 | PASS; 1 HTML agregat |
-| component nativ individual | 2 | PASS |
+| componenta nativ individual | 2 | PASS |
 | component media individual | 6 | PASS |
 | E2E audio, suită | 6 | PASS |
 | E2E media individual | 1 | PASS |
@@ -286,17 +286,17 @@ Proba de transcript lung verifică preview-ul de 240 și accesul până la ultim
 
 ## Explicit device matrix
 
-Accept a selected run only after checking the expected nonzero case count,
-FAIL/ERROR/SKIP totals and actual report scope. `surefire.failIfNoSpecifiedTests=false`
-allows upstream reactor modules without those classes; it must not turn an
-empty consumer selection into acceptance. Prefer exact class names for a
-focused handoff and retain the log when correcting a selector.
+Acceptați o execuție selectată numai după verificarea numărului de cazuri așteptat diferit de zero, a
+totalurilor FAIL/ERROR/SKIP și a domeniului real al raportului. `surefire.failIfNoSpecifiedTests=false`
+permite module de reactoare din amonte fără aceste clase; nu trebuie să transforme o selecție goală de
+consumator în acceptare. Preferați numele exacte de clasă pentru un transfer concentrat și păstrați
+jurnalul atunci când corectați un selector.
 
-[Device capture](../audio/ATF_Speech_Device_Capture.md) defines microphone/system profiles,
-separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`.
-Default runs never touch devices. Unit tests use an injected worker boundary or
-controlled child only; their PASS is not native capture. Component/E2E keeps
-the standard collapsed Kit assertions and original outcome in both renderers.
+[Device capture](../audio/ATF_Speech_Device_Capture.md) definește profile microphone/system, porți
+separate capture/sherpa, controlled-playback opt-in și `LiveCaptureSuite`. Rulările implicite nu atingeți
+niciodată dispozitivele. Testele unitare folosesc numai un lucrător injectat la limită sau un copil
+controlat; PASS lor nu este captura nativă. Component/E2E păstrează afirmațiile standard restrânse ale
+Kitului și rezultatul original în ambele randare.
 
 ## Audit sursă și control independent
 

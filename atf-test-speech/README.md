@@ -6,7 +6,7 @@ Main compune Reporting, observațiile tipizate și adaptorul operațional opțio
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
     Input["Audio + referință"] --> Test["Invocare JUnit"]
-    Test -->|compară| Body["Kit TEST BODY"]
+    Test -->|compară| Body["Kit CORP DE TEST"]
     Test -->|înregistrează| Facts["Dovadă externă"]
     Body --> Report["Extent / fallback"]
     Facts --> Report

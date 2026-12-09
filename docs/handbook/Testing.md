@@ -45,7 +45,7 @@ Inferența nativă și captura fizică folosesc profiluri explicite și directoa
 flowchart LR
     Run["Invocare"] -->|JUnit| Native["Verdict nativ"]
     Run -->|dovezi| Obs["Observație"]
-    Ref["Referință"] -->|așteptat| Body["TEST BODY"]
+    Ref["Referință"] -->|așteptat| Body["CORP DE TEST"]
     Obs -->|observat| Body
     Native --> Report["Extent"]
     Body --> Report

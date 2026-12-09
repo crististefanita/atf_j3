@@ -19,7 +19,7 @@ Nu confundăm succesul tehnic al unei transcrieri cu acuratețea dovedită.
 | OPERATION-01 | o comandă pentru un fișier | script PowerShell → aplicație Speech fără JUnit; TXT/JSON și adaptor Reporting opțional |
 | OPERATION-02 | rezultat și limite explicate separat | rezultat, probleme observate, UX/tehnic și priorități la consolă; fără PASS de calitate fără oracle |
 | LONGFILE-01 | fără plafon arbitrar al duratei clipului | Speech planifică segmente după RAM/VRAM, disc și throughput; fără trunchiere; acceptanță și benchmark înaintea eliminării guard-urilor actuale |
-| LIVE-01 | explicit microphone and selected Windows system-output capture | isolated WASAPI child, bounded PCM, STOP/cancel and count/hash proof; native/acoustic acceptance remains separate |
+| LIVE-01 | microfon explicit și captura selectată Windows system-output | copil WASAPI izolat, mărginit PCM, STOP/cancel și count/hash dovadă; Acceptarea native/acoustic rămâne separată |
 | STREAM-01 | audio EN continuu către text incremental local | cerință deschisă: sesiune persistentă, partial/final, finish/cancel, fără samples pierdute; calitate și latență probate împreună |
 | WEB-01 | sesiuni cumulative și controale explicite pentru microfon | Start păstrează textul; partial-urile se actualizează în segmentul activ, finalul se concatenează o singură dată; Pauză/Continuă și Curăță au efecte distincte, probate în componentă/E2E |
 | SPEAKER-01 | detectarea locală a schimbării de voce în audio EN | o schimbare suficient de sigură începe un nou segment de vorbitor; nu atribuie identitate și nu decide punctuația; evaluare multi-vorbitor independentă |

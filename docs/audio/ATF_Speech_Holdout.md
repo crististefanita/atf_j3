@@ -1,4 +1,5 @@
-# ATF Speech — holdout EN EdAcc V1
+<a id="atf-speech--holdout-en-edacc-v1"></a>
+# ATF Vorbire — holdout EN EdAcc V1
 
 ## Pe scurt
 
@@ -10,9 +11,9 @@ Atribuire: Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ond
 
 ## Autoritatea înghețată
 
-| Element | Contract V1 |
+| Element | Contractul V1 |
 |---|---|
-| Dataset / split | edinburghcstr/edacc / test |
+| Set de date/divizat | edinburghcstr/edacc / test |
 | Revizie | d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66 |
 | Selecție SHA-256 | 614273f2a296357235236ae897a38e1e5f0339cb239246da0c9b5e2122d6652d |
 | Manifest audio SHA-256 | 693ab44683da3c7c714e3270384ebe14d465c307aae938deb8306a1457c16bd2 |
@@ -61,7 +62,7 @@ flowchart LR
 | CLEAN | 32 | 785 | 167 / 129 / 84 | 48,41% |
 | WHITE_SNR20 | 32 | 785 | 176 / 130 / 84 | 49,68% |
 | WHITE_SNR10 | 32 | 785 | 184 / 151 / 84 | 53,38% |
-| ALL, corelat | 96 | 2355 | 527 / 410 / 252 | 50,49% |
+| TOATE, corelat | 96 | 2355 | 527 / 410 / 252 | 50,49% |
 
 Toate cele 96 de intrări au ajuns la evaluare, fără ERROR/SKIP; două au trecut. Summary-ul FAIL păstrează eșecurile individuale. Prima suită avea trei componente și 97 de scenarii native/derivate: 100 total, 95 FAIL. Suita actuală adaugă două probe de cadență; repetarea acelorași intrări validează integrarea/randarea, nu constituie un al doilea holdout orb.
 

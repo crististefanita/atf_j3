@@ -5,10 +5,10 @@ Captura Windows explicită livrează PCM dintr-un microfon sau o sursă de redar
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    Device["Worker WASAPI"] -->|copiază| Queue["Intrare PCM"]
+    Device["Muncitor WASAPI"] -->|copiază| Queue["Intrare PCM"]
     Queue -->|cadre ordonate| Session["Sesiune ASR"]
     Queue -->|dovadă STOP| Gate["Controlul livrării"]
-    Gate -->|permite finish| Session
+    Gate -->|permite terminarea| Session
     Gate -.->|eșec| Cancel["Anulare"]
 ```
 
@@ -75,7 +75,7 @@ flowchart LR
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
     Packet["Pachet nativ"] -->|copiere / release| Ingress["Intrare strictă"]
-    Ingress -->|snapshot terminal| Trace["TSV diagnostic"]
+    Ingress -->|terminal instantaneu| Trace["TSV diagnostic"]
     Qpc["QPC din VM"] -->|corelează| Trace
     Ingress -.->|pierdere| Fail["Eroare de captură"]
 ```

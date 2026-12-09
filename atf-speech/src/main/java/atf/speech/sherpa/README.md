@@ -1,4 +1,5 @@
-# Sherpa · worker nativ persistent
+<a id="sherpa--worker-nativ-persistent"></a>
+# Sherpa · lucrător nativ persistent
 
 SherpaStreamEngine deține o JVM externă cu motorul EN și resursele de formatare fixate. Păstrează modelele încărcate și creează un flux nativ nou pentru fiecare sesiune serială. Profilul de text nativ a trecut smoke-ul inițial. Holdout-ul reprezentativ rămâne deschis.
 

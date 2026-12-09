@@ -67,7 +67,8 @@ acoustic oracles and acceptance fixtures remain in the consumer test source set.
 **Închidere:** limitele sunt demonstrate pe formatul și lifecycle-ul declarate,
 iar dovada efectivă înlocuiește afirmațiile generale.
 
-## SPEECH-ENGINE-CHOICE-02 — default pe holdout
+<a id="speech-engine-choice-02--default-pe-holdout"></a>
+## SPEECH-ENGINE-CHOICE-02 — reținere pe implicită
 
 **Prioritate:** 98/100 = impact 40 + lacună 30 + lucrabil 20 + documentare 8.
 **Owner:** evaluatorul și manifestul de benchmark.
@@ -134,26 +135,27 @@ iar dovada efectivă înlocuiește afirmațiile generale.
 **Închidere:** un benchmark repetabil justifică strategia aleasă și arată
 costul end-to-end, resursele și calitatea; nu există o promisiune arbitrară de viteză.
 
-## SPEECH-PROCESS-BOUNDARY-03 — terminal structured-output budget
+<a id="speech-process-boundary-03--terminal-structured-output-budget"></a>
+## SPEECH-PROCESS-BOUNDARY-03 — bugetul terminalului structured-output
 
-**Priority: 88/100** = impact 37 + gap 25 + actionable 18 + documentation 8.
-**Owner:** BoundedProcess in Speech, with its native/process regressions.
+**Prioritate: 88/100** = impact 37 + decalaj 25 + acționabil 18 + documentație 8. **Proprietar:**
+BoundedProcess în Speech, cu regresiile sale native/process.
 
-- The current BoundedProcess checks structured-file size before waitFor, but breaks after process exit and completed drains without a final size check.
-- A controlled real child creates 4,096 bytes between the last size check and exit; the declared structured budget is 64 bytes and run returns exit 0.
-- The existing package-local clock seam fixes that ordering; it is not a performance measurement.
-- No ASR model or audio device was started.
+- BoundedProcess actual verifică dimensiunea structured-file înainte de waitFor, dar se întrerupe după ieșirea din proces și scurgerea completă fără o verificare finală a dimensiunii.
+- Un copil real controlat creează 4.096 de octeți între ultima verificare a dimensiunii și ieșire; bugetul structurat declarat este de 64 de octeți și rulează returnează ieșirea 0.
+- Cusătura ceasului existentă package-local fixează această ordine; nu este o măsurare a performanței.
+- Nu a fost pornit niciun model ASR sau dispozitiv audio.
 
-- WhisperJson independently rejects oversized output afterwards.
-- This proof therefore demonstrates a process-boundary contract violation, not an observed false recognition PASS.
-- Keep the downstream protection.
+- Ulterior, WhisperJson respinge independent ieșirea supradimensionată.
+- Prin urmare, această dovadă demonstrează o încălcare a contractului process-boundary, nu un PASS de recunoaștere fals observat.
+- Păstrați protecția din aval.
 
-- [ ] Revalidate terminal structured output before returning success, while
-  preserving the original stdout/stderr failure and owned cleanup semantics.
-- [ ] Add deterministic creation/growth-at-exit, exact-boundary, nonzero-exit
-  and simultaneous diagnostic-failure cases. Do not increase budgets or retry.
-- [ ] State the polling scope precisely: a final check cannot guarantee an OS
-  disk quota or prevent all transient overshoot during child execution.
+- [ ] Revalidați rezultatul structurat al terminalului înainte de a reveni cu succes, păstrând în același
+  timp eșecul original stdout/stderr și semantica de curățare deținută.
+- [ ] Adăugați cazuri deterministe creation/growth-at-exit, exact-boundary, nonzero-exit și simultane
+  diagnostic-failure. Nu măriți bugetele și nu încercați din nou.
+- [ ] Indicați cu precizie domeniul de sondare: o verificare finală nu poate garanta o cotă de disc al
+  sistemului de operare sau nu poate preveni orice depășire tranzitorie în timpul execuției copil.
 
-Proof: structured-race.log under j3-host-run-c79f1aaffbba in TMP; current
-compiled Speech source, real child, configured clock seam, no source edits.
+Dovada: structured-race.log sub j3-host-run-c79f1aaffbba în TMP; Sursă de vorbire compilată curentă, copil
+real, cusătură de ceas configurată, fără modificări de sursă.

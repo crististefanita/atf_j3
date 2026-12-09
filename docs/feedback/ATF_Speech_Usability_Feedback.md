@@ -67,44 +67,46 @@ Unificați ulterior comanda operațională prin porturi, cu INFO fără oracle,
 refuzul overwrite și aceleași receipt-uri; nu creați un launcher paralel care
 ascunde quality FAIL sau dublează publicarea TXT/JSON.
 
-## LONGFILE-01 — recovery boundary needs an explicit contract
+<a id="longfile-01--recovery-boundary-needs-an-explicit-contract"></a>
+## LONGFILE-01 — limita de recuperare necesită un contract explicit
 
-Checkpoint/resume is a design requirement, not a claim of implemented recovery.
-Clarify it before combining long-file planning with persistent real-time sessions.
+Checkpoint/resume este o cerință de proiectare, nu o revendicare de recuperare implementată. Clarificați-l
+înainte de a combina planificarea long-file cu sesiunile persistente real-time.
 
-- A recoverable boundary must identify immutable source bytes, model/profile,
-  sample ranges, committed FINAL segments and their durable receipts. A model
-  loaded in memory is not a persisted recognizer/session checkpoint.
-- Resume between clean committed segments is distinct from retransmitting an
-  AUDIO whose acknowledgement is missing. An uncertain active session remains
-  partial/failed; do not silently re-enter it under the same successful run ID.
-- A new-run/recovery policy for uncertain work needs separate explicit design
-  and tests. Missing device samples cannot be recreated by reading them again.
-- Controlled segmentation overlap, if adopted, needs independent boundary-word,
-  deduplication and timestamp oracles. It cannot hide a gap or authorize an
-  uncertain retry. Preserve every final segment exactly once in the final result.
-- Keep the planner/checkpoint protocol in Speech. Reporting publishes captured
-  status/references and Kit scopes tests; neither reconstructs recognizer state.
+- O graniță recuperabilă trebuie să identifice octeții sursă imutabili, model/profile, intervalele de
+  mostre, segmentele FINALE angajate și chitanțele lor durabile. Un model încărcat în memorie nu este un
+  punct de control recognizer/session persistent.
+- Reluarea între segmentele comise curate este diferită de retransmiterea unui AUDIO a cărui confirmare
+  lipsește. O sesiune activă incertă rămâne partial/failed; nu îl re-enter în tăcere sub același ID de
+  rulare cu succes.
+- O politică new-run/recovery pentru lucrări incerte necesită proiectare explicită și teste separate.
+  Mostrele de dispozitiv lipsă nu pot fi recreate citindu-le din nou.
+- Suprapunerea controlată a segmentării, dacă este adoptată, necesită boundary-word independente,
+  deduplicare și oracole de marcare temporală. Nu poate ascunde o lacună sau nu poate autoriza o
+  reîncercare incertă. Păstrați fiecare segment final exact o dată în rezultatul final.
+- Păstrați protocolul planner/checkpoint în vorbire. Reporting publică testele capturate status/references
+  și Kit Scopes; nici unul nu reconstruiește starea de recunoaștere.
 
-This clarification does not raise any duration, latency or quality threshold,
-permit implicit replay, or declare LONGFILE-01 delivered.
+Această clarificare nu ridică nicio durată, latență sau prag de calitate, nu permite reluarea implicită și
+nici nu declară LONGFILE-01 livrat.
 
-## SPEECH-REPORT-TMP-CONTEXT-17 — stable reader context in component comparisons
+<a id="speech-report-tmp-context-17--stable-reader-context-in-component-comparisons"></a>
+## SPEECH-REPORT-TMP-CONTEXT-17 — context stabil de citire în compararea componentelor
 
-**Priority: P2 — owner:** the speech report adapter and component evidence in J3.
+**Prioritate: P2 — proprietar:** adaptorul pentru raportul de vorbire și dovezile componentei în J3.
 
-The J17 rendering audit of CanonicalPreparationComponentTest shows complete
-volatile TMP paths in assertion titles and both comparison columns. Wrapping
-works, but the execution directory dominates the contract a reader must assess.
+Auditul de randare J17 al CanonicalPreparationComponentTest arată căi TMP volatile complete în titlurile
+afirmațiilor și ambele coloane de comparație. Ambalarea funcționează, dar directorul de execuție domină
+contractul pe care un cititor trebuie să-l evalueze.
 
-- [ ] Use a stable purpose label and logical source/receipt identity in the
-      primary comparison; explain the canonical-source/prepared-copy relation.
-- [ ] Keep the original full-path equality oracle and 240-character preview.
-      If exact technical paths are retained, place bounded context under a
-      clearly named disclosure; do not replace an assertion with a path link.
-- [ ] Add a consumer regression with a long staging root and an incorrect target:
-      the report stays readable and the unchanged independent oracle still fails.
+- [ ] Utilizați o etichetă de scop stabilă și o identitate logică source/receipt în comparația primară;
+  explicați relația canonical-source/prepared-copy.
+- [ ] Păstrați oracolul original al egalității full-path și previzualizarea de 240 de caractere. Dacă se
+  păstrează căile tehnice exacte, plasați contextul delimitat sub o dezvăluire denumită clar; nu înlocuiți
+  o aserțiune cu o legătură de cale.
+- [ ] Adăugați o regresie a consumatorului cu o rădăcină lungă și o țintă incorectă: raportul rămâne
+  lizibil și oracolul independent neschimbat eșuează în continuare.
 
-This concerns caller-supplied evidence, not table widths in the Reporting JAR.
-The [navigation contract](../libraries/ATF_Large_Report_Navigation.md) separates this finding
-from PCM acceptance and acoustic recognition.
+Aceasta se referă la dovezile caller-supplied, nu la lățimea tabelului din JAR Reporting. [contract de
+navigatie](../libraries/ATF_Large_Report_Navigation.md) separă această constatare de acceptarea PCM și
+recunoașterea acustică.

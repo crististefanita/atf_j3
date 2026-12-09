@@ -47,7 +47,7 @@ Capitolele trimit la ghidurile de referință la locul în care sunt necesare. J
 | Contractele modulelor | [Speech producție](../atf-speech/README.md) · [Acceptanță](../atf-test-speech/README.md) · [Validare](../atf-validation/README.md) · [Guvernanță](../atf-tests/README.md) |
 | Fluxuri audio | [Captură Windows](../atf-speech/src/main/java/atf/speech/capture/live/README.md) · [Streaming media](../atf-speech/src/main/java/atf/speech/media/streaming/README.md) · [Worker Sherpa](../atf-speech/src/main/java/atf/speech/sherpa/README.md) · [API de sesiune](../atf-speech/src/main/java/atf/speech/streaming/README.md) |
 | Raportare și resurse de test | [Adaptor Reporting](../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md) · [Fixture-uri audio](../atf-test-speech/src/test/resources/audio/README.md) · [Referințe de subtitrare](../atf-test-speech/src/test/resources/captions/README.md) |
-| Ghiduri de consum pentru biblioteci | [Console](../lib/README.Console.md) · [Core](../lib/README.Core.md) · [Mock](../lib/README.Mock.md) · [Reporting](../lib/README.Reporting.md) · [TestKit](../lib/README.TestKit.md) · [Indexul bibliotecilor](../lib/README.md) |
+| Ghiduri de consum pentru biblioteci | [Consolă](../lib/README.Console.md) · [Core](../lib/README.Core.md) · [Batjocură](../lib/README.Mock.md) · [Reporting](../lib/README.Reporting.md) · [TestKit](../lib/README.TestKit.md) · [Indexul bibliotecilor](../lib/README.md) |
 | Instrumente și feedback | [Feedback activ](feedback/README.md) · [Instrumente Speech](../tools/speech/README.md) · [Diagnostic host și guest](../tools/speech/diagnostics/README.md) |
 
 ## Secțiuni de referință

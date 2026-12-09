@@ -5,9 +5,9 @@ Traseul local explicit decodifică WAV, MP3, MP4, M4A, FLAC, OGG, AAC și WebM �
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":21,"rankSpacing":18,"padding":7}}}%%
 flowchart LR
-    File["Snapshot verificat"] --> Pipe["PCM FFmpeg"]
+    File["Verificare instantanee"] --> Pipe["PCM FFmpeg"]
     Pipe -->|cadre| Session["Sesiune ASR"]
-    Pipe -->|EOF verificat| Finish["Finish explicit"]
+    Pipe -->|EOF verificat| Finish["Terminați explicit"]
     Finish --> Final["Transcript și dovadă"]
 ```
 

@@ -10,7 +10,7 @@ native copiate în live. Reporting are publicare și acceptanță separate.
 |---|---|
 | runtime | Java 21; Jackson Databind și YAML 2.17.2 |
 | independență | POM fără parent de reactor; zero dependențe ATF/JUnit/Extent de producție |
-| layout consumer | `lib/atf-core-${atf.core.version}.jar` și `.pom`; [lib](../../lib/README.md) păstrează câte o pereche per bibliotecă |
+| consumator de layout | `lib/atf-core-${atf.core.version}.jar` și `.pom`; [lib](../../lib/README.md) păstrează câte o pereche per bibliotecă |
 | proveniență | `coreLibrary` în `library-provenance.json`; hash JAR/POM, intrări și catalog native; istoricul build-urilor rămâne distinct |
 | sursă și teste | ownerul sursei J0; niciun Core shadow în consumer |
 
@@ -86,7 +86,7 @@ Aceste probe sunt distincte de Core și de acceptanțele aplicațiilor; the [Rep
 |---|---|
 | JsonDocuments | un document complet, fără trailing content sau chei duplicate, inclusiv nested; reader imuabil, arbore nou per apel |
 | sintaxă și write | scalarii și literalul null sunt JSON; fabrica POST/PUT JSON refuză null înainte ca request-ul să poată fi expediat |
-| request explicit | căile form/text rămân disponibile; executorul nu deduce JSON doar din metoda HTTP |
+| cerere explicită | căile form/text rămân disponibile; executorul nu deduce JSON doar din metoda HTTP |
 | egalitate Mock | decimale BigDecimal fără narrowing; număr/string și integer/decimal păstrează distincțiile existente; raw body rămâne intact |
 | redactare Core | tokenuri numerice și câmpuri publice duplicate păstrate; fiecare valoare sensibilă este mascată integral |
 | display Reporting | proiecție streaming autonomă, fără dependență Core; numerele și duplicatele se păstrează înaintea truncării configurate |
@@ -108,6 +108,7 @@ Lifecycle-ul complet și string-urile JSON publice folosesc politica de redactar
 - Anularea nu confirmă rollback server-side și nu autorizează replay al unei mutații incerte. Nativele controlate, GET-ul local blocat și proba pe JAR rămân verificări distincte de E2E-ul consumerului.
 
 
-## Shared platform libraries
+<a id="shared-platform-libraries"></a>
+## Biblioteci de platforme partajate
 
-The current reactor has 4 source modules. [Platform library consumption](ATF_Platform_Libraries.md) defines the five library owners, flat distribution, Maven/IntelliJ bootstrap and independent consumer acceptance. Console/Mock native tests stay in J0; consumer adapters and catalogs stay local.
+Reactorul actual are 4 module sursă. [Consumul bibliotecii platformei](ATF_Platform_Libraries.md) definește cei cinci proprietari de biblioteci, distribuția plată, Maven/IntelliJ bootstrap și acceptarea independentă a consumatorilor. Testele native Console/Mock rămân în J0; adaptoarele pentru consumatori și cataloagele rămân locale.

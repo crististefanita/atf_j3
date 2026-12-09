@@ -13,7 +13,7 @@ flowchart TD
     Claim -->|da| Local["Unit / componentă"]
     Claim -->|frontieră reală| Boundary["Integrare locală"]
     Claim -->|motor sau platformă| Runtime{"Ce se verifică?"}
-    Runtime -->|acuratețe| Replay["Replay cu WER"]
+    Runtime -->|acuratețe| Replay["Reluare cu WER"]
     Runtime -->|parcurs livrat| Device["Sanity pe platformă"]
 ```
 
