@@ -8,9 +8,17 @@
 
 Local tests and controls belong to J3. J0 maintains the shared rules and libraries.
 
-JUnit reads the [executable controls](ATF_Workspace_Test_Controls.md#test-change-review) for the reviewed base and paths. These controls cover transcription, capture, corpora, metrics and Validation.
+Start here to review protected test changes, from the affected path to the native result and the history of the controls.
 
-This register retains historical entries and their commands. The [implementation journal](../execution/ATF_Speech_Implementation_Journal.md) records the results and limits of each proof.
+<a id="test-change-review"></a>
+
+## Reviewing a change
+
+1. Compare the change with the reviewed Git base. Use the [protected path profile](../../config/test-change-paths.txt) to determine which paths require review.
+2. Find the control for the same base and path in the [executable controls](ATF_Workspace_Test_Controls.md#test-change-review). Declare a new change in [owner feedback](../feedback/README.md).
+3. Run the selection required by the control and retain the native result. The [JUnit check](../../atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java) reads the J3 controls and feedback.
+
+For a completed review, consult the [historical controls](#verified-technical-controls) and the [implementation journal](../execution/ATF_Speech_Implementation_Journal.md) for the results and limits of each proof.
 
 [Speech governance](../../atf-tests/README.md) · [J0 library register](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md)
 
