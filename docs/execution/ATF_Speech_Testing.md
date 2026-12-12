@@ -53,19 +53,19 @@ Bifa indică un nivel declarat în surse executabile. Linia indică lipsa declar
 Pentru clasele fără nivel declarat, folosește clasificarea raportată de
 inventar. Selecția explicită și nivelul declarat sunt informații separate.
 
-[Profilul probelor native](../../config/atf-native-test-matrix.json) indică un caz executabil pentru fiecare celulă bifată. Pentru suita de integrare, proba este un membru selectat în [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java).
+[Profilul probelor native](../../config/atf-native-test-matrix.json) indică un caz executabil pentru fiecare celulă bifată. Pentru suita de integrare, proba este un membru selectat în [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java).
 
 ## Selecții după sursa dovezii
 
 | Obiectiv | Selecție | Intrare și dovadă |
 |---|---|---|
-| Pregătire PCM și refuzuri | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java) | WAV și controale locale, fără model. Audit JUnit/Extent. |
+| Pregătire PCM și refuzuri | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java) | WAV și controale locale, fără model. Audit JUnit/Extent. |
 | HTTP Web | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Server local și motor injectat. Răspunsuri HTTP și stări ale sesiunii. |
 | Textul și controllerul Web | [Testele Node](../../atf-test-speech/src/test/js/) | Evenimente controlate pentru punctuație, PARTIAL, întreruperi și Stop/Clear. Verdict TAP. |
 | Interfață în browser | [Sondă fără cap](#dialog-live-ritmat-și-întreruperi-web) | Mock pentru regresia UI. WAV fixat și Sherpa WASM pentru proba audio ritmată. |
 | Corpus cu referințe | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | Sursa, fereastra și PCM-ul local. Inferența folosește selecții explicite. |
-| Fișier prin motorul real | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Profil Whisper pregătit, transcript complet și WER cu referință independentă. |
-| Captură Windows | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Opt-in pentru dispozitiv. Rezultatul transportului PCM și calitatea acustică se citesc separat. |
+| Fișier prin motorul real | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileE2eSuite.java) | Profil Whisper pregătit, transcript complet și WER cu referință independentă. |
+| Captură Windows | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java) | Opt-in pentru dispozitiv. Rezultatul transportului PCM și calitatea acustică se citesc separat. |
 | Android | [Proba APK](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Identitatea artifactului, permisiuni, captură și salvare locală pe Android. |
 | Reguli de proiect și review | [Guvernanță](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structură, proveniență și citări. Verdictul testului selectat vine din propria execuție. |
 

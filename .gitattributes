@@ -5,3 +5,6 @@ lib/*.jar -text
 atf-test-speech/src/test/resources/captions/sintel-en.vtt -text
 # The J0 loader validates its exact published bytes.
 config/atf-governance-tools/*-tools-loader.mjs text eol=lf
+# Frozen corpus manifests and pins are linked by exact SHA-256 digests.
+atf-test-speech/src/test/resources/holdout/edacc-*.json -text
+atf-test-speech/src/test/resources/study/edacc-*.json -text

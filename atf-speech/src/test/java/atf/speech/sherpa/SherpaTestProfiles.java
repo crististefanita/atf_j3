@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.*;
 import java.util.*;
 
-final class SherpaTestProfiles {
-    static SherpaSettings settings(Path root) throws Exception {
+public final class SherpaTestProfiles {
+    public static SherpaSettings settings(Path root) throws Exception {
         Path runtime = Files.createDirectories(root.resolve("pinned"));
         var files = new EnumMap<SherpaSettings.Artifact, PinnedSpeechFile>(SherpaSettings.Artifact.class);
         for (var role : SherpaSettings.Artifact.values()) {

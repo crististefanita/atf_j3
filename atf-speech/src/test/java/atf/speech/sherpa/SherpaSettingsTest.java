@@ -1,5 +1,6 @@
 package atf.speech.sherpa;
 
+import atf.speech.sherpa.text.FinalTextIntegrity;
 import atf.speech.SpeechFailure;
 import atf.testkit.AtfUnitTest;
 import com.fasterxml.jackson.databind.ObjectMapper;

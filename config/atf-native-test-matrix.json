@@ -10,9 +10,9 @@
       "unit": "atf.speech.quality.WordErrorRateTest"
     },
     "atf-test-speech": {
-      "unit": "atf.speech.acceptance.reporting.CorpusObservationTest",
+      "unit": "atf.speech.acceptance.reporting.corpus.CorpusObservationTest",
       "component": "atf.speech.web.SpeechWebComponentTest#servesTheEnglishPageAndReturnsTheCompleteText",
-      "integration": "atf.speech.tests.component.PcmFileComponentTest#missingAndTruncatedFilesAreRejected",
+      "integration": "atf.speech.tests.component.media.PcmFileComponentTest#missingAndTruncatedFilesAreRejected",
       "e2e": "atf.speech.tests.e2e.SpeechFileE2eTest#realAudioToAuditableTranscript"
     },
     "atf-tests": {

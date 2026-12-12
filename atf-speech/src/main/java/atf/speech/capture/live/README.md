@@ -24,8 +24,8 @@ flowchart LR
 <details>
 <summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Proprietatea dispozitivului](WasapiDevice.java)
-- [Granița worker–părinte](WindowsPcmSource.java)
+- [Proprietatea dispozitivului](wasapi/WasapiDevice.java)
+- [Granița worker–părinte](windows/WindowsPcmSource.java)
 - [Compoziția ASR](LiveSpeechTranscriber.java)
 
 </details>
@@ -91,8 +91,8 @@ flowchart LR
 <details>
 <summary><strong>Referințe — surse și probe</strong></summary>
 
-- [Trasarea pachetelor](CapturePacketTrace.java)
-- [Politica intrării](CaptureIngress.java)
+- [Trasarea pachetelor](windows/CapturePacketTrace.java)
+- [Politica intrării](windows/CaptureIngress.java)
 - [Verificarea dispozitivului](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md)
 
 </details>

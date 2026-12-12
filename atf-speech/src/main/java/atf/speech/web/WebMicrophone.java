@@ -4,7 +4,7 @@ import atf.speech.SpeechFailure;
 import atf.speech.capture.PcmFrame;
 import atf.speech.streaming.SpeechStreamEngine;
 import atf.speech.streaming.SpeechStreamSession;
-import atf.speech.streaming.StreamTextPatch;
+import atf.speech.streaming.partial.StreamTextPatch;
 import atf.speech.streaming.StreamUpdate;
 
 import java.io.IOException;

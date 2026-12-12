@@ -27,23 +27,34 @@ class SpeechWorkspaceGovernanceTest {
 
     @Test void ninthFileOrDocumentationGroupRequiresAnOwnedSplit(@TempDir Path workspace) throws Exception {
         Path docs = Files.createDirectory(workspace.resolve("docs"));
-        Path tests = Files.createDirectories(workspace.resolve("atf-tests/src/test/java/atf/speech/governance"));
+        var packages = new ArrayList<Path>();
+        for (String module : List.of("atf-validation", "atf-speech", "atf-test-speech", "atf-tests")) {
+            for (String sourceSet : List.of("main", "test")) {
+                packages.add(Files.createDirectories(workspace.resolve(module + "/src/" + sourceSet + "/java/example")));
+            }
+        }
         for (int index = 1; index <= 8; index++) {
             Files.writeString(docs.resolve("Guide" + index + ".md"), "# Guide");
-            Files.writeString(tests.resolve("Test" + index + ".java"), "package atf.speech.governance;");
+            for (Path owner : packages) {
+                Files.writeString(owner.resolve("Example" + index + ".java"), "package example;");
+            }
         }
         assertTrue(WorkspaceDirectoryBudget.check(workspace).isEmpty());
         Path topic = Files.createDirectory(docs.resolve("topic"));
         Files.writeString(topic.resolve("README.md"), "# Topic");
-        Path ninth = Files.writeString(tests.resolve("Test9.java"), "package atf.speech.governance;");
+        for (Path owner : packages) {
+            Files.writeString(owner.resolve("Example9.java"), "package example;");
+        }
         var findings = WorkspaceDirectoryBudget.check(workspace);
-        assertEquals(2, findings.size());
+        assertEquals(1 + packages.size(), findings.size());
         assertTrue(findings.stream().anyMatch(finding -> finding.files().contains("topic/")));
-        assertTrue(findings.stream().anyMatch(finding -> finding.files().contains("Test9.java")));
+        assertEquals(packages.size(), findings.stream().filter(finding -> finding.files().contains("Example9.java")).count());
         Files.move(docs.resolve("Guide8.md"), topic.resolve("Guide8.md"));
-        Path evidence = Files.createDirectory(tests.resolve("evidence"));
-        Files.delete(ninth);
-        Files.writeString(evidence.resolve("Test9.java"), "package atf.speech.governance.evidence;");
+        for (Path owner : packages) {
+            Files.delete(owner.resolve("Example9.java"));
+            Path evidence = Files.createDirectory(owner.resolve("evidence"));
+            Files.writeString(evidence.resolve("Example9.java"), "package example.evidence;");
+        }
         assertTrue(WorkspaceDirectoryBudget.check(workspace).isEmpty());
     }
 

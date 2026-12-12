@@ -1,5 +1,8 @@
 package atf.speech.acceptance.reporting;
 
+import atf.speech.acceptance.reporting.corpus.CorpusObservationProjection;
+import atf.speech.acceptance.reporting.corpus.SpeechCorpusContext;
+import atf.speech.acceptance.reporting.corpus.SpeechCorpusCoverage;
 import atf.speech.SpeechFailure;
 import atf.speech.quality.TranscriptAssessment;
 import atf.speech.quality.WordErrorRate;

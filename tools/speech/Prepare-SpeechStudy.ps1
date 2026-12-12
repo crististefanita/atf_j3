@@ -92,11 +92,11 @@ try{
  & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech dependency:copy-dependencies '-DincludeScope=test' "-DoutputDirectory=$run/test-dependencies" *>> $log
  if($LASTEXITCODE -ne 0){throw ('Fixture classpath failed: '+$log)}
  $classpath=(Join-Path $checkout 'atf-test-speech/target/test-classes')+';'+(Join-Path $checkout 'atf-test-speech/target/classes')+';'+(Join-Path $run 'test-dependencies/*')
- & $java -cp $classpath atf.speech.tests.holdout.StudyPreparation $corpus
+ & $java -cp $classpath atf.speech.tests.holdout.study.StudyPreparation $corpus
  if($LASTEXITCODE -ne 0){throw 'Frozen test preparation failed'}
  Assert-Hash (Join-Path $corpus 'manifest.json') (Get-FileHash -LiteralPath (Join-Path $checkout ($resource+'edacc-study-v2-pins.json'))).Hash
  if($ReviewDirectory){
-  & $java -cp $classpath atf.speech.tests.holdout.StudyReviewPackage $corpus $ReviewDirectory
+  & $java -cp $classpath atf.speech.tests.holdout.study.StudyReviewPackage $corpus $ReviewDirectory
   if($LASTEXITCODE -ne 0){throw 'Independent reference package failed'}
  }
  Write-Output ('STUDY_CORPUS='+$corpus)

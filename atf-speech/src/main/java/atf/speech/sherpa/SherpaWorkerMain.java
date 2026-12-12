@@ -1,5 +1,6 @@
 package atf.speech.sherpa;
 
+import atf.speech.sherpa.text.SherpaTextFormatter;
 import com.k2fsa.sherpa.onnx.*;
 import atf.speech.process.WorkerStartupTrace;
 import java.io.*;

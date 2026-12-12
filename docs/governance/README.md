@@ -45,6 +45,6 @@ node $descriptor.loader test-matrix .
 
 Comenzile inspectează sursele și documentația. Consemnează acceptanța la execuție cu dovada ei nativă.
 
-Selecția Maven de guvernanță a workspace-ului verifică pragul de opt intrări în documentație și în pachetele Java din `atf-tests`.
+Selecția Maven de guvernanță a workspace-ului verifică pragul de opt intrări în documentație și în pachetele Java din `src/main/java` și `src/test/java` în cele patru module Maven.
 
 [Controalele executabile pentru schimbările de teste](ATF_Workspace_Test_Controls.md) leagă căile exacte de baza Git revizuită.
