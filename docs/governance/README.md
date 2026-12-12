@@ -24,9 +24,14 @@ Exemplele executabile rămân literale. În [ghidul RAG](../assessment/ATF_Speec
 
 Verificarea folosește [artefactul J0 Governance Kit g19](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar) din commitul `98b18ad0baa03785e233be0db5d03f09b71d9ddd` al proiectului `atf_j0`, cu [SHA-256 fixat](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256). Pentru rulare fără rețea, folosește Java 21 și transmite ramura țintă ca ultim argument.
 
+<details>
+<summary><strong>Verifică limba și legăturile documentației</strong></summary>
+
 ```powershell
 java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar tools/governance/CheckDocumentationEdition.java . main_RO
 ```
+
+</details>
 
 <a id="shared-documentation-governance"></a>
 ## Reutilizarea guvernanței documentației din J0
@@ -37,11 +42,16 @@ J3 folosește [pachetul fixat de instrumente J0](../../config/atf-documentation-
 
 Rulează dintr-o copie izolată, cu JDK 21 și versiunea Node cerută de descriptor:
 
+<details>
+<summary><strong>Rulează verificările documentației și ale matricei de teste</strong></summary>
+
 ```powershell
 $descriptor = Get-Content -Raw config/atf-documentation-tools.json | ConvertFrom-Json
 node $descriptor.loader project-documents . atf_j3 crististefanita
 node $descriptor.loader test-matrix .
 ```
+
+</details>
 
 Comenzile inspectează sursele și documentația. Consemnează acceptanța la execuție cu dovada ei nativă.
 

@@ -54,10 +54,15 @@ flowchart LR
 
 Rulați de la rădăcina consumatorului, într-o copie TMP deținută:
 
+<details>
+<summary><strong>Instalează bibliotecile platformei și compilează testele</strong></summary>
+
 ```powershell
 mvn -B -ntp -N validate
 mvn -B -ntp -DskipTests test-compile
 ```
+
+</details>
 
 Faza de validare rădăcină instalează cele cinci perechi POM/JAR reale în depozitul local Maven selectat. Utilizați aceleași setări Maven și depozit local în IntelliJ, apoi reîncărcați POM-ul rădăcină. Dependențe folosesc `atf.core.version`, `atf.reporting.version`, `atf.console.version`, `atf.mock.version` și `atf.testkit.version`; modulele sursă nu trebuie restaurate pentru a satisface importurile.
 

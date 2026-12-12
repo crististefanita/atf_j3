@@ -21,10 +21,15 @@ cele cinci perechi în repository-ul Maven selectat. Apoi reîncarcă POM-ul ră
 în IntelliJ, folosind același repository Maven ca la bootstrap. Nu se folosesc
 `systemPath`, repository file cu ierarhie ori un JAR adăugat manual în IDE.
 
+<details>
+<summary><strong>Instalează perechile de biblioteci și verifică proiectul consumator</strong></summary>
+
 ```powershell
 mvn -B validate
 mvn -B -pl atf-tests -am "-Dtest=WholeAtfGovernanceSuiteTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
+
+</details>
 
 WholeAtfGovernanceSuiteTest este selecția J1/J2; J3 folosește SpeechWorkspaceGovernanceTest în aceeași comandă. Comenzile sunt pentru staging-ul propriu; adaugă `-Dmaven.repo.local=<TMP>/m2`
 la ambele. Un `-pl` care omite rădăcina necesită bootstrap-ul anterior.
