@@ -49,6 +49,32 @@ class WordErrorRateOracleTest {
         assertFalse(assessment.accepted());
     }
 
+    @Test void bandedAlignmentPreservesExactTiesWithinTheDeclaredCellBudget() {
+        String left = "a b ".repeat(27) + "a word b";
+        String right = "b a ".repeat(27) + "b new word a";
+        var band = new AlignmentBudget(100, 600);
+        assertThrows(IllegalArgumentException.class, () -> WordErrorRate.evaluate(left, right, band));
+        assertEquals(oracle(left, right), WordErrorRate.evaluateWithBoundedBand(left, right, band));
+        assertThrows(IllegalArgumentException.class,
+                () -> WordErrorRate.evaluateWithBoundedBand(left, "different ".repeat(57), band));
+    }
+
+    @Test void bandedAlignmentMatchesAnIndependentOracleForRepeatedAndUnevenSequences() {
+        var random = new java.util.Random(17);
+        for (int trial = 0; trial < 100; trial++) {
+            var reference = new ArrayList<String>();
+            for (int word = 0; word < 40; word++) reference.add(String.valueOf((char) ('a' + random.nextInt(4))));
+            var hypothesis = new ArrayList<>(reference);
+            hypothesis.remove(random.nextInt(hypothesis.size()));
+            hypothesis.add(random.nextInt(hypothesis.size()), "b");
+            hypothesis.set(random.nextInt(hypothesis.size()), "e");
+            String left = String.join(" ", reference), right = String.join(" ", hypothesis);
+            var budget = new AlignmentBudget(100, 360);
+            assertEquals(oracle(left, right), WordErrorRate.evaluateWithBoundedBand(left, right, budget));
+        }
+    }
+
+
     @Test void invalidBudgetsAndOverflowingPublicCountsAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new AlignmentBudget(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new AlignmentBudget(1, -1));

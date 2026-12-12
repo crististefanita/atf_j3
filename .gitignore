@@ -19,3 +19,9 @@ __pycache__/
 .classpath
 .project
 .settings/
+
+# Android local build state
+/android/.gradle/
+/android/app/build/
+/android/local.properties
+/android/build/

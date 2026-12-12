@@ -128,3 +128,9 @@ Live acceptă broadcast-uri active, nu VOD-uri. Pentru al doilea film, Tears of
 Steel este candidat; fixează mai întâi pista EN, drepturile, bytes și timpii.
 Rezultatele și prioritățile sunt în [jurnal](../execution/ATF_Speech_Implementation_Journal.md)
 și [feedback](../feedback/ATF_Speech_Interface_Feedback.md).
+
+## Dialoguri de film, AMI și LibriSpeech
+
+Corpusurile de dezvoltare păstrează fragmentele WAV, referințele independente și amprentele surselor. `FilmDialogueComponentSuite` acoperă selecțiile din Tears of Steel, Cosmos Laundromat, Elephants Dream, Sintel și Sprite Fright. Manifestul AMI fixează cuvintele și segmentele pentru ES2002a. `LibriSpeechComponentSuite` verifică șase fragmente de dezvoltare din referințele publice.
+
+Pentru comparația inferenței, citește recepția externă a motorului și păstrează pragul declarat de WER. Dovada de integritate a fișierelor rămâne distinctă de verdictul acustic. [Selecții și comenzi](../execution/ATF_Speech_Testing.md)

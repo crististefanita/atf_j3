@@ -10,3 +10,7 @@
 | [Consumul platformei](ATF_Platform_Libraries.md) | Pinuri, contracte și proprietarii publicării. |
 
 [Indexul documentației](../../README.md)
+
+## Pachetele livrate
+
+POM-ul rădăcină selectează Core C5, Reporting J27, Console C3, Mock M3 și Test Kit K6. Registrul de proveniență leagă perechile din `lib/` de producătorul J0 și de amprentele binarelor și POM-urilor consumate. [Proveniența bibliotecilor](../../../library-provenance.json)

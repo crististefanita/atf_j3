@@ -129,6 +129,21 @@ Regresia generală `browser-microphone-sanity.cjs` folosește backend simulat.
 Microfonul fizic și evaluarea WER au probe separate.
 [Selecție și audit RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)
 
+### Corpusuri locale și captură simulată
+
+| Selecție | Verificare |
+|---|---|
+| `FilmDialogueComponentSuite` | Urmărește sursa subtitrărilor și verifică ferestrele, replicile și PCM-ul pregătit pentru dialogurile de film. |
+| `LibriSpeechComponentSuite` | Verifică șase WAV-uri fixate și referințele publice independente din setul de dezvoltare. |
+| `LiveMicrophoneFlowComponentTest` | Exercită START, STOP, confirmarea cadrelor și erorile cu sursă PCM și recognizer simulate. |
+| `LongLiveCaptureComponentTest` | Verifică sesiuni lungi, invarianta numărului de cadre și separarea cazurilor de întrerupere. |
+
+```powershell
+mvn -B -pl atf-test-speech -am "-Dtest=FilmDialogueComponentSuite,LibriSpeechComponentSuite,LiveMicrophoneFlowComponentTest,LongLiveCaptureComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+Auditurile `FilmDialogueInferenceEvidenceComponentTest`, `LibriSpeechInferenceEvidenceComponentTest` și `WhisperCppDialogueInferenceEvidenceComponentTest` citesc recepții externe explicite. Păstrează manifestul, cadrele confirmate și transcrierea completă înaintea verdictului WER.
+
 ## Inferență reală, explicită
 
 [Pregătește profilul](ATF_Speech_Usage.md) extern, apoi selectează motorul:

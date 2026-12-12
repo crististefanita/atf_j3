@@ -5,6 +5,7 @@ import atf.testkit.AtfUnitTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.*;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,7 +28,7 @@ class CapturePacketTraceTest {
         assertTrue(text.contains("# firstPacketAfterStartReturnedNanos\t300\n"));
         assertTrue(text.contains("# maximumAwaitCallNanos\t250\n"));
         assertTrue(text.contains("# maximumIngressCallNanos\t80\n"));
-        assertTrue(text.contains("2\t600\t150\t50\t14\t88\t5\t2\t200\t40\tREJECTED\n"));
+        assertTrue(text.contains("2\t600\t150\t50\t14\t88\t5\t2\t200\t40\t1\tREJECTED\n"));
         assertTrue(text.contains("# maximumEventWaitCallNanos\t200\n"));
         assertTrue(text.contains("# maximumClockServiceCallNanos\t40\n"));
         assertFalse(text.contains("11, 12")); assertFalse(text.contains("STOPPED"));
@@ -43,9 +44,28 @@ class CapturePacketTraceTest {
         Path file = temporary.resolve("tail.tsv"); trace.write(file); var lines = Files.readAllLines(file);
         assertEquals(33, lines.stream().filter(line -> !line.startsWith("#")).count());
         assertTrue(lines.contains("# observedPackets\t100")); assertTrue(lines.contains("# earlierRowsOmitted\t68"));
-        assertTrue(lines.stream().anyMatch(line -> line.startsWith("69\t")));
-        assertTrue(lines.getLast().startsWith("100\t")); assertTrue(Files.size(file) < 16384);
+        assertEquals("acceptedPcmFirstSample", lines.stream().filter(line -> line.startsWith("sequence")).findFirst().orElseThrow().split("\t")[10]);
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith("69\t") && line.endsWith("\t68\tACCEPTED")));
+        assertTrue(lines.getLast().startsWith("100\t") && lines.getLast().endsWith("\t99\tACCEPTED")); assertTrue(Files.size(file) < 16384);
     }
+    @Test void emitsBothBoundsForAnOptionalGuestQpcCorrelation() throws Exception {
+        var trace = new CapturePacketTrace(() -> 1, () -> "fixture");
+        Path file = temporary.resolve("correlated.tsv");
+        trace.write(file, Optional.of(new CapturePacketTrace.GuestQpc(3000, 10_000_000, 10, 20)));
+        var lines = Files.readAllLines(file);
+        assertTrue(lines.contains("# qpcCorrelation\tguest"));
+        assertTrue(lines.contains("# anchorQpcTicks\t3000"));
+        assertTrue(lines.contains("# qpcFrequency\t10000000"));
+        assertTrue(lines.contains("# qpcBeforeNanos\t10"));
+        assertTrue(lines.contains("# qpcAfterNanos\t20"));
+
+        Path unavailable = temporary.resolve("unavailable.tsv");
+        trace.write(unavailable, Optional.empty());
+        var uncorrelated = Files.readAllLines(unavailable);
+        assertTrue(uncorrelated.contains("# qpcCorrelation\tunavailable"));
+        assertFalse(uncorrelated.stream().anyMatch(line -> line.startsWith("# anchorQpcTicks")));
+    }
+
     @Test void absentNativeStartOrPacketIsExplicitlyUnknownRatherThanZeroLatency() throws Exception {
         var trace = new CapturePacketTrace(() -> 1, () -> "fixture"); Path file = temporary.resolve("empty.tsv"); trace.write(file);
         String text = Files.readString(file);

@@ -371,3 +371,7 @@ control/instrumented sub porți neschimbate. Colectarea efectivă a gazdei, acop
 ceasului și acceptarea fizică rămân deschise. Diferența de identitate source/ASR este neschimbată.
 
 Creșterea bibliotecii J11 reaceptă valorile implicite ale sistemului și indicele de rezervă neutru cu rapoarte proaspete de fixare PCM. Măsurătorile istorice device/ASR de mai sus își păstrează binarele și rezultatele inițiale.
+
+## Loopback pentru un proces Windows
+
+Pentru `SYSTEM_LOOPBACK`, selectorul `process:<PID>` acceptă un PID întreg pozitiv în forma sa canonică. Validarea profilului îl refuză pentru microfon. Workerul WASAPI păstrează numărul cadrelor, pozițiile și starea pachetelor în urma capturii. Testele de componentă folosesc PCM controlat și verifică rezultatul START/STOP și tratarea întreruperilor. [Selecții de testare](../execution/ATF_Speech_Testing.md)

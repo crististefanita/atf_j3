@@ -8,6 +8,8 @@ import atf.speech.quality.TranscriptAssessment;
 import atf.speech.quality.WordErrorRate;
 import atf.speech.tests.support.SpeechComponentTest;
 import atf.speech.tests.support.captions.CaptionTrack;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import atf.testkit.assertions.RecordedAssertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,6 +54,37 @@ public class CaptionReferenceComponentTest {
         checks.isTrue("A non-adjacent cue pair is not reported as one pause", rejects(() -> track.gapBetweenCuesMillis("1", "3")));
     }
 
+    @Test void keepsSintelContextExperimentSeparateAndPinsCompleteCueWindows(RecordedAssertions checks) throws Exception {
+        JsonNode manifest;
+        try (var input = getClass().getResourceAsStream("/captions/sintel-smoke.json")) {
+            manifest = new ObjectMapper().readTree(input);
+        }
+        JsonNode baseline = findById(manifest.path("cases"), "sintel-c");
+        JsonNode experiment = findById(manifest.path("contextExperiments"), "sintel-c-context");
+        if (baseline == null || experiment == null) throw new IllegalStateException("Missing Sintel context audit metadata");
+        var track = fixture();
+        var core = track.window(baseline.path("startMillis").asLong(), baseline.path("endMillis").asLong(), "en");
+        var context = track.window(experiment.path("startMillis").asLong(), experiment.path("endMillis").asLong(), "en");
+        checks.isTrue("A start inside preceding cue 4 remains rejected", rejects(() -> track.window(35500, context.endMillis(), "en")));
+
+        checks.equals("Context remains an experiment beside the three original cases", 3, manifest.path("cases").size());
+        checks.equals("The original C window still selects cues 6-11", List.of("6", "7", "8", "9", "10", "11"), core.cueIds());
+        checks.equals("The context interval contains complete adjacent cues 5-12",
+                List.of("5", "6", "7", "8", "9", "10", "11", "12"), context.cueIds());
+        checks.equals("The experiment identifies the unchanged C core", core.cueIds(), strings(experiment.path("targetCueIds")));
+        checks.equals("The pinned original audio keeps its 400 ms pre-cue margin", 400L,
+                track.cue("6").startMillis() - core.startMillis());
+        checks.equals("The pinned original audio keeps its 200 ms post-cue margin", 200L,
+                core.endMillis() - track.cue("11").endMillis());
+        checks.equals("Context begins exactly at the end of complete cue 4", track.cue("4").endMillis(), context.startMillis());
+        checks.equals("Context begins 450 ms after the complete preceding cue and before cue 5", 450L,
+                track.cue("5").startMillis() - context.startMillis());
+        checks.equals("Context ends 1630 ms after the adjacent closing cue", 1630L,
+                context.endMillis() - track.cue("12").endMillis());
+        checks.equals("The paired context WER gate remains unchanged", 0.2, experiment.path("maximumWer").asDouble());
+        checks.equals("The paired context uses hash-stable precise seeking", "precise", experiment.path("seekMode").asText());
+        checks.equals("The experiment declares the existing C comparison", "sintel-c", experiment.path("comparedCaseId").asText());
+    }
     @Test void requiresExactHashesAndRejectsGeneratedOrTranslatedReferences(RecordedAssertions checks) throws Exception {
         Path file = file("WEBVTT\n\n1\n00:00:00.000 --> 00:00:01.000\nA sentence.\n");
         checks.isTrue("Changed caption bytes invalidate the declared source",
@@ -91,6 +124,16 @@ public class CaptionReferenceComponentTest {
         try (var input = getClass().getResourceAsStream("/captions/sintel-en.vtt")) { Files.copy(input, destination); }
         return CaptionTrack.read(destination, new CaptionTrack.Provenance("en", CaptionTrack.Origin.PUBLISHED_SUBTITLE,
                 "82da8127b0620ec080d99b99f1954783389482add071a896c3251bb88a42c600"));
+    }
+    private static JsonNode findById(JsonNode items, String id) {
+        for (JsonNode item : items) if (item.path("id").asText().equals(id)) return item;
+        return null;
+    }
+
+    private static List<String> strings(JsonNode array) {
+        var values = new java.util.ArrayList<String>();
+        array.forEach(value -> values.add(value.asText()));
+        return List.copyOf(values);
     }
     private Path file(String text) throws Exception { return Files.writeString(Files.createTempFile(work, "caption-", ".vtt"), text); }
     private CaptionTrack read(Path path) throws Exception {

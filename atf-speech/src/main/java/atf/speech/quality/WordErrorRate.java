@@ -20,31 +20,63 @@ public final class WordErrorRate {
     }
 
     public static Result evaluate(String reference, String hypothesis, AlignmentBudget budget) {
+        return evaluate(reference, hypothesis, budget, false);
+    }
+
+    /** Exact alignment within the same work budget, using a band only when a full matrix cannot fit. */
+    public static Result evaluateWithBoundedBand(String reference, String hypothesis, AlignmentBudget budget) {
+        return evaluate(reference, hypothesis, budget, true);
+    }
+
+    private static Result evaluate(String reference, String hypothesis, AlignmentBudget budget, boolean allowBand) {
         Objects.requireNonNull(budget, "budget");
         String[] expected = words(reference, budget);
         String[] actual = words(hypothesis, budget);
         if (Arrays.equals(expected, actual)) return new Result(expected.length, actual.length, 0, 0, 0);
         if (expected.length == 0) return new Result(0, actual.length, 0, 0, actual.length);
         if (actual.length == 0) return new Result(expected.length, 0, 0, expected.length, 0);
-        if ((long) expected.length * actual.length > budget.maximumCells()) {
-            throw new IllegalArgumentException("Alignment exceeds the declared work budget");
+
+        int radius = Math.max(expected.length, actual.length);
+        boolean banded = (long) expected.length * actual.length > budget.maximumCells();
+        if (banded) {
+            long columns = budget.maximumCells() / expected.length;
+            if (!allowBand || columns == 0) throw exceededBudget();
+            radius = (int) ((columns - 1) / 2);
+            if (radius < Math.abs(expected.length - actual.length)) throw exceededBudget();
         }
+        var result = align(expected, actual, radius);
+        // Every optimal path with cost at most the radius stays within this band.
+        // This also retains the original tie-break among all optimal paths.
+        if (banded && result.errors() > radius) throw exceededBudget();
+        return result;
+    }
+
+    private static IllegalArgumentException exceededBudget() {
+        return new IllegalArgumentException("Alignment exceeds the declared work budget");
+    }
+
+    private static Result align(String[] expected, String[] actual, int radius) {
         Row previous = new Row(actual.length + 1), current = new Row(actual.length + 1);
-        for (int column = 0; column <= actual.length; column++) previous.set(column, 0, 0, column);
+        int firstRowEnd = Math.min(actual.length, radius);
+        for (int column = 0; column <= firstRowEnd; column++) previous.set(column, 0, 0, column);
+        previous.end(firstRowEnd);
         for (int row = 1; row <= expected.length; row++) {
-            current.set(0, 0, row, 0);
-            for (int column = 1; column <= actual.length; column++) {
+            int first = Math.max(1, row - radius);
+            int last = Math.min(actual.length, row + radius);
+            current.set(first - 1, 0, row <= radius ? row : Integer.MAX_VALUE, 0);
+            current.end(last);
+            for (int column = first; column <= last; column++) {
                 int substitutions = previous.substitutions[column - 1]
                         + (expected[row - 1].equals(actual[column - 1]) ? 0 : 1);
                 int deletions = previous.deletions[column - 1], insertions = previous.insertions[column - 1];
                 int best = substitutions + deletions + insertions;
-                if (previous.cost(column) + 1 < best) {
+                if (previous.cost(column) + 1L < best) {
                     substitutions = previous.substitutions[column];
                     deletions = previous.deletions[column] + 1;
                     insertions = previous.insertions[column];
                     best = substitutions + deletions + insertions;
                 }
-                if (current.cost(column - 1) + 1 < best) {
+                if (current.cost(column - 1) + 1L < best) {
                     substitutions = current.substitutions[column - 1];
                     deletions = current.deletions[column - 1];
                     insertions = current.insertions[column - 1] + 1;
@@ -69,6 +101,9 @@ public final class WordErrorRate {
     private static final class Row {
         private final int[] substitutions, deletions, insertions;
         private Row(int size) { substitutions = new int[size]; deletions = new int[size]; insertions = new int[size]; }
+        private void end(int last) {
+            if (last + 1 < substitutions.length) set(last + 1, 0, Integer.MAX_VALUE, 0);
+        }
         private int cost(int column) { return substitutions[column] + deletions[column] + insertions[column]; }
         private void set(int column, int s, int d, int i) { substitutions[column] = s; deletions[column] = d; insertions[column] = i; }
     }

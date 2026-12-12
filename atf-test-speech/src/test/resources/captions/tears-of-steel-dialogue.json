@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "classification": "development dialogue corpus; not blind holdout, diarization acceptance or physical microphone acceptance",
+  "media": {
+    "title": "Tears of Steel",
+    "durationMillis": 734167,
+    "url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+    "sha256": "efa9062d9cdb7a338e40ad530dfdf234806743f29ae6a1a136b97ece4e588e8f",
+    "license": "CC BY 3.0",
+    "attribution": "(CC) Blender Foundation | mango.blender.org"
+  },
+  "captions": {
+    "format": "SRT",
+    "origin": "PUBLISHED_SUBTITLE",
+    "language": "en",
+    "url": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt",
+    "sha256": "ce9578f6fe098a5821045a38884b229160f9e7ba27890448a92f5be330c6e6fe",
+    "speakerLabels": false
+  },
+  "audioPreparation": {
+    "tool": "FFmpeg 8.1.2",
+    "sha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "format": "PCM16 mono 16000 Hz",
+    "repositoryFixtureLimitBytes": 1000000
+  },
+  "annotationPolicy": "Speaker turns are provisional context annotations, not labels from the SRT or validated acoustic diarization. Sentence groups manually separate complete endings from ellipsis/hyphen continuations. Subtitle timing rates are proxies, not acoustic speaking rates.",
+  "cases": [
+    {
+      "id": "tos-dialogue-opening",
+      "startMillis": 23000,
+      "endMillis": 34500,
+      "audioFile": "tos-dialogue-opening.wav",
+      "audioSha256": "4e25984508ea62fa11a3b8486598f3318b884e844adc4c6c38880bf5245d21e9",
+      "cueIds": ["1", "2", "3", "4"],
+      "referenceText": "You're a jerk, Thom. Look Celia, we have to follow our passions; ...you have your robotics, and I just want to be awesome in space. Why don't you just admit that you're freaked out by my robot hand?",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "PROVISIONAL_CONTEXT",
+      "speakerTurns": [
+        {"speaker": "celia", "cueIds": ["1"]},
+        {"speaker": "thom", "cueIds": ["2", "3"]},
+        {"speaker": "celia", "cueIds": ["4"]}
+      ],
+      "sentenceGroups": [
+        {"cueIds": ["1"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["2", "3"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["4"], "complete": true, "sentenceEnds": 1}
+      ],
+      "rateProxyCueIds": []
+    },
+    {
+      "id": "tos-fast-captain-barley",
+      "startMillis": 191000,
+      "endMillis": 206500,
+      "audioFile": "tos-fast-captain-barley.wav",
+      "audioSha256": "f37144fcfc132ed1f4922b11a3280317f57b7b1f651b6002eb39c2b56ef250cb",
+      "cueIds": ["15", "16", "17", "18", "19", "20"],
+      "referenceText": "Are you ready? Of course you're ready, you're a rockstar. How's it looking, Barley? We should have about ten minutes... Well that's perfect. We're on in one! All systems go! Yeah you, go!",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["15"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["16"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["17"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["18"], "complete": false, "sentenceEnds": 0},
+        {"cueIds": ["19"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["20"], "complete": true, "sentenceEnds": 3}
+      ],
+      "rateProxyCueIds": ["16", "17", "20"]
+    },
+    {
+      "id": "tos-scene-call-interrupt",
+      "startMillis": 292000,
+      "endMillis": 305000,
+      "audioFile": "tos-scene-call-interrupt.wav",
+      "audioSha256": "a62ebba8b40688a43e213da9da4cdebabd24016aa559f4433fd3dac73062858b",
+      "cueIds": ["33", "34", "35", "36"],
+      "referenceText": "...and, action! Memory overwrite in progress! You're a jerk, Thom! Ohp- Sorry! Sorry.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["33"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["34"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["35"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["36"], "complete": true, "sentenceEnds": 2}
+      ],
+      "rateProxyCueIds": []
+    },
+    {
+      "id": "tos-fast-celia-thom",
+      "startMillis": 347000,
+      "endMillis": 363000,
+      "audioFile": "tos-fast-celia-thom.wav",
+      "audioSha256": "df06dc012d6ab9a959ddfaaa0652450c57a8612853320fbf9fa2bf458d05979e",
+      "cueIds": ["44", "45", "46", "47"],
+      "referenceText": "Why don't you just admit that you're freaked out by my robot hand? Listen Celia, I was young... ...and a dick. But that's no reason to destroy the world.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "PROVISIONAL_CONTEXT",
+      "speakerTurns": [
+        {"speaker": "celia", "cueIds": ["44"]},
+        {"speaker": "thom", "cueIds": ["45", "46", "47"]}
+      ],
+      "sentenceGroups": [
+        {"cueIds": ["44"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["45", "46"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["47"], "complete": true, "sentenceEnds": 1}
+      ],
+      "rateProxyCueIds": ["44"]
+    },
+    {
+      "id": "tos-same-speaker-continuation",
+      "startMillis": 34500,
+      "endMillis": 42000,
+      "audioFile": "tos-same-speaker-continuation.wav",
+      "audioSha256": "598968e502f1d3a360c49f34d856082f754e2ba378f6f05b041fb13d9db798c1",
+      "cueIds": ["5", "6", "7", "8"],
+      "referenceText": "I'm not freaked out by- it's... ...alright! Fine! I'm freaked out! I have nightmares that I'm being chased... ...by these giant robotic claws of death...",
+      "qualityEligible": false,
+      "qualityExclusionReason": "The final cue is an open ellipsis; this fixed clip ends during a continuing utterance.",
+      "speakerStatus": "PROVISIONAL_CONTEXT",
+      "speakerTurns": [
+        {"speaker": "thom", "cueIds": ["5", "6", "7", "8"]}
+      ],
+      "sentenceGroups": [
+        {"cueIds": ["5"], "complete": false, "sentenceEnds": 0},
+        {"cueIds": ["6"], "complete": true, "sentenceEnds": 2},
+        {"cueIds": ["7"], "complete": false, "sentenceEnds": 1},
+        {"cueIds": ["8"], "complete": false, "sentenceEnds": 0}
+      ],
+      "rateProxyCueIds": []
+    }
+  ]
+}

@@ -29,6 +29,8 @@ function microphone(frameSamples) {
     return {
         messages,
         accept: (...samples) => worklet.process([[Float32Array.from(samples)]]),
+        pause: () => worklet.port.onmessage({data: 'pause'}),
+        resume: () => worklet.port.onmessage({data: 'resume'}),
         stop: () => worklet.port.onmessage({data: 'stop'}),
     };
 }
@@ -61,4 +63,16 @@ test('sends one flush acknowledgement even when stop is repeated without audio',
     mic.stop();
     assert.equal(mic.accept(1, 0, -1), false);
     assert.deepEqual(mic.messages, ['flushed']);
+});
+
+test('pause flushes accepted samples, ignores input until resumed and keeps the processor reusable', () => {
+    const mic = microphone(4);
+    mic.accept(0, 0.5);
+    mic.pause();
+    assert.equal(mic.accept(1, 1), true);
+    mic.resume();
+    mic.accept(-0.5, -1);
+    mic.stop();
+    assert.deepEqual(mic.messages.map(value => typeof value === 'string' ? value : pcm(value)),
+        [[0, 16384], 'flushed', 'resumed', [-16384, -32768], 'flushed']);
 });

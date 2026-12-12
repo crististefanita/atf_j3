@@ -76,6 +76,75 @@ class CaptureIngressTest {
             assertThrows(IOException.class, ingress::take);
         }
     }
+
+    @Test void lateBurstAfterThirtyMinutesRejectsTheFirstFramePastTheQueueBudget() throws Exception {
+        int frameSamples = 2560, queueSamples = 32_000;
+        long prefixFrames = 30L * 60 * 16_000 / frameSamples;
+        byte[] pcm = new byte[frameSamples * Short.BYTES];
+        pcm[1] = 42;
+        var request = new CaptureSettings(CaptureSettings.Source.SYSTEM_LOOPBACK, "", CaptureSettings.Role.CONSOLE,
+                temporary, frameSamples, queueSamples, 100, 3_600_000, 10_000, 5_000);
+        try (var ingress = new CaptureIngress(request)) {
+            for (long i = 0; i < prefixFrames; i++) {
+                long first = i * frameSamples;
+                ingress.accept(packet(first, 1 + first * 625, 0, pcm));
+                var delivered = ingress.take().orElseThrow();
+                assertEquals(first, delivered.firstSample());
+                assertEquals(frameSamples, delivered.sampleCount());
+            }
+            int framesThatFit = queueSamples / frameSamples;
+            for (int i = 0; i < framesThatFit; i++) {
+                long first = (prefixFrames + i) * frameSamples;
+                ingress.accept(packet(first, 1 + first * 625, 0, pcm));
+            }
+            long rejected = (prefixFrames + framesThatFit) * frameSamples;
+            var overflow = assertThrows(CaptureFailure.class,
+                    () -> ingress.accept(packet(rejected, 1 + rejected * 625, 0, pcm)));
+            assertEquals(CaptureFailure.Kind.OVERFLOW, overflow.kind());
+            assertEquals(framesThatFit * frameSamples, ingress.statistics().peakQueueSamples());
+            assertEquals(frameSamples, ingress.statistics().droppedSamples());
+            assertSame(overflow, assertThrows(IOException.class, ingress::take));
+            assertSame(overflow, assertThrows(IOException.class, ingress::finish));
+        }
+    }
+
+    @Test void blockedPcmPublicationFailsWithoutAcknowledgingAQueuedPrefix() throws Exception {
+        var enteredPcm = new CountDownLatch(1);
+        var releasePcm = new CountDownLatch(1);
+        var sink = new OutputStream() {
+            private boolean ready = true;
+            @Override public void write(int value) { }
+            @Override public void write(byte[] bytes, int offset, int length) throws IOException {
+                if (ready) { ready = false; return; }
+                enteredPcm.countDown();
+                try {
+                    if (!releasePcm.await(2, TimeUnit.SECONDS)) throw new IOException("Mock PCM write deadline");
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IOException(interrupted);
+                }
+                throw new IOException("Mock PCM publication interrupted by source failure");
+            }
+        };
+        try (var ingress = new CaptureIngress(settings(160))) {
+            var pipe = new CapturePipe(sink, new byte[]{1}, ingress, ignored -> { });
+            pipe.sourceStarted();
+            try {
+                ingress.accept(packet(0, 100, 0, new byte[320]));
+                assertTrue(enteredPcm.await(2, TimeUnit.SECONDS));
+                ingress.accept(packet(160, 200, 0, new byte[320]));
+                var overflow = assertThrows(CaptureFailure.class, () -> ingress.accept(packet(320, 300, 0, new byte[320])));
+                assertEquals(CaptureFailure.Kind.OVERFLOW, overflow.kind());
+                assertEquals(160, ingress.statistics().droppedSamples());
+                assertEquals(0, pipe.publishedSamples());
+                assertSame(overflow, assertThrows(IOException.class, ingress::take));
+            } finally { releasePcm.countDown(); }
+            assertThrows(IOException.class, () -> pipe.await(2000));
+            assertEquals(0, pipe.publishedSamples());
+        }
+    }
+
+
     @Test void nativeSilentFlagIsCountedAsDeliveredAudioRatherThanInventedEof() throws Exception {
         try (var ingress = new CaptureIngress(settings(320))) {
             ingress.accept(packet(0, 1, 2, new byte[320])); ingress.finish(); assertEquals(160, ingress.take().orElseThrow().sampleCount());

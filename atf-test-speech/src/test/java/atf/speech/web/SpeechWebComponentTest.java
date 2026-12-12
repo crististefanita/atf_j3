@@ -62,6 +62,20 @@ public class SpeechWebComponentTest {
         }
     }
 
+    @Test void exposesCumulativeMicrophoneControlsAndKeepsTextReadOnly(RecordedAssertions checks) throws Exception {
+        try (var client = new Client(work, "", 64, (input, scratch) ->
+                new SpeechWebServer.Result("unused", PcmWaveFile.sha256(input), 0))) {
+            var page = client.get("/");
+            checks.equals("The microphone page is served", 200, page.statusCode());
+            checks.isTrue("A separate pause/resume control is available", page.body().contains("id=\"mic-pause\""));
+            checks.isTrue("Pause state is exposed accessibly as a toggle", page.body().contains("aria-pressed=\"false\""));
+            checks.isTrue("The transcript has an explicit clear control", page.body().contains("id=\"mic-clear\"")
+                    && page.body().contains("Clear text"));
+            checks.isTrue("The live transcript remains a read-only text area", page.body().contains("id=\"live-text\"")
+                    && page.body().contains("readonly"));
+        }
+    }
+
     @Test void placesClearTextBelowTheLiveTranscript(RecordedAssertions checks) throws Exception {
         try (var client = new Client(work, "", 64, (input, scratch) ->
                 new SpeechWebServer.Result("unused", PcmWaveFile.sha256(input), 0))) {

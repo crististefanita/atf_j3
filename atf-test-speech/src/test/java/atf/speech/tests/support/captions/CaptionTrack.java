@@ -10,13 +10,14 @@ import java.util.regex.Pattern;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-/** Restricted WebVTT reader for independent development references, never ASR-generated text. */
+/** Restricted WebVTT/SRT reader for independent development references, never ASR-generated text. */
 public final class CaptionTrack {
     public enum Origin { PUBLISHED_SUBTITLE, AUTOMATIC, TRANSLATED }
     public record Provenance(String language, Origin origin, String sha256) { }
     public record Cue(String id, long startMillis, long endMillis, String text) { }
     public record Window(long startMillis, long endMillis, List<String> cueIds, String reference) { }
-    private static final Pattern TIMING = Pattern.compile("(\\d{2}:\\d{2}:\\d{2}\\.\\d{3}) --> (\\d{2}:\\d{2}:\\d{2}\\.\\d{3})");
+    private static final Pattern WEBVTT_TIMING = Pattern.compile("(\\d{2}:\\d{2}:\\d{2}\\.\\d{3}) --> (\\d{2}:\\d{2}:\\d{2}\\.\\d{3})");
+    private static final Pattern SRT_TIMING = Pattern.compile("(\\d{2}:\\d{2}:\\d{2},\\d{3}) --> (\\d{2}:\\d{2}:\\d{2},\\d{3})");
     private final List<Cue> cues;
     private final Provenance provenance;
 
@@ -34,21 +35,30 @@ public final class CaptionTrack {
             throw new IllegalArgumentException("Caption provenance or hash mismatch");
         }
         String source = new String(bytes, StandardCharsets.UTF_8).replace("\r\n", "\n");
-        if (!source.startsWith("WEBVTT\n\n") || source.contains("\uFFFD") || source.contains("\r")) {
-            throw new IllegalArgumentException("Unsupported caption encoding or header");
-        }
+        if (source.contains("\uFFFD") || source.contains("\r")) throw new IllegalArgumentException("Unsupported caption encoding");
+        boolean webVtt = source.startsWith("WEBVTT\n\n");
+        String body = webVtt ? source.substring(8) : source;
         var cues = new ArrayList<Cue>();
         long previousEnd = -1;
-        for (String block : source.substring(8).strip().split("\n{2,}")) {
-            if (block.equals("NOTE") || block.startsWith("NOTE ") || block.startsWith("NOTE\n")) continue;
-            String[] lines = block.split("\n", 3);
-            if (lines.length != 3 || !lines[0].matches("[A-Za-z0-9_-]{1,64}")) throw invalid();
-            var match = TIMING.matcher(lines[1]);
+        for (String block : body.strip().split("\n{2,}")) {
+            if (webVtt && (block.equals("NOTE") || block.startsWith("NOTE ") || block.startsWith("NOTE\n"))) continue;
+            String[] lines = block.split("\n");
+            int timingLine = 1;
+            String id = lines.length == 0 ? "" : lines[0];
+            if (webVtt) {
+                lines = block.split("\n", 3);
+                if (lines.length != 3 || !id.matches("[A-Za-z0-9_-]{1,64}")) throw invalid();
+            } else if (lines.length < 3 || !id.matches("[0-9]{1,6}")) {
+                throw invalid();
+            }
+            var match = (webVtt ? WEBVTT_TIMING : SRT_TIMING).matcher(lines[timingLine]);
             if (!match.matches()) throw invalid();
             long start = millis(match.group(1)), end = millis(match.group(2));
-            if (start < previousEnd || end <= start || lines[2].isBlank() || lines[2].length() > 16384
-                    || cues.size() >= 1024 || cues.stream().anyMatch(cue -> cue.id().equals(lines[0]))) throw invalid();
-            cues.add(new Cue(lines[0], start, end, lines[2].replace('\n', ' ')));
+            String text = webVtt ? lines[2] : java.util.Arrays.stream(lines, 2, lines.length)
+                    .map(String::strip).collect(java.util.stream.Collectors.joining(" "));
+            if (start < previousEnd || end <= start || text.isBlank() || text.length() > 16384
+                    || cues.size() >= 1024 || cues.stream().anyMatch(cue -> cue.id().equals(id))) throw invalid();
+            cues.add(new Cue(id, start, end, text.replace('\n', ' ')));
             previousEnd = end;
         }
         if (cues.isEmpty()) throw invalid();
@@ -73,13 +83,19 @@ public final class CaptionTrack {
         return cues.get(later).startMillis() - cues.get(earlier).endMillis();
     }
 
+    public Cue cue(String id) {
+        int index = cueIndex(id);
+        if (index < 0) throw invalid();
+        return cues.get(index);
+    }
+
     private int cueIndex(String id) {
         for (int index = 0; index < cues.size(); index++) if (cues.get(index).id().equals(id)) return index;
         return -1;
     }
 
     private static long millis(String timestamp) {
-        String[] values = timestamp.split("[:.]");
+        String[] values = timestamp.replace(',', '.').split("[:.]");
         long hours = Long.parseLong(values[0]), minutes = Long.parseLong(values[1]), seconds = Long.parseLong(values[2]);
         if (minutes > 59 || seconds > 59) throw invalid();
         return hours * 3_600_000 + minutes * 60_000 + seconds * 1000 + Long.parseLong(values[3]);

@@ -269,3 +269,194 @@ testChanges:
       - atf-tests/src/test/java/atf/speech/governance/SpeechWorkspaceGovernanceTest.java
       - atf-tests/src/test/java/atf/speech/governance/layout/WorkspaceDirectoryBudget.java
 ```
+
+
+## J3-GOVERNED-WIP-20261212
+
+```yaml
+testChanges:
+  - id: J3-GOVERNED-WIP-20261212-EN
+    status: VERIFIED
+    evidenceSha256: 61399e1829694e4ee6fa5822109031ef7ff79c224b001eae9899550fb2b395f1
+    allowDelete: true
+    base: dd48db7ec4b481860f9ac7b26c9fa7ea615579bd
+    expires: 2027-03-09
+    reason: Qualify the J3 workspace increment with the published J0 package and protected-test controls.
+    proof: 'mvn -o -pl atf-tests -am "-Dtest=MarkdownAnchorRulesTest,MarkdownStructureRulesTest,PlatformLibraryContractTest,PlatformLibraryIntegrityTest,ProjectReferenceGovernanceTest,SpeechAssertionSourceRulesTest,SpeechBuildFactsTest,SpeechCorpusGovernanceTest,SpeechDiagnosticScriptsTest,SpeechProtectedTestChangesTest,SpeechWorkspaceGovernanceTest,SpeechWorkspaceInventoryTest" -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/capture/live/CaptureSettingsTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/wasapi/WasapiPacketReaderTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureIngressTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CapturePacketTraceTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureWireTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureWorkerLifecycleTest.java
+      - atf-speech/src/test/java/atf/speech/quality/WordErrorRateOracleTest.java
+      - atf-speech/src/test/java/atf/speech/sherpa/SherpaSessionTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/capture/LiveMicrophoneFlowComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/capture/LongLiveCaptureComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/AmiDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/CosmosDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/ElephantsDreamDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/FilmDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/LibriSpeechCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/SintelFullDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/SpriteFrightDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/CaptionInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/CaptionReferenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/FilmDialogueInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/LibriSpeechInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/WhisperCppDialogueInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/FilmDialogueComponentSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/LibriSpeechComponentSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/captions/CaptionTrack.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/captions/FilmDialogueCorpus.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/corpora/LibriSpeechCorpus.java
+      - atf-test-speech/src/test/java/atf/speech/web/SpeechWebComponentTest.java
+      - atf-test-speech/src/test/js/browser-microphone-sanity.cjs
+      - atf-test-speech/src/test/js/browser-session.test.mjs
+      - atf-test-speech/src/test/js/browser-wasm-sanity.cjs
+      - atf-test-speech/src/test/js/microphone-interruption.test.mjs
+      - atf-test-speech/src/test/js/pcm-worklet.test.mjs
+      - atf-test-speech/src/test/js/speech-text.test.mjs
+      - atf-test-speech/src/test/js/wasm-evidence.cjs
+      - atf-test-speech/src/test/js/wasm-evidence.test.mjs
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-complete-handoff.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-overlapping-introductions.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-short-context.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-short-handoff.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/cosmos-dialogue-2m19_8-to-2m39_8.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-clockwork-warning.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-eyes-command.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-left-right-dialogue.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-safety-interruption.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sintel-dragonlands-turn.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sintel-long-pause.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-distress-run.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-fast-banter.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-interruption.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-snail-intro.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-sprite-exchange.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-dialogue-opening.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-fast-captain-barley.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-fast-celia-thom.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-same-speaker-continuation.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-scene-call-interrupt.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/116-288048-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2035-147960-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2086-149220-0023.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2277-149896-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/3660-172183-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/8288-274150-0003.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/manifest.json
+      - atf-test-speech/src/test/resources/captions/TOS-en.srt
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.A.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.B.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.C.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.D.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/es2002a-development.json
+      - atf-test-speech/src/test/resources/captions/cosmos-laundromat-dialogue.json
+      - atf-test-speech/src/test/resources/captions/cosmos-laundromat-en-dialogue.srt
+      - atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json
+      - atf-test-speech/src/test/resources/captions/elephants-dream-en.srt
+      - atf-test-speech/src/test/resources/captions/sintel-full-dialogue.json
+      - atf-test-speech/src/test/resources/captions/sintel-full-en.srt
+      - atf-test-speech/src/test/resources/captions/sintel-smoke.json
+      - atf-test-speech/src/test/resources/captions/sprite-fright-dialogue.json
+      - atf-test-speech/src/test/resources/captions/sprite-fright-en-source.srt
+      - atf-test-speech/src/test/resources/captions/tears-of-steel-dialogue.json
+      - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
+      - pom.xml
+  - id: J3-GOVERNED-WIP-20261212-RO
+    status: VERIFIED
+    evidenceSha256: 062a2a98b6ebb7163a3bd51243bcfb05e7cecbd7d6e5535e509a6ddcf180a301
+    allowDelete: true
+    base: 3d6f5326cc0c730683ce3750e83ad6ccf6ebf119
+    expires: 2027-03-09
+    reason: Califică incrementul J3 prin regulile J0 pentru pachete și pentru modificarea testelor protejate.
+    proof: 'mvn -o -pl atf-tests -am "-Dtest=MarkdownAnchorRulesTest,MarkdownStructureRulesTest,PlatformLibraryContractTest,PlatformLibraryIntegrityTest,ProjectReferenceGovernanceTest,SpeechAssertionSourceRulesTest,SpeechBuildFactsTest,SpeechCorpusGovernanceTest,SpeechDiagnosticScriptsTest,SpeechProtectedTestChangesTest,SpeechWorkspaceGovernanceTest,SpeechWorkspaceInventoryTest" -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/capture/live/CaptureSettingsTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/wasapi/WasapiPacketReaderTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureIngressTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CapturePacketTraceTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureWireTest.java
+      - atf-speech/src/test/java/atf/speech/capture/live/windows/CaptureWorkerLifecycleTest.java
+      - atf-speech/src/test/java/atf/speech/quality/WordErrorRateOracleTest.java
+      - atf-speech/src/test/java/atf/speech/sherpa/SherpaSessionTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/capture/LiveMicrophoneFlowComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/capture/LongLiveCaptureComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/AmiDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/CosmosDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/ElephantsDreamDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/FilmDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/LibriSpeechCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/SintelFullDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/SpriteFrightDialogueCorpusComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/CaptionInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/CaptionReferenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/FilmDialogueInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/LibriSpeechInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/evidence/WhisperCppDialogueInferenceEvidenceComponentTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/FilmDialogueComponentSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/LibriSpeechComponentSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/captions/CaptionTrack.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/captions/FilmDialogueCorpus.java
+      - atf-test-speech/src/test/java/atf/speech/tests/support/corpora/LibriSpeechCorpus.java
+      - atf-test-speech/src/test/java/atf/speech/web/SpeechWebComponentTest.java
+      - atf-test-speech/src/test/js/browser-microphone-sanity.cjs
+      - atf-test-speech/src/test/js/browser-session.test.mjs
+      - atf-test-speech/src/test/js/browser-wasm-sanity.cjs
+      - atf-test-speech/src/test/js/microphone-interruption.test.mjs
+      - atf-test-speech/src/test/js/pcm-worklet.test.mjs
+      - atf-test-speech/src/test/js/speech-text.test.mjs
+      - atf-test-speech/src/test/js/wasm-evidence.cjs
+      - atf-test-speech/src/test/js/wasm-evidence.test.mjs
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-complete-handoff.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-overlapping-introductions.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-short-context.wav
+      - atf-test-speech/src/test/resources/audio/ami-dialogue/ami-short-handoff.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/cosmos-dialogue-2m19_8-to-2m39_8.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-clockwork-warning.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-eyes-command.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-left-right-dialogue.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/ed-safety-interruption.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sintel-dragonlands-turn.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sintel-long-pause.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-distress-run.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-fast-banter.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-interruption.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-snail-intro.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/sprite-fright-sprite-exchange.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-dialogue-opening.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-fast-captain-barley.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-fast-celia-thom.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-same-speaker-continuation.wav
+      - atf-test-speech/src/test/resources/audio/film-dialogue/tos-scene-call-interrupt.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/116-288048-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2035-147960-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2086-149220-0023.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/2277-149896-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/3660-172183-0000.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/8288-274150-0003.wav
+      - atf-test-speech/src/test/resources/audio/librispeech/manifest.json
+      - atf-test-speech/src/test/resources/captions/TOS-en.srt
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.A.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.B.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.C.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/ES2002a.D.words.xml
+      - atf-test-speech/src/test/resources/captions/ami/es2002a-development.json
+      - atf-test-speech/src/test/resources/captions/cosmos-laundromat-dialogue.json
+      - atf-test-speech/src/test/resources/captions/cosmos-laundromat-en-dialogue.srt
+      - atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json
+      - atf-test-speech/src/test/resources/captions/elephants-dream-en.srt
+      - atf-test-speech/src/test/resources/captions/sintel-full-dialogue.json
+      - atf-test-speech/src/test/resources/captions/sintel-full-en.srt
+      - atf-test-speech/src/test/resources/captions/sintel-smoke.json
+      - atf-test-speech/src/test/resources/captions/sprite-fright-dialogue.json
+      - atf-test-speech/src/test/resources/captions/sprite-fright-en-source.srt
+      - atf-test-speech/src/test/resources/captions/tears-of-steel-dialogue.json
+      - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
+      - pom.xml
+```

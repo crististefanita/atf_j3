@@ -99,6 +99,31 @@ test('retains endpoint words across decoder resets and finalizes the remaining s
     assert.equal(final.processedSamples, 2);
 });
 
+test('keeps published dialogue continuations together while question turns stay separate', () => {
+    const run = fragments => {
+        const engine = decoder();
+        const session = new BrowserSpeechSession(engine);
+        let transcript = '';
+        fragments.forEach((fragment, offset) => {
+            engine.text = fragment;
+            engine.endpoint = true;
+            const reply = session.accept(offset, new ArrayBuffer(2));
+            if (reply.patch) transcript = transcript.slice(0, reply.patch.keep) + reply.patch.tail;
+        });
+        session.cancel();
+        return transcript;
+    };
+
+    assert.equal(run([
+        'LOOK CELIA, WE HAVE TO FOLLOW OUR PASSIONS;',
+        '...YOU HAVE YOUR ROBOTICS, AND I JUST WANT TO BE AWESOME IN SPACE.',
+    ]), 'Look celia, we have to follow our passions; ...you have your robotics, and I just want to be awesome in space.');
+    assert.equal(run(["I'M NOT FREAKED OUT BY-", "IT'S...", '...ALRIGHT! FINE!']),
+        "I'm not freaked out by- it's... ...alright! Fine!");
+    assert.equal(run(['EXCUSE ME?', 'EXCUSE ME, SIR?', 'EXCUSE ME?']),
+        'Excuse me?\nExcuse me, sir?\nExcuse me?');
+});
+
 test('retains the declared sample, frame and complete-text bounds', () => {
     for (const boundary of ['samples', 'frames', 'text']) {
         const engine = decoder();
@@ -148,4 +173,64 @@ test('a five-second decoder timeout rejects every pending request and terminates
     assert.equal(worker.terminated, true);
     assert.equal(client.pending.size, 0);
     await assert.rejects(client.start(), /PROCESS_START/);
+});
+
+test('keeps Elephants Dream dialogue continuations and short replies auditable', () => {
+    const run = fragments => {
+        const engine = decoder();
+        const session = new BrowserSpeechSession(engine);
+        let transcript = '';
+        fragments.forEach((fragment, offset) => {
+            engine.text = fragment;
+            engine.endpoint = true;
+            const reply = session.accept(offset, new ArrayBuffer(2));
+            if (reply.patch) transcript = transcript.slice(0, reply.patch.keep) + reply.patch.tail;
+        });
+        session.cancel();
+        return transcript;
+    };
+
+    assert.equal(run(['ONE MOVE OUT OF PLACE...', "...AND YOU'RE GROUND TO A PULP."]),
+        "One move out of place... ...and you're ground to a pulp.");
+    assert.equal(run(['WHY?', 'NOW!']), 'Why?\nNow!');
+    assert.equal(run(['NOTHING.', 'REALLY?', 'NO, NOTHING AT ALL.']),
+        'Nothing.\nReally?\nNo, nothing at all.');
+});
+
+test('an empty endpoint cannot remove a committed turn or invent missing decoder text', () => {
+    const engine = decoder();
+    const session = new BrowserSpeechSession(engine);
+    engine.text = 'CHECK THE FIRST BOX';
+    engine.endpoint = true;
+    const committed = session.accept(0, new ArrayBuffer(2));
+    assert.deepEqual(committed.patch, {keep: 0, tail: 'Check the first box.'});
+
+    engine.endpoint = true;
+    const empty = session.accept(1, new ArrayBuffer(2));
+    assert.equal(empty.patch, undefined);
+    assert.equal(empty.processedSamples, 2);
+    assert.equal(engine.resets, 2);
+
+    engine.text = 'SECOND';
+    const partial = session.accept(2, new ArrayBuffer(2));
+    assert.deepEqual(partial.patch, {keep: committed.patch.tail.length, tail: '\nSecond'});
+    engine.text = 'SECOND BOX';
+    const final = session.finish(3);
+    assert.equal(final.kind, 'FINAL');
+    assert.equal(final.processedSamples, 3);
+    assert.equal(final.rawText, 'CHECK THE FIRST BOX\nSECOND BOX');
+    assert.deepEqual(final.patch, {keep: committed.patch.tail.length + partial.patch.tail.length, tail: ' box.'});
+    assert.equal(engine.freed, 1);
+});
+
+test('the adapter does not invent an opening that is absent from both decoder revisions', () => {
+    const engine = decoder();
+    const session = new BrowserSpeechSession(engine);
+    engine.endpoint = true;
+    assert.equal(session.accept(0, new ArrayBuffer(2)).patch, undefined);
+    engine.text = 'NOT SURE';
+    assert.deepEqual(session.accept(1, new ArrayBuffer(2)).patch, {keep: 0, tail: 'Not sure'});
+    const final = session.finish(2);
+    assert.equal(final.rawText, 'NOT SURE');
+    assert.deepEqual(final.patch, {keep: 'Not sure'.length, tail: '.'});
 });

@@ -10,7 +10,7 @@ import com.sun.jna.ptr.*;
 import java.io.IOException;
 import java.util.*;
 
-/** Worker-only WASAPI binding. All COM, packet access and release occur on the owning STA thread. */
+/** Worker-only WASAPI binding. Packet access and client release occur on the owning worker thread. */
 public final class WasapiDevice implements CaptureDevice {
     private static final Guid.GUID ENUMERATOR = guid("A95664D2-9614-4F35-A746-DE8DB63617E6");
     private static final Guid.GUID CLIENT = guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2");
@@ -22,6 +22,8 @@ public final class WasapiDevice implements CaptureDevice {
     private WinNT.HANDLE event;
     private boolean initialized, started;
     private CaptureEvidence.Device metadata;
+    private WasapiPacketReader packetReader;
+    private final WasapiPacketReader.Release releasePacket = count -> capture.checked(4, "ReleaseBuffer", count);
     private SilentRenderClock renderClock;
     private Pointer multimediaTask;
     private long eventWaitNanos = -1, clockServiceNanos = -1;
@@ -51,7 +53,16 @@ public final class WasapiDevice implements CaptureDevice {
 
     public static CaptureDevice open(CaptureSettings settings) throws IOException {
         var scope = new WasapiDevice();
-        try { scope.initializeCom(); scope.openEndpoint(settings); return scope; }
+        try {
+            int pid = settings.renderProcessId();
+            if (pid == 0) {
+                scope.initializeCom();
+                scope.openEndpoint(settings);
+            } else {
+                scope.openProcess(settings, pid);
+            }
+            return scope;
+        }
         catch (IOException | RuntimeException failure) { try { scope.close(); } catch (IOException cleanup) { failure.addSuppressed(cleanup); } throw failure; }
     }
     private void initializeCom() throws IOException {
@@ -81,17 +92,49 @@ public final class WasapiDevice implements CaptureDevice {
             if (settings.source() == CaptureSettings.Source.SYSTEM_LOOPBACK) flags |= 0x00020000;
             client.checked(3, "Initialize shared PCM16/16k/mono", 0, flags, settings.nativeBufferMillis() * 10000L, 0L, format, null);
         }
-        var count = new IntByReference(); client.checked(4, "GetBufferSize", count);
+        int frames = openCapture(false);
+        if (settings.source() == CaptureSettings.Source.SYSTEM_LOOPBACK) renderClock = new SilentRenderClock(device, settings.nativeBufferMillis());
+        String scheduling = registerAudioThread();
+        metadata = new CaptureEvidence.Device(endpoint(device, settings.source()), mixFormat, "PCM_S16LE / 16000 Hz / mono", "Windows shared audio engine / AUTOCONVERTPCM + SRC_DEFAULT_QUALITY", frames,
+                renderClock == null ? "Microphone device clock" : "Selected render clock / owned native-mix zero render stream / buffer frames=" + renderClock.size + "; no app-generated capture silence", scheduling);
+    }
+    private void openProcess(CaptureSettings settings, int pid) throws IOException {
+        if (ProcessHandle.of(pid).filter(ProcessHandle::isAlive).isEmpty())
+            throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "Selected render process is unavailable: " + pid);
+        check(Ole.INSTANCE.CoInitializeEx(null, 0), "CoInitializeEx process loopback");
+        initialized = true;
+        client = new Com(ProcessLoopbackActivation.open(pid, CLIENT, settings.startupTimeoutMillis()));
+        try (var format = canonicalFormat()) {
+            // Windows owns the buffer duration for the virtual process endpoint.
+            client.checked(3, "Initialize process loopback PCM16/16k/mono", 0,
+                    0x80000000 | 0x08000000 | 0x00040000 | 0x00020000, 0L, 0L, format, null);
+        }
+        int frames = openCapture(true);
+        String scheduling = registerAudioThread();
+        metadata = new CaptureEvidence.Device(
+                new CaptureEndpoint(settings.endpointId(), "WASAPI render process " + pid, settings.source()),
+                "Windows process audio mix", "PCM_S16LE / 16000 Hz / mono", "Windows process loopback / AUTOCONVERTPCM",
+                frames, "Process render clock", scheduling);
+    }
+    private int openCapture(boolean verifyNativeStability) throws IOException {
+        var count = new IntByReference();
+        client.checked(4, "GetBufferSize", count);
         event = Kernel.INSTANCE.CreateEventW(null, false, false, null);
         if (event == null) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "CreateEvent failed: " + Native.getLastError());
-        client.checked(13, "SetEventHandle", event); client.checked(14, "GetService IAudioCaptureClient", CAPTURE, output); capture = new Com(output.getValue());
+        client.checked(13, "SetEventHandle", event);
+        var output = new PointerByReference();
+        client.checked(14, "GetService IAudioCaptureClient", CAPTURE, output);
+        capture = new Com(output.getValue());
         capture.function(3); capture.function(4); capture.function(5);
-        if (settings.source() == CaptureSettings.Source.SYSTEM_LOOPBACK) renderClock = new SilentRenderClock(device, settings.nativeBufferMillis());
+        packetReader = new WasapiPacketReader(verifyNativeStability);
+        return count.getValue();
+    }
+    private String registerAudioThread() throws IOException {
         multimediaTask = Avrt.INSTANCE.AvSetMmThreadCharacteristicsW(new WString("Audio"), new IntByReference());
-        String scheduling = multimediaTask == null ? "OS normal / MMCSS unavailable: " + Native.getLastError() : "MMCSS Audio / HIGH";
-        if (multimediaTask != null && !Avrt.INSTANCE.AvSetMmThreadPriority(multimediaTask, 1)) throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "MMCSS priority failed: " + Native.getLastError());
-        metadata = new CaptureEvidence.Device(endpoint(device, settings.source()), mixFormat, "PCM_S16LE / 16000 Hz / mono", "Windows shared audio engine / AUTOCONVERTPCM + SRC_DEFAULT_QUALITY", count.getValue(),
-                renderClock == null ? "Microphone device clock" : "Selected render clock / owned native-mix zero render stream / buffer frames=" + renderClock.size + "; no app-generated capture silence", scheduling);
+        if (multimediaTask == null) return "OS normal / MMCSS unavailable: " + Native.getLastError();
+        if (!Avrt.INSTANCE.AvSetMmThreadPriority(multimediaTask, 1))
+            throw new CaptureFailure(CaptureFailure.Kind.DEVICE, "MMCSS priority failed: " + Native.getLastError());
+        return "MMCSS Audio / HIGH";
     }
     @Override public CaptureEvidence.Device metadata() { return metadata; }
     @Override public void start() throws IOException { own(); client.checked(10, "Start"); started = true; if (renderClock != null) renderClock.start(); }
@@ -119,14 +162,10 @@ public final class WasapiDevice implements CaptureDevice {
         if (available.getValue() == 0) return Optional.empty();
         int status = capture.call(3, data, frames, flags, position, qpc); check(status, "GetBuffer");
         if (status == 0x08890001) return Optional.empty();
-        Throwable primary = null;
-        try {
-            int size = frames.getValue();
-            if (size < 1 || size > 16000 * 10) throw new CaptureFailure(CaptureFailure.Kind.FORMAT, "Invalid WASAPI packet size: " + size);
-            byte[] bytes = (flags.getValue() & 2) != 0 ? new byte[size * 2] : Objects.requireNonNull(data.getValue(), "Missing PCM pointer").getByteArray(0, size * 2);
-            return Optional.of(new Packet(position.getValue(), qpc.getValue(), flags.getValue(), bytes));
-        } catch (IOException | RuntimeException failure) { primary = failure; throw failure; }
-        finally { try { capture.checked(4, "ReleaseBuffer", frames.getValue()); } catch (IOException failure) { if (primary != null) primary.addSuppressed(failure); else throw failure; } }
+        int packetFlags = flags.getValue();
+        Pointer payload = (packetFlags & 2) == 0 ? data.getValue() : null;
+        byte[] bytes = packetReader.read(payload, frames.getValue(), packetFlags, releasePacket);
+        return Optional.of(new Packet(position.getValue(), qpc.getValue(), packetFlags, bytes));
     }
     private static CaptureEndpoint endpoint(Com device, CaptureSettings.Source source) throws IOException {
         var output = new PointerByReference(); device.checked(5, "GetId", output);

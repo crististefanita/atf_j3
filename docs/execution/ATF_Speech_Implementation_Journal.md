@@ -1685,3 +1685,7 @@ Actualizarea documentației a trecut 20 verificări de ancore și 18 de structur
 Markdown într-un stage TMP. Nu s-au rulat probe de componentă/E2E pentru aceste
 cerințe, fiindcă implementarea rămâne deschisă. Ownerii sunt Web/lifecycle în
 Speech și compoziție/oracole în test; Reporting generic rămâne la J0.
+
+## Incrementul de captură, corpus și guvernanță
+
+Selecțiile de componentă acoperă captură simulată, dialoguri de film, AMI și LibriSpeech. Clasele sunt grupate după captură, corpus și dovezi, cu maximum opt fișiere în fiecare pachet Java. Registrul executabil leagă modificările de baza Git și de dovada nativă. [Controale de guvernanță](../governance/ATF_Workspace_Test_Controls.md) · [Jurnalul detaliat în ediția EN](https://github.com/crististefanita/atf_j3/blob/main/docs/execution/ATF_Speech_Implementation_Journal.md)

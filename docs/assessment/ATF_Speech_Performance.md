@@ -114,3 +114,7 @@ originală PTS/live, RSS de vârf și fluxul de redare rămân măsurători sepa
 JSONL și IPC. Bugetele explicite artifact/message opresc sesiunile supradimensionate; ele nu dovedesc
 debitul scalabil al long-running. STREAM-02 trebuie să evalueze acest cost și să introducă revizuiri
 reconstrucbile sau rotație delimitată de enunț fără a pierde text sau istoric de audit.
+
+## Calcul WER cu buget pentru replay lung
+
+Evaluatorul de replay poate folosi o bandă în limita aceluiași buget de celule când matricea completă îl depășește. Acceptă scorul numai când distanța de editare dovedește că soluția optimă încape în bandă. Normalizarea și departajarea coincid cu evaluatorul obișnuit. Păstrează separat timpii de pornire, intervalul de după OPEN și închiderea. [Implementarea WER](../../atf-speech/src/main/java/atf/speech/quality/WordErrorRate.java)

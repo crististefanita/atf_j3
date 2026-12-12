@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "classification": "development dialogue corpus; published SRT and independent film transcript are comparison references, not blind holdout or acoustic diarization truth",
+  "media": {
+    "title": "Sintel",
+    "officialProjectUrl": "https://durian.blender.org/download/",
+    "sourceUrl": "https://archive.org/download/Sintel/sintel-2048-stereo_512kb.mp4",
+    "sha256": "93df4e31869e879354a5055a8549fb9335df0f5f73f4963c9bf0db2c888bb704",
+    "sha1": "1918a22b3e9829605a3656949b0b5e2b96a4583b",
+    "bytes": 77410288,
+    "attribution": "(c) copyright Blender Foundation | durian.blender.org",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://durian.blender.org/sharing/"
+  },
+  "captions": {
+    "format": "SRT",
+    "origin": "PUBLISHED_SUBTITLE",
+    "language": "en",
+    "sourceUrl": "https://durian.blender.org/wp-content/content/subtitles/sintel_en.srt",
+    "mirrorUrl": "https://ftp.lysator.liu.se/pub/xiph/media/sintel/subtitles/sintel_en.srt",
+    "file": "sintel-full-en.srt",
+    "sha256": "4ed7e1f1bc5ff69fe33606960e4c048ba6766237bf33b132fef76e1a92cb64b2",
+    "mirrorSha256": "4ed7e1f1bc5ff69fe33606960e4c048ba6766237bf33b132fef76e1a92cb64b2",
+    "bytes": 1514,
+    "attribution": "Blender Foundation / durian.blender.org",
+    "speakerLabels": false,
+    "license": "CC BY 3.0 project terms; subtitle endpoint is part of the official download page",
+    "licenseUrl": "https://durian.blender.org/sharing/",
+    "independentTranscriptUrl": "https://en.wikisource.org/w/index.php?title=Sintel&oldid=13782796",
+    "independentTranscriptRevision": "13782796",
+    "independentTranscriptUse": "Cross-check dialogue wording, order and printed character labels; not acoustic diarization evaluation",
+    "qualityNote": "Published text and timing are pinned; no claim of exact acoustic punctuation, word alignment or speaker-turn timing."
+  },
+  "audioPreparation": {
+    "tool": "FFmpeg 8.1.2",
+    "executableSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "format": "PCM16 mono 16000 Hz",
+    "seekMode": "post-input precise seek",
+    "streamMap": "0:a:0",
+    "repositoryFixtureLimitBytes": 1000000,
+    "fullSourceRetainedOutsideRepository": true
+  },
+  "annotationPolicy": "Speaker hints are copied only where the pinned Wikisource transcript explicitly labels character turns. They are text-transcript context, not acoustic diarization truth. Subtitle cue boundaries, sentence punctuation and speaker changes are separate. No model-specific vocabulary is added.",
+  "cases": [
+    {
+      "id": "sintel-long-pause",
+      "startMillis": 210500,
+      "endMillis": 232500,
+      "audioFile": "sintel-long-pause.wav",
+      "audioSha256": "c2b8ffaa07f4f2dc3b74a47dc792b1c28e7b7de73a16f54976418a842772a3e2",
+      "samples": 352000,
+      "cueIds": ["14", "15"],
+      "referenceText": "Hey, sit still. Good night, Scales.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "captionGapPcm": {
+        "afterCueId": "14",
+        "beforeCueId": "15",
+        "startOffsetMillis": 3000,
+        "endOffsetMillis": 17750,
+        "windowMillis": 100,
+        "sampleCount": 236000,
+        "medianWindowRms": 0.008728014939306021,
+        "p95WindowRms": 0.019638132896975365,
+        "peakNormalized": 0.142333984375,
+        "zeroSamplePercent": 0.3135593220338983,
+        "interpretation": "Non-silent music/effects between published captions; not an acoustic silence oracle"
+      },
+      "sentenceGroups": [
+        {"cueIds": ["14"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["15"], "complete": true, "sentenceEnds": 1}
+      ]
+    },
+    {
+      "id": "sintel-dragonlands-turn",
+      "startMillis": 445600,
+      "endMillis": 464250,
+      "audioFile": "sintel-dragonlands-turn.wav",
+      "audioSha256": "5207e98bd9548466b3196b9b4aa08573ce258a2db8b7537d41ae8fd2a2f39e4f",
+      "samples": 298400,
+      "cueIds": ["20", "21", "22", "23"],
+      "referenceText": "I have failed. You've only failed to see... These are dragon lands, Sintel. You are closer than you know.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "SCRIPT_CONTEXT_ONLY",
+      "speakerTurns": [
+        {"cueIds": ["20"], "character": "Sintel", "basis": "pinned independent transcript label"},
+        {"cueIds": ["21", "22", "23"], "character": "Shaman", "basis": "pinned independent transcript label"}
+      ],
+      "sentenceGroups": [
+        {"cueIds": ["20"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["21", "22"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["23"], "complete": true, "sentenceEnds": 1}
+      ]
+    }
+  ]
+}

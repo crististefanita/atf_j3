@@ -7,6 +7,7 @@ import java.util.Objects;
 public record CaptureSettings(Source source, String endpointId, Role role, Path workDirectory,
                               int frameSamples, int queueSamples, int nativeBufferMillis, int maximumWallMillis,
                               int startupTimeoutMillis, int stopTimeoutMillis) {
+    private static final String PROCESS_PREFIX = "process:";
     public enum Source { MICROPHONE, SYSTEM_LOOPBACK }
     public enum Role { CONSOLE, MULTIMEDIA, COMMUNICATIONS }
     public CaptureSettings {
@@ -16,7 +17,16 @@ public record CaptureSettings(Source source, String endpointId, Role role, Path 
                 || nativeBufferMillis < 20 || nativeBufferMillis > 1000 || maximumWallMillis < 1000 || maximumWallMillis > 3600000 || startupTimeoutMillis < 100 || startupTimeoutMillis > 60000
                 || stopTimeoutMillis < 100 || stopTimeoutMillis > 30000)
             throw new IllegalArgumentException("Invalid explicit capture request or budgets");
+        if (endpointId.startsWith(PROCESS_PREFIX)) {
+            String pid = endpointId.substring(PROCESS_PREFIX.length());
+            if (source != Source.SYSTEM_LOOPBACK || !pid.matches("[1-9][0-9]{0,9}"))
+                throw new IllegalArgumentException("Process loopback requires SYSTEM_LOOPBACK and a positive PID");
+            Integer.parseInt(pid);
+        }
         workDirectory = workDirectory.normalize();
+    }
+    public int renderProcessId() {
+        return endpointId.startsWith(PROCESS_PREFIX) ? Integer.parseInt(endpointId.substring(PROCESS_PREFIX.length())) : 0;
     }
     public static CaptureSettings defaults(Source source, Path workDirectory) {
         return new CaptureSettings(source, "", Role.CONSOLE, workDirectory, 2560, 32000, 100, 60000, 10000, 5000);

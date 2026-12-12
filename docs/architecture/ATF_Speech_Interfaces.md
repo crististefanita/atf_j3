@@ -306,3 +306,9 @@ instalarea APK-ului ca probă de transcriere reală.
 Fluxul Web de microfon folosește Sherpa independent de profilul de
 fișier. [Feedback pentru interfețe](../feedback/ATF_Speech_Interface_Feedback.md)
 păstrează probele deschise pentru microfonul fizic și APK.
+
+## Verificarea întreruperilor de captură
+
+Controlerul web urmărește cadrele livrate și păstrează textul parțial disponibil dacă pista se încheie sau coada se saturează. O sesiune ulterioară pornește cu propria stare pentru TXT. Selecția Node din [ghidul de testare](../execution/ATF_Speech_Testing.md) exercită aceste tranziții cu intrări controlate.
+
+Scriptul [Build-SpeechApk.ps1](../../tools/speech/Build-SpeechApk.ps1) pregătește sursele Android într-un director temporar și rulează Gradle pentru APK-ul de debug. Calificarea pe dispozitiv are propriile dovezi.

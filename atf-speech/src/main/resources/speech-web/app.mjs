@@ -16,13 +16,13 @@ let download;
 const errors = {
     KEY_REQUIRED: 'The access key is missing or incorrect.',
     SERVER_BUSY: 'The engine is already transcribing a file. Try again when it finishes.',
-    AUDIO: 'The audio file could not be read. Check the format and contents.',
-    UPLOAD_TOO_LARGE: 'The file exceeds the profile limit.',
+    AUDIO: 'The audio file could not be read. Check its format and contents.',
+    UPLOAD_TOO_LARGE: 'The file exceeds the configured profile limit.',
     UPLOAD_EMPTY: 'The selected file is empty.',
     FORMAT_UNSUPPORTED: 'Choose a file in one of the listed formats.',
-    TIMEOUT: 'Transcription exceeded its configured deadline.',
-    OUTPUT_LIMIT: 'The file or result exceeds a profile limit.',
-    CONFIGURATION: 'Correct the engine profile on this computer.',
+    TIMEOUT: 'Transcription exceeded the configured deadline.',
+    OUTPUT_LIMIT: 'The file or result exceeds a configured profile limit.',
+    CONFIGURATION: 'The engine profile needs to be fixed on this computer.',
 };
 
 function showError(message) {
@@ -68,10 +68,10 @@ async function initialize() {
         fileEntry.open = !microphone;
         media.disabled = start.disabled = !capabilities.formats.length;
         if (microphone) mountMicrophone({headers: requestHeaders});
-        if (!microphone && fileEntry.hidden) showLoadError('This service supports browser capture only.');
+        if (!microphone && fileEntry.hidden) showLoadError('This service only supports browser microphone capture.');
     } catch {
         element('formats').textContent = 'Engine unavailable.';
-        showLoadError('Check that Speech Lab is running, then reopen the page.');
+        showLoadError('Check that the Speech Lab service is running, then reload the page.');
     }
 }
 
@@ -98,7 +98,7 @@ form.addEventListener('submit', async event => {
         const response = await fetch('/api/v1/transcriptions', { method: 'POST', headers, body: file });
         const result = await response.json();
         if (!response.ok || result.schemaVersion !== 1 || typeof result.text !== 'string') {
-            return showError(errors[result.error] ?? 'Transcription failed. Check the local diagnostics.');
+            return showError(errors[result.error] ?? 'Transcription failed. Check the diagnostics on this computer.');
         }
         text.value = result.text;
         element('digest').textContent = result.inputSha256;
@@ -126,7 +126,7 @@ form.addEventListener('submit', async event => {
 
 element('clear').addEventListener('click', () => {
     clearResult();
-    status.textContent = 'Result cleared.';
+    status.textContent = 'The result was cleared.';
     media.focus();
 });
 

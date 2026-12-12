@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "classification": "Development dialogue corpus; not a blind holdout, speaker diarization acceptance or physical microphone acceptance",
+  "media": {
+    "title": "Cosmos Laundromat - First Cycle",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm",
+    "videoSha256": "2005b86dcfa46a0fb2d78bb9954c56dd4638366d625ac456ad45693f461f2b93",
+    "durationMillis": 730572,
+    "attribution": "Blender Foundation",
+    "license": "CC BY-SA 3.0"
+  },
+  "captions": {
+    "origin": "PUBLISHED_SUBTITLE",
+    "language": "en",
+    "url": "https://commons.wikimedia.org/wiki/TimedText:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm.en.srt",
+    "sha256": "240a514e80b70b74d424fdd26c9db2203fadc871318484046ba3b74908f5bbc0",
+    "curatedFile": "cosmos-laundromat-en-dialogue.srt",
+    "curatedSha256": "441bc087c505b65d8347bdfd4388a2ec566a88f0cced64a59d338e4f54ad21dc",
+    "curation": "Select complete cues 21-28; remove only leading [man]/[sheep] speaker descriptions from reference text; retain their source labels in the separate provisional annotation list; collapse the official line wrap in cue 26"
+  },
+  "audioPreparation": {
+    "tool": "FFmpeg 8.1.2",
+    "executableSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "startMillis": 139800,
+    "endMillis": 159800,
+    "format": "PCM16 mono 16000 Hz",
+    "samples": 320000,
+    "bytes": 640078,
+    "sha256": "d133e12c7ac36132c1346abb22524c4aa220c4276b4101b97bb72b5ad5462a8c",
+    "repositoryFixtureLimitBytes": 1000000
+  },
+  "annotationPolicy": "Speaker tags are published caption context, not independent acoustic adjudication. Unlabeled cues 22-23 inherit man only as a provisional subtitle convention; cue 27 remains unresolved. Sentence endings are separate manual punctuation annotations; speaker change does not itself prove sentence boundary.",
+  "speakerAnnotations": [
+    {
+      "cueId": "21",
+      "label": "man",
+      "basis": "explicit caption tag"
+    },
+    {
+      "cueId": "22",
+      "label": "man",
+      "basis": "provisional carry-forward from cue 21"
+    },
+    {
+      "cueId": "23",
+      "label": "man",
+      "basis": "provisional carry-forward from cue 21"
+    },
+    {
+      "cueId": "24",
+      "label": "sheep",
+      "basis": "explicit caption tag"
+    },
+    {
+      "cueId": "25",
+      "label": "man",
+      "basis": "explicit caption tag"
+    },
+    {
+      "cueId": "26",
+      "label": "sheep",
+      "basis": "explicit caption tag"
+    },
+    {
+      "cueId": "27",
+      "label": null,
+      "basis": "unresolved; no caption tag"
+    },
+    {
+      "cueId": "28",
+      "label": "man",
+      "basis": "explicit caption tag"
+    }
+  ],
+  "cases": [
+    {
+      "id": "cosmos-dialogue-turns",
+      "startMillis": 139800,
+      "endMillis": 159800,
+      "audioFile": "cosmos-dialogue-2m19_8-to-2m39_8.wav",
+      "audioSha256": "d133e12c7ac36132c1346abb22524c4aa220c4276b4101b97bb72b5ad5462a8c",
+      "cueIds": [
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "referenceText": "Excuse me? Excuse me, sir? Excuse me? Oh, come on. Do you have a moment, sir? I'm kind of in the middle of something here. Yes? Thank you. I've come a long way for you, Franck.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "PROVISIONAL_CAPTION_CONTEXT",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {
+          "cueIds": [
+            "21"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "22"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "23"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "24"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "25"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "26"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        },
+        {
+          "cueIds": [
+            "27"
+          ],
+          "complete": true,
+          "sentenceEnds": 2
+        },
+        {
+          "cueIds": [
+            "28"
+          ],
+          "complete": true,
+          "sentenceEnds": 1
+        }
+      ],
+      "rateProxyCueIds": []
+    }
+  ]
+}

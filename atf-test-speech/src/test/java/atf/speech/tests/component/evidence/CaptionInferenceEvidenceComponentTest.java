@@ -25,13 +25,13 @@ public class CaptionInferenceEvidenceComponentTest {
     @TempDir Path work;
 
     @ParameterizedTest(name = "{0}: complete caption-window quality")
-    @ValueSource(strings = {"sintel-a", "sintel-b", "sintel-c"})
+    @ValueSource(strings = {"sintel-a", "sintel-b", "sintel-c", "sintel-c-context"})
     void auditsCompleteAudioAgainstIndependentCaptions(String id, RecordedAssertions checks, SpeechObservation observation) throws Exception {
         var mapper = new ObjectMapper();
         JsonNode spec;
         try (var input = getClass().getResourceAsStream("/captions/sintel-smoke.json")) { spec = mapper.readTree(input); }
-        JsonNode selected = null;
-        for (var item : spec.path("cases")) if (item.path("id").asText().equals(id)) selected = item;
+        JsonNode selected = find(spec.path("cases"), id);
+        if (selected == null) selected = find(spec.path("contextExperiments"), id);
         if (selected == null) throw new IllegalStateException("Unknown caption fixture");
         Path caption = work.resolve("sintel-en.vtt");
         try (var input = getClass().getResourceAsStream("/captions/sintel-en.vtt")) { Files.copy(input, caption); }
@@ -64,6 +64,11 @@ public class CaptionInferenceEvidenceComponentTest {
         checks.isTrue("Strict WER " + assessment.edits().rate().orElseThrow() + "; S/D/I=" + assessment.edits().substitutions()
                 + "/" + assessment.edits().deletions() + "/" + assessment.edits().insertions() + " <= " + assessment.maximumWer(), assessment.accepted());
     }
+    private static JsonNode find(JsonNode items, String id) {
+        for (JsonNode item : items) if (item.path("id").asText().equals(id)) return item;
+        return null;
+    }
+
     private static JsonNode read(Path path) throws Exception {
         try (var input = Files.newInputStream(path)) {
             byte[] bytes = input.readNBytes(1_048_577);
