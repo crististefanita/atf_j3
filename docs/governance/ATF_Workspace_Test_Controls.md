@@ -2,6 +2,49 @@
 
 Controlul comun J0 citește aceste înregistrări legate de sursă. [Registrul istoric J3](ATF_Test_Changes_Baseline.md) păstrează comenzile și dovezile originale.
 
+<a id="test-change-review"></a>
+
+## Revizuirea unei schimbări
+
+JUnit folosește controlul comun J0 pentru baza Git și căile J3. Alege proba care verifică regula afectată în copia de lucru izolată.
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Revizuirea unei schimbări de test
+    accDescr: Baza și calea aleg controlul. Proba nativă susține intrarea din registru.
+    Scope["Diferență revizuită"] -->|alege| Control["Control local"]
+    Control -->|indică| Proof["Probă JUnit"]
+    Proof -->|susține| Record["Registru"]
+```
+
+<details>
+<summary><strong>Legendă — domeniu, probă și registru</strong></summary>
+
+- Profilul J3 stabilește căile protejate. Configurează `atf.governance.testChanges.baseRef` cu amprenta completă a bazei pentru proba explicită.
+- Verificarea JUnit citește feedbackul și intrările din acest fișier. Păstrează selecția și rezultatul Surefire pentru revizia verificată.
+- Arhiva păstrează deciziile anterioare. Calificarea pe dispozitiv și probele acustice au propriile dovezi.
+
+</details>
+
+<details>
+<summary><strong>Referințe — domeniu și verificare</strong></summary>
+
+- [Domeniul căilor protejate](../../config/test-change-paths.txt)
+- [Proba nativă](../../atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java)
+- [Feedbackul responsabilului](../feedback/README.md)
+- [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md)
+
+</details>
+
+<details>
+<summary><strong>Rulează verificarea nativă</strong></summary>
+
+```powershell
+mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl" "-Datf.governance.testChanges.baseRef=$base" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+</details>
 
 ## J3-DOC-GOVERNANCE-PACKAGES-20261210
 

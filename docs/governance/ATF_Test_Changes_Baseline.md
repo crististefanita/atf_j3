@@ -2,11 +2,15 @@
 
 ## Pe scurt
 
-Testele pentru transcriere, captură audio, corpusuri, metrici și Validation aparțin acestui proiect. [Catalogul local](../../lib/README.md) enumeră bibliotecile comune consumate din J0. J0 întreține [registrul schimbărilor testelor acestor biblioteci](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md).
+Testele și controalele locale aparțin proiectului J3. J0 întreține regulile și bibliotecile comune.
 
-[Guvernanța Speech](../../atf-tests/README.md) verifică reactorul, corpusurile și documentația. Revizuirea Git păstrează baza și dovada asociată fiecărei schimbări de test.
+JUnit citește [controalele executabile](ATF_Workspace_Test_Controls.md#test-change-review) pentru baza și căile revizuite. Aceste controale acoperă testele pentru transcriere, captură audio, corpusuri, metrici și Validation.
 
-Revizuirea cere o bază Git imuabilă, regula păstrată, căile exacte și verificarea locală în TMP. Controalele istorice care acoperă alte proiecte se consultă în [registrul original](https://github.com/crististefanita/atf_j3/blob/e7d829c17724edf63eb330fba2fea724cd8f8d13/docs/ATF_Test_Changes_Baseline.md).
+Acest registru păstrează intrările istorice și comenzile lor. Rezultatele și limitele probelor rămân în [jurnalul de implementare](../execution/ATF_Speech_Implementation_Journal.md).
+
+[Guvernanța Speech](../../atf-tests/README.md) · [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md)
+
+[Registrul original](https://github.com/crististefanita/atf_j3/blob/e7d829c17724edf63eb330fba2fea724cd8f8d13/docs/ATF_Test_Changes_Baseline.md)
 
 ## Controale tehnice verificate
 
