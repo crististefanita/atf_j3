@@ -6,20 +6,16 @@
 <a id="pe-scurt"></a>
 ## In short
 
-J0 is the current reference for the common platform and Reporting implementation. J2 is the example
-consumer without UI and the source of the already distributed binary pair. J3 has a speech domain and its
-own catalog; Eventuate and Setup are not copied.
+| Source | Role in J3 |
+|---|---|
+| J0 | Source of the shared platform and Reporting implementation |
+| J2 | Reference for acceptance composition in a consumer without a UI |
+| J3 | Speech domain, test corpus and project-specific acceptance |
 
-| Entrance | What we take | What we keep separate |
-|---|---|---|
-| J0 | sources and tests Kit/Mock/Validation/Console; Core binary | source Reporting, its harness and web consumers |
-| J2 | binary consumer structure and audit composition model | broker, Kafka, Eventuate, Docker and their support |
-| JAR Reporting | J20 pair of `lib`, with J6/J7 history preserved | J3 support and any future release |
-| J3 | port speech, evaluator, acceptance and feedback | corpus, models and runtime output |
-
-The operational corpus remains external; fixture smaller than component/E2E are exclusively versioned in
-test source-set with manifest and provenance. The log is in
-[ATF_Speech_Implementation_Journal.md](ATF_Speech_Implementation_Journal.md).
+The [POM](../../pom.xml) declares the four source modules. Core, Reporting,
+Console, Mock and Test Kit have JAR/POM pairs in [lib](../../lib/README.md).
+Small audio fixtures are versioned in the test sources with hashes and provenance.
+Models, captures, the operational corpus and reports stay external.
 
 <a id="proveniență"></a>
 ## Provenance
@@ -47,10 +43,12 @@ identified in J3 is raised in feedback J0; the adapter and speech tests remain i
 <a id="retragerea-core-sursă"></a>
 ## Withdrawal Core source
 
-- Java/POM/native comparison between J0 and J3 is identical before migration.
-- J3 retains five modules; Core and Reporting are the same bytes as in J1/J2/J4, directly in the lib.
-- The previous Core folder is archived recoverable in TMP.
-- The original Bootstrap remains historically in bootstrap-provenance.json; the new binary provenance is in coreLibrary, without rewriting the original import.
+This section records the earlier migration. The POM defines the current catalog.
+
+- The pre-migration comparison found identical Java, POM and native inputs in J0 and J3.
+- At that checkpoint, Core and Reporting were delivered in lib with the same bytes as in J1/J2/J4.
+- The previous Core directory is archived in TMP for recovery.
+- The original bootstrap stays recorded in bootstrap-provenance.json. The coreLibrary entry records the binary provenance and preserves the original import.
 
 ## Current navigation library
 
@@ -62,7 +60,7 @@ Core pair and this checkout's speech scope are preserved.
 
 - Project README files, atlases and `docs` describe current contracts and ownership; they do not accumulate per-release Reporting verification notes.
 - Keep only `ATF_Reporting_Verification.md` for the current Reporting JAR in its producer packaging stage, beside the effective publication POM. Builds, logs and HTML evidence stay in owned TMP.
-- Consumer `library-provenance.json` records the current coordinate, hashes, original `buildStage` and `currentAcceptance.evidence` location. Consumer `lib` retains the latest Core, Reporting, Console, Mock and Test Kit JAR/POM pairs plus its dedicated README; no release notes are stored there.
+- Consumer `library-provenance.json` records the coordinate, hashes and build stage. The current delivery points to its verification note. Consumer `lib` retains the latest Core, Reporting, Console, Mock and Test Kit JAR/POM pairs plus its dedicated README; no release notes are stored there.
 - Superseded notes are retired after their durable contracts have been reconciled. Historical build/test facts and original evidence paths remain provenance, explicitly marked as retired; they are not current document targets or fresh acceptance.
 
-The current note is retained with the J20 package; its coordinate and JAR/POM hashes must match the distributed pair. Documentation maintenance alone neither rebuilds a library nor repeats its recorded tests.
+Use the [current provenance](../../library-provenance.json) to locate the note. Its coordinate and JAR/POM hashes must match the delivered pair.

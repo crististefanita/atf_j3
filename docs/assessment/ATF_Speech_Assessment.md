@@ -4,16 +4,27 @@
 <a id="pe-scurt"></a>
 ## In short
 
-Rating as of 2026-11-01 is **87/100**, weighted average **86.50** for implemented flow and available evidence. Grades are technical judgments, not percentages of accuracy, coverage, or priorities. The extended Holdout made visible limits that the smoke did not measure. We don't increase the ASR score just because the tests correctly detect failures.
+The assessment on **1 November 2026** awarded **87/100** (weighted mean
+**86.50**) based on the evidence available then. The tables keep the original
+scores and checkpoints. The holdout found quality gaps beyond the smoke checks.
+Detecting those failures supports the audit score.
 
-The supported structure is **seven Maven modules plus Core C2 binary, eight logic components**. Reporting J10 is the current external library; the J9 evidence remains historical. The number of components and the choice of Java without Python does not detract from the grade. J0 holds Core/Reporting; J3 keeps tests and speech composition.
+| What to look for | Where to read |
+|---|---|
+| Assessment scores and results | [Evidence](#dovezi-și-limite) · [Weights](#axe-și-ponderi) |
+| Modules and JARs in the current checkout | [POM](../../pom.xml) · [Provenance](../../library-provenance.json) |
+| New checks and open criteria | [Journal](../execution/ATF_Speech_Implementation_Journal.md) · [Feedback](../feedback/README.md) |
+
+The assessment used a seven-module catalog and the Core C2 binary. The
+later acceptance run used Reporting J10. The assessment treated component
+counts and the choice of Java separately from the quality score.
 
 <a id="dovezi-și-limite"></a>
 ## Evidence and limits
 
 | Sample | Result and interpretation |
 |---|---|
-| Smoke Kroko, increment anterior J8 | 23 native PASS per renderer; five old failures solved without relaxed thresholds; six WAV / two codecs are correlated |
+| Kroko smoke check before the J8 increment | 23 native PASS per renderer; five old failures solved without relaxed thresholds; six WAV / two codecs are correlated |
 | Re-acceptance J10 | 81 PASS technical checks; three components + one real E2E pass per renderer; the first fallback with startup TIMEOUT is preserved |
 | First EdAcc V1, physical C2/J9 | 96 entries evaluated: 2 PASS, 94 quality FAIL, zero ERROR/SKIP; separate FAIL summary |
 | Micro-WER strict | clean 48,41%; white 20 dB 49,68%; white 10 dB 53,38%; ALL corelat 50,49% |
@@ -26,7 +37,7 @@ The supported structure is **seven Maven modules plus Core C2 binary, eight logi
 | Fallback revalidation | all 96 evaluated, 95 quality/summary FAIL and a separate cleanup ERROR |
 | Order Whisper, before sync process | isolated build succeeded; the first operational sample expires in the sample version before ASR; it is not PASS operational on subsequent implementation |
 
-[Holdout-ul](../audio/ATF_Speech_Holdout.md) fixes selection, rights, pins and results; [the journal](../execution/ATF_Speech_Implementation_Journal.md) keeps runs and incidents. The V1 corpus is held-out for the project; overlap drive model is unknown. Duration anomaly/reference edacc-06607 requires independent audit; the observed percentage is not a clean measurement of the model's acoustic error.
+[Holdout](../audio/ATF_Speech_Holdout.md) fixes selection, rights, pins and results; [the journal](../execution/ATF_Speech_Implementation_Journal.md) keeps runs and incidents. The V1 corpus is held-out for the project; overlap drive model is unknown. Duration anomaly/reference edacc-06607 requires independent audit; the observed percentage is not a clean measurement of the model's acoustic error.
 
 <a id="note-pe-componente"></a>
 ## Notes on components
@@ -73,6 +84,8 @@ The component grades have different scopes and are not arithmetically averaged. 
 <a id="documentație-și-feedback-curățat"></a>
 ## Documentation and feedback cleaned up
 
+The scores in this table belong to the November checkpoint.
+
 | Revised document | Grade /100 | Remaining limit |
 |---|---:|---|
 | Main README | 93 | delineation of pilot/smoke and its eight components; manual semantic fidelity |
@@ -94,7 +107,7 @@ remains a separate axis. Producer checkpoints below retain their original scope.
 |---|---:|---|
 | Device contracts and failure integrity | 94 | 45 focused ingress/configuration/worker/process/composition cases; explicit stop, no empty-source success or replay |
 | Process ownership and cleanup | 92 | real child/controlled monotonic deadline, separate real-clock gate, pipe overflow and interrupt; no detached-descendant Job Object claim |
-| Capture observation consumer | 94 | typed effective policy, counters/hash, raw body and retained references; original verdict remains independent |
+| Capture observedion consumer | 94 | typed effective policy, counters/hash, raw body and retained references; original verdict remains independent |
 | Microphone repeatable native readiness | 45 | historical finite capture/ASR smoke passed; current C2/J9 component, ASR and controlled-speech probes reject later discontinuities in both renderers; no joint acceptance |
 | Selected system-output readiness | 35 | later discontinuities reproduce in Java and independent native-mix/canonical NAudio probes; complete result is rejected |
 | Current ASR profile | unchanged | the concurrent Kroko/native-text evidence above owns the closed synthetic smoke criterion; capture does not rescore it |

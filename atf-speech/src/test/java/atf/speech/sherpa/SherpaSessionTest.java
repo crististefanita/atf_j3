@@ -117,7 +117,50 @@ class SherpaSessionTest {
             assertThrows(IllegalStateException.class, engine::open); assertThrows(IllegalStateException.class, session::finish);
         }
     }
+    @Test void reconstructablePartialRevisionsFitTheExistingArtifactBudget() throws Exception {
+        String common = "speech ".repeat(120);
+        var expected = new ArrayList<String>();
+        expected.add("");
+        expected.add(common + "😀 original");
+        expected.add(common + "😁 revised");
+        expected.add(common + "😁 revised");
+        expected.add(common);
+        for (int i = 0; i < 64; i++) expected.add(common + " next " + i);
+        var fake = new FakeChannel();
+        fake.partials.addAll(expected);
+        var settings = SherpaTestProfiles.change(SherpaTestProfiles.settings(temporary), "maxArtifactBytes", 20_000);
+        try (var engine = new SherpaStreamEngine(settings, (profile, path) -> fake); var session = engine.open()) {
+            for (int i = 0; i < expected.size(); i++) {
+                var update = session.accept(new PcmFrame(i, new byte[2]));
+                assertEquals(expected.get(i), update.text());
+                assertEquals(i + 1L, update.revision());
+            }
+            var result = session.finish();
+            Path eventPath = result.evidence().directory().resolve("stream-events.jsonl");
+            var lines = Files.readAllLines(eventPath);
+            assertEquals(expected.size() + 1, lines.size());
+            assertTrue(expected.stream().mapToInt(String::length).sum() > settings.maxArtifactBytes());
+            assertTrue(Files.size(eventPath) < settings.maxArtifactBytes());
+            String reconstructed = "";
+            for (int i = 0; i < expected.size(); i++) {
+                var row = WorkerProtocol.mapper().readTree(lines.get(i));
+                assertEquals("prefix-utf16-v1", row.path("textEncoding").asText());
+                assertEquals(i + 1L, row.path("revision").asLong());
+                assertEquals(i + 1L, row.path("processedSamples").asLong());
+                int prefix = row.path("textPrefixUtf16").asInt();
+                reconstructed = reconstructed.substring(0, prefix) + row.path("textSuffix").asText();
+                assertEquals(expected.get(i), reconstructed);
+                if (i == 2) assertEquals(common.length(), prefix);
+            }
+            var terminal = WorkerProtocol.mapper().readTree(lines.getLast());
+            assertEquals("FINAL", terminal.path("kind").asText());
+            assertEquals(result.transcript().text(), terminal.path("text").asText());
+        }
+    }
+
+
     private static final class FakeChannel implements WorkerChannel {
+        final Deque<String> partials = new ArrayDeque<>();
         int opens, finals, cancels; long samples; boolean aborted, closed; String mode = "";
         @Override public WorkerProtocol.Reply exchange(String type, String id, long first, String pcm) throws IOException {
             if (aborted) throw new IOException("Fixture worker unavailable");
@@ -125,6 +168,7 @@ class SherpaSessionTest {
             if (type.equals("AUDIO")) samples += Base64.getDecoder().decode(pcm).length / 2;
             if (type.equals("FINISH")) finals++; if (type.equals("CANCEL")) cancels++;
             String raw = type.equals("AUDIO") || type.equals("FINISH") ? "HELLO" : "";
+            if (type.equals("AUDIO") && !partials.isEmpty()) raw = partials.removeFirst();
             String formatted = type.equals("FINISH") ? (mode.equals("mutation") ? "Goodbye." : "Hello.") : "";
             if (mode.equals("premature") && type.equals("AUDIO")) formatted = "Hello.";
             return new WorkerProtocol.Reply(1, type, 1, id, samples + (mode.equals("count") && type.equals("AUDIO") ? 1 : 0), raw, formatted, 1, 1);

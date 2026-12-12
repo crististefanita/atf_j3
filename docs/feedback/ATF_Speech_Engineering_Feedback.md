@@ -13,23 +13,25 @@ governance and composition. Configuration contracts, WER and metadata are in the
 **Priority:** 78/100 = impact 31 + gap 21 + workable 18 + documentation 8. **Owner:** `atf-tests`; the
 neutral runtime policy has owner Kit/J0.
 
-Local anchors, strict GFM tables, and disclosures have AST rules and permanent negatives in [the owner's
-contract](../../atf-tests/README.md#ancore-tabele-și-disclosures). Imports, FQ calls, method references,
-and Java asserts are denied in component/e2e/probe/support with no false positives in comentarii/literali.
+Local anchors, strict GFM tables, and dispositions have AST rules and permanent negatives in [the owner's
+contract](../../atf-tests/README.md#ancore-tabele-și-disclosures). Imports, FQ calls, method references, and
+Java asserts are denied in component/e2e/probe/support with no false positions in comentarii/literali.
 Relative inventory and protection bypass target remains delivered.
 
 - The `TEST_BODY` runtime audit is active for component/E2E Speech, including Sherpa.
-- Current struct row=0 denies success without evaluated comparison; setup, observation or JUnit directly are not body proof.
+- Current struct row=0 denies success without evaluated comparison; setup, observedion or JUnit directly are not body proof.
 - Natives and adapter regressions keep the original cause, FAIL/SKIP and preview 240.
 - Contracts delivered are in README Kit and to the consumer, without duplicate ToDo.
 
-- [ ] Bind available declared metadata and contracts to behavior evidence profile pozitive/negative; AST
-  does not verify the truth of the prose.
-- [ ] Complete support on publicare/cleanup branches and metadata of all native markers. A minimal
-  comparison does not prove all branches.
-- [ ] Keep scope explicit: external non-Markdown, Mermaid, URLs anchors and dynamic helpers are not
-  certified by this guard. Add evidence only when an actual contract calls for the extension; no regex per
-  sentence.
+- [ ] Tape the declared metadata available and profile contracts
+  positive and negative behavior samples. Use [strategia de
+  testing](../execution/ATF_Speech_Testing_Strategy.md#potrivește-schimbarea-cu-proba) to choose the level
+  that observes the defect and specify the exact selection.
+- [ ] Complete acceptance on publicare/cleanup branches and metadata
+  A minimum comparison does not prove all branches.
+- [ ] Maintain -ul explicit: non-Markdown Anchors, Mermaid, URLs
+  external and dynamic helpers are not certified by this guard. Add evidence only when a real contract
+  requires expansion; no regex per sentence.
 
 **Closing:** The remaining factual contracts have negative proofs linked to the owner, no fake PASS and no
 artificial expansion of the catalog of four modules.
@@ -54,7 +56,7 @@ recorded in the journal; the probe path and compiled-source context are retained
 <a id="speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking"></a>
 ## SPEECH-OOP-02 — separate new change reasons before chunking
 
-**Priority:** 82/100 = impact 32 + gap 24 + workable 18 + documentation 8. **Owner:** pipeline/receipt in
+**Priority: ** 82/100 = 32 + 24 + workable 18 + documentation 8. **Owner: ** pipeline/receipt in
 `atf-speech/src/main`; projection in main to the consumer.
 
 - `SpeechTranscriptionCommand.execute` consists of parsing, configuration, media, recognizer, receipt, publishing and console.
@@ -127,9 +129,9 @@ close these criteria.
   Speech does not thereby acquire a demonstrated HTTP defect in its device path;
   those generic fixes cannot explain or close HDA discontinuity or ASR quality.
 - The deployed Test Kit pair documents Unicode-safe preview in its [usage guide](../../lib/README.TestKit.md). Speech keeps the complete evaluation inputs and the configured display limit.
-- Keep JUnit property scope and failure-reference support in Kit. Native
-  process ownership, PCM/ASR state, WPR policy and production checkpoint recovery
-  remain in Speech/tools, without a production dependency on test support.
+- Keep JUnit property scope and fault -reference support in Kit. Native process ownship, PCM/ASR state, WPR
+  policy and production checkpoint recovery remain in Speech/tools, without a production dependence on test
+  support.
 - Reporting metadata/profile acceptance stays in J0. A Speech CSS override,
   manufactured HTTP exchange or larger preview does not close those gaps.
 
@@ -149,3 +151,12 @@ found a direct JUnit `assertAll` import in an unpublished
 `LongFilePerformanceE2eTest.java` (80 checks, one FAIL and one SKIP). Validate
 the owning change before promotion and publish evidence for the selected source
 scope.
+
+The 18 November in the Stage corpus: `assertAll` rule remains the sole fault of government running (47 PASS
+/ 1 FAIL in 48 tests); Markdown checks, source assessment and pinning-ul The new corpus pass. Failuire belongs
+to parallel file above and remains open to his owner.
+
+The 18 November verification on the reconciled snapshot found 20/20 Markdown anchor checks, 18/18 structural checks, corpus governance
+4/5 and workspace 5/5; total 47/48. Singurul FAIL is still the rule SpeechAssertionSourceRules asupra
+LongFilePerformanceE2eTest.java unversioned, importing assertAll. Incrementul LibriSpeech not modified file,
+not u-a included in the promotion and does not claim that l-a The test Owner keeps this backlog.

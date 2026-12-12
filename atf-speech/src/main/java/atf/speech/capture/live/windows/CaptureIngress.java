@@ -53,7 +53,9 @@ final class CaptureIngress implements AutoCloseable {
     private void publish() throws IOException {
         if (pendingBytes == 0) return;
         try {
-            var frame = new PcmFrame(offered, Arrays.copyOf(pending, pendingBytes)); buffer.offer(frame);
+            byte[] payload = pendingBytes == pending.length ? pending : Arrays.copyOf(pending, pendingBytes);
+            var frame = new PcmFrame(offered, payload);
+            buffer.offer(frame);
             offered = frame.endSample(); pendingBytes = 0; peakQueue = Math.max(peakQueue, buffer.queuedSamples()); notifyAll();
         } catch (IllegalArgumentException | IllegalStateException loss) { throw reject(new CaptureFailure(CaptureFailure.Kind.OVERFLOW, "Capture queue invalidated; dropped samples=" + buffer.droppedSamples(), loss)); }
     }

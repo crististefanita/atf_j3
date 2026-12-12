@@ -94,17 +94,17 @@ catalog](https://alphacephei.com/vosk/models).
 ```mermaid
 %%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
 flowchart LR
-    Corpus["Pinned English corpus"] -->|compare runs| Candidate["Candidates"]
+    Corpus["Pinned EN corpus"] -->|runs comparably| Candidate["Candidates"]
     Candidate -->|measure| Gate["Quality + resources"]
     Gate -->|select| Choice["Engine and model"]
-    Choice -->|pin| Delivery["Versions and hashes"]
+    Choice -->|fix| Delivery["Versions and hashes"]
 ```
 
 <details>
 <summary><strong>Caption—choice conditional on evidence</strong></summary>
 
 - The same corpus, the same references and the same normalization precede the comparison.
-- WER, numere/nume errors and hallucinations take precedence over a speed average.
+- WER, errors in numbers and names and hallucinations take precedence over a speed average.
 - Engine comparison uses the same checkpoint; model comparison is reported separately.
 - Pinning includes quantized variants and conversion provenance, not just trade name.
 
@@ -131,7 +131,7 @@ each process does not directly compare to an already warmed-up Python worker wit
 - The Python environment is isolated and locked on versions and hashes; default tests remain without download or network.
 
 Document [of testing](../execution/ATF_Speech_Testing.md) defines oracle and the limits of evidence.
-[Feedback-ul engine](../feedback/ATF_Speech_Engine_Feedback.md) holds the remaining implementation and
+[Feedback engine](../feedback/ATF_Speech_Engine_Feedback.md) holds the remaining implementation and
 review condition of this decision.
 
 ## Implemented Sherpa support

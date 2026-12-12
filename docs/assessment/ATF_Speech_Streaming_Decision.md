@@ -22,11 +22,11 @@ contracts do not pass fully. [Decision on files](ATF_Speech_Engine_Decision.md) 
 |---|---|---|
 | `SpeechTranscriber` | blocking call on `AudioFile`, a full `Transcript` | has no session, support of frames, partial/final or flush |
 | `WhisperCppTranscriber` | hash, snapshot, version probe, fresh process and loaded model per call | repeating it per window repeats I/O/load and does not automatically wrap the texts |
-| `PcmFrame` / `ReplayPcmSource` | immutability, sample index, last fragment kept | replay in memory is not capture or paced replay in wall-clock |
+| `PcmFrame` / `ReplayPcmSource` | immutability, sample index, last fragment kept | reply in memory is not capture or paced reply in wall-clock |
 | `BoundedPcmBuffer` | non-blocking offer, explicitly refuse gap/duplicate/overflow | a terminal session and the relationship between EOF, empty buffer and final result are missing |
 | `TranscriptionEvidence` | audio, pattern, VAD, segments and times per file | it does not measure the time of text emission or backlog continuous audio |
 | `SpeechStreamEngine` / sherpa | persistent worker, serial sessions, revisions, finish/cancel and formatting | full quality, endpointing and physical capture remain open |
-| acceptance / J7 | assertions and observations typed in Extent/fallback, native sherpa samples | a lifecycle PASS does not close the quality thresholds |
+| acceptance / J7 | assertions and observedions typed in Extent/fallback, native sherpa samples | a lifecycle PASS does not close the quality thresholds |
 
 These are healthy contracts for their scope. `Transcript`, defined as full result, should not be expanded
 to publish a prefix as final result. The session port can be separated, with adapter to full result only
@@ -57,42 +57,45 @@ and subset of 100 statements; per chunk calculation and throughput does not repr
 text on this Windows. Their normalization is different from the conservative J3 policy. Values ​​do not
 become SLA to the project.
 
-[Exemplul whisper-stream](https://github.com/ggml-org/whisper.cpp/blob/v1.9.5/examples/stream/README.md)
-uses SDL2, windows and a mode-dependent output; the rolling output with ANSI is not strictly JSON of the
-current adapter. Silero in the profile file is not automatically the detector used by that example. We
-don't parse the console as a stable protocol, and we don't send the microphone in default tests.
+[Exemplul whisper-stream](https://github.com/ggml-org/whisper.cpp/blob/v1.9.5/examples/stream/README.md) uses
+SDL2, windows and a modu-dependent output; the rolling output with ANSI is not strictly JSON of the current
+adapter. Silero in the profile file is not automatically the detector used by that example. We don't park the
+console as a stable protocol, and we don't fit the microphone in default tests.
 
 <a id="sesiunea-propusă-și-ownership-ul"></a>
 ## Proposed session and ownership
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
-flowchart LR
-    Source["Replay or explicitly selected device"] -->|indexed PCM| Buffer["Bounded buffer"]
-    Buffer -->|ordered frames| Session["Local ASR session"]
-    Session -->|revisions| Partial["Partial text"]
-    Session -->|final and audio coordinates| Final["Full transcript"]
-    Session -->|events + times| Receipt["External receipt"]
-    Final -->|independent reference| Oracle["Single evaluation"]
-    Receipt -->|projection| Report["Extent / fallback"]
-    Oracle -->|assertions| Report
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Source["PCM source"] -->|indexes| Buffer["Buffer bounded"]
+    Buffer -->|Order| Session["Sherpa Session"]
+    Session -->|review| Partial["PARTIAL"]
+    Session -->|finish valid| Final["Transcript complet"]
+    Session -->|keep| Receipt["Receipt extern"]
+    Final -->|compare| WER["Reference and WER"]
+    WER -->|public| Report["Extent / fallback"]
+    Receipt -->|design| Report
 ```
 
 <details>
-<summary><strong>Caption—Protocols and Completion</strong></summary>
+<summary><strong>Legend - session and proof</strong></summary>
 
-- Speech owns capture, session, process, temporal mapping, and evaluation; main consumer projects the
-  results in J7. JUnit and corpus remain in test.
-- Session has identity, sequence/revision, sample index and unique terminal. Audio missing, foreign or old
-  response does not become contrived continuity.
-- `finish` completes residual audio; `cancel`, overflow and crash keep explicit incomplete result. The
-  confirmed prefix does not certify the rest of the catch.
-- Capture does not wait for inference. Empty buffer, EOF, and cancellation must be distinguished;
-  `Optional.empty()` without a lifecycle contract is not enough for the device.
-- VAD/endpointing are versioned policies. Uninterrupted speech also has bounded limits; no endless pause
-  is expected and no words are deleted.
-- Reporting does not receive every frame as a node. Receipt integrally preserves events; the report shows
-  the policy, summary, denials and collapsible assertions.
+- Speech holds the buffer, process, coordinates and evaluation. Main-ul the consumeris designs the results.
+- The session has sample index, sequence, revision and terminal result. Empty buffer, EOF and cancellation
+  have distinct meanings.
+- Finish finalises the residue. Cancellation, overflow-ul and crash-ul keep the condition incomplete and
+  diagnosis.
+- Receipt keeps events. The report displays policy, summary, refusals and collapse comparisons.
+
+</details>
+
+<details>
+<summary><strong>References - persistent session and audit</strong></summary>
+
+- [Contractul de streaming](../../atf-speech/src/main/java/atf/speech/streaming/README.md)
+- [Adaptorul Sherpa](../../atf-speech/src/main/java/atf/speech/sherpa/SherpaStreamSession.java)
+- [Reporting projection](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
 
 </details>
 
@@ -117,7 +120,7 @@ significance test, or isolated performance host.
 | Configuration | Lexical errors / 210 | Micro-WER lexical | Proof of time |
 |---|---:|---:|---|
 | J3 whisper.cpp 1.9.5 / base.en + VAD | 13 | 6,19% | full file, new process per call; no incremental emission |
-| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | stable text in three accelerated repetitions; tail at EOS of 1.12–6.50 s in seven paced replays |
+| NeMo-Speech.cpp 0.2.0 / Nemotron EN Q8_0 | 8 | 3,81% | stable text in three accelerated repetitions; tail at EOS of 1.12–6.50 s in seven paced replicas |
 | sherpa-onnx 1.13.5 / Zipformer EN 2023-06-26 INT8, left-64 | 10 | 4,76% | three serial repetitions through Java/JNI; Aggregate RTF 0.102–0.118; tail at EOS 0.082–0.150 s in seven paced replays |
 
 The diagnostic lexical score removes punctuation, preserves the ASCII apostrophe, and does not rewrite
@@ -193,7 +196,7 @@ transcript.
 <a id="livrare-în-ordine"></a>
 ## Delivery in order
 
-First reproduce the external comparison and agree on the session and replay protocol, then implement the persistent adapter with
+First reproducible external comparison and protocol of sesiune/replay, then persistent adapter with
 lifecycle negatives, then explicit device. The same replay samples both engines and the last bit before
 the mic. A real smoke on the device only shuts down capture integration, not overall accuracy or latency
 on other computers.

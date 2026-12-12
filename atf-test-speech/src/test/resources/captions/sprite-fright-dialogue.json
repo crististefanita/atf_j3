@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "classification": "development dialogue corpus; pinned community subtitles are a comparison reference, not independently adjudicated acoustic truth or a blind holdout",
+  "media": {
+    "title": "Sprite Fright",
+    "officialProjectUrl": "https://studio.blender.org/projects/sprite-fright/",
+    "officialFilmUrl": "https://www.youtube.com/watch?v=_cMxraX_5RE",
+    "sourceUrl": "https://video.blender.org/download/web-videos/a69d68a5-a0e0-4a80-9d66-49f093c97aaf-720.mp4",
+    "sha256": "7cfc8b8c6eeb19685048a289aca208a01356f5082b470fb9f4d933fe4b2087ef",
+    "sha1": "cd625d807e665c5b2cabdd2d4cfa5beaeede71d6",
+    "bytes": 102392846,
+    "attribution": "(CC) Blender Foundation | studio.blender.org",
+    "license": "CC BY 1.0",
+    "licenseUrl": "https://studio.blender.org/projects/sprite-fright/pages/about/"
+  },
+  "captions": {
+    "format": "SRT",
+    "origin": "PUBLISHED_SUBTITLE",
+    "language": "en",
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?title=TimedText:Sprite_Fright_-_Blender_Open_Movie-full_movie.webm.en.srt&oldid=1067494470",
+    "revision": "1067494470",
+    "file": "sprite-fright-en-source.srt",
+    "sha256": "ba6bea9769990ea8e91c9c32d76a6c4f94e93e52627bf7ff9eba4c82dfe8b302",
+    "bytes": 5548,
+    "curatedFile": "sprite-fright-en-curated.srt",
+    "curatedSha256": "9acfc677c8fb57af9fe0456044ed574987324e1884b3b853b4e26fff542e5702",
+    "curatedBytes": 5534,
+    "curation": "Deterministic parser preparation removes only literal <i> and </i> markup; no cue text, timestamps, order or punctuation is rewritten.",
+    "attribution": "Pacha Tchernof and Wikimedia Commons contributors; TimedText revision 1067494470",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "speakerLabels": false,
+    "qualityNote": "Community-published captions; page history notes remaining omitted lines, music and sound effects. Do not treat as exact acoustic transcription, word alignment, punctuation adjudication or speaker ground truth."
+  },
+  "audioPreparation": {
+    "tool": "FFmpeg 8.1.2",
+    "executableSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "format": "PCM16 mono 16000 Hz",
+    "seekMode": "post-input precise seek",
+    "streamMap": "0:a:0",
+    "repositoryFixtureLimitBytes": 1000000,
+    "fullSourceRetainedOutsideRepository": true,
+    "extraction": "-ss <cue start> -t <cue duration> -map 0:a:0 -vn -ac 1 -ar 16000 -c:a pcm_s16le"
+  },
+  "annotationPolicy": "No speaker IDs are present in the pinned captions. All voice changes remain UNRESOLVED; dialogue context must not be reported as acoustic diarization.",
+  "cases": [
+    {
+      "id": "sprite-fright-snail-intro",
+      "startMillis": 17375,
+      "endMillis": 25125,
+      "audioFile": "sprite-fright-snail-intro.wav",
+      "audioSha256": "9b8a399582ec2ff317bbe0ed70ab71c8e3be58b73f36f342db7f7811d300c2b7",
+      "samples": 124000,
+      "cueIds": [
+        "1",
+        "2",
+        "3"
+      ],
+      "referenceText": "Hello, Mr. Snail! Aw, you cute little Cornu aspersum. Latin name—bonus points!",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "challenge": "Short opening, natural lowercase and sentence boundary, scientific name",
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": []
+    },
+    {
+      "id": "sprite-fright-fast-banter",
+      "startMillis": 28375,
+      "endMillis": 56167,
+      "audioFile": "sprite-fright-fast-banter.wav",
+      "audioSha256": "df92c1ae7ab2c97dd67e9f2085eaa11e39213e157cd3d56914603bf0f5f2ca26",
+      "samples": 444672,
+      "cueIds": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "referenceText": "Can’t believe we got stuck with the tree hugger. If I have to hear the Latin name for one more animal, I swear I’m gonna kill her. Relax, Sugar Buns. While she does all the work we’ll have all the fun. Yeah! And get wasted out of our minds! Way ahead of you, man. C’mon, team! We mustn’t dilly-dally when there’s so much nature to see! I was thinking we should call our class project “Fungis in a Forest!” Get it? Because we’re a group of fun guys.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "challenge": "Fast multi-turn banter, contractions, proper names and wordplay",
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": []
+    },
+    {
+      "id": "sprite-fright-interruption",
+      "startMillis": 56167,
+      "endMillis": 66333,
+      "audioFile": "sprite-fright-interruption.wav",
+      "audioSha256": "3bb6de4074bf038548cfe09fb774080febc71305a4f484a1d60b0661ba44b888",
+      "samples": 162656,
+      "cueIds": [
+        "12",
+        "13",
+        "14"
+      ],
+      "referenceText": "And also fungis, which— Shush! That’s a yellow wagtail. And she’s in distress! There, there, my little Motacilla flava.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "challenge": "Interrupted turn, rapid speaker transition and scientific name",
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": []
+    },
+    {
+      "id": "sprite-fright-sprite-exchange",
+      "startMillis": 195917,
+      "endMillis": 219667,
+      "audioFile": "sprite-fright-sprite-exchange.wav",
+      "audioSha256": "8d3ca132ba5b1a573a466fc1c49b398895249e6f15db39124473ff1da6d67623",
+      "samples": 380000,
+      "cueIds": [
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46"
+      ],
+      "referenceText": "Greetings. Welcome, friends. I’ll be right down. Could I interest you in some peppermint tea? What are you guys? We are sprites. We sprite balance to the forest. We take care of the animals, plants, birds, moss…",
+      "qualityEligible": false,
+      "qualityExclusionReason": "Cue 46 ends with an open ellipsis and the sample does not include its continuation.",
+      "challenge": "Multi-turn exchange with a deliberately preserved incomplete sentence boundary",
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": []
+    },
+    {
+      "id": "sprite-fright-distress-run",
+      "startMillis": 287208,
+      "endMillis": 307542,
+      "audioFile": "sprite-fright-distress-run.wav",
+      "audioSha256": "07b0038f78b546d4cc71ed00886f39f07f01a705e520ebfad8b12d4986fdf566",
+      "samples": 325344,
+      "cueIds": [
+        "56",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "62"
+      ],
+      "referenceText": "We were just gonna catch one! But they’re psycho! You gotta get me outta these! Hurry! They’re gonna kill us! Hurry! Right foot, left foot, leaf and stone. You picked the wrong camping spot, bitches. Sprite them! Run!",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "challenge": "Fast distressed speech, contractions, short commands and sentence endings",
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": []
+    }
+  ]
+}

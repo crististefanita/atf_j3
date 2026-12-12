@@ -6,12 +6,25 @@ class SpeechPcm extends AudioWorkletProcessor {
         this.view = new DataView(this.pcm);
         this.bytes = 0;
         this.closed = false;
+        this.paused = false;
         this.port.onmessage = ({data}) => {
-            if (data !== 'stop' || this.closed) return;
-            this.closed = true;
-            if (this.bytes) this.send();
-            this.port.postMessage('flushed');
+            if (this.closed) return;
+            if (data === 'pause') {
+                this.paused = true;
+                this.flush();
+            } else if (data === 'resume') {
+                this.paused = false;
+                this.port.postMessage('resumed');
+            } else if (data === 'stop') {
+                this.closed = true;
+                this.flush();
+            }
         };
+    }
+
+    flush() {
+        if (this.bytes) this.send();
+        this.port.postMessage('flushed');
     }
 
     send() {
@@ -25,6 +38,7 @@ class SpeechPcm extends AudioWorkletProcessor {
     process(inputs) {
         const channel = inputs[0]?.[0];
         if (this.closed) return false;
+        if (this.paused) return true;
         if (!channel) return true;
         for (const sample of channel) {
             const value = Math.max(-1, Math.min(1, sample));

@@ -54,6 +54,7 @@ A check mark identifies a level declared in executable sources. A dash indicates
 | [`atf-tests`](../../atf-tests/pom.xml) | ✅ | ✅ | — | — | Source, configuration and library provenance governance. |
 
 For classes without a declared level, use the test inventory's classification. Record the explicit selection and its declared level separately.
+The [native witness profile](../../config/atf-native-test-matrix.json) names an executable case for each checked cell. For the integration suite, the witness is a selected member of [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java).
 
 The [native witness profile](../../config/atf-native-test-matrix.json) names an executable case for each checked cell. For the integration suite, the witness is a selected member of [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java).
 
@@ -62,15 +63,15 @@ The [native witness profile](../../config/atf-native-test-matrix.json) names an 
 
 | Objective | Selection | Input and evidence |
 |---|---|---|
-| PCM preparation and rejection paths | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java) | WAV and local controls without a model. JUnit and Extent audit. |
-| Web HTTP | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Local server with an injected engine. HTTP responses and session states. |
-| Web text and controller | [Node tests](../../atf-test-speech/src/test/js/) | Controlled events for punctuation, `PARTIAL`, interruptions and Stop/Clear. TAP verdict. |
-| Browser interface | [Headless checks](#dialog-live-ritmat-și-întreruperi-web) | Mock for UI regression. Pinned WAV and Sherpa WASM for paced audio. |
-| Corpus with references | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | The source, time window and local PCM. Inference uses explicit selections. |
-| File through the real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
-| Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java) | Device opt-in. PCM delivery and acoustic quality have separate verdicts. |
-| Android | [APK check](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Artifact identity, permissions, capture and local saving on Android. |
-| Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. The selected test's execution determines its verdict. |
+| PCM preparation and rejection | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java) | WAV and local controls with no model. JUnit and Extent audit. |
+| Web HTTP | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Local server, injected engine, HTTP responses and session state. |
+| Web text and controller | [Node tests](../../atf-test-speech/src/test/js) | Controlled punctuation, PARTIAL, interruption and Stop/Clear events. TAP verdict. |
+| Browser interface | [Headless checks](#paced-live-dialogue-and-web-interruptions) | Mock UI regression. Pinned WAV and Sherpa WASM for paced audio. |
+| Reference corpora | [Film corpora](#film-dialogue-and-wasm-receipts) · [LibriSpeech](#public-librispeech-references) | Source, cues, windows and local PCM. Inference uses explicit selections. |
+| File through a real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
+| Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java) | Explicit device opt-in. PCM transport and acoustic quality have separate verdicts. |
+| Android | [APK check](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Artifact identity, permissions, capture and saving locally. |
+| Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. Each selected check owns its execution verdict. |
 
 <a id="componente-și-lansare-individuală"></a>
 ## Components and individual selections
@@ -95,7 +96,7 @@ mvn -B -ntp -pl atf-tests -am "-Dmaven.repo.local=$mavenCache" `
     '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
-For an individual class, select `PcmFileComponentTest`, `SpeechBootstrapComponentTest` or `CanonicalPreparationComponentTest`. Append `#methodName` for a single case. Suites use `atf.test.run.scope=suite` and execute serially. Classes share the report owner and each parameterized invocation owns its observation.
+For an individual class, select `PcmFileComponentTest`, `SpeechBootstrapComponentTest` or `CanonicalPreparationComponentTest`. Append `#methodName` for a single case. Suites use `atf.test.run.scope=suite` and execute serially. Classes share the report owner and each parameterized invocation owns its observedion.
 
 </details>
 
@@ -107,7 +108,34 @@ For a change to an interface, test or contract, start with the [RAG matrix](../a
 <a id="dialoguri-de-film-și-recepții-wasm"></a>
 ## Film dialogue and WASM receipts
 
-The [dialogue corpus](../audio/ATF_Speech_Caption_Corpus.md) defines independent references and thresholds. `CaptionReferenceComponentTest` verifies the link to the caption source.
+`FilmDialogueCorpusComponentTest` checks the SRT reference, five Tears of Steel
+WAV files, cues and annotations without a model, network or device.
+See [FilmDialogueComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/FilmDialogueComponentSuite.java)
+for the selected film corpora. The [journal](ATF_Speech_Implementation_Journal.md#2026-11-19--sprite-fright-cinci-probe-de-dialog-en)
+records the 16- and 25-case selections. The opt-in
+`FilmDialogueInferenceEvidenceComponentTest` reads fresh receipts from the
+production WebAssembly worker with a pre-provisioned site and model.
+Use an isolated stage and a fresh external report directory.
+
+```powershell
+node --test atf-test-speech/src/test/js/speech-text.test.mjs atf-test-speech/src/test/js/browser-session.test.mjs
+mvn -B -pl atf-test-speech -am "-Dtest=FilmDialogueComponentSuite,CaptionReferenceComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.report.directory=C:/TEMP/j3-film-component" test
+mvn -B -pl atf-test-speech -am "-Dtest=FilmDialogueComponentSuite" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.report.directory=C:/TEMP/j3-film-suite" test
+mvn -B -pl atf-test-speech -am "-Dtest=FilmDialogueInferenceEvidenceComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.film.receipts=C:/ATF-runtime/tears-of-steel/receipts" "-Datf.speech.film.site=C:/ATF-runtime/speech-site" "-Datf.speech.report.directory=C:/TEMP/j3-film-inference" test
+mvn -B -pl atf-test-speech -am "-Dtest=WhisperCppDialogueInferenceEvidenceComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.whisper.receipts=C:/ATF-runtime/elephants-dream/whisper-cpp-receipts" "-Datf.speech.report.directory=C:/TEMP/j3-whisper-dialogue" test
+```
+
+The Node checks inject expected text into the session to verify joins at
+`;`, `...` and `-` and preserve boundaries after `?`. The opt-in inference
+check reconciles WAV hash, site manifest, acknowledged samples, revisions,
+STOP, TXT and strict WER. Score complete windows against the 0.20 threshold.
+Keep an open-ended line without a complete reference unscored. Maven reports
+a nonzero exit on a failed assertion, and Extent retains the verdict and
+full text. Provisional speaker annotations need separate diarization evidence.
+
+`WhisperCppDialogueInferenceEvidenceComponentTest` is diagnostic. Its receipts
+pin the engine, model and executable hashes. The journal preserves the four
+observed FAIL verdicts at 0.20 and the separate WASM evidence.
 
 <a id="dialog-live-ritmat-și-întreruperi-web"></a>
 ## Paced live dialogue and Web interruptions
@@ -122,7 +150,42 @@ The [dialogue corpus](../audio/ATF_Speech_Caption_Corpus.md) defines independent
 | Headless UI | `browser-clear-sanity.cjs` | Layout at 320/390/1180 px, keyboard access, identical TXT and retention of the saved file. |
 | RAG | `speech-review.mjs --changed` for the Web controller | Section citation and browser check selection, including SHA-256 and line range. |
 
-The general regression `browser-microphone-sanity.cjs` uses a simulated backend. `browser-clear-sanity.cjs` feeds a controlled WAV to Chromium. Physical microphone and WER evaluation have separate checks. [RAG selection and audit](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)
+The general `browser-microphone-sanity.cjs` check uses a mock backend.
+`browser-clear-sanity.cjs` feeds Chromium a controlled WAV. Physical microphone
+and WER checks have separate selections. [RAG selection and audit](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare)
+
+The opt-in `browser-wasm-sanity.cjs` feeds a pinned WAV at capture speed through
+Chromium's test device, AudioWorklet and the real Sherpa WASM worker. Keep the
+reference manifest, PCM frames, revisions, STOP and TXT. Verify the export
+before asserting WER so that a quality failure preserves the technical evidence.
+
+| Check | Evidence |
+|---|---|
+| `wasm-evidence.test.mjs` | Gaps, overlaps, replay, final frame length and PCM acknowledgment. WER uses the Java whitespace rule and preserves punctuation. |
+| `microphone-interruption.test.mjs` | Ended track or saturated queue, then a valid session. Partial words remain visible after rejection and stay out of subsequent TXT. |
+| Paced browser | Same WAV at control level and PCM gain 0.02, with browser playback muted. |
+| VM microphone | Windows playback at 2% and real input have separate measurements from PCM gain. Check playback completion and acoustic routing before WER. |
+
+The browser check produces JSON, PCM, screenshots and TXT when FINAL is
+available. To capture video, set `ATF_WASM_VIDEO=true` and provision Playwright's
+FFmpeg binary. [Web feedback](../feedback/ATF_Speech_Interface_Feedback.md)
+
+<a id="referințe-publice-librispeech"></a>
+## Public LibriSpeech references
+
+`LibriSpeechComponentSuite` checks six pinned WAV files and public references
+without a network or model. The opt-in `LibriSpeechInferenceEvidenceComponentTest`
+reads complete transcripts and receipts produced by the WASM worker and applies
+the strict WER threshold of 0.15.
+```powershell
+mvn -B -pl atf-test-speech -am "-Dtest=LibriSpeechComponentSuite" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.report.directory=C:/TEMP/j3-librispeech-component" test
+mvn -B -pl atf-test-speech -am "-Dtest=LibriSpeechInferenceEvidenceComponentTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Datf.speech.librispeech.receipts=C:/ATF-runtime/librispeech/receipts" "-Datf.speech.librispeech.site=C:/ATF-runtime/speech-site" "-Datf.speech.report.directory=C:/TEMP/j3-librispeech-inference" test
+```
+The development selection fixes three independent speakers from each validation
+split before inference. The [reference study](../assessment/ATF_Speech_Reference_Study.md)
+records the source revision, individual scores, substitutions and overall WER.
+Receipt STOP timing is diagnostic. Microphone, dialogue and spontaneous speech
+quality require their own evidence.
 
 <a id="inferență-reală-explicită"></a>
 ## Opt in to real inference
@@ -229,24 +292,22 @@ Run `SherpaSessionComponentTest,SherpaFileE2eSuite,StreamingMediaSuite` using th
 
 The [holdout guide](../audio/ATF_Speech_Holdout.md) defines the preregistered selection, license, references, conditions and results. `SpeechHoldoutSuite` has 102 scenarios comprising five component and cadence checks, 96 audio cases and a derived summary. See the [consumer guide](../../atf-test-speech/README.md#holdout-en-explicit) for opt-ins and ownership.
 
-Run `Invoke-SpeechHoldout.ps1` explicitly with the reactor declared in the POM, the libraries in `lib` and private staging and Maven cache. It attempts both renderers and preserves the nonzero exit code on quality FAIL. The execution journal keeps the first native run and any timeout on later runs.
+Run `Invoke-SpeechHoldout.ps1` explained with the reactor debuted in the POM, the libraries in `lib` and
+private staging and Maven cache. It attenps both renderers and preserves the nonzero exit code on quality
+FAIL. The execution plays keeps the first native run and any time on later runs.
 
 The long transcript check covers the 240-character preview and access to the last character in the published body. WER uses the independent reference and full transcript. The [EdAcc V1 witness](ATF_Speech_Implementation_Journal.md#2026-11-01--edacc-v1-micro-wer-și-surse-reale) retains the native transcript and quality verdict.
 
 ## Explicit device matrix
 
-Accept a selected run only after checking the expected nonzero case count,
-FAIL/ERROR/SKIP totals and actual report scope. `surefire.failIfNoSpecifiedTests=false`
-allows upstream reactor modules without those classes; it must not turn an
-empty consumer selection into acceptance. Prefer exact class names for a
-focused handoff and retain the log when correcting a selector.
+Select `LiveCaptureSuite` using the [WASAPI capture guide](../audio/ATF_Speech_Device_Capture.md).
+It owns microphone and loopback profiles, controlled playback opt-in and separate
+verdicts for capture and Sherpa.
 
-[Device capture](../audio/ATF_Speech_Device_Capture.md) defines microphone/system profiles,
-separate capture/sherpa gates, controlled-playback opt-in and `LiveCaptureSuite`.
-
-Default runs never touch devices. Unit tests use an injected worker boundary or
-controlled child only; their PASS is not native capture. Component/E2E keeps
-the standard collapsed Kit assertions and original outcome in both renderers.
+Read the executed case count and FAIL, ERROR and SKIP totals. The Maven option
+`surefire.failIfNoSpecifiedTests=false` lets upstream modules continue when they
+lack the selected class. Confirm the target selection explicitly and retain its
+log. Unit checks inject a worker or use a controlled process. Capture is opt-in.
 
 <a id="audit-sursă-și-control-independent"></a>
 ## Source audit and independent control

@@ -1,10 +1,12 @@
 package atf.speech.sherpa;
 
+import atf.speech.streaming.partial.StreamTextPatch;
 import atf.speech.sherpa.text.FinalTextIntegrity;
 import atf.speech.*;
 import atf.speech.capture.PcmFrame;
 import atf.speech.streaming.*;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.Duration;
 import java.util.*;
@@ -24,6 +26,7 @@ final class SherpaStreamSession implements SpeechStreamSession {
     private long processed, offered, revision, artifactBytes;
     private int frames;
     private Duration firstPartial;
+    private String previousLoggedText = "";
 
     SherpaStreamSession(SherpaStreamEngine engine, SherpaSettings settings, WorkerChannel channel, Path engineDirectory, String profileSha256) throws IOException {
         this.engine = engine; this.settings = settings; this.channel = channel; this.profileSha256 = profileSha256;
@@ -98,12 +101,27 @@ final class SherpaStreamSession implements SpeechStreamSession {
                 failure.getMessage() + "; stream artifacts: " + directory, failure, directory);
     }
     private void event(StreamUpdate update) throws IOException {
-        var value = Map.of("sessionId", id, "revision", update.revision(), "kind", update.kind().name(),
-                "processedSamples", update.processedSamples(), "emittedNanos", update.emittedAfterStart().toNanos(), "text", update.text());
-        String line = WorkerProtocol.mapper().writeValueAsString(value) + "\n";
-        budget(line.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
-        Files.writeString(directory.resolve("stream-events.jsonl"), line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        var value = new LinkedHashMap<String, Object>();
+        value.put("sessionId", id);
+        value.put("revision", update.revision());
+        value.put("kind", update.kind().name());
+        value.put("processedSamples", update.processedSamples());
+        value.put("emittedNanos", update.emittedAfterStart().toNanos());
+        boolean partial = update.kind() == StreamUpdate.Kind.PARTIAL;
+        if (partial) {
+            var patch = StreamTextPatch.between(previousLoggedText, update.text());
+            value.put("textEncoding", "prefix-utf16-v1");
+            value.put("textPrefixUtf16", patch.keep());
+            value.put("textSuffix", patch.tail());
+        } else {
+            value.put("text", update.text());
+        }
+        byte[] line = (WorkerProtocol.mapper().writeValueAsString(value) + "\n").getBytes(StandardCharsets.UTF_8);
+        budget(line.length);
+        Files.write(directory.resolve("stream-events.jsonl"), line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        if (partial) previousLoggedText = update.text();
     }
+
     private void receipt(String status, String diagnostic, StreamEvidence evidence) throws IOException {
         var value = new LinkedHashMap<String, Object>();
         value.put("schemaVersion", 1); value.put("status", status); value.put("sessionId", id); value.put("profileSha256", profileSha256);

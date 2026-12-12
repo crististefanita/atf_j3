@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "dataset": "LibriSpeech ASR",
+  "datasetUrl": "https://www.openslr.org/12/",
+  "mirror": "https://huggingface.co/datasets/openslr/librispeech_asr",
+  "mirrorRevision": "71cacbfb7e2354c4226d01e70d77d5fca3d04ba1",
+  "license": "CC BY 4.0",
+  "attribution": "LibriSpeech ASR corpus by V. Panayotov, G. Chen, D. Povey and S. Khudanpur, OpenSLR SLR12; unchanged excerpt and transcript.",
+  "classification": "development-only; rows selected by deterministic first qualifying utterance per distinct speaker before inference; not blind holdout or general acceptance",
+  "selectionRule": "First row in split order for each of the first three distinct speaker IDs per validation.clean and validation.other with 10-35 whitespace-delimited reference words; no ASR outputs used for selection.",
+  "conversion": {
+    "tool": "FFmpeg 8.1.2 essentials",
+    "archiveSha256": "db580001caa24ac104c8cb856cd113a87b0a443f7bdf47d8c12b1d740584a2ec",
+    "executableSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "format": "PCM16 mono 16000 Hz"
+  },
+  "cases": [
+    {
+      "id": "2277-149896-0000",
+      "split": "clean/validation",
+      "speakerId": "2277",
+      "chapterId": "149896",
+      "reference": "HE WAS IN A FEVERED STATE OF MIND OWING TO THE BLIGHT HIS WIFE'S ACTION THREATENED TO CAST UPON HIS ENTIRE FUTURE",
+      "wordCount": 22,
+      "sourceFlacSha256": "fead3e0c481f1c637fe6ec8edef42506c7c2d33a3fb7519bfdf5815b31150303",
+      "audioFile": "2277-149896-0000.wav",
+      "audioSha256": "38c6396a7f918932909740a5fe6ef61d1a3fb2114a5fb4185bdaf11dd009b8e2",
+      "audioBytes": 210958,
+      "frameCount": 105440,
+      "maximumWer": 0.15
+    },
+    {
+      "id": "2035-147960-0000",
+      "split": "clean/validation",
+      "speakerId": "2035",
+      "chapterId": "147960",
+      "reference": "SHE WAS FOUR YEARS OLDER THAN I TO BE SURE AND HAD SEEN MORE OF THE WORLD BUT I WAS A BOY AND SHE WAS A GIRL AND I RESENTED HER PROTECTING MANNER",
+      "wordCount": 33,
+      "sourceFlacSha256": "0ee6731694bcc55349cf4f70123aaff81a7779c782c4a3ec4579b243b1552748",
+      "audioFile": "2035-147960-0000.wav",
+      "audioSha256": "f46f0907f0336102bf5342fb6b94391d8cbd69aadd324df42f2d4a32fa72e434",
+      "audioBytes": 288718,
+      "frameCount": 144320,
+      "maximumWer": 0.15
+    },
+    {
+      "id": "2086-149220-0023",
+      "split": "clean/validation",
+      "speakerId": "2086",
+      "chapterId": "149220",
+      "reference": "MOST OF MY LIKENESSES DO LOOK UNAMIABLE BUT THE VERY SUFFICIENT REASON I FANCY IS BECAUSE THE ORIGINALS ARE SO",
+      "wordCount": 20,
+      "sourceFlacSha256": "110176e20529453953418ec6b9004b75ae9cd07e45a98af1d9ab3bc43e532db0",
+      "audioFile": "2086-149220-0023.wav",
+      "audioSha256": "160bfd8fcae05c5b783e7222325aa2cf33a68cc0de9faa81237017c8a695b66d",
+      "audioBytes": 235758,
+      "frameCount": 117840,
+      "maximumWer": 0.15
+    },
+    {
+      "id": "3660-172183-0000",
+      "split": "other/validation",
+      "speakerId": "3660",
+      "chapterId": "172183",
+      "reference": "GERAINT AS HE HAD BEEN USED TO DO WHEN HE WAS AT ARTHUR'S COURT FREQUENTED TOURNAMENTS",
+      "wordCount": 16,
+      "sourceFlacSha256": "2ab0b2eb173706da0b511ae9f14c5608b6586e594e69c0be23e9333cd173aac9",
+      "audioFile": "3660-172183-0000.wav",
+      "audioSha256": "da059350b957c43b2045333eef9d0483f12fa07de4799cbf6c6393cfd642d21a",
+      "audioBytes": 173038,
+      "frameCount": 86480,
+      "maximumWer": 0.15
+    },
+    {
+      "id": "116-288048-0000",
+      "split": "other/validation",
+      "speakerId": "116",
+      "chapterId": "288048",
+      "reference": "A NUMBER OF OTHER DATES WERE OBSERVED BY THE CHRISTIAN CHURCH AT VARIOUS TIMES AS THE BIRTHDAY OF JESUS THE GOSPELS GIVE NO DATE AND APPEAR TO BE QUITE UNCERTAIN REALLY IGNORANT ABOUT IT",
+      "wordCount": 34,
+      "sourceFlacSha256": "2668e40a2b6d14cdc962468d93cf985f572502989c6fba892656ad0afb733b45",
+      "audioFile": "116-288048-0000.wav",
+      "audioSha256": "9b19f600f2209ac4277bf46799444c44a3f8e186ed4138d6fc88ce38ae2c6544",
+      "audioBytes": 378158,
+      "frameCount": 189040,
+      "maximumWer": 0.15
+    },
+    {
+      "id": "8288-274150-0003",
+      "split": "other/validation",
+      "speakerId": "8288",
+      "chapterId": "274150",
+      "reference": "BUT THE DOOR REMAINED CLOSED AND NEITHER SAINT AIGNAN NOR THE PAINTER APPEARED NOR DID THE HANGINGS EVEN MOVE",
+      "wordCount": 19,
+      "sourceFlacSha256": "3c04f67eba78c5337d3e56b8235d45147aefd3e61b3795258b05166c781fa875",
+      "audioFile": "8288-274150-0003.wav",
+      "audioSha256": "0c3c55f32706793891f2d5c0239192715d5ac11e1b8380db39882c4b2a4dc2f3",
+      "audioBytes": 221678,
+      "frameCount": 110800,
+      "maximumWer": 0.15
+    }
+  ]
+}

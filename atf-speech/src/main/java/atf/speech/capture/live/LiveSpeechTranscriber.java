@@ -16,39 +16,96 @@ import java.util.function.Consumer;
 public final class LiveSpeechTranscriber {
     private final SpeechStreamEngine engine;
     public LiveSpeechTranscriber(SpeechStreamEngine engine) { this.engine = Objects.requireNonNull(engine); }
+    @FunctionalInterface
+    public interface DeviceStarter<S extends DevicePcmSource> {
+        S start() throws IOException;
+    }
+
+    /** Owns a device that the caller has already started. */
     public LiveSpeechResult transcribe(DevicePcmSource source, Consumer<StreamUpdate> partials) throws IOException {
-        Objects.requireNonNull(source); Objects.requireNonNull(partials);
+        Objects.requireNonNull(source);
+        Objects.requireNonNull(partials);
+        var attempt = new CaptureAttempt();
         LiveSpeechResult result;
-        Optional<SpeechStreamSession.DiagnosticReference> asr = Optional.empty();
-        long samples = 0;
         try (source; var session = engine.open()) {
-            asr = session.diagnosticReference();
+            attempt.attach(session);
+            result = attempt.consume(source, session, partials);
+        } catch (IOException | RuntimeException failure) {
+            attempt.retainFailure(source, failure);
+            throw failure;
+        }
+        return publishFinal(source.directory(), result);
+    }
+
+    /** Waits for the ASR OPEN acknowledgement before starting the owned device. */
+    public <S extends DevicePcmSource> LiveSpeechResult startAndTranscribe(DeviceStarter<S> starter, Consumer<? super S> onReady,
+            Consumer<StreamUpdate> partials) throws IOException {
+        Objects.requireNonNull(starter);
+        Objects.requireNonNull(onReady);
+        Objects.requireNonNull(partials);
+        var attempt = new CaptureAttempt();
+        S source = null;
+        LiveSpeechResult result;
+        try (var session = engine.open()) {
+            attempt.attach(session);
+            source = Objects.requireNonNull(starter.start());
+            try (var owned = source) {
+                onReady.accept(owned);
+                result = attempt.consume(owned, session, partials);
+            }
+        } catch (IOException | RuntimeException failure) {
+            attempt.retainFailure(source, failure);
+            throw failure;
+        }
+        return publishFinal(source.directory(), result);
+    }
+
+    private static final class CaptureAttempt {
+        private Optional<SpeechStreamSession.DiagnosticReference> asr = Optional.empty();
+        private long samples;
+
+        private void attach(SpeechStreamSession session) { asr = session.diagnosticReference(); }
+
+        private LiveSpeechResult consume(DevicePcmSource source, SpeechStreamSession session, Consumer<StreamUpdate> partials) throws IOException {
             var digest = pcmDigest();
             for (var next = source.read(); next.isPresent(); next = source.read()) {
                 var frame = next.orElseThrow();
                 if (frame.firstSample() != samples)
-                    throw new SpeechFailure(SpeechFailure.Kind.INVALID_OUTPUT, "Capture PCM is not contiguous");
+                    throw new SpeechFailure(SpeechFailure.Kind.INVALID_OUTPUT, "Capture PCM is not contiguous / expectedFirstSample=" + samples
+                            + " / actualFirstSample=" + frame.firstSample());
                 var update = session.accept(frame);
-                digest.update(frame.pcm()); samples = frame.endSample();
+                digest.update(frame.pcm());
+                samples = frame.endSample();
                 partials.accept(update);
             }
-            var capture = source.evidence(); // Must be authorized before any final ASR flush.
+            var capture = source.evidence();
             if (samples != capture.deliveredSamples() || !HexFormat.of().formatHex(digest.digest()).equals(capture.pcmSha256()))
                 throw new SpeechFailure(SpeechFailure.Kind.INVALID_OUTPUT, "Accepted PCM differs from the verified capture");
-            long eof = System.nanoTime(); var stream = session.finish();
-            result = new LiveSpeechResult(stream, capture, Duration.ofNanos(System.nanoTime() - eof));
-        } catch (IOException | RuntimeException failure) {
-            retainFailure(source, asr, samples, failure);
-            throw failure;
+            long eof = System.nanoTime();
+            var stream = session.finish();
+            return new LiveSpeechResult(stream, capture, Duration.ofNanos(System.nanoTime() - eof));
         }
-        Path receipt = source.directory().resolve("live-speech-receipt.json"), pending = receipt.resolveSibling("live-speech-receipt.json.part");
+
+        private void retainFailure(DevicePcmSource source, Throwable failure) {
+            try {
+                Path directory = source == null ? null : source.directory();
+                if (directory == null && failure instanceof CaptureFailure capture) directory = capture.artifactDirectory().orElse(null);
+                if (directory != null) writeFailure(directory, asr, samples, failure);
+            } catch (IOException | RuntimeException detail) {
+                if (detail != failure) failure.addSuppressed(detail);
+            }
+        }
+    }
+
+    private static LiveSpeechResult publishFinal(Path directory, LiveSpeechResult result) throws IOException {
+        Path receipt = directory.resolve("live-speech-receipt.json"), pending = receipt.resolveSibling("live-speech-receipt.json.part");
         Files.writeString(pending, SpeechJsonWriter.write(Map.of("schemaVersion", 1, "status", "FINAL",
                 "capture", result.capture(), "sessionId", result.stream().evidence().sessionId(), "stoppedSourceToFinal", result.stoppedSourceToFinal())));
         Files.move(pending, receipt, StandardCopyOption.ATOMIC_MOVE);
         return result;
     }
 
-    private static void retainFailure(DevicePcmSource source, Optional<SpeechStreamSession.DiagnosticReference> asr, long samples, Throwable failure) {
+    private static void writeFailure(Path directory, Optional<SpeechStreamSession.DiagnosticReference> asr, long samples, Throwable failure) throws IOException {
         var diagnostic = new StringBuilder(failure.toString()).append("\nASR acknowledged samples: ").append(samples).append('\n');
         if (asr.isPresent()) {
             var reference = asr.orElseThrow();
@@ -59,7 +116,7 @@ public final class LiveSpeechTranscriber {
             catch (IOException detail) { diagnostic.append("unavailable"); failure.addSuppressed(detail); }
             diagnostic.append('\n');
         }
-        try { Files.writeString(source.directory().resolve("live-speech-failure.txt"), diagnostic); }
+        try { Files.writeString(directory.resolve("live-speech-failure.txt"), diagnostic); }
         catch (IOException | RuntimeException detail) { if (detail != failure) failure.addSuppressed(detail); }
     }
 

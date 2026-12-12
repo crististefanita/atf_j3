@@ -33,25 +33,97 @@ files.
 
 ## Benchmark comparabil
 
-A benchmark fixes the corpus, references, model, quantization, VAD, decoding, threads/concurrency and host
-before running. Report separately:
+Before running, it fixes the corpus, references, model, quantification, VAD, decoding, number of wires,
+competition and host.
 
-- command time end-to-end, bootstrap/build, prepare, load, infer, evaluate, publish, and flush; only
-  disjoint intervals are additive;
-- fresh process, persistent worker and cache OS state, without automatically calling each new process a
-  cold host;
-- WER integral, S/D/I, critical errors, insertions on non-speech and border omissions, before comparing
-  speed;
-- RTF = processing time / audio duration; RTFx is explicitly labeled reverse;
-- throughput, latency primului/finalului of text, number of cases/repetitions and p50/p95 when the set
-  allows their interpretation;
-- peak RSS of the process tree, heap, cumulative allocations, disk and VRAM if any; allocated bytes do not
-  represent peak RSS;
-- timeout, cancel, no progress, concurrency, and effective operator limits, with partial result distinct
-  from full.
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Inputs["Pinned protocol"] -->|running| Run["Process or worker"]
+    Run -->|measure| Time["Time and latency"]
+    Run -->|measure| Memory["Memory and Disc"]
+    Run -->|compare| Quality["Quality and refusals"]
+    Time -->|correlate| Review["Comparable result"]
+    Memory -->|correlate| Review
+    Quality -->|admite| Review
+```
 
-There is no SLA or proven winner batch/worker/alt engine yet. The results of a run remain in the TMP and
-log; this document holds the methodology.
+<details>
+<summary><strong>Legend - comparability</strong></summary>
+
+- Measure loading, inference and publication separately. Collect only disjunct intervals and record the status
+  of the cache.
+- Compare WER, critical errors and borders before interpreting speed. The number of repetitions limits the
+  conclusion.
+- Archives measurements in TMP. The log notes what was demonstrated for each route.
+
+</details>
+
+<details>
+<summary><strong>References - execution and criteria</strong></summary>
+
+- [Jurnalul probelor](../execution/ATF_Speech_Implementation_Journal.md)
+- [Streaming decision](ATF_Speech_Streaming_Decision.md)
+- [Performance
+  feedback](../feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile)
+
+</details>
+
+| Axis | Ce raportezi |
+|---|---|
+| Time | Duration of order, build, preparation, load, inference, evaluation, publication, flush. Fresh process or persistent worker. |
+| Speed | RTF = audio processing / duration. RTFx is reversed. Includes throughput, first and last text, repetition and p50/p95 when the set allows. |
+| Memorie | Peak RSS of the process tree, heap, cumulative allocations, disc and VRAM. |
+| Calitate | WER integral, S/D/I, critical errors, insertions on non -speech and omissions at borders. |
+| Resistance | Timeout, cancellation, lack of progress, competition, budgets and partial result status. |
+
+The choice of batch/worker/alt engine and a performance ALS remain evaluation criteria.
+
+## Bounded WER evaluation for long replay
+
+The long-replay protocol validates the source WAV hash, acknowledged PCM
+hash and sample count against independent full references. The corpus and
+replay configuration remain external to the checkout.
+
+Long-file replay uses the explicit bounded-band WER evaluator.
+When a full matrix exceeds the existing cell budget, it fits a
+diagonal band within that same budget. It accepts the score only
+when the edit distance proves that all optimal paths fit inside
+the band. The ordinary evaluator keeps its full-matrix budget
+contract, and both use the same normalization and tie-break.
+
+The engine opens once and the cases run sequentially. Reported timings
+separate engine startup, the complete replay call and the interval
+after OPEN. The receipt retains first text, final flush and formatting.
+RTF divides the post-OPEN replay time by audio duration. Session
+artifact bytes exclude the input snapshot and the Extent report.
+The measurements define no latency SLA.
+
+The JSONL revision journal keeps one row per partial. A
+prefix-utf16-v1 row reconstructs the full revision from the first
+textPrefixUtf16 UTF-16 code units of the preceding text followed by
+textSuffix. The first revision starts with an empty previous text.
+FINAL retains its full text field. Older snapshot rows retain text
+as their complete revision. Sample counts, ordering and emission
+timing stay available on each row.
+
+## Long live capture with mocks
+
+LongLiveCaptureComponentTest generates canonical PCM one frame at a time
+for 10, 30 and 60 minutes of samples. It verifies the short final frame,
+the independent capture and recognizer digests and the order of STOP and
+FINAL. Two 30-minute cases inject equal-count PCM substitution and a
+STOP transport timeout. Both retain the acknowledged sample count and
+reject the final receipt.
+
+CaptureIngressTest also delivers a 30-minute prefix and fills the
+32,000-sample queue with whole 2,560-sample frames. The next frame must
+fail explicitly with overflow. This tests the existing queue limit
+with a deterministic producer and consumer schedule.
+
+The duration labels describe sample counts. The report records accelerated
+wall time for regression comparison. Hardware acceptance and acoustic WER
+are measured separately.
 
 <a id="ținta-pentru-fișiere-lungi"></a>
 ## Target for long files
@@ -59,25 +131,31 @@ log; this document holds the methodology.
 The following route is proposed, not implemented:
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
-flowchart LR
-    Probe["Media and resources"] -->|plan| Plan["Typed plan"]
-    Plan -->|size| Windows["Bounded windows"]
-    Windows -->|reconcile| Merge["Text and timeline"]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Input["Average and resources"] -->|plan| Plan["Plan de ferestre"]
+    Plan -->|size| Windows["Ferestre PCM"]
+    Windows -->|reconciliate| Merge["Text and timeline"]
     Merge -->|publish| Output["Audited result"]
 ```
 
 <details>
-<summary><strong>Caption — Window Boundary and Continuity</strong></summary>
+<summary><strong>Legend - Proposition for long files</strong></summary>
 
-- Total duration is not an arbitrary reason for refusal; the window and competition adapt to the
-  operator's explicit resources, engine and budgets.
-- Incremental reading avoids loading the entire clip onto the heap. Overlap, VAD and the merge retain the
-  words and index of the original samples.
-- The persistent model is justified by the benchmark; a new worker class does not prove a benefit by
-  itself and does not impose Python.
-- An impossible plan, cancel or lack of progress produce diagnosis and explicit partial status; a prefix
-  is ​​not published as a complete transcript.
+- The window and competition shall be adapted to the resources, engine and budgets of the operator.
+- The incremental reading and reconciliation keep the original words and positions. The pattern persistence
+  requires benchmark.
+- Cancellation or lack of progress produces diagnosis and explicit partial state.
+
+</details>
+
+<details>
+<summary><strong>References - requirements and limits</strong></summary>
+
+- [LONGFILE
+  Requirement](../feedback/ATF_Speech_Usability_Feedback.md#speech-longfile-01--durată-fără-plafon-arbitrar)
+- [Repeated cost](../feedback/ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile)
+- [WER contract](../../atf-speech/README.md#refuzuri-și-evidence)
 
 </details>
 

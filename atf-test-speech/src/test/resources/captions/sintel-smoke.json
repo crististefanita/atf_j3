@@ -41,5 +41,21 @@
       "maximumWer": 0.2,
       "sha256": "2a6ed7b7ff78602e30ef2fdf5f0ec7e77d63a122d7fe552da8e3e5b32e8700aa"
     }
+  ],
+  "contextExperiments": [
+    {
+      "id": "sintel-c-context",
+      "classification": "paired-development-context; not independent holdout",
+      "comparedCaseId": "sintel-c",
+      "startMillis": 35800,
+      "endMillis": 67500,
+      "file": "sintel-c-context.wav",
+      "seekMode": "precise",
+      "maximumWer": 0.2,
+      "sha256": "a644f44a4c08e8c19487b21aa6d5f58f9890865d2ff3f8e2600cd42f0dbb50ae",
+      "cueIds": ["5", "6", "7", "8", "9", "10", "11", "12"],
+      "targetCueIds": ["6", "7", "8", "9", "10", "11"],
+      "selectionPolicy": "Complete adjacent cues 5-12 after complete cue 4; interval fixed before contextual inference; original C and 0.20 gate unchanged"
+    }
   ]
 }

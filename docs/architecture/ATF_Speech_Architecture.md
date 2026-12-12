@@ -4,50 +4,54 @@
 <a id="pe-scurt"></a>
 ## In short
 
-`atf-speech` holds PCM, media conversion, bounded process, VAD/whisper.cpp, pure valuation and capture
-contracts. `atf-test-speech` composes the product with Kit and JAR Reporting. JUnit and fixture remain in
-test source-set. Common libraries are described in [lib](../../lib/README.md).
+`atf-speech` owns PCM preparation, ASR execution, pure evaluation and adapters.
+`atf-test-speech` assembles acceptance in main and keeps JUnit and fixtures in test.
 
 Source modules: 4.
 
 Test Speech Kit scope: `test`.
 
-Speech Lab provides a [web interface and an HTTP adapter](ATF_Speech_Interfaces.md). HTTP and CLI use the
-common use case from atf-speech. The HTTP contract can also be used by a future Android client.
-
-The hosted variant reuses the screen and AudioWorklet from `atf-speech`, with an adapter to the official
-Sherpa WebAssembly decoder in a worker. This flow does not require a JVM or server on the VM. Java HTTP remains the adapter for native profiles and files. Browser checks and receipt audits remain in
-`atf-test-speech/src/test`; the four modules do not change.
+| Input | Execution | Contract |
+|---|---|---|
+| File through CLI or HTTP | Java and a local Whisper profile | [Command](../execution/ATF_Speech_Usage.md) |
+| Microphone through Java HTTP | Native Sherpa session | [Web and Android](ATF_Speech_Interfaces.md) |
+| Microphone through GitHub Pages | AudioWorklet and Sherpa WASM in the browser | [Hosted app](ATF_Speech_Interfaces.md#folosire-web) |
+| Explicit live source | PCM adapter and persistent Sherpa session | [Sources and capture](../execution/ATF_Speech_Source_Workflows.md) |
 
 <a id="traseul-contractelor"></a>
 ## Contract flow
 
+How does a file lead to an auditable verdict?
+
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
-flowchart LR
-    Report["Reporting JAR"]
-    File["WAV / MP3 / MP4"] -->|explicitly normalizes| Media["Canonical PCM"]
-    Media -->|audits without ASR| Preparation["Typed preparation"]
-    Preparation -->|publishes the observation| Report
-    Media -->|capture| Snapshot["Input + SHA"]
-    Pin["Runtime + model"] -->|verify the hash| Engine["Local process"]
-    Snapshot -->|separate arguments| Engine
-    Engine -->|validate JSON| Result["Transcript and evidence"]
-    Result -->|evaluate| Oracle["Reference + WER"]
-    Oracle -->|publish verdict| Report
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    File["English audio file"] -->|normalize| Media["Canonical PCM"]
+    Media -->|prepare| Prep["Media evidence"]
+    Media -->|pin SHA| Input["Snapshot"]
+    Input -->|transcribe| Engine["Whisper + VAD"]
+    Engine -->|validate JSON| Text["Transcript"]
+    Text -->|compare| WER["Reference + WER"]
+    WER -->|publish| Report["Extent / fallback"]
+    Prep -->|publish INFO| Report
 ```
 
 <details>
-<summary><strong>Legend — responsibilities and rejection paths</strong></summary>
+<summary><strong>Legend — output and verdict</strong></summary>
 
-- The original file remains intact. The bounded snapshot prevents accidental input changes between validation and processing.
-- The process receives separate arguments without a shell. Stdout, stderr and JSON have explicit budgets.
-- The parser rejects incomplete output, foreign language/task/model, and impossible ranges.
-- The reference is independent of the recognizer. The renderer receives evaluated verdicts.
-- `TranscriptAssessment` calculates WER and acceptance once; JUnit and assertion-step reuse the result.
-- Test Kit owns the renderer-neutral `TEST_BODY`; the JUnit Speech adapter activates it per component/E2E invocation. Observation does not replace comparison.
-- Fixture provenance and local inference remain distinct.
-- The independent training branch publishes INFO and receipt; component assertions remain separate comparisons.
+- PCM preparation produces a receipt independently of inference. The operator keeps the original media.
+- Whisper checks the binary and the model, then receives distinct arguments. The parser rejects incomplete or incompatible JSON.
+- The evaluator uses the full transcript and the independent reference. Reporting presents the computed result.
+- In component and E2E tests, Kit evaluates the comparison in TEST BODY. The INFO observedion has a separate contract.
+
+</details>
+
+<details>
+<summary><strong>References — contract sources</strong></summary>
+
+- [Whisper transcription](../../atf-speech/src/main/java/atf/speech/whisper/WhisperCppTranscriber.java)
+- [Transcript evaluation](../../atf-speech/src/main/java/atf/speech/quality/TranscriptAssessment.java)
+- [Reporting adapter](../../atf-test-speech/src/main/java/atf/speech/acceptance/reporting/README.md)
 
 </details>
 
@@ -68,7 +72,7 @@ An unconfirmed end or operator cancellation retains only a partial preview.
 The separate device path requires verified capture bytes before ASR finalization.
 
 `StrictProfileReader` holds bounded reading and binding strictly both profiles. `PreparationEvidence` and
-`MediaPreparationReceipt` belong to Speech; Reporting projection and observation persistence belong main
+`MediaPreparationReceipt` belong to Speech; Reporting projection and observedion persistence belong main
 to the consumer. Preparation does not depend on a ASR result.
 [Performance](../assessment/ATF_Speech_Performance.md) separates the existing costs from the proposed
 adaptive planning.
@@ -76,30 +80,27 @@ adaptive planning.
 <a id="lifecycle-și-timp"></a>
 ## Lifecycle and time
 
-Each Whisper call has an external directory and a fresh process. Runtime and model are checked before
-release; operating system libraries remain platform dependencies, with hashes supplied by the platform.
+| Phase | What to check in the evidence |
+|---|---|
+| Input | Frames determine audio duration. The runtime and model are checked before launch. |
+| Process | Each call uses an external directory and a fresh process, including model loading. |
+| Output | The runner checks the JSON budget periodically and at parse time. The application budget determines result acceptance. |
+| Cleanup | Cleanup stops the process and its observed descendants. Quickly detached children remain outside the demonstrated check. |
+| Report | The JUnit phase, typed observedion and assertion step have distinct meanings. An accuracy verdict requires a reference. |
 
-Cleanup terminates the process and observed descendants. The tests test a real child, timeout and
-interrupt; does not demonstrate containment Windows Job Object for very fast detached children. JSON
-budget is checked periodically and before parsing; it is not a disk quota imposed by the operating system.
-
-The process includes cold charging. Audio duration comes from frames, and validation, version probe,
-process and parsing have separate sources. JUnit phase is not confidence or pure inference time.
-
-Reporting preserves the separation of assertion-step from the typed neutral observation: fields, bodies,
-and external references, visible in Extent/fallback. `Phase.detail` remains internal context. Snapshot
-semantically keeps the name, without copying values or bodies. The operational command publishes INFO
-and does not claim WER without reference.
+Validation, the version probe, process execution and parsing have distinct timings.
+`Phase.detail` is internal context. The semantic snapshot preserves field names.
+[Costs and measurements](../assessment/ATF_Speech_Performance.md)
 
 <a id="starea-acceptanței"></a>
 ## Acceptance status
 
-Six smoke files run on the pin-uit CPU profile, including silence/noise. VAD may change punctuation; JFK
-are S/D/I 2/0/0, nu WER zero. Pragurile originale nu au fost relaxate. The parser keeps the intervals in
-timeline inputs and the native quantization of 10ms, without clamp or regex.
+The smoke run uses six files on the pinned CPU profile, including silence and noise. VAD can change
+punctuation. JFK has S/D/I 2/0/0, and the original WER thresholds still apply. The parser preserves
+input intervals and native 10ms quantization without clamping or regex.
 
 [The requirements](ATF_Speech_Requirements.md) separates operational and acceptance flows.
-[Feedback-ul](../feedback/README.md) keeps the representative corpus, containment, long files and physical
+[Feedback](../feedback/README.md) keeps the representative corpus, containment, long files and physical
 capture as open limits.
 
 For real-time demand, [session
@@ -150,7 +151,7 @@ continuity and acoustic acceptance require their own evidence.
 <a id="coverage-și-oracolele-study"></a>
 ## Coverage and study oracles
 
-SpeechCorpusCoverage and completeness projection belong to main Test Speech; The J0 renderer remains independent. UNKNOWN preserves the lack of an expected in legacy callers. Comparisons and verdicts remain independent of descriptive observations.
+SpeechCorpusCoverage and completeness projection belong to main Test Speech; The J0 renderer remains independent. UNKNOWN preserves the lack of an expected in legacy callers. Comparisons and verdicts remain independent of descriptive observedions.
 
 OriginalReferenceAuthority, PcmPayloadAudit, FrozenStudy and BlindStudyGate are test oracles and fixtures. Preparation and review are not new components Maven or a recognizer. [The Atlas](../assessment/ATF_Speech_Reference_Study.md) separates structural correspondence from semantic sound validation.
 

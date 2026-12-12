@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "classification": "development dialogue corpus; published captions are a comparison reference, not independently adjudicated acoustic truth, blind holdout, diarization acceptance or physical microphone acceptance",
+  "media": {
+    "title": "Elephants Dream",
+    "officialProjectUrl": "https://orange.blender.org/download/",
+    "sourceUrl": "https://archive.org/download/ElephantsDream/ed_hd.mp4",
+    "sha256": "9766c83b135ef10df2d7f5b232058e93cef9199556b2cc44ca234b75e39b1e30",
+    "bytes": 67801890,
+    "durationMillis": 653824,
+    "video": "H.264 640x360; AAC-LC stereo 44100 Hz",
+    "attribution": "(c) copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+    "license": "CC BY 2.5 (official film release)",
+    "mirrorMetadataLicense": "CC BY 3.0 US"
+  },
+  "captions": {
+    "format": "SRT",
+    "origin": "PUBLISHED_SUBTITLE",
+    "language": "en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/TimedText:Elephants_Dream(HQ).webm.en.srt",
+    "file": "elephants-dream-en.srt",
+    "sha256": "8b1d6e46bf7b1161f08c296a008c36f45f1c3a3d26e0a36b411f72c5a4eba62a",
+    "attribution": "Wikimedia Commons subtitle contributors; source page linked above",
+    "speakerLabels": false,
+    "qualityNote": "Published timing and text are pinned; no claim of exact acoustic punctuation, word-level alignment, or speaker identity.",
+    "license": "CC BY-SA 4.0 (Wikimedia Commons terms for unstructured text)",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceRevisionId": "180598373",
+    "sourceMediaFilePage": "https://commons.wikimedia.org/wiki/File:Elephants_Dream(HQ).webm",
+    "sourceMediaLicense": "CC BY-SA 2.5"
+  },
+  "audioPreparation": {
+    "tool": "FFmpeg 8.1.2",
+    "executableSha256": "1326dde4c84ff1f96fe6b8916c5bed29e163e9b5dccf995f6f3db069d143ec5e",
+    "format": "PCM16 mono 16000 Hz",
+    "repositoryFixtureLimitBytes": 1000000,
+    "fullSourceRetainedOutsideRepository": true
+  },
+  "annotationPolicy": "Speaker changes are not labeled because the published SRT has no speaker IDs and no independent acoustic diarization review has been completed. Sentence groups manually distinguish caption punctuation and ellipsis/hyphen continuation; they are not acoustic sentence-boundary truth. Cue layout, voice changes and sentence ends remain separate. No model-specific vocabulary is added.",
+  "cases": [
+    {
+      "id": "ed-clockwork-warning",
+      "startMillis": 267001,
+      "endMillis": 291953,
+      "audioFile": "ed-clockwork-warning.wav",
+      "audioSha256": "630665283bd08a6fb01eeb32686afcbb9b4a6c11da3c8bd42f331f681662c99d",
+      "samples": 399232,
+      "cueIds": ["25", "26", "27", "28", "29", "30", "31", "32", "33"],
+      "referenceText": "Well, don't you ever get tired of this? Tired?!? Emo, the machine is like clockwork. One move out of place... ...and you're ground to a pulp. But isn't it - Pulp, Emo! Is that what you want, pulp? Emo, your goal in life... ...pulp?",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["25"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["26"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["27"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["28", "29"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["30"], "complete": false, "sentenceEnds": 0},
+        {"cueIds": ["31"], "complete": true, "sentenceEnds": 2},
+        {"cueIds": ["32", "33"], "complete": true, "sentenceEnds": 1}
+      ]
+    },
+    {
+      "id": "ed-eyes-command",
+      "startMillis": 341156,
+      "endMillis": 354688,
+      "audioFile": "ed-eyes-command.wav",
+      "audioSha256": "31c1148e5a93a1a335a0aa587de372b890d5fe4cc450b2d15900f7d8253fc109",
+      "samples": 216512,
+      "cueIds": ["34", "35", "36", "37"],
+      "referenceText": "Emo, close your eyes. Why? - Now! Ok. Good.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["34"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["35"], "complete": true, "sentenceEnds": 2},
+        {"cueIds": ["36"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["37"], "complete": true, "sentenceEnds": 1}
+      ]
+    },
+    {
+      "id": "ed-left-right-dialogue",
+      "startMillis": 359070,
+      "endMillis": 379098,
+      "audioFile": "ed-left-right-dialogue.wav",
+      "audioSha256": "cdbee05b45432697c9a3a373711035cad41f343848bc9a7f487104e46f97eede",
+      "samples": 320448,
+      "cueIds": ["38", "39", "40", "41", "42", "43"],
+      "referenceText": "What do you see at your left side, Emo? Nothing. - Really? No, nothing at all. And at your right, what do you see at your right side, Emo? The same Proog, exactly the same... ...nothing! - Great.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["38"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["39"], "complete": true, "sentenceEnds": 2},
+        {"cueIds": ["40"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["41"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["42", "43"], "complete": true, "sentenceEnds": 2}
+      ]
+    },
+    {
+      "id": "ed-safety-interruption",
+      "startMillis": 400105,
+      "endMillis": 407894,
+      "audioFile": "ed-safety-interruption.wav",
+      "audioSha256": "e9d7b6bb9a70f87491472b0760de85a9b1a2c55c55f6ddfe63cdabe1e15f641d",
+      "samples": 124624,
+      "cueIds": ["44", "45", "46"],
+      "referenceText": "Listen Proog! Do you hear that! Can we go here? There? It isn't safe, Emo.",
+      "qualityEligible": true,
+      "maximumWer": 0.2,
+      "speakerStatus": "UNRESOLVED",
+      "speakerTurns": [],
+      "sentenceGroups": [
+        {"cueIds": ["44"], "complete": true, "sentenceEnds": 2},
+        {"cueIds": ["45"], "complete": true, "sentenceEnds": 1},
+        {"cueIds": ["46"], "complete": true, "sentenceEnds": 2}
+      ]
+    }
+  ]
+}

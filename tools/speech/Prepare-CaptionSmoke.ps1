@@ -21,11 +21,15 @@ $video = Join-Path $target 'sintel-short.mp4'
 Invoke-WebRequest -Uri $spec.media.url -OutFile $video -TimeoutSec 120
 if ((Get-FileHash -LiteralPath $video).Hash.ToLowerInvariant() -cne $spec.media.sha256) { throw 'Video source hash mismatch.' }
 Copy-Item -LiteralPath (Join-Path (Split-Path $specPath) 'sintel-en.vtt') -Destination $target
-foreach ($sample in $spec.cases) {
+foreach ($sample in (@($spec.cases) + @($spec.contextExperiments))) {
     $start = ([double]$sample.startMillis / 1000).ToString('0.###', [Globalization.CultureInfo]::InvariantCulture)
     $duration = (([double]$sample.endMillis - $sample.startMillis) / 1000).ToString('0.###', [Globalization.CultureInfo]::InvariantCulture)
     $wav = Join-Path $target $sample.file
-    & $media.executable -v error -n -ss $start -i $video -t $duration -vn -ac 1 -ar 16000 -c:a pcm_s16le $wav
+    if ($sample.seekMode -eq 'precise') {
+        & $media.executable -v error -n -i $video -ss $start -t $duration -vn -ac 1 -ar 16000 -c:a pcm_s16le $wav
+    } else {
+        & $media.executable -v error -n -ss $start -i $video -t $duration -vn -ac 1 -ar 16000 -c:a pcm_s16le $wav
+    }
     if ($LASTEXITCODE -ne 0) { throw "Media preparation failed for $($sample.id)." }
     if ((Get-FileHash -LiteralPath $wav).Hash.ToLowerInvariant() -cne $sample.sha256) { throw "Prepared WAV hash mismatch for $($sample.id)." }
 }

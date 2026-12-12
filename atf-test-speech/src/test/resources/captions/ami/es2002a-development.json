@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "classification": "EN development; real speakers in an AMI scenario meeting",
+  "meeting": "ES2002a",
+  "attribution": "AMI Project consortium, AMI Meeting Corpus, CC BY 4.0; PCM window extraction and word grouping by ATF J3",
+  "source": {
+    "officialAudio": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Mix-Headset.wav",
+    "fetchedAudio": "https://huggingface.co/datasets/ggfox00000/dia-AMICorpus-all/resolve/a249db53de253a3a0a864c93a51d613159dfec7c/amicorpus/ES2002a/audio/ES2002a.Mix-Headset.wav",
+    "audioSha256": "9c76866990fcc8b84006dc32d273ad99df439090b748ebe72103bb78c3216ee7",
+    "audioBytes": 40724524,
+    "annotations": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
+    "annotationsSha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+    "xml": {
+      "ES2002a.A.words.xml": "03e7f37c4b3519ee78396779bbc90e2778b7b7ccd7a7388f7fa3a22cb31f7044",
+      "ES2002a.B.words.xml": "a51156e0b3f1b05d9d1a631206d523c5247d2d6fd851ecfe826317ab261cc17a",
+      "ES2002a.C.words.xml": "c539fca7b7183a2b56be43f2362432a91a4552512ed03df8c4ce96aee75f3330",
+      "ES2002a.D.words.xml": "d4f8b66e53de583c839424323f0e05d038a1426e5628042d03dcd2ee72e68b05"
+    }
+  },
+  "samples": [
+    {
+      "id": "ami-short-handoff",
+      "startMillis": 513060,
+      "endMillis": 516780,
+      "file": "ami-short-handoff.wav",
+      "sha256": "4cb8a9865445e894117efeedd9258d1851b0a6d03dc9a72405a2b213abbcdea3",
+      "frames": 59520,
+      "expectedTurns": [
+        {
+          "speaker": "D",
+          "startMillis": 513060,
+          "endMillis": 514000,
+          "firstWordId": "ES2002a.D.words278",
+          "lastWordId": "ES2002a.D.words282",
+          "text": "Like on the shelf."
+        },
+        {
+          "speaker": "B",
+          "startMillis": 515160,
+          "endMillis": 516780,
+          "firstWordId": "ES2002a.B.words706",
+          "lastWordId": "ES2002a.B.words709",
+          "text": "Um I dunno."
+        }
+      ],
+      "reference": "Like on the shelf. Um I dunno.",
+      "maximumWer": 0.2
+    },
+    {
+      "id": "ami-complete-handoff",
+      "startMillis": 393420,
+      "endMillis": 398710,
+      "file": "ami-complete-handoff.wav",
+      "sha256": "8f2a45339459af74caa2a22f8f303851d5e7688e95bf82850882a34b8c01d0f5",
+      "frames": 84640,
+      "expectedTurns": [
+        {
+          "speaker": "D",
+          "startMillis": 393420,
+          "endMillis": 394210,
+          "firstWordId": "ES2002a.D.words190",
+          "lastWordId": "ES2002a.D.words194",
+          "text": "What kind is it?"
+        },
+        {
+          "speaker": "B",
+          "startMillis": 394870,
+          "endMillis": 398710,
+          "firstWordId": "ES2002a.B.words450",
+          "lastWordId": "ES2002a.B.words458",
+          "text": "Um he's a mixture of uh various things."
+        }
+      ],
+      "reference": "What kind is it? Um he's a mixture of uh various things.",
+      "maximumWer": 0.2
+    },
+    {
+      "id": "ami-overlapping-introductions",
+      "startMillis": 77350,
+      "endMillis": 88900,
+      "file": "ami-overlapping-introductions.wav",
+      "sha256": "f6a4c96b566bd2ae64bfcce5ca68813807c43c474fec01e4e4292c9425d95a52",
+      "frames": 184800,
+      "expectedTurns": [
+        {
+          "speaker": "A",
+          "startMillis": 77440,
+          "endMillis": 80870,
+          "firstWordId": "ES2002a.A.words0",
+          "lastWordId": "ES2002a.A.words12",
+          "text": "Hi, I'm David and I'm supposed to be an industrial designer."
+        },
+        {
+          "speaker": "B",
+          "startMillis": 80810,
+          "endMillis": 81260,
+          "firstWordId": "ES2002a.B.words72",
+          "lastWordId": "ES2002a.B.words73",
+          "text": "Okay."
+        },
+        {
+          "speaker": "D",
+          "startMillis": 82080,
+          "endMillis": 86500,
+          "firstWordId": "ES2002a.D.words4",
+          "lastWordId": "ES2002a.D.words13",
+          "text": "And I'm Andrew and I'm uh our marketing expert."
+        },
+        {
+          "speaker": "C",
+          "startMillis": 85990,
+          "endMillis": 88710,
+          "firstWordId": "ES2002a.C.words0",
+          "lastWordId": "ES2002a.C.words7",
+          "text": "Um I'm Craig and I'm User Interface."
+        }
+      ],
+      "qualityExclusion": "Concurrent words from distinct published speaker tracks; a single linear WER order is ambiguous."
+    }
+  ],
+  "contextControl": {
+    "targetId": "ami-short-handoff",
+    "file": "ami-short-context.wav",
+    "startMillis": 511460,
+    "endMillis": 518380,
+    "frames": 110720,
+    "sha256": "0df7b6c2db1e10f02612505904c6366e3e09808a5d6c115d50b126649fcbcde2",
+    "targetPcmSha256": "add478d282bd545243fbe021df02c64e685f740102b80847093b330bf4b3290c",
+    "prefixFrames": 25600,
+    "suffixFrames": 25600,
+    "scorePolicy": "DIAGNOSTIC_ONLY",
+    "reason": "Context crosses cut annotations and simultaneous speech outside the target; its full output has no linear reference."
+  }
+}

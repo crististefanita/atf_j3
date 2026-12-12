@@ -14,111 +14,127 @@ profiles and file transcription.
 We checked the local J7 source to Git base `09ad5fb`, including the Web adapter and build file Android
 existing in the workspace at the time of analysis.
 
-| Landmark from J7 | Application in Speech Lab |
+| Practice from J7 | Application in Speech Lab |
 |---|---|
-| The Java core receives intents from the Web and Android adapters. | The file command and HTTP call the same PCM preparation, inference, and identity check. |
-| The compact menu groups commands into panels and highlights the main action. | The microphone and transcription panels use the palette, grouping, and 48px controls of the Chess menu. |
-| J7 publishes state via versioned contracts and samples transport and screen separately. | HTTP has schematic 1. The component sample injects an engine. Qualification separates the client-controlled result from the native inference, checked against a reference WAV. |
-| Android client and browser have equivalent contracts. | The future APK can call the same HTTP contract and add the document selector and system permissions. |
-| TeaVM allows Chess rules to run in the browser. | The Sherpa WebAssembly adapter enables inference in the browser worker. Native Java profiles keep the HTTP adapter separate. |
+| The Java core receives intents from the Web and Android adapters. | The file command and HTTP use the same PCM preparation, inference and identity check. |
+| The compact menu groups controls in panels and highlights the primary action. | The microphone and transcription panels use the Chess menu's palette, grouping and 48 px controls. |
+| J7 publishes state through versioned contracts and checks transport and the screen separately. | HTTP uses schema 1. The component check injects an engine. Qualification separates the client-controlled result from native inference, checked against a reference WAV. |
+| The Android client and browser use equivalent contracts. | The Android adapter in the workspace opens the HTTP interface and handles the document picker and export. |
+| TeaVM lets Chess rules run in the browser. | The Sherpa WebAssembly adapter runs inference in the browser worker. Native Java profiles keep the HTTP adapter separate. |
 
 ```mermaid
-flowchart LR
-    Pages["GitHub Pages · HTTPS"] --> Page["Romanian interface"]
-    Page --> Capture["Microphone and AudioWorklet"]
-    Capture --> Wasm["Worker Sherpa WebAssembly"]
-    Wasm --> LiveText["Text revisions and final TXT"]
-    Browser["Optional local client"] --> Http
-    Apk["Future Android client"] -. contract HTTP .-> Http
-    Http["HTTP v1"] --> Sherpa["Native Sherpa session"]
-    Sherpa --> LiveText
-    Cli["Order PowerShell"] --> File["Java file transcription"]
-    Http --> File
-    File --> Motor["Whisper and PCM preparation"]
-    Motor --> Text["Text complet"]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Pages["GitHub Pages"] -->|serves| Browser["Speech Lab"]
+    Browser -->|runs locally| Wasm["Sherpa WASM"]
+    Browser -->|profil local| Http["Java HTTP"]
+    Android["Adap. Android"] -->|deschide| Http
+    Http -->|microfon| Sherpa["Sherpa nativ"]
+    Http -->|file| Whisper["Whisper + VAD"]
 ```
 
 <details>
-<summary><strong>Legend — responsibilities</strong></summary>
+<summary><strong>Legend — interface routes</strong></summary>
 
-- Java owns file validation, binary checking, and native inference.
-- The Web Worker uses the official Sherpa decoder; audio microphone not loaded on server.
-- Web owns display of status, text and export to browser.
-- The future client Android will mediate access to documents and microphone.
-- The contract tests publish the assertions in Extent. Exported text preserves every character.
+- GitHub Pages serves the page and Web runtime. The AudioWorklet and worker process microphone input in the browser.
+- Java HTTP uses native microphone and file profiles. The CLI shares the file pipeline.
+- The Android adapter has its own distribution and qualification process. The APK section describes its status.
 
 </details>
 
+<details>
+<summary><strong>References — adapters and delivery</strong></summary>
+
+- [WebAssembly build](../../tools/speech/Build-SpeechBrowser.mjs)
+- [GitHub Pages workflow](../../.github/workflows/speech-web.yml)
+- [Speech Web server](../../atf-speech/src/main/java/atf/speech/web/SpeechWebServer.java)
+
+</details>
+
+<a id="folosire-web"></a>
 ## Usage Web
 
-1. Open the web link in the README. About 204 MB of runtime and model are downloaded on first access. The
-   page shows the progress; then it shows **Ready**.
-2. Press **Turn on microphone**, allow access and speak in English after **Listening**. The text updates
-   in the scroll field.
-3. Press **Stop** then **Save TXT** after confirming the final result.
+1. Open the Web link in the README. The first visit downloads about 204 MB
+   of runtime and model data. The page shows progress and then displays **Ready**.
+2. Select **Start microphone**, grant access and speak English after **Listening**
+   appears. The text updates in the scrollable field.
+3. Select **Stop** and wait for confirmation of the final result before selecting **Save TXT**.
 
 Inference runs locally in the worker. Closing the page closes the engine and capture. Permanent hosting
 means that the link does not depend on the VM; it does not mean permanent capture. The browser keeps
 downloaded files according to its cache policy. First upload requires connection to hosting.
 
-Web profile is Sherpa 1.13.5 SIMD with `zipformer-en-2023-06-21`, from [the official
-package](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.5). It is a distinct profile from JVM's
-Kroko. The qualification uses the same references and thresholds from the corpus. WebAssembly gets the
-native rate of AudioContext and the official Sherpa resampler converts it to 16 kHz. We don't
-simultaneously force browser conversion to 16 kHz and audio output conversion back to device rate. The
-500ms prefix and 800ms flush have the same rate as the input and do not add to the confirmed duration.
-Budgets remain 160 ms per fragment, 30 minutes per session, 20,000 fragments, 65,536 characters, and 5 s
-per decode request. Queue remains limited to 5s. Local HTTP adapter keeps PCM16 to 16 kHz. There is no
-cloud fallback.
+<details>
+<summary><strong>Web profile and session limits</strong></summary>
 
-The pattern's uniform uppercase text is shown in uppercase and lowercase; text that already contains names
-with majuscule/minuscule is retained. EN `I` pronouns, diacritics, words and numerical values ​​are
-protected. An endpoint asserted by Sherpa ends the segment and preserves the text before the decoder
-resets. STOP ends the last segment. Adding the period does not semantically infer questions, commas, or
-proper names from uniform output. The inference reception also retains the raw text. This presentation is
-specific to the WebAssembly adapter; does not change the native policy of the HTTP adapter.
+| Parameter | Value or behavior |
+|---|---|
+| Web engine | Sherpa 1.13.5 SIMD, English model `zipformer-en-2023-06-21` from the [official package](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.5) |
+| Audio rate | AudioContext supplies the native rate and Sherpa converts it to 16 kHz. Java HTTP receives PCM16 at 16 kHz. |
+| Decoding margins | A 500 ms prefix and 800 ms flush at the input rate fall outside the acknowledged duration. |
+| Budgets | 160 ms per chunk, 30 min per session, 20,000 chunks and 65,536 characters. Decoding and queueing each have a 5 s budget. |
+| Execution | Runs locally in the browser. Web qualification uses a separate profile from Kroko JVM with the same references and thresholds. |
+
+</details>
+
+<details>
+<summary><strong>Case, punctuation and endpointing</strong></summary>
+
+- Uniform uppercase output is converted to sentence case. Mixed case, the pronoun `I`, diacritics and numeric values are preserved.
+- A confirmed endpoint closes the segment and preserves its text before the decoder resets. STOP finishes the last segment.
+- A period follows the confirmed boundary. Questions and proper names need additional signals. The inference evidence also retains raw text.
+- The WebAssembly profile owns its presentation rules. Java HTTP retains the native profile's policy.
+
+</details>
 
 [The collection with subtitles](../audio/ATF_Speech_Caption_Corpus.md) adds independently referenced local
 proofs and Extent assertions. RO recognition and language selector are currently suspended at user
 request. The public interface remains EN-only; preserved diacritics do not turn the EN pattern into an RO
 recognizer.
 
-<a id="cerințe-viitoare-sesiuni-cumulative-și-schimbarea-vocii"></a>
-### Future Requirements: Cumulative Sessions and Voice Change
+<a id="lifecycle-web-livrat-și-schimbarea-vocii-rămasă-deschisă"></a>
+### Web session lifecycle and open speaker-change work
 
-These behaviors are open requirements, not already shipped controls:
-
-- **Start** does not clear the field. Each new session adds the final text after the existing one,
-  separately visible. Partial only rewrites the preview of the active segment; on **Off**, that segment is
-  added only once.
-- **Pause** pauses the audio retrieval without deleting the text or ending it. **Continue** resume
-  capture; if the engine requests a new ASR session, the interface marks the delimiter without losing the
-  previous text.
-- **Clear Text** clears the field and content to be exported later. Already saved TXT files are not
-  deleted. If there are delayed callbacks, they cannot restore deleted text; new speech can produce new
-  text.
-- When changing the voice, the system can start a new speaker segment. This boundary does not prove an
-  identity and does not automatically mean a period or the end of a sentence; punctuation remains a
-  separate decision.
+The controls are in English. Finalized text remains in the editor between sessions.
 
 ```mermaid
-flowchart LR
-    Start[Start · retain text] --> Active[Active segment · update partial text]
-    Active -->|Stop it| Final[Finalize once]
-    Final --> Append[Append to existing text]
-    Append --> Start
-    Active --> Pause[Pause · retain text]
-    Pause --> Resume[Resume capture]
-    Resume --> Active
-    Clear[Clear text] --> Empty[Clear the field and current export]
-    Voice[Schimbare de voce] --> Turn[Segment de vorbitor nou]
-    Turn --> Boundary[Punctuation remains independent]
+stateDiagram-v2
+    direction TB
+    state "Ready" as Idle
+    state "Listening" as Listening
+    state "Paused" as Paused
+    state "Finalizing" as Finishing
+    [*] --> Idle
+    Idle --> Listening : Start microphone
+    Listening --> Paused : Pause
+    Paused --> Listening : Resume
+    Listening --> Finishing : Stop
+    Paused --> Finishing : Stop
+    Finishing --> Idle : FINAL and export
+    Idle --> Idle : Clear text
 ```
 
-Acceptance and owners are tracked separately for [web
-sessions](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
-and [voice
-segmentation](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
+<details>
+<summary><strong>Legend — capture and text</strong></summary>
+
+- During capture, revisions update the active segment. After FINAL, that segment is appended once to the accumulated text.
+- Pause processes the accepted buffer and releases the audio input. Resume reopens the microphone within the same ASR session.
+- Clear text works between sessions and clears the editor and current export.
+- A future speaker-change detector could mark a new turn. Punctuation and speaker identity have separate criteria.
+
+</details>
+
+<details>
+<summary><strong>References — behavior and evidence</strong></summary>
+
+- [Microphone controller](../../atf-speech/src/main/resources/speech-web/microphone.mjs)
+- [Session tests with simulated input](../../atf-test-speech/src/test/js/browser-session.test.mjs)
+- [Browser check and its scope](#verificare-și-limite)
+
+</details>
+
+Follow acceptance and ownership separately for [Web sessions](../feedback/ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite)
+and [speaker segmentation](../feedback/ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou).
 
 <a id="pornire-web"></a>
 
@@ -161,13 +177,18 @@ $profil = Join-Path $env:TEMP "speech-lab-sherpa-$([guid]::NewGuid().ToString('N
 ./tools/speech/Start-SpeechWeb.ps1 -SherpaConfiguration "$profil/sherpa.yaml"
 ```
 
-1. Open the address in `SPEECH_WEB_URL`. Default is `http://127.0.0.1:8765/`.
-2. Press **Turn on microphone** and allow access in the browser.
-3. Speak English when **Listening** appears. The level indicator tracks the captured signal. The
-   intermediate text is updated in the same field. If you scroll up, the page keeps the position. The **At
-   the end of the text** button resumes tracking.
-4. Press **Stop**. After confirming the final text, use **Save TXT**. If the next capture fails to start,
-   the previous end text remains available.
+1. Open `SPEECH_WEB_URL` address. Default is `http://127.0.0.1:8765/`.
+2. Select **Start microphone** and grant browser access. Existing text remains visible
+   each time capture starts.
+3. Speak English when **Listening** appears. The level indicator follows the captured
+   signal, and partial text updates in the same field. Scrolling up keeps your position.
+   **Jump to latest** resumes following the transcript.
+4. **Pause** drains accepted audio and stops receiving PCM. **Resume** reopens the
+   microphone in the same ASR session.
+5. Select **Stop**. After FINAL appears, **Save TXT** exports the completed sessions
+   separated by newlines.
+6. After stopping, **Clear text** clears the field and the current export. An earlier
+   TXT download remains intact. A failed new capture leaves the previous text and export available.
 
 For access from another device use HTTPS. The browser asks for permission on first capture. Audio reaches
 the selected service and the engine keeps PCM and the session log in the `runs` directory declared in the
@@ -244,10 +265,11 @@ criteria](../feedback/ATF_Speech_Interface_Feedback.md)
 | `DELETE /api/v1/microphone/{id}` | Abandon the session. A session without transfer is also released after 45 s. |
 | Failure | Code HTTP and stable error code translated to page. The internal diagnosis is written at work. |
 
-The files of an application sit in a temporary folder and are deleted after processing. The displayed text
-remains on the page until deleted or reloaded. Save TXT before closing the page. The access key remains in
-the form. Closing the page may interrupt the client's response; the started process can continue until
-completion or until the profile expires.
+Request files live in a temporary directory and are deleted after processing.
+The displayed text stays on the page until it is cleared or the page reloads.
+Select **Save TXT** before closing the page. The access key remains in the form.
+Closing the page can interrupt the client response. The process may continue
+until it finishes or reaches the profile deadline.
 
 <a id="verificare-și-limite"></a>
 ## Verification and limits
@@ -289,8 +311,8 @@ launch, previous text, export, focus, and 320, 390, and 1180px widths.
 $env:ATF_PW = 'C:/cale/catre/playwright/index.js'
 node atf-test-speech/src/test/js/browser-microphone-sanity.cjs http://127.0.0.1:8765 C:/cale/catre/chromium.exe atf-test-speech/src/test/resources/audio/jfk-en.wav C:/cale/externa/probe-web
 ~~~
-On the test VM, Whisper 1.9.5 responded to the version probe but did not complete WAV inference. The s-a
-lock also reproduced in the separate native command, one-wire and four-wire. Do not treat starting the
+On the test VM, Whisper 1.9.5 responded to the version probe but did not complete WAV inference. The test
+hang also occurred in the separate native command with one and four threads. Do not treat starting the
 server or installing APK as proof of a real transcript.
 
 The microphone web stream uses Sherpa independent of the file profile. [Feedback for

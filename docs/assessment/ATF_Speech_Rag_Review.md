@@ -1,28 +1,48 @@
 <a id="speech-lab--review-local-cu-rag-și-langgraph"></a>
 # Speech Lab — local review with RAG and LangGraph
 
-Review answers questions about capture, testing, corpora and usage with excerpts from the J3 documentation. Runs locally in Node.js 22 or newer.
+The reviewer runs locally with Node.js 22 or later. It takes a question about
+the J3 documentation or a list of changed files. Both inputs use the same
+LangGraph graph defined in the [CLI](../../tools/speech/review/speech-review.mjs).
 
 ```mermaid
-flowchart LR
-    Q[Question] --> R[Lexical retrieval]
-    C[Changed files] --> I[Select guide and check]
-    I --> V
-    R -->|excerpts| V[Verify SHA-256 and line range]
-    R -->|without sources| A[Insufficient evidence]
-    V -->|match| E[Cited excerpts]
-    V -->|changed| F[Provenance error]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    S(["START"]) --> R["retrieve"]
+    R -->|citations available| V["verify"]
+    R -->|zero citations| A["abstain"]
+    V -->|SHA-256 and lines match| P["publish"]
+    V -.->|exception| X["REVIEW_CITATION"]
+    P --> E(["END"])
+    A --> E
 ```
 
 <details>
 <summary><strong>Caption — response availability</strong></summary>
 
-- Retrieval covers the root README, usage guide, interfaces, test matrix, architecture and dialogue corpus. Each question returns at most three citations.
-- Each citation includes the path, file SHA-256 and inclusive line range. A source change between retrieval and verification blocks the response.
-- The result contains exact extracts. Web public processes audio in the browser. The Review documentation
-  uses a local checkout and does not read audio, transcripts, or reports from outside the stated sources.
+- `retrieve` uses lexical search for `--query` and returns up to three citations.
+  For `--changed`, it applies the impact rules to the exact section headings.
+- `verify` rereads the file and checks SHA-256, the inclusive line range and
+  the cited excerpt. The dashed arrow shows the exception that stops execution.
+- `publish` returns the exact excerpts. `abstain` returns an empty list and
+  still identifies files that need manual review when applicable.
 
 </details>
+
+<details>
+<summary><strong>References — graph, sources and selection</strong></summary>
+
+- [Nodes and transitions](../../tools/speech/review/speech-review.mjs)
+- [Admitted corpus and citation checks](../../tools/speech/review/speech-sources.mjs)
+- [Check selection rules](../../tools/speech/review/speech-impact.mjs)
+- [Routing and refusal tests](../../tools/speech/review/speech-review.test.mjs)
+
+</details>
+
+The declared corpus covers the main README, RAG documentation, usage,
+interfaces, testing, architecture and the dialogue corpus. The reviewer
+reads the declared local documents. Operational audio and transcripts
+remain in the Speech workflow.
 
 <a id="rulare-în-tmp"></a>
 ## Running in TMP
@@ -44,13 +64,13 @@ Pop-Location
 |---|---|
 | `GROUNDED_EXCERPTS` | Sources and excerpts passed verification. |
 | `INSUFFICIENT_SOURCE` | The stated body did not provide a relevant citation. |
-| `REVIEW_CITATION` | s-a source changed or the citation does not correspond to the original. |
+| `REVIEW_CITATION` | A source changed or the citation differs from the original. |
 
 Node tests cover retrieval, missing sources, document modification, and fragment falsification.
 `SpeechReviewComponentTest` uses three CLI JSON receipts and independently recomputes the hash and line range.
 
-For audit JUnit, generate both receipts from the same snapshot. Run the commands from the root of the TMP
-copy, keeping the $review variable from the block above:
+Generate all three JUnit audit receipts from the same snapshot. Run the
+commands from the TMP checkout root with the $review variable defined above.
 
 ```powershell
 $cli = Join-Path $review 'speech-review.mjs'

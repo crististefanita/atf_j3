@@ -4,7 +4,42 @@
 <a id="pe-scurt"></a>
 ## In short
 
-J3 locally converts EN files to EN text. The operational order uses Whisper; Sherpa has Java API incremental and replay support. The Windows prototype offers microphone and loopback explicitly via the LiveSpeechCommand; physical samples still have discontinuities/rejected startup, so do not constitute acceptance for continued use. The guide distinguishes the implementation from readiness and the URL resolver from the actual sound played.
+Choose the source after you have at your disposal: file, microphone, sound played on Windows or a broadcast
+URL.
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Choose["Sursa audio"] -->|file| Batch["Whisper CLI"]
+    Choose -->|microfon| Web["Speech Lab"]
+    Choose -->|sunet Windows| Device["WASAPI"]
+    Choose -->|URL live| YouTube["YouTube preview"]
+    Batch -->|export| TXT["TXT"]
+    Web -->|after STOP| TXT
+    Device -->|STOP validat| TXT
+    YouTube -->|review| Partial["PARTIAL"]
+```
+
+<details>
+<summary><strong>Legend - input and output</strong></summary>
+
+- CLI is the default route for WAV, MP3 and MP4. The Web interface has its own microphone capture.
+- WASAPI is an explicit route with the physical acceptance tracked separately. The operation uses the selected
+  endpoint-ul.
+- Preview-ul direct YouTube has its own URL Resolver and a separate criterion for broadcast continuity. Teams
+  offers native transcription separately.
+
+</details>
+
+<details>
+<summary><strong>References - actual inputs</strong></summary>
+
+- [File command](../../tools/speech/Transcribe-Speech.ps1)
+- [Controlerul Web](../../atf-speech/src/main/resources/speech-web/microphone.mjs)
+- [YouTube command](../../atf-speech/src/main/java/atf/speech/media/live/YouTubeLiveCommand.java)
+- [Windows Capture](../../atf-speech/src/main/java/atf/speech/capture/live/LiveSpeechCommand.java)
+
+</details>
 
 | Necesitate | Variant available | What the J3 proves |
 |---|---|---|
@@ -14,8 +49,8 @@ J3 locally converts EN files to EN text. The operational order uses Whisper; She
 | Teams during the meeting | native Teams transcript | Microsoft service separate from J3 |
 | Audio now playing → subtitles | Windows 11 Live captions | separate Windows facility; no export TXT J3 |
 | Browser / Teams played on a Windows → J3 output | LiveSpeechCommand, SYSTEM_LOOPBACK explicit | WASAPI prototype; continuity and physical quality remain unsupported |
-| Microphone → J3 | LiveSpeechCommand, explicit MICROPHONE | Separate input. Mixing, echo cancellation and acoustic quality have separate scopes. |
-| YouTube watch URL → previzualizare live | YouTubeLiveCommand, extractor and FFmpeg pin-uite | PCM incremental and EOF denial unconfirmed; acceptance on a real YouTube stream remains open |
+| Microfon → J3 | LiveSpeechCommand, explicit MICROPHONE | separate source; without mix/echo cancellation or certified quality |
+| YouTube watch URL → previzualizare live | YouTubeLiveCommand, extractor and FFmpeg pinned | PCM incremental and EOF denial unconfirmed; acceptance on a real YouTube stream remains open |
 
 <a id="fișier-local"></a>
 ## Local file
@@ -40,8 +75,8 @@ a schema profile 1 adds the `deno` field and changes the version. The command do
 JavaScript runtime in the PATH and does not download binaries or remote components. See [extractor
 requirements for EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
 
-In an external directory, create `youtube.yaml` with these fields (JSON is supported in J3 profiles).
-Complete the actual URL and SHA-256:
+In an external directory, created `youtube.yaml` with these fields (JSON is supported in J3 profiles).
+Complete the current URL and SHA-256:
 
 ```json
 {
@@ -77,22 +112,39 @@ difference between first PCM and first text. All intervals are local, monotonic.
 audio before decoding. `null` marks an unavailable measurement. A WER verdict requires an independent
 reference to the exact captured window; automatic captioning does not take the place of that reference.
 
-The extractor asks for active broadcast metadata and chooses only an HLS representation. FFmpeg pin-uit
+The extractor asks for active broadcast metadata and chooses only an HLS representation. FFmpeg pinned
 reads HLS and directly outputs PCM16 mono to 16 kHz on stdout, without intermediate media file. Extractor
 metadata does not demonstrate live point proximity or continuity. [The yt-dlp
 contract](https://github.com/yt-dlp/yt-dlp#usage-and-options) describes extraction dependencies and live
 behavior from the current position.
 
 ```mermaid
-flowchart LR
-    URL["YouTube watch URL"] --> Select["yt-dlp + pinned Deno: active HLS"]
-    Select --> Decode["Pinned FFmpeg: HLS to PCM"]
-    Decode --> Frames["Bounded PCM reads"]
-    Frames --> Sherpa["Sherpa session"]
-    Sherpa --> Partial["Partially replaceable"]
-    Frames -->|EOF or timeout| Stop["Cancel; preserve last partial"]
-    Operator["Enter or console EOF"] --> Stop
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    URL["URL YouTube"] -->|select HLS| Extract["yt-dlp and Deno"]
+    Extract -->|read HLS| Decode["FFmpeg"]
+    Decode -->|emite PCM| Sherpa["Sherpa Session"]
+    Sherpa -->|review| Part["PARTIAL"]
+    Decode -->|EOF / timeout| Cancel["Cancellation"]
+    Operator["Operator"] -->|Enter / EOF| Cancel
 ```
+
+<details>
+<summary><strong>Legend - YouTube preview</strong></summary>
+
+- The extractor requires an active broadcast and an HLS representation. FFmpeg delivers PCM16 mono to 16 kHz.
+- EOF, timeout or operator shutdown only retains the last partial revision. Continuity upstream and distance
+  from live edge have separate samples.
+
+</details>
+
+<details>
+<summary><strong>Reference - source and session</strong></summary>
+
+- [YouTubeLiveCommand](../../atf-speech/src/main/java/atf/speech/media/live/YouTubeLiveCommand.java)
+- [Sesiunea Sherpa](../../atf-speech/src/main/java/atf/speech/sherpa/SherpaStreamSession.java)
+
+</details>
 
 ## YouTube finit
 
@@ -106,7 +158,10 @@ yt-dlp --no-playlist --no-overwrites -f bestaudio `
   -Configuration C:\ATF-runtime\runtime.yaml -Metadata -Report
 ```
 
-This is a file stream after download, without realtime J3 display. Upstream options for live do not implement reconnect, live edge, EOF, or loss auditing in J3. We don't hide them in a script presented as live. Mutable URL and automatic subtitling are not independent oracle for quality tests. The acquisition in this example has not been tested on actual video in the current increment.
+This is a file stream after download, without real J3 display. Upstream options for live do not implement
+reconnect, live edge, EOF, or loss auditing in J3. We don't hide them in a script presented as live. Mutable
+URL and automatic subtitle are not independent oracle for quality tests. The acquisition in this example has
+not been tested on current video in the current increase.
 
 <a id="teams-și-subtitrări-live-disponibile-acum"></a>
 ## Teams and live captions available now
@@ -118,7 +173,12 @@ To immediately read the sound played in Windows 11, `Win+Ctrl+L` opens Live capt
 <a id="prototipul-j3-live--lansare-explicită"></a>
 ## J3 live prototype — explicit release
 
-Do not start capture from default tests. Separately prepare profile Sherpa pin-uit and an external capture profile after [the device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#explicit-profile-and-operation). In IntelliJ select main class `atf.speech.capture.live.LiveSpeechCommand`, classpath of the Speech module with its dependencies and arguments `C:/ATF-runtime/capture.yaml C:/ATF-runtime/sherpa.yaml`. Build agent remains in TMP. The equivalent on an already resolved classpath is:
+Do not start capture from default tests. Separately prepare profiles Sherpa pinned and an external capture
+profile after [the device
+atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md#explicit-profile-and-operation). In
+IntelliJ select main classes `atf.speech.capture.live.LiveSpeechCommand`, classath of the Speech modules with
+its dependencies and arguments `C:/ATF-runtime/capture.yaml C:/ATF-runtime/sherpa.yaml`. Build agent remains
+in TMP. The equal on an already resisted classath is:
 
 ```powershell
 java -cp $SpeechRuntimeClasspath atf.speech.capture.live.LiveSpeechCommand `
@@ -127,34 +187,61 @@ java -cp $SpeechRuntimeClasspath atf.speech.capture.live.LiveSpeechCommand `
 
 `$SpeechRuntimeClasspath` must contain the staged compiled classes and resolved dependencies; is not the name of a shipped JAR. A prebuilt launcher remains UX-02. For browser/Teams choose `SYSTEM_LOOPBACK` on endpoint where playback is heard; for own voice choose `MICROPHONE` separately. Not all or both sides of a call are automatically captured. device change does not produce a hidden fallback.
 
-Enter asks for STOP and drain; EOF/Ctrl+C/deadline cancel. Before `FINAL`, J3 compares positions, number
-and SHA-256 of accepted PCM with STOP evidence. capture/ASR profiles must have compatible budgets. Receipt
-and ASR input remain in the external directory with operator retention. [Trials, limits and
-opt-ins](../audio/ATF_Speech_Device_Capture.md).
+For the microphone, wait for the line `Capturing MICROPHONE` Enter asks STOP and Drain. EOF, Ctrl + C and
+budget overruns cancel. `FINAL`, J3 check positions PCM, number of samples, and SHA-256 in respect of proof
+STOP. La succes, `Transcript TXT /` indicate the local file, and `ASR_UNVERIFIED` indicates lack of an
+acoustic verdict. `live-speech-failure.txt` receipts input ASR stay in the external directories.
+[Prohibitions, limits and eighty-ins](../audio/ATF_Speech_Device_Capture.md).
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
-flowchart LR
-    Device["Explicit microphone or render mix"] -->|isolated WASAPI| PCM["PCM and source offset"]
-    PCM -->|bounded buffer| Session["Sherpa session"]
-    Session -->|revise partial text| Display["Operator preview"]
-    PCM -->|STOP + count + SHA| Proof["Complete source verified"]
-    Proof -->|authorize finish| Output["FINAL and external receipt"]
-    Session --> Output
-    Output -->|acceptance adapter| Reporting["Extent or fallback in tests"]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Open["Sherpa OPEN"] -->|start| Device["WASAPI izolat"]
+    Device -->|read| PCM["PCM and positions"]
+    PCM -->|fuel| Session["Sherpa Session"]
+    Session -->|review| Display["PARTIAL"]
+    PCM -->|STOP validat| Proof["Count and SHA"]
+    Proof -->|permite finish| Output["FINAL and TXT"]
+    Session -->|transcript| Output
 ```
 
 <details>
-<summary><strong>Caption — Implemented and yet to be demonstrated</strong></summary>
+<summary><strong>Legend - STOP confirmed</strong></summary>
 
-- The source has start/stop/cancel explicitly. Valid EOF, lost connection and cancel remain distinct results.
-- Capture rejects discontinuities and cancels ASR. Reconnect network and continuous rotation are still open; we do not repeat the inference after uncertain acceptance.
-- The bounded buffer refuses to overflow; rotation per hour of audio remains to be implemented, without loss of frame or revisions.
-- Recognition remains in Speech; display and reporting do not own device and generate no references.
-- Tests start with controlled source, then real replay, then device/network explicitly chosen.
+- ASR source and session have distinct states. Discontinuity or overflow-ul cancels session.
+- The verified STOP shall reconcile the position, number of samples and SHA-256. The end result and receipt
+  shall remain external.
+- Acceptance first challenges a controlled source, then real replicay and finally device or explicit network.
+
+</details>
+
+<details>
+<summary><strong>References - continuity and completion</strong></summary>
+
+- [Atlas WASAPI](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+- [Transcriere live](../../atf-speech/src/main/java/atf/speech/capture/live/LiveSpeechTranscriber.java)
+- [Acceptance of catch](../audio/ATF_Speech_Device_Capture.md)
 
 </details>
 
 Integration priority is YouTube directly, then the microphone; the loopback browser remains a separate
-route. [Feedback-ul live](../feedback/ATF_Speech_Live_Audio_Feedback.md) retains the acceptance criteria.
+route. [Feedback live](../feedback/ATF_Speech_Live_Audio_Feedback.md) retains the acceptance criteria.
 Conversational quality is measured separately by [holdout](../audio/ATF_Speech_Holdout.md).
+
+<a id="probă-live-controlată-în-vm"></a>
+### Live sample controlled in VM
+
+Play the microphone separately and play from VM. For the first microphone sample, read the Please open the
+blue folder. The weather is clear today. Once after the catch confirmation line and press Enter after the
+phrase. For playback, explicitly select endpoint-ul output and use the low volume EN sample checked by SHA-256
+with the same reference. Record the route and keep the reference before indifference. [Manifestul
+mostrei](../../atf-test-speech/src/test/resources/audio/manifest.json)
+
+Keep separately the proof of delivery and the quality verdict. The delivery requires the confirmed STOP, same
+number of samples and SHA to catch and ASR, FINAL and TXT. The delivery requires the WER only on the verified
+TXT, with the reference set before running. The existing fixture threshold is 0,15. The reading by an operator
+is a distinct sample with the attestation of the spoken words.
+
+Measure the time from RADY to the first line PARTIAL and FINAL or error output. For sound latency, record
+separately on the same QPC the playback or source marking. A discontinuity or a timeout keeps receipts
+and concludes the sample without acoustic verdict.

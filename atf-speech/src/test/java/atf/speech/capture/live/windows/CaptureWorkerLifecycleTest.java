@@ -135,7 +135,7 @@ class CaptureWorkerLifecycleTest {
             assertEquals(101, receipt().statistics().capturedSamples());
             String trace = Files.readString(temporary.resolve("capture-packet-trace.tsv"));
             assertTrue(trace.contains("# observedPackets\t2\n"));
-            assertTrue(trace.lines().anyMatch(line -> line.startsWith("2\t") && line.endsWith("\t101\t102\t1\t202\t-1\t-1\tREJECTED")));
+            assertTrue(trace.lines().anyMatch(line -> line.startsWith("2\t") && line.endsWith("\t101\t102\t1\t202\t-1\t-1\t101\tREJECTED")));
             assertTrue(receipt().diagnostic().contains("native discontinuity flag / packetSequence=2 / acceptedPackets=1"));
             assertFalse(Files.exists(temporary.resolve("capture-delivery.json")));
         }

@@ -24,11 +24,12 @@
                 <p id="mic-status" role="status" aria-atomic="true"></p>
                 <div class="mic-readings">
                     <meter id="mic-level" min="0" max="1" value="0" aria-label="Microphone level" title="Captured audio level"></meter>
-                    <span id="mic-time" aria-label="Acknowledged audio duration">00:00</span>
+                    <span id="mic-time" aria-label="Confirmed audio duration">00:00</span>
                 </div>
             </div>
             <div class="home-group mic-actions">
                 <button id="mic-start" class="home-primary" type="button" disabled>Start microphone</button>
+                <button id="mic-pause" type="button" aria-pressed="false" disabled hidden>Pause</button>
                 <button id="mic-stop" type="button" disabled>Stop</button>
             </div>
             <p id="mic-error" role="alert" hidden></p>
@@ -40,7 +41,7 @@
             <textarea id="live-text" rows="10" readonly lang="en" spellcheck="false"
                       aria-describedby="mic-status"></textarea>
             <div class="home-tools">
-                <button id="mic-follow" type="button" hidden>Jump to latest text</button>
+                <button id="mic-follow" type="button" hidden>Jump to latest</button>
                 <a id="mic-save" class="action primary" download="transcriere.txt" hidden>Save TXT</a>
                 <button id="mic-clear" type="button" disabled>Clear text</button>
             </div>
@@ -55,7 +56,7 @@
                 <input id="media" type="file" aria-describedby="file-name formats" disabled required>
             </div>
             <p id="file-name" aria-live="polite">No file selected.</p>
-            <p id="formats">Loading engine options.</p>
+            <p id="formats">Loading supported formats…</p>
             <button id="start" class="primary" type="submit" disabled>Transcribe</button>
         </form>
         <p id="status" role="status" aria-atomic="true"></p>

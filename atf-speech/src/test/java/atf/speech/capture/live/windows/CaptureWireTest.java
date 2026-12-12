@@ -5,6 +5,7 @@ import atf.speech.capture.live.CaptureEvidence;
 import atf.speech.capture.live.CaptureFailure;
 import atf.speech.capture.live.CaptureSettings;
 import atf.testkit.AtfUnitTest;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.*;
@@ -23,6 +24,17 @@ class CaptureWireTest {
         Path file = directory.resolve("request.wire"); CaptureWire.writeRequest(file, settings());
         assertArrayEquals(new byte[]{65,84,70,67,1,1}, Arrays.copyOf(Files.readAllBytes(file),6));
         assertEquals(settings(), CaptureWire.readRequest(file));
+    }
+    @Test void processSelectorSurvivesProfileAndWireWithoutOpeningADevice() throws Exception {
+        var settings = new CaptureSettings(CaptureSettings.Source.SYSTEM_LOOPBACK, "process:1234",
+                CaptureSettings.Role.CONSOLE, directory, 2560, 32000, 100, 10000, 10000, 5000);
+        Path profile = directory.resolve("process.json");
+        new ObjectMapper().writeValue(profile.toFile(), settings);
+        var loaded = CaptureSettings.load(profile);
+        Path request = directory.resolve("capture-request.wire");
+        CaptureWire.writeRequest(request, loaded);
+        assertEquals(settings, CaptureWire.readRequest(request));
+        assertEquals(1234, loaded.renderProcessId());
     }
     @Test void readyConsumesOnlyItsHeaderAndLeavesEveryPcmByte() throws Exception {
         var expected = new CaptureWorkerMessages.Ready(1, device()); var bytes = new ByteArrayOutputStream();

@@ -2,15 +2,40 @@
 
 ## At a glance
 
-This increment adds explicit microphone and selected system-output capture
-to the persistent English ASR session. It keeps the seven-module deployment
-and consumed Core C2 and J10 Reporting pairs. Production source, controls and process
-containment belong to Speech; observation projection belongs to consumer main.
-JUnit, physical-device smoke, fixtures and oracles remain in test.
+Speech owns the Windows capture worker and the persistent English ASR session.
+Consumer main projects observedions. JUnit, physical smoke, fixtures and
+oracles live in test. The [live library provenance](../../library-provenance.json)
+records the selected binaries.
 
-The [device atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
-is the context map for settings, native ownership, queue/pipe, STOP/cancel,
-receipts and CLI. The ASR quality gate remains independent and unchanged.
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Device["Windows source"] -->|reads PCM| Worker["WASAPI worker"]
+    Worker -->|queues frames| Parent["Parent process"]
+    Parent -->|streams| ASR["Sherpa session"]
+    Parent -->|checks STOP| Proof{"Count and SHA match?"}
+    Proof -->|yes| Final["Finish and TXT"]
+    Proof -->|no| Cancel["Cancel and diagnose"]
+    ASR -->|revises| Partial["PARTIAL"]
+```
+
+<details>
+<summary><strong>Legend — verified completion</strong></summary>
+
+- The explicit profile selects one microphone or render endpoint. The worker maintains packet positions and a bounded queue.
+- The parent reconciles STOP, sample count and SHA before asking ASR to finish. An incomplete source retains diagnostic evidence.
+- A verified TXT establishes delivery. Acoustic quality requires a reference and its own gate.
+
+</details>
+
+<details>
+<summary><strong>References — device and session</strong></summary>
+
+- [Capture atlas](../../atf-speech/src/main/java/atf/speech/capture/live/README.md)
+- [Native worker](../../atf-speech/src/main/java/atf/speech/capture/live/windows/WindowsCaptureWorkerMain.java)
+- [Live transcriber](../../atf-speech/src/main/java/atf/speech/capture/live/LiveSpeechTranscriber.java)
+
+</details>
 
 ## Evidence boundaries
 
@@ -45,7 +70,7 @@ actual speaker-to-microphone acoustic path; Java Sound's default output is
 not an attested endpoint-ID mapping. A failed routing/continuity probe cannot
 be attributed solely to the recognizer. Add `atf.speech.report.renderer=FALLBACK` for the other
 renderer. Different device runs have different physical inputs; their outcomes
-need not match. The same observation/verdict must never be changed by rendering.
+need not match. The same observedion/verdict must never be changed by rendering.
 
 ## Platform decision
 
@@ -82,7 +107,7 @@ Keep technical delivery, physical continuity and acoustic quality separate.
 The two-second initial native probe accepted canonical output from both
 endpoints on this Windows host. The microphone reported later discontinuities
 and clock anomalies; idle loopback returned no packets before the silent
-clock increment. These observations motivated explicit rejection and the
+clock increment. These observedions motivated explicit rejection and the
 owned render clock. They are not successful real-time transcription evidence.
 
 Fresh complete test and renderer results are recorded in the implementation
@@ -137,12 +162,11 @@ continuity or permission to ignore a reported glitch.
 
 ## Independent native comparison
 
-A task-local managed .NET/NAudio 2.2.1 probe, downloaded from the official NuGet registry
-with package/assembly SHA-256 receipts, exercised the same selected endpoint.
-Its STA/MMCSS capture had no JNA, ASR, Java queue or transcript oracle. It
-observed **five later discontinuities in 2012 ms at native IEEE float
-44.1 kHz/stereo, and six in 2003 ms at canonical PCM16/16 kHz/mono**. Both used
-an explicit silent render owner and a 1000 ms capture buffer; no audio was saved.
+A task-local managed .NET/NAudio 2.2.1 probe, downloaded from the official NuGet registry with
+package/assembly SHA-256 receipts, exercised the same selected endpoint. Its STA/MMCSS capture had no JNA,
+ASR, Java queue or transcript oracle. It observed **five later discontinuities in 2012 ms at native IEEE float
+44.1 kHz/stereo, and six in 2003 ms at canonical PCM16/16 kHz/mono**. Both used an explicit silent render
+owner and a 1000 ms capture buffer; no audio was saved.
 
 This reproduces loss independently of the Java binding and ASR. It does not
 identify hardware, driver, audio engine or shared-host contention as the sole
@@ -179,7 +203,9 @@ Reporting source, binaries, root catalog and provenance are not rewritten by
 this device increment. The [journal](../execution/ATF_Speech_Implementation_Journal.md)
 keeps the precise run scopes, prior failed checkpoints and current result.
 
-## Current J10 delivery
+<a id="current-j10-delivery"></a>
+
+## J10 delivery checkpoint
 
 Live subsequently delivered Reporting J10; Core C2, the seven-module catalog
 and the audio/ASR implementation remain unchanged. The consumer plus governance
@@ -306,7 +332,7 @@ receipt itself stays in its original session directory.
 The first two renderer matrices each execute fourteen cases: six original
 WAV quality and two projection fixtures PASS; all six actual source attempts
 reject later DISCONTINUITY. Seven of twelve maximum observed packet gaps
-are below 100 ms; five exceed it. First packet observation is 1.35-4.28 ms
+are below 100 ms; five exceed it. First packet observedion is 1.35-4.28 ms
 after Start returns, while Start entry-to-first-packet is 16.90-155.86 ms.
 Read/ingress maxima are below 2.69/16.52 ms in this finite matrix. These facts
 do not exclude an earlier backend glitch or establish a sole host cause.
@@ -322,7 +348,7 @@ service; the final implementation measures those calls separately.
 Both owned guest ETW session starts return Access is denied (2147942405).
 No trace session was created, no global session stopped and no privilege or
 VM setting changed. There is no ETW evidence or DPC/ISR attribution from
-these failed starts. Native timing remains local observation, not a repair.
+these failed starts. Native timing remains local observedion, not a repair.
 
 The operator confirms VBox.log is not accessible from this guest. Its host
 location is `C:\Users\Cristi\Documents\Codex\Windows 11 VM Clean\Windows 11 VM Clean\Logs\VBox.log`.
@@ -332,12 +358,11 @@ The next causal trace requires read-only host Audio/HDA/backend/timing logs
 and an authorized guest scheduling trace correlated to a fresh bounded run.
 No host workaround is adopted from version identity or analogy alone.
 
-The split trace locates a 279.27 ms elapsed event-wait call in one failed
-loopback attempt; clock service stays below 0.97 ms in that attempt. Event
-waiting is requested for 50 ms, but these elapsed observations include the
-binding/runtime and possible guest/host descheduling. They are not isolated
-kernel CPU or DPC measurements. The GC diagnostic above is a separate run.
-[Microsoft's wait contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
+The split trace locates a 279.27 ms elapsed event-wait call in one failed loopback attempt; clock service
+stays below 0.97 ms in that attempt. Event waiting is requested for 50 ms, but these elapsed observedions
+include the binding/runtime and possible guest/host descheduling. They are not isolated kernel CPU or DPC
+measurements. The GC diagnostic above is a separate run. [Microsoft's wait
+contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
 defines the wait state; no timer/power workaround is adopted from this sample.
 
 A task-local ABBA experiment changes only loopback start order. Original A1

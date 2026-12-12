@@ -43,11 +43,11 @@ threshold or hiding tokens in gates. We do not confuse L1 metadata with individu
 ## Pre-recorded selection
 
 [Planul](../../atf-test-speech/src/test/resources/study/edacc-study-v2.json) and
-[pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json) are in test resources;
+[pinurile](../../atf-test-speech/src/test/resources/study/edacc-study-v2-pins.json) are in the test resources;
 the 84 WAV files are external. Selection was made from 5,900 available metadata lines, before new
-audio/inference, by SHA-ranking in the declared roster, with 12–40 words per source.
+audio/inference, by SHA-ranking in the declared roster, with 12 -40 words per source.
 
-| Partition | Sources | Speakers | Conversations | Related conditions |
+| Partition | Sources | Speeches | Conversations | Related conditions |
 |---|---:|---:|---:|---:|
 | DEVELOPMENT | 16 | 8 | 4 | 48 |
 | BLIND_V2 | 12 | 12 | 6 | 36 |
@@ -58,35 +58,42 @@ V2 use disjoint subsets of split EdAcc test; they are not renamed as split upstr
 model drive remains unknown.
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8}}}%%
-flowchart LR
-    Original["STM + speaker + interval"] --> Audit["Structural audit"]
-    Audit --> V1["V1 preserved intact"]
-    Dev["Disjoint development"] --> Decision["Candidat fixat"]
-    Review["Review acustic independent"] --> Gate["Gate V2"]
-    Decision --> Gate
-    Gate -->|only after release| Blind[V2 / a new assessment]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Original["STM and intervals"] -->|reconciliate| V1["V1 frozen"]
+    Dev["Development disjunct"] -->|fix| Candidate["Candidate and evidence"]
+    Review["Review acustic"] -->|sign| Gate{"Binding V2 valid?"}
+    Candidate -->|provide hash| Gate
+    Gate -->|valid| V2["Assessment of V2"]
+    Gate -->|incomplet| Closed["V2 remains blind"]
 ```
 
 <details>
-<summary><strong>Caption—independence and levels of evidence</strong></summary>
+<summary><strong>Legend - transition to blind evaluation</strong></summary>
 
-- The conversation, including the other party and the P0/P1/P2 parties, is the unit of isolation. Checking
-  for a different speaker ID is not enough.
-- Oracles, selection, augmentation, gate blind and JUnit adapters are in test. Main of the consumer holds
-  only the projection and coverage of the report.
-- Review does not display assumptions ASR. An UNREVIEWED template does not constitute approval.
-- Candidate/review release links selection, pins, effective profile and evidence development via hash.
-  Gate checks binding; it cannot attest itself that a man has listened or that the pattern is good.
-- An open V2 becomes set seen. Alt tuning requires development and a later blind version without
-  retrospective rewriting of this plan.
+- Isolation uses complete conversation, including the other interlocutor and P0/P1/P2 parts.
+- The reviewer listens without the ASR hypothesis. A UNREVIEWED template leaves -ul cooking closed.
+- Releases -ul link selection, pins, profile and development evidence. Gate checks binding-ul. The quality
+  is measured at running.
+- After first evaluation, V2 becomes seen set. Another tuning cycle requires development and a subsequent
+  blind version.
+
+</details>
+
+<details>
+<summary><strong>Reference - authority, plan and gate</strong></summary>
+
+- [Original
+  authority](../../atf-test-speech/src/test/java/atf/speech/tests/holdout/reference/OriginalReferenceAuthority.java)
+- [Frozen study](../../atf-test-speech/src/test/java/atf/speech/tests/holdout/study/FrozenStudy.java)
+- [Gate blind](../../atf-test-speech/src/test/java/atf/speech/tests/holdout/BlindStudyGate.java)
 
 </details>
 
 <a id="experimentul-eof-pe-development"></a>
 ## The EOF experiment on development
 
-The Kroko pin-uit encoder declares decode_chunk_len=128 and T=141. The profile used had EOF 12,800
+The Kroko pinned encoder declares decode_chunk_len=128 and T=141. The profile used had EOF 12,800
 samples. Three values ​​were pre-registered, with the same models, audio, references, threads, decoding
 and deadlines. The third value was corrected to the existing configurable maximum of 32,000 before
 inference; the amendment and the first manifest are kept in the external journal.
@@ -102,32 +109,57 @@ the 2s variant after the partial rate. There is no automatic retry, timeout incr
 introduced from this experiment. The next candidate must be compared on development, with audited oracles,
 completeness and declared resources, before consuming V2.
 
-The standalone `jfk-en` control uses the existing pin-uite source and reference, strict threshold 0.15,
-and a separate assertion for the last token. The first selection has 3/3 PASS in each renderer; reconciled
-recheck Extent has two PASS and one startup TIMEOUT, no acoustic evaluation for that call. It is not a
-selected excerpt from EdAcc by score and does not prove conversational acceptability. We don't block
-development on a user attestation for the uncertain case.
+<a id="calibrare-publică-librispeech"></a>
+## LibriSpeech Public Calibration
+
+For an English control with an independent transcript, we pinned revision 71cacbfb7e2354c4226d01e70d77d5fca3d04ba1 of the
+[LibriSpeech mirror](https://huggingface.co/datasets/openslr/librispeech_asr/commit/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1).
+[OpenSLR SLR12](https://www.openslr.org/12/) specifies CC BY 4.0. Before inference, deterministic selection chose the first eligible row of 10–35 words for three speaker IDs per validation split. The manifest records assignment and original FLAC checksums. The repository keeps six derived 16 kHz mono PCM16 files under 1 MB. This is a development control.
+
+| Partition | Utterances | Reference words | S/D/I | Strict WER | Per-utterance threshold | Result |
+|---|---:|---:|---:|---:|---:|---|
+| clean/validation | 3 | 75 | 3/0/0 | 4,00% | 15% | 3/3 PASS |
+| other/validation | 3 | 69 | 8/0/0 | 11,59% | 15% | 3/3 PASS |
+| total | 6 | 144 | 11/0/0 | 7,64% | 15% per utterance | 6/6 PASS |
+
+The diagnostic breakdown of those 11 substitutions is clean: 3 final punctuation / 0 lexical; other: 4 final
+punctuation / 4 lexical. Classification does not change score and is not used as an alternative threshold.
+
+Replay Use Sherpa ONNX WebAssembly 1.13.5 and zipformer model-en-2023-06-21. receipts correspond to
+hashes and sample count; timeline-ul incremental e monoton, the TXT complete fillets and STOP sub 5 s. These
+are local files already loaded, not measuring by microfon/live sau SLA. Extent publish six individual
+assessments and aggregated reconciliation; ceiling remains 0,15 per utterance.
+
+All 11 substitutions remain in the canonical EN_CASE_WHITESPACE_NFC_V1 score. Seven coincide with
+the final missing point of public reference, and four remain lexical. We have not relaxed normalization,
+threshold or verdict. A separate lexical diagnosis can guide future triage, but does not replace WER strict.
+other is spoken read, not proof of noise or non speakers-nativiThe small result does not cancel those. 4
+failures on TOS dialogue, 94/96 failures EdAcc V1 or requirement V2 Blind; model not adjusted on this sample.
+Independent control `jfk-en` uses the existing pinned source and reference, the strict 0,15 threshold, and a separate
+assertion for the last token. The first selection has 3/3 PASS in each renderer; reconciliated reverification
+Extent has two PASS and a TIMEOUT startup without acoustic evaluation for that call. It is not a selected
+fragment of EdAcc We do not block development on a user attestation for uncertain cases.
 
 <a id="coverage-și-rapoarte"></a>
 ## Coverage and reports
 
-`SpeechCorpusCoverage` belongs to main Test Speech. Expected/evaluated/missing are separated from WER and
-the verdict. A partial summary shows INCOMPLETE; the sum must correspond to the evaluated number. The
-legacy caller without expected gets UNKNOWN, without invented completeness. V1 and study use overload
-typed. JSON full and condition panels remain distinct from preview 240. `corpus-summary.json` retains
-existing group format; typed completeness is in report fields and in `acceptance-observation.json`.
-"Complete corpus summary" means payload in full, including when the assessment is INCOMPLETE; the verdict
-and the 26 absences remain explicit.
+`SpeechCorpusCoverage` belongs to main Test Speech. Expected/evaluated/missing are separated from WER and the
+verdict. A partial summary shows INCOMPLETE; the sum must correspond to the evaluated number. The legacy
+caller without expected gets UNKNOWN, without invented completeness. V1 and study use overload typed. JSON
+full and condition panels remain distinct from preview 240. `corpus-summary.json` retains existing group
+format; typed complement is in report fields and in `acceptance-observation.json`. "Complete corpus summary"
+means payload in full, including when the assessment is INCOMPLETE; the verdict and the 26 absences remain
+explicit.
 
 `SpeechReferenceAuditComponentTest` has three scenarios and compares the archived native evidence with the
 original authority; PASS stands for reconciliation, not acoustic quality. Attach the copy of the actual
 inventory read, with all references and assumptions in full, plus the V1 selection/pins.
-`recordSupportingArtifact` in the consumer adapter binds URI/SHA without fabricating result or verdict
-ASR; J0 still applies the policy of randare/embedding. Thus preview 240 of a comparison is not the only
-evidence available. `SpeechStudyContractComponentTest` checks the two arrays without ASR.
-`SpeechStudyAuditSuite` aggregates them into five scenarios. `SpeechStudyE2eTest` performs inference only
-with opt-in, and `SpeechStudySuite` composes the component and E2E. Any clip and micro-WER stay at max
-0.15; comparisons are collapsible.
+`recordSupportingArtifact` in the consumer adapter binds URI/SHA without fabricating result or verdict ASR; J0
+still applies the policy of randare/embedding. Thus preview 240 of a comparison is not the only evidence
+available. `SpeechStudyContractComponentTest` checks the two arrays without ASR. `SpeechStudyAuditSuite`
+aggregates them into five scenarios. `SpeechStudyE2eTest` performs inference only with opt-in, and
+`SpeechStudySuite` composes the component and E2E. Any clip and micro-WER stay at max 0.15; comparisons are
+collapsible.
 
 <a id="pregătire-și-review-independent"></a>
 ## Independent preparation and review
@@ -186,11 +218,11 @@ These external profiles keep the same six hashes and budgets; only the EOF diffe
 | Witness E2E development | 1 quality FAIL in each renderer, WER 35% | 105,760 samples delivered, zero ERROR/SKIP/container failure |
 | Portable training | 84 variants, manifest byte-identic; three preflight refusals | no ASR, crop, overwrite or network fallback |
 
-The default full attempt stopped in `NativeProcessTest` with four FAILs and one ERROR; the unmodified
-class passed separately 14/14. The final technical Gate is an explicit selection, not a fully declared
-green reactor. These differences and startup Sherpa have criteria in [feedback
+The default full attempt stopped in `NativeProcessTest` with four FAILs and one ERROR; the unmodified class
+passed separately 14/14. The final technical Gate is an explicit selection, not a fully declared green
+reactor. These differences and startup Sherpa have criterion in [feedback
 engine](../feedback/ATF_Speech_Engine_Feedback.md#checkpoint-proces--rezultat-complet-și-rezultat-izolat).
-Runs/repeats overlap; the numbers in the table do not add up as single coverage.
+Runs/repeats overlap; the numbers in the table not add up as single coverage.
 
 [Feedback left](../feedback/ATF_Speech_Quality_Feedback.md) · [V1 and original
 results](../audio/ATF_Speech_Holdout.md) · [Diary](../execution/ATF_Speech_Implementation_Journal.md).

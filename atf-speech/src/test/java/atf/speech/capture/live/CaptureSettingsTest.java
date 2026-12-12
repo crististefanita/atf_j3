@@ -38,4 +38,12 @@ class CaptureSettingsTest {
         valid.put("queueSamples", 32000); valid.put("maximumWallMillis", 0); mapper.writeValue(profile.toFile(), valid);
         assertThrows(SpeechFailure.class, () -> CaptureSettings.load(profile));
     }
+    @Test void processSelectorRejectsWrongSourceAndNonCanonicalPid() {
+        for (String endpoint : new String[]{"process:", "process:0", "process:001", "process:+4", "process:2147483648"}) {
+            assertThrows(IllegalArgumentException.class, () -> new CaptureSettings(CaptureSettings.Source.SYSTEM_LOOPBACK,
+                    endpoint, CaptureSettings.Role.CONSOLE, temporary, 2560, 32000, 100, 10000, 10000, 5000));
+        }
+        assertThrows(IllegalArgumentException.class, () -> new CaptureSettings(CaptureSettings.Source.MICROPHONE,
+                "process:1234", CaptureSettings.Role.CONSOLE, temporary, 2560, 32000, 100, 10000, 10000, 5000));
+    }
 }

@@ -4,28 +4,44 @@
 <a id="pe-scurt"></a>
 ## In short
 
-Build and agent tests run in a single TMP directory. Live contains sources, documentation and approved
-Core/Reporting JAR/POM pairs; output intermediates remain in staging.
+Use a dedicated TMP directory. The manifest pins the approved files and
+their identity in the live checkout. The guard verifies the source again
+before promotion.
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"15px"},"themeCSS":".nodeLabel, .nodeLabel p { font-size: 15px !important; line-height: 1.35 !important; } .edgeLabel, .edgeLabel p { font-size: 12px !important; font-weight: 400 !important; line-height: 1.2 !important; }","flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":28,"padding":8,"diagramPadding":16}}}%%
-flowchart LR
-    Live["Live"] -->|capture| Baseline["Manifest"]
-    Baseline -->|isolate| Stage["TMP"]
-    Stage -->|check| Proof["Build and checks"]
-    Proof -->|reconcile| Guard["Guard Core"]
-    Guard -->|promote| Approved["Approved files"]
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart TD
+    Live["Live sources"] -->|pin hashes| Manifest["Manifest"]
+    Manifest -->|isolate| TMP["TMP stage"]
+    TMP -->|run| Proof["Checks and review"]
+    Proof -->|verdict| Gate{"Sufficient evidence?"}
+    Gate -->|yes| Guard["Core guard"]
+    Guard -->|check for drift| Promotion["Promotion"]
+    Gate -->|no| Feedback["Active feedback"]
 ```
 
 <details>
-<summary><strong>Caption — scope and promotion</strong></summary>
+<summary><strong>Legend — decisions and promotion</strong></summary>
 
-- The manifest fixes the approved paths and hash live before writing.
-- Drift blocks promotion; no mirror, reset or default wipe is used.
-- Atomicity is per file, not per batch or between workspaces.
-- The actual live status is checked after any promotion error.
+- Record the live paths and hashes in the manifest before editing. Drift blocks promotion.
+- Review compares the change with the source, contract and execution evidence. Record any open criterion in feedback with an owner and a check for closure.
+- Replacement is atomic per file. After a promotion error, verify the live checkout's actual state.
 
 </details>
+
+<details>
+<summary><strong>References — verification and synchronization</strong></summary>
+
+- [Synchronization protocol](ATF_Workspace_Synchronization.md)
+- [Core binary contract](../governance/libraries/ATF_Core_Consumer.md)
+- [Documentation governance](../../atf-tests/README.md)
+
+</details>
+
+When reviewing documentation, check its meaning against the source. Then
+use governance checks for anchors, tables and disclosure sections. Review
+diagrams at narrow widths as well. This diagram describes manual review in
+J3. Its decision model follows the LangGraph pilot in J8.
 
 <a id="execuție"></a>
 ## Execution

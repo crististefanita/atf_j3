@@ -80,7 +80,9 @@ code { overflow-wrap: anywhere; }
 .home-tools:has(> :not([hidden])) { margin-block-start: .4rem; }
 .access { margin-block-start: 1rem; }
 .microphone-controls { padding: 4px; gap: 0; }
-.mic-actions { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, auto); }
+.mic-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mic-actions:has(#mic-pause[hidden]) { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, auto); }
+.mic-actions button { justify-content: center; text-align: center; }
 .microphone-state {
     display: flex;
     justify-content: space-between;
