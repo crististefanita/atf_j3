@@ -1,11 +1,22 @@
-# ATF J3 — controale de modificare a testelor
+# J3 test-change register
+
+<a id="atf-j3--controale-de-modificare-a-testelor"></a>
 
 <a id="pe-scurt"></a>
+
 ## Overview
 
-This registry keeps the basis and scope of -ul verified changes. J3 has seven own governance checks; the
-registry does not claim the existence of a Git of testChanges equivalent to J0. Contracts remain with the
-owner and results and limits in [jurnal](../execution/ATF_Speech_Implementation_Journal.md).
+Local tests and controls belong to J3. J0 maintains the shared rules and libraries.
+
+JUnit reads the [executable controls](ATF_Workspace_Test_Controls.md#test-change-review) for the reviewed base and paths. These controls cover transcription, capture, corpora, metrics and Validation.
+
+This register retains historical entries and their commands. The [implementation journal](../execution/ATF_Speech_Implementation_Journal.md) records the results and limits of each proof.
+
+[Speech governance](../../atf-tests/README.md) · [J0 library register](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md)
+
+[Original register](https://github.com/crististefanita/atf_j3/blob/e7d829c17724edf63eb330fba2fea724cd8f8d13/docs/ATF_Test_Changes_Baseline.md)
+
+## Verified technical controls
 
 <details>
 <summary><strong>Control tehnic verificat — CONTRACTS-J3-96</strong></summary>

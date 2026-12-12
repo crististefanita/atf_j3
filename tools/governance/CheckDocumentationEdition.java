@@ -47,6 +47,8 @@ class CheckDocumentationEdition {
             + "without recording|for the|of the|on the|to the|build and test");
     private static final Pattern ROMANIAN_SUFFIX =
             Pattern.compile("(?iu)\\b[\\p{L}]+-(?:ului|urilor|urile|elor)\\b");
+    private static final Path WORKSPACE_CONTROLS = Path.of("docs", "governance", "ATF_Workspace_Test_Controls.md");
+    private static final Pattern CONTROL_ID = Pattern.compile("^  - id: ([A-Z][A-Z0-9-]+)\\s*$");
     private static final Pattern YAML_DESCRIPTION = Pattern.compile("^\\s+reason:\\s+(.+)$");
     private static final Pattern RAG_QUERY = Pattern.compile(
             "--query\\s+(?:'microfon browser captură PCM'|'neutrino astrophysics quasar')");
@@ -147,9 +149,23 @@ class CheckDocumentationEdition {
                 }
             } else if (block.language().equals("yaml") || block.language().equals("yml")) {
                 var body = block.body().split("\\n");
+                var pairedIds = root.relativize(file).equals(WORKSPACE_CONTROLS)
+                        ? block.body().lines().map(CONTROL_ID::matcher).filter(match -> match.matches())
+                                .map(match -> match.group(1)).collect(Collectors.toSet())
+                        : Set.<String>of();
+                String ownSuffix = english ? "-EN" : "-RO";
+                String otherSuffix = english ? "-RO" : "-EN";
+                boolean otherEdition = false;
                 for (int index = 0; index < body.length; index++) {
+                    var control = CONTROL_ID.matcher(body[index]);
+                    if (control.matches()) {
+                        String id = control.group(1);
+                        // A paired receipt binds its original reason to the control fingerprint.
+                        otherEdition = id.endsWith(otherSuffix)
+                                && pairedIds.contains(id.substring(0, id.length() - otherSuffix.length()) + ownSuffix);
+                    }
                     var description = YAML_DESCRIPTION.matcher(body[index]);
-                    if (description.matches()) {
+                    if (description.matches() && !otherEdition) {
                         inspectText(root, file, block.start() + index + 1, description.group(1), english, findings);
                     }
                 }

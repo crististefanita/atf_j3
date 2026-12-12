@@ -2,6 +2,49 @@
 
 The J0 Test Change Gate reads these source-bound controls. The [historical J3 register](ATF_Test_Changes_Baseline.md) retains the original commands and evidence.
 
+<a id="test-change-review"></a>
+
+## Reviewing a change
+
+JUnit applies the shared J0 gate to the Git base and J3 paths. Run the smallest check that covers the affected rule in an isolated checkout.
+
+```mermaid
+%%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
+flowchart LR
+    accTitle: Reviewing a test change
+    accDescr: The base and path select the control. The native result supports the register entry.
+    Scope["Reviewed diff"] -->|selects| Control["Local control"]
+    Control -->|names| Proof["JUnit proof"]
+    Proof -->|supports| Record["Register"]
+```
+
+<details>
+<summary><strong>Legend — scope, proof and register</strong></summary>
+
+- The J3 profile defines protected paths. Set `atf.governance.testChanges.baseRef` to the full reviewed base for the explicit check.
+- The JUnit check reads feedback and the entries in this file. Retain the selection and Surefire result for the reviewed change.
+- The archive retains earlier decisions. Device qualification and acoustic checks retain their own evidence.
+
+</details>
+
+<details>
+<summary><strong>References — scope and verification</strong></summary>
+
+- [Protected path scope](../../config/test-change-paths.txt)
+- [Native check](../../atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java)
+- [Owner feedback](../feedback/README.md)
+- [J0 library register](https://github.com/crististefanita/atf_j0/blob/main/docs/governance/ATF_Test_Changes_Baseline.md)
+
+</details>
+
+<details>
+<summary><strong>Run the native check</strong></summary>
+
+```powershell
+mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl" "-Datf.governance.testChanges.baseRef=$base" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+</details>
 
 ## J3-DOC-GOVERNANCE-PACKAGES-20261210
 
