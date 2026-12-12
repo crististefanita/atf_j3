@@ -39,7 +39,7 @@ public final class HoldoutPreparation {
                 .writerWithDefaultPrettyPrinter().writeValueAsString(result) + "\n", StandardOpenOption.CREATE_NEW);
         System.out.println("HOLDOUT_MANIFEST=" + manifest); System.out.println("HOLDOUT_CASES=" + pins.size());
     }
-    static short[] pcm(Path file) throws IOException {
+    public static short[] pcm(Path file) throws IOException {
         try (var input = new RandomAccessFile(file.toFile(), "r")) {
             input.seek(12);
             while (input.getFilePointer() < input.length()) {
@@ -52,7 +52,7 @@ public final class HoldoutPreparation {
         }
         throw new IOException("Missing PCM data");
     }
-    static void write(Path file, short[] samples) throws IOException {
+    public static void write(Path file, short[] samples) throws IOException {
         var bytes = ByteBuffer.allocate(Math.addExact(44, Math.multiplyExact(samples.length, 2))).order(ByteOrder.LITTLE_ENDIAN);
         bytes.put("RIFF".getBytes()).putInt(bytes.capacity() - 8).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1);
         bytes.putInt(16000).putInt(32000).putShort((short) 2).putShort((short) 16).put("data".getBytes()).putInt(samples.length * 2);

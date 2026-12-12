@@ -85,7 +85,7 @@ public final class FrozenHoldout {
     public Spec spec() { return spec; }
     public List<Case> cases() { return cases; }
     public Path manifestPath() { return directory.resolve("manifest.json"); }
-    static String textHash(String text) {
+    public static String textHash(String text) {
         try { return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8))); }
         catch (java.security.NoSuchAlgorithmException failure) { throw new IllegalStateException(failure); }
     }

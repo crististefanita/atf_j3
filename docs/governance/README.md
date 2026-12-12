@@ -45,6 +45,6 @@ node $descriptor.loader test-matrix .
 
 These commands inspect source and documentation. Record runtime acceptance with its own native receipt.
 
-The existing Maven workspace-governance selection checks the eight-entry documentation budget and Java packages of `atf-tests`.
+The existing Maven workspace-governance selection checks the eight-entry documentation budget and Java packages under `src/main/java` and `src/test/java` in the four Maven modules.
 
 [Executable test-change controls](ATF_Workspace_Test_Controls.md) govern exact paths against the reviewed Git base.

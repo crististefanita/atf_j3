@@ -1,13 +1,13 @@
 package atf.speech.tests.holdout;
 
 /** Deterministic test augmentation in PCM units. A common headroom gain prevents clipping without changing SNR. */
-final class ControlledNoise {
-    record Mix(short[] samples, double gain, double measuredSnrDb) {
-        Mix { samples = samples.clone(); }
+public final class ControlledNoise {
+    public record Mix(short[] samples, double gain, double measuredSnrDb) {
+        public Mix { samples = samples.clone(); }
         @Override public short[] samples() { return samples.clone(); }
     }
     private ControlledNoise() { }
-    static Mix white(short[] source, long seed, double snrDb) {
+    public static Mix white(short[] source, long seed, double snrDb) {
         if (source.length == 0 || !Double.isFinite(snrDb) || snrDb < 0 || snrDb > 60) throw new IllegalArgumentException("Invalid fixture SNR");
         var noise = new double[source.length]; double signalEnergy = 0, noiseEnergy = 0; long state = seed & 0xffffffffL;
         for (int i = 0; i < source.length; i++) {

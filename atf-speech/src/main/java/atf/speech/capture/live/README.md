@@ -24,8 +24,8 @@ flowchart LR
 <details>
 <summary><strong>References — source and checks</strong></summary>
 
-- [Device ownership](WasapiDevice.java)
-- [Worker and parent boundary](WindowsPcmSource.java)
+- [Device ownership](wasapi/WasapiDevice.java)
+- [Worker and parent boundary](windows/WindowsPcmSource.java)
 - [ASR composition](LiveSpeechTranscriber.java)
 
 </details>
@@ -91,8 +91,8 @@ flowchart LR
 <details>
 <summary><strong>References — source and checks</strong></summary>
 
-- [Packet trace](CapturePacketTrace.java)
-- [Ingress policy](CaptureIngress.java)
+- [Packet trace](windows/CapturePacketTrace.java)
+- [Ingress policy](windows/CaptureIngress.java)
 - [Device checks](../../../../../../../../docs/audio/ATF_Speech_Device_Capture.md)
 
 </details>

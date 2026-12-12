@@ -1,5 +1,6 @@
 package atf.speech.sherpa;
 
+import atf.speech.sherpa.text.FinalTextIntegrity;
 import atf.speech.*;
 import atf.speech.capture.PcmFrame;
 import atf.speech.streaming.*;

@@ -1,5 +1,8 @@
 package atf.speech.tests.e2e;
 
+import atf.speech.acceptance.reporting.corpus.SpeechCorpusContext;
+import atf.speech.acceptance.reporting.corpus.SpeechCorpusCoverage;
+import atf.speech.tests.holdout.study.FrozenStudy;
 import atf.speech.*;
 import atf.speech.acceptance.reporting.*;
 import atf.speech.audio.PcmWaveFile;

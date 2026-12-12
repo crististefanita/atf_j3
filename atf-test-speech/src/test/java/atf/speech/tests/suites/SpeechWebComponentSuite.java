@@ -1,7 +1,7 @@
 package atf.speech.tests.suites;
 
 import atf.speech.web.SpeechWebComponentTest;
-import atf.speech.tests.component.CaptionReferenceComponentTest;
+import atf.speech.tests.component.evidence.CaptionReferenceComponentTest;
 import atf.testkit.AtfIntegrationTest;
 import org.junit.platform.suite.api.ConfigurationParameter;
 import org.junit.platform.suite.api.SelectClasses;

@@ -1,7 +1,7 @@
 package atf.speech.tests.component;
 
 import atf.speech.audio.PcmWaveFile;
-import atf.speech.tests.holdout.FrozenStudy;
+import atf.speech.tests.holdout.study.FrozenStudy;
 import atf.speech.tests.support.SpeechComponentTest;
 import atf.testkit.assertions.RecordedAssertions;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;

@@ -1,5 +1,7 @@
 package atf.speech.tests.component;
 
+import atf.speech.tests.holdout.reference.OriginalReferenceAuthority;
+import atf.speech.tests.holdout.reference.PcmPayloadAudit;
 import atf.speech.audio.PcmWaveFile;
 import atf.speech.acceptance.reporting.SpeechObservation;
 import atf.speech.configuration.StrictProfileReader;

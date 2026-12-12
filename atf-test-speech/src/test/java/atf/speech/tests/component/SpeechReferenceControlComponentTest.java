@@ -7,7 +7,7 @@ import atf.speech.audio.PcmWaveFile;
 import atf.speech.quality.*;
 import atf.speech.sherpa.*;
 import atf.speech.streaming.*;
-import atf.speech.tests.holdout.FrozenStudy;
+import atf.speech.tests.holdout.study.FrozenStudy;
 import atf.speech.tests.support.*;
 import atf.testkit.assertions.RecordedAssertions;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;

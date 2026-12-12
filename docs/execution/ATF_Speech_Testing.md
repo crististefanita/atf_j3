@@ -55,20 +55,20 @@ A check mark identifies a level declared in executable sources. A dash indicates
 
 For classes without a declared level, use the test inventory's classification. Record the explicit selection and its declared level separately.
 
-The [native witness profile](../../config/atf-native-test-matrix.json) names an executable case for each checked cell. For the integration suite, the witness is a selected member of [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java).
+The [native witness profile](../../config/atf-native-test-matrix.json) names an executable case for each checked cell. For the integration suite, the witness is a selected member of [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java).
 
 <a id="selecții-după-sursa-dovezii"></a>
 ## Selections by evidence source
 
 | Objective | Selection | Input and evidence |
 |---|---|---|
-| PCM preparation and rejection paths | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileComponentSuite.java) | WAV and local controls without a model. JUnit and Extent audit. |
+| PCM preparation and rejection paths | [SpeechFileComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileComponentSuite.java) | WAV and local controls without a model. JUnit and Extent audit. |
 | Web HTTP | [SpeechWebComponentSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechWebComponentSuite.java) | Local server with an injected engine. HTTP responses and session states. |
 | Web text and controller | [Node tests](../../atf-test-speech/src/test/js/) | Controlled events for punctuation, `PARTIAL`, interruptions and Stop/Clear. TAP verdict. |
 | Browser interface | [Headless checks](#dialog-live-ritmat-și-întreruperi-web) | Mock for UI regression. Pinned WAV and Sherpa WASM for paced audio. |
 | Corpus with references | [CaptionReferenceComponentTest](#dialoguri-de-film-și-recepții-wasm) | The source, time window and local PCM. Inference uses explicit selections. |
-| File through the real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
-| Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/LiveCaptureSuite.java) | Device opt-in. PCM delivery and acoustic quality have separate verdicts. |
+| File through the real engine | [SpeechFileE2eSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/file/SpeechFileE2eSuite.java) | Prepared Whisper profile, full transcript and WER against an independent reference. |
+| Windows capture | [LiveCaptureSuite](../../atf-test-speech/src/test/java/atf/speech/tests/suites/capture/LiveCaptureSuite.java) | Device opt-in. PCM delivery and acoustic quality have separate verdicts. |
 | Android | [APK check](../architecture/ATF_Speech_Interfaces.md#aplicația-android) | Artifact identity, permissions, capture and local saving on Android. |
 | Project rules and review | [Governance](../../atf-tests/README.md), [RAG](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare) | Structure, provenance and citations. The selected test's execution determines its verdict. |
 

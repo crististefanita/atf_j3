@@ -5,7 +5,7 @@ import atf.speech.json.SpeechJsonWriter;
 import atf.speech.media.FfmpegSettings;
 import atf.speech.sherpa.SherpaSettings;
 import atf.speech.sherpa.SherpaStreamEngine;
-import atf.speech.streaming.LivePartialTranscriber;
+import atf.speech.streaming.partial.LivePartialTranscriber;
 import atf.speech.streaming.StreamUpdate;
 import java.io.*;
 import java.nio.file.*;

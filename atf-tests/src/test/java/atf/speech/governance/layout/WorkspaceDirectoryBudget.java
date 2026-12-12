@@ -16,8 +16,11 @@ public final class WorkspaceDirectoryBudget {
     public static List<PackageCohesionRules.Finding> check(Path workspace) throws IOException {
         var groups = new TreeMap<String, Set<String>>();
         collect(workspace, workspace.resolve("docs"), ".md", groups);
-        collect(workspace, workspace.resolve("atf-tests/src/main/java"), ".java", groups);
-        collect(workspace, workspace.resolve("atf-tests/src/test/java"), ".java", groups);
+        for (String module : List.of("atf-validation", "atf-speech", "atf-test-speech", "atf-tests")) {
+            for (String sourceSet : List.of("main", "test")) {
+                collect(workspace, workspace.resolve(module).resolve("src/" + sourceSet + "/java"), ".java", groups);
+            }
+        }
         return PackageCohesionRules.check(groups, 8, Map.of());
     }
 

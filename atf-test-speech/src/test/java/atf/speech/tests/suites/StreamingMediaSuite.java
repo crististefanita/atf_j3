@@ -1,6 +1,6 @@
 package atf.speech.tests.suites;
 
-import atf.speech.tests.component.StreamingMediaComponentTest;
+import atf.speech.tests.component.media.StreamingMediaComponentTest;
 import atf.speech.tests.e2e.StreamingMediaE2eTest;
 import org.junit.platform.suite.api.*;
 

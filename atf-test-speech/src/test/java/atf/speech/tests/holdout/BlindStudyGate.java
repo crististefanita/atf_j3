@@ -1,5 +1,6 @@
 package atf.speech.tests.holdout;
 
+import atf.speech.tests.holdout.study.FrozenStudy;
 import atf.speech.audio.PcmWaveFile;
 import atf.speech.configuration.StrictProfileReader;
 import java.io.IOException;
