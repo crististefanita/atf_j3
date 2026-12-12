@@ -4,9 +4,17 @@
 
 Testele și controalele locale aparțin proiectului J3. J0 întreține regulile și bibliotecile comune.
 
-JUnit citește [controalele executabile](ATF_Workspace_Test_Controls.md#test-change-review) pentru baza și căile revizuite. Aceste controale acoperă testele pentru transcriere, captură audio, corpusuri, metrici și Validation.
+Pornește de aici pentru revizuirea testelor protejate, de la calea schimbată la rezultatul nativ și la istoricul controalelor.
 
-Acest registru păstrează intrările istorice și comenzile lor. Rezultatele și limitele probelor rămân în [jurnalul de implementare](../execution/ATF_Speech_Implementation_Journal.md).
+<a id="test-change-review"></a>
+
+## Revizuirea unei schimbări
+
+1. Compară schimbarea cu baza Git revizuită. Consultă [profilul căilor protejate](../../config/test-change-paths.txt) pentru a stabili ce intră în revizie.
+2. Caută controlul pentru aceeași bază și cale în [controalele executabile](ATF_Workspace_Test_Controls.md#test-change-review). O schimbare nouă se declară în [feedbackul responsabilului](../feedback/README.md).
+3. Rulează selecția cerută de control și păstrează rezultatul nativ. [Verificarea JUnit](../../atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java) citește controalele și feedbackul J3.
+
+Pentru o revizie încheiată, consultă [controalele istorice](#controale-tehnice-verificate) și [jurnalul de implementare](../execution/ATF_Speech_Implementation_Journal.md) pentru rezultatele și limitele probelor.
 
 [Guvernanța Speech](../../atf-tests/README.md) · [Registrul bibliotecii J0](https://github.com/crististefanita/atf_j0/blob/main_RO/docs/governance/ATF_Test_Changes_Baseline.md)
 
