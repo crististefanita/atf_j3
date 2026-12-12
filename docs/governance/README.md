@@ -24,9 +24,14 @@ Executable examples remain literal. In the [RAG guide](../assessment/ATF_Speech_
 
 The gate uses the [J0 Governance Kit g19 artifact](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar) from `atf_j0` commit `98b18ad0baa03785e233be0db5d03f09b71d9ddd` with its [pinned SHA-256](../../config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256). For an offline run with Java 21, pass the target branch as the final argument.
 
+<details>
+<summary><strong>Verify documentation language and links</strong></summary>
+
 ```powershell
 java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar tools/governance/CheckDocumentationEdition.java . main
 ```
+
+</details>
 
 <a id="shared-documentation-governance"></a>
 ## Reuse of J0 documentation governance
@@ -37,11 +42,16 @@ J3 uses the [pinned J0 tools distribution](../../config/atf-documentation-tools.
 
 From an isolated checkout with JDK 21 and the Node version required by the descriptor, run:
 
+<details>
+<summary><strong>Run the documentation and test-matrix checks</strong></summary>
+
 ```powershell
 $descriptor = Get-Content -Raw config/atf-documentation-tools.json | ConvertFrom-Json
 node $descriptor.loader project-documents . atf_j3 crististefanita
 node $descriptor.loader test-matrix .
 ```
+
+</details>
 
 These commands inspect source and documentation. Record runtime acceptance with its own native receipt.
 

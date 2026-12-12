@@ -23,10 +23,15 @@ From the root of a consumer TMP staging, `mvn -B validate` installs the five pai
 repository Maven. Then reload root POM in IntelliJ, using the same Maven repository as bootstrap. Do not
 use `systemPath`, repository file with hierarchy or a JAR added manually in the IDE.
 
+<details>
+<summary><strong>Install the library pairs and verify the consumer</strong></summary>
+
 ```powershell
 mvn -B validate
 mvn -B -pl atf-tests -am "-Dtest=WholeAtfGovernanceSuiteTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
+
+</details>
 
 WholeAtfGovernanceSuiteTest is the selection of J1/J2; J3 uses SpeechWorkspaceGovernanceTest in the same
 order. Orders are for own staging; add `-Dmaven.repo.local=<TMP>/m2` to both. A `-pl` that omits the root

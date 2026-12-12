@@ -51,10 +51,15 @@ flowchart LR
 
 Run from the consumer root, in an owned TMP copy:
 
+<details>
+<summary><strong>Install the platform libraries and compile tests</strong></summary>
+
 ```powershell
 mvn -B -ntp -N validate
 mvn -B -ntp -DskipTests test-compile
 ```
+
+</details>
 
 The root validate phase installs the five real POM/JAR pairs into the selected Maven local repository. Use the same Maven settings and local repository in IntelliJ, then reload the root POM. Dependencies use `atf.core.version`, `atf.reporting.version`, `atf.console.version`, `atf.mock.version` and `atf.testkit.version`; source modules must not be restored to satisfy imports.
 
