@@ -1,0 +1,39 @@
+{
+  "project": "atf_j3",
+  "edition": "main_RO",
+  "sourceBase": "bcec625ca5b653f4dc8e388250d07b3b86fa26da",
+  "package": {
+    "coordinate": "atf.api:atf-reporting:1.0.0-j34",
+    "jar": "lib/atf-reporting-1.0.0-j34.jar",
+    "jarSha256": "a1c0a3f507f5d71a64aded55e05aac79cd7519c47e04019edc9ff18a5cf145c4",
+    "pom": "lib/atf-reporting-1.0.0-j34.pom",
+    "pomSha256": "da477cc83354d7dbf0e6c7a5f6ce106354e51cafa73081ab58822a22c115f6f0"
+  },
+  "checks": {
+    "scope": "native Maven tests and packaged-JAR probe",
+    "selector": "PreparationReportTest,SpeechReportRunObservationTest",
+    "nativeTests": [
+      {
+        "class": "atf.speech.acceptance.reporting.PreparationReportTest",
+        "cases": [
+          "bothRenderersRetainTwoIndependentPreparationOnlyInvocations"
+        ],
+        "sha256": "7b6d068c6a8f4367abcc5455ecd15578910d055c6c7d8ec86c6fc3b45e55c821"
+      },
+      {
+        "class": "atf.speech.acceptance.reporting.SpeechReportRunObservationTest",
+        "cases": [
+          "setupOnlyAbortStillPublishesHonestMetadataInBothRenderers"
+        ],
+        "sha256": "01fd4a93455617d5b14167552452068ff95f69b6ff9ebb8f1e647fd17f396e09"
+      }
+    ],
+    "packagedJarProbe": {
+      "codeSourceVerified": true,
+      "plainComparisonPreserved": true,
+      "basicCredentialMasked": true
+    },
+    "runId": "7ebc24dc-233e-4469-b8f4-a286e6439772",
+    "mavenLogSha256": "769b613081dd98d08856b6879b69957f36c71c1852bf29eab2f15c81df4b67fb"
+  }
+}
