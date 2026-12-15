@@ -36,6 +36,8 @@ flowchart LR
 
 Consultă [POM-ul reactorului](../pom.xml) pentru versiunile curente și [proveniența pachetelor](../library-provenance.json) pentru valorile hash corespunzătoare.
 
+CI pentru documentație folosește [distribuția Governance Kit](../config/atf-governance-tools/) și [profilul toolkitului](../config/atf-documentation-tools.json). Cele cinci perechi Maven de mai sus deservesc consumatorul Speech.
+
 ## Integrare
 
 Dintr-o copie TMP proprie a unui consumator ATF, rulează `mvn -B -ntp -N validate` pentru a instala perechile în depozitul Maven selectat. Folosește același JDK și depozit Maven în IntelliJ, apoi reîncarcă POM-ul rădăcină.
