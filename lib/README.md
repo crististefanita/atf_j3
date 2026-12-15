@@ -36,6 +36,8 @@ flowchart LR
 
 Use the [reactor POM](../pom.xml) for current versions and the [package provenance](../library-provenance.json) for the corresponding hashes.
 
+Documentation CI uses the separate [Governance Kit distribution](../config/atf-governance-tools/) and its [toolkit profile](../config/atf-documentation-tools.json). The five Maven pairs above serve the speech consumer.
+
 ## Integration
 
 From an owned TMP copy of an ATF consumer, run `mvn -B -ntp -N validate` to install the pairs into the selected Maven repository. Use the same JDK and Maven repository in IntelliJ, then reload the root POM.
