@@ -28,4 +28,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - uses: crististefanita/atf_j0/.github/actions/library-layout@f0286e27311a93678d895aabfaa1eef92ee91176
+      - uses: crististefanita/atf_j0/.github/actions/library-layout@986c1d43bef556db66309afef97849265ade611b
