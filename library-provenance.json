@@ -5772,21 +5772,21 @@
     "feedbackOwner": "atf_j0",
     "feedbackRegistry": "atf_j0/docs/feedback/README.md"
   },
-  "coordinate": "atf.api:atf-reporting:1.0.0-j34",
+  "coordinate": "atf.api:atf-reporting:1.0.0-j35",
   "producerDirectory": "atf-reporting",
-  "producerHead": "19dfb53d01322fa23344f0fa97c561fe3f717125",
+  "producerHead": "1a755c8537723311c49f379cf8f6fa44a4b72b0b",
   "producerHasUncommittedChanges": false,
   "javaRelease": 21,
   "sourceIncluded": false,
-  "binarySha256": "a1c0a3f507f5d71a64aded55e05aac79cd7519c47e04019edc9ff18a5cf145c4",
-  "publishedPomSha256": "da477cc83354d7dbf0e6c7a5f6ce106354e51cafa73081ab58822a22c115f6f0",
+  "binarySha256": "2cb0488f8bbe0e89e5c60a8441b3d99c985cd850e48400ed71849950b8c8188d",
+  "publishedPomSha256": "7b93ec0f1cbf3b4422a798a520437dc21863d50f94d723258a0ce68f74488849",
   "nativeTests": 134,
   "nativeTestFailures": 0,
   "nativeTestErrors": 0,
   "nativeTestSkips": 0,
   "producerInputs": {
     "files": 433,
-    "sha256": "3690959e6985520c90efc60bec6153c3b4a15783a19b6e6f0d8dbb3e64423736",
+    "sha256": "e226316cb96e7caf65f631c0d8850c3e02669c04c3a8c4ea37fb7a0828ce6dbf",
     "nativeTests": [
       {
         "path": "src/test/java/atf/reporting/standalone/ReportingStandaloneContractTest.java",
@@ -5870,12 +5870,12 @@
       }
     ]
   },
-  "producerInputsSha256": "0870deacbec7ab4684d060fa6b3ea251b0a1687aa07741e7fce3fc2da18b37c5",
+  "producerInputsSha256": "fbcde98391bc42e56c827b595e8734f22a400208b5115642827277658392fdc6",
   "producerInputsDigestFormat": "compact-json-utf8",
   "reproducibility": {
     "freshBuilds": 2,
-    "repeatedJarSha256": "a1c0a3f507f5d71a64aded55e05aac79cd7519c47e04019edc9ff18a5cf145c4",
-    "repeatedPomSha256": "da477cc83354d7dbf0e6c7a5f6ce106354e51cafa73081ab58822a22c115f6f0"
+    "repeatedJarSha256": "2cb0488f8bbe0e89e5c60a8441b3d99c985cd850e48400ed71849950b8c8188d",
+    "repeatedPomSha256": "7b93ec0f1cbf3b4422a798a520437dc21863d50f94d723258a0ce68f74488849"
   },
   "maintenanceReference": {
     "sourceOwner": "atf_j0",
@@ -6823,15 +6823,28 @@
           }
         }
       ]
+    },
+    {
+      "sourceOwner": "atf_j0",
+      "producerHead": "19dfb53d01322fa23344f0fa97c561fe3f717125",
+      "artifacts": "atf.api:atf-reporting:1.0.0-j34",
+      "scope": "Qualified Reporting pair selected by this consumer",
+      "evidence": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j34/README.md"
     }
   ],
   "currentLibraryDelivery": {
     "sourceOwner": "atf_j0",
-    "producerHead": "19dfb53d01322fa23344f0fa97c561fe3f717125",
-    "artifacts": "atf.api:atf-reporting:1.0.0-j34",
+    "producerHead": "1a755c8537723311c49f379cf8f6fa44a4b72b0b",
+    "artifacts": "atf.api:atf-reporting:1.0.0-j35",
     "scope": "Qualified Reporting pair selected by this consumer",
-    "evidence": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j34/README.md"
+    "evidence": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j35/README.md",
+    "consumerVerification": {
+      "workflowRuns": "https://github.com/crististefanita/atf_j3/actions",
+      "artifactPrefix": "j3-reporting-j35-native",
+      "verificationNote": "ATF_Reporting_Verification.md",
+      "scope": "Physical identity and Speech report fixtures"
+    }
   },
-  "sourceArchiveSha256": "3690959e6985520c90efc60bec6153c3b4a15783a19b6e6f0d8dbb3e64423736",
-  "producerDossier": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j34/README.md"
+  "sourceArchiveSha256": "e226316cb96e7caf65f631c0d8850c3e02669c04c3a8c4ea37fb7a0828ce6dbf",
+  "producerDossier": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j35/README.md"
 }
