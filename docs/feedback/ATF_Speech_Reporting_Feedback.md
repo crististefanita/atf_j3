@@ -64,7 +64,7 @@ testChanges:
     status: ACTIVE
     base: f3bf7148b9073455e382db64b90a1a39915855aa
     expires: 2027-01-16
-    reason: Selectează perechea Reporting calificată de producător și verifică publicarea rapoartelor Speech.
+    reason: Select the original producer-qualified Reporting pair and verify Speech report publication.
     proof: 'mvn -B -ntp -pl atf-tests,atf-test-speech -am -Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest#deliveredReportingMatchesCurrentProvenance,SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
       - pom.xml
