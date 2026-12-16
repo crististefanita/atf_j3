@@ -47,3 +47,25 @@ The release-note cleanup exposed pre-existing prose-governance findings in histo
 - [ ] Restore missing README orientation and canonical Mermaid edge/legend formatting while retaining the original meaning.
 - [ ] Keep dates, unsuccessful attempts, original limits and independent device/ASR acceptance; move durable requirements to owner contracts and place detailed history under explicit disclosure.
 - [ ] Verify the affected documents with the unchanged prose, style, link and anchor governance in TMP; do not recreate per-release Reporting notes in docs or claim a fresh runtime execution.
+
+## Reporting package selection
+
+```yaml
+testChanges:
+  - id: J3-REPORTING-J35-EN
+    status: ACTIVE
+    base: 954b870cd7224ad1e3a5d0f1102eff8b6e55a6d8
+    expires: 2027-01-16
+    reason: Select the original producer-qualified Reporting pair and verify Speech report publication.
+    proof: 'mvn -B -ntp -pl atf-tests,atf-test-speech -am -Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest#deliveredReportingMatchesCurrentProvenance,SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - pom.xml
+  - id: J3-REPORTING-J35-RO
+    status: ACTIVE
+    base: f3bf7148b9073455e382db64b90a1a39915855aa
+    expires: 2027-01-16
+    reason: Selectează perechea Reporting calificată de producător și verifică publicarea rapoartelor Speech.
+    proof: 'mvn -B -ntp -pl atf-tests,atf-test-speech -am -Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest#deliveredReportingMatchesCurrentProvenance,SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - pom.xml
+```
