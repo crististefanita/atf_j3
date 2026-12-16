@@ -48,3 +48,25 @@ Curățarea release-note a expus constatările pre-existing prose-governance din
 - [ ] Restabiliți orientarea README lipsă și formatarea canonică Mermaid edge/legend, păstrând în același timp sensul original.
 - [ ] Păstrați datele, încercările nereușite, limitele originale și acceptarea independentă device/ASR; mutați cerințele durabile în contractele de proprietar și plasați istoricul detaliat sub dezvăluire explicită.
 - [ ] Verificați documentele afectate cu proza, stilul, linkul și guvernanța ancorați neschimbate în TMP; nu recreați notele per-release Reporting în documente și nu revendicați o nouă execuție de rulare.
+
+## Selectarea pachetului Reporting
+
+```yaml
+testChanges:
+  - id: J3-REPORTING-J35-EN
+    status: ACTIVE
+    base: 954b870cd7224ad1e3a5d0f1102eff8b6e55a6d8
+    expires: 2027-01-16
+    reason: Select the original producer-qualified Reporting pair and verify Speech report publication.
+    proof: 'mvn -B -ntp -pl atf-tests,atf-test-speech -am -Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest#deliveredReportingMatchesCurrentProvenance,SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - pom.xml
+  - id: J3-REPORTING-J35-RO
+    status: ACTIVE
+    base: f3bf7148b9073455e382db64b90a1a39915855aa
+    expires: 2027-01-16
+    reason: Selectează perechea Reporting calificată de producător și verifică publicarea rapoartelor Speech.
+    proof: 'mvn -B -ntp -pl atf-tests,atf-test-speech -am -Dtest=SpeechReportRunObservationTest,PreparationReportTest,SpeechWorkspaceGovernanceTest#deliveredReportingMatchesCurrentProvenance,SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - pom.xml
+```
