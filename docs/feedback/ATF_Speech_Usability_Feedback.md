@@ -19,7 +19,9 @@ This is where distribution, publishing and operating beyond that smoke remain.
 <a id="restanțe-care-nu-trebuie-mascate-de-un-smoke-verde"></a>
 ### Remaining work and verified improvements
 
-In J1, an observation is available even when a later gate fails. J4 tests documented facts against their implementation. J7 qualifies platform entry points with an isolated workspace. In J3, the acceptance point is the isolated launch and the operator can recover outputs already written after a later failure. [J1 checkpoint design](https://github.com/crististefanita/atf_j1/blob/816d18d30d35f67820ec8022676e10acd39babfd/atf-test-practice-shop/docs/journeys/README.md) · [J4 factual checks](https://github.com/crististefanita/whist/blob/7729f1a9dea222c62aef12660b67ca668a78ce43/docs/game/README.md) · [J7 execution guides](https://github.com/crististefanita/chess/blob/b7e02dc7a32403ca54ce3980194127d761de176c/docs/testing/execution/README.md)
+- **J1** keeps the recorded observation available when a later gate fails (`atf_j1` `816d18d`, `atf-test-practice-shop/docs/journeys/README.md`).
+- **J4** checks documented facts against their implementation (`whist` `7729f1a9`, `docs/game/README.md`).
+- **J7** qualifies platform entry points with an isolated workspace (`chess` `b7e02dc7`, `docs/testing/execution/README.md`).
 
 - [ ] Ship a verified prebuilt Java launcher. The current launcher builds in isolation with JDK 21 and Maven. Measure cold start and bind any reusable build to its source hashes.
 - [ ] Close [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): clip length does not become product cap; segmentation is internal, resource-sensitive, and clipping-free.
