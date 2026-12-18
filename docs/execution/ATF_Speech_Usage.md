@@ -21,6 +21,21 @@ If native processing stalls with the default package on Windows, prepare the ver
 .\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-compat' -WhisperVersion 1.8.6 -WithMedia
 ~~~
 
+Use the optional `Dialogue` profile to compare wider VAD windows on clips with
+short replies separated by pauses. Both profiles use the same pinned `base.en`
+model. The dialogue settings for Silero 6.2.0 use a detection
+threshold of 0.30, a minimum speech duration of 80 ms, a minimum silence
+duration of 4,000 ms and 1,000 ms of speech padding. Select the generated
+`runtime.yaml` through `-Configuration`.
+
+~~~powershell
+.\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-dialogue' -WhisperVersion 1.8.6 -Profile Dialogue
+.\tools\speech\Transcribe-Speech.ps1 -Input 'C:\Audio\dialogue.wav' -Configuration 'C:\ATF-runtime\speech-dialogue\runtime.yaml' -Metadata -Report
+~~~
+
+The generated configuration records the model hash and VAD settings. Compare
+both profiles on the same fixtures. [Dialogue replay checks](ATF_Speech_Testing.md#dialogue-replay)
+
 <a id="transcriere"></a>
 ## Transcribe a file
 

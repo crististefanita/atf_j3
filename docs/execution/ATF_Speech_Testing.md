@@ -238,6 +238,34 @@ Use an external copy of the pinned WAV and a fresh output directory. Run the fil
 
 Evaluate WER against the existing reference with the project normalizer. For an empty reference, inspect insertions because WER has no denominator. Keep output publication and word accuracy in the run record. [Observed corpus results](ATF_Speech_Implementation_Journal.md#native-file-corpus-evidence) · [File command](ATF_Speech_Usage.md)
 
+<a id="dialogue-replay"></a>
+### Dialogue checks and native replay
+
+Run the component checks with the Maven cache and report directory from the
+isolated stage. The settings and parser checks exercise the native arguments
+and a reply after a gap. The Elephants Dream component binds each fixed WAV to
+its published captions. Its controlled late-reply case checks full text and
+source-relative offsets in JSON while preserving the strict WER failure.
+These checks require no Whisper model or audio device. [Stage setup](#componente-și-lansare-individuală)
+
+```powershell
+mvn -B -ntp -pl atf-test-speech -am "-Dmaven.repo.local=$mavenCache" `
+    '-Dtest=WhisperSettingsTest,WhisperJsonTest,ElephantsDreamDialogueCorpusComponentTest' `
+    '-Dsurefire.failIfNoSpecifiedTests=false' "-Datf.speech.report.directory=$report" test
+```
+
+For native replay, pass `-Configuration` explicitly and run the file publication
+check on the four pinned Elephants Dream WAVs, the two non-overlapping AMI
+handoffs, silence and noise.
+Retain the source and profile hashes, TXT, operational JSON, Extent report,
+native JSON and logs for each case. Use the VAD ranges in stderr and the native
+offsets to trace missing replies. Record the publication outcome and score
+substitutions, deletions and insertions against the fixed references at their
+declared 20% WER limit. Check insertions on the empty-reference controls.
+[Profile setup](ATF_Speech_Usage.md#pregătire-explicită) ·
+[File publication check](#operational-corpus-proof) ·
+[Elephants Dream manifest](../../atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json)
+
 <a id="randare-și-limite"></a>
 ## Rendering and scope
 

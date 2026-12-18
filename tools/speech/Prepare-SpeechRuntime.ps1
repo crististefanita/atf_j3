@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Destination,
     [switch]$WithMedia,
-    [ValidateSet('1.9.5','1.8.6')][string]$WhisperVersion='1.9.5'
+    [ValidateSet('1.9.5','1.8.6')][string]$WhisperVersion='1.9.5',
+    [ValidateSet('Base','Dialogue')][string]$Profile='Base'
 )
 $ErrorActionPreference='Stop'
 $target=[IO.Path]::GetFullPath($Destination)
@@ -31,13 +32,27 @@ $vad=Join-Path $target 'ggml-silero-v6.2.0.bin'
 $vadSha='2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987'
 $vadUrl='https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin'
 Get-Verified $vadUrl $vad $vadSha
-$vadSettings=[ordered]@{model=$vad;modelName='silero-v6.2.0';modelSha256=$vadSha;threshold=0.5;minimumSpeechMilliseconds=250;minimumSilenceMilliseconds=100;speechPaddingMilliseconds=30}
+$vadSettings=[ordered]@{
+    model=$vad
+    modelName='silero-v6.2.0'
+    modelSha256=$vadSha
+    threshold=0.5
+    minimumSpeechMilliseconds=250
+    minimumSilenceMilliseconds=100
+    speechPaddingMilliseconds=30
+}
+if ($Profile -eq 'Dialogue') {
+    $vadSettings.threshold=0.30
+    $vadSettings.minimumSpeechMilliseconds=80
+    $vadSettings.minimumSilenceMilliseconds=4000
+    $vadSettings.speechPaddingMilliseconds=1000
+}
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $runtime -File | Where-Object {$_.Extension -eq '.dll' -or $_.Name -eq 'whisper-cli.exe'} | Sort-Object Name | ForEach-Object {$hashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
 $settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion=$WhisperVersion;runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=7200;threads=4;maxAudioBytes=512000000;maxAudioSeconds=7200;maxOutputBytes=1048576}
 $json=$settings | ConvertTo-Json -Depth 6
 [IO.File]::WriteAllText((Join-Path $target 'runtime.yaml'),$json,[Text.UTF8Encoding]::new($false))
-$provenance=[ordered]@{release="$($engine.Tag) / whisper.cpp $WhisperVersion";archiveUrl=$release;archiveSha256=$engine.Sha256;modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
+$provenance=[ordered]@{release="$($engine.Tag) / whisper.cpp $WhisperVersion";archiveUrl=$release;archiveSha256=$engine.Sha256;profile=$Profile;modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
 [IO.File]::WriteAllText((Join-Path $target 'prefetch-provenance.json'),($provenance | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 Write-Output ('SPEECH_CONFIG=' + (Join-Path $target 'runtime.yaml'))
 if($WithMedia) {

@@ -172,3 +172,20 @@ assessment at Speech.
 
 [Corpus, manifest and
 limits](../audio/ATF_Speech_Caption_Corpus.md#ami-es2002a--dialog-de-ședință-cu-adnotări-manuale)
+
+<a id="whisper-dialogue-review"></a>
+### Dialogue profile and late-reply regression
+
+```yaml
+testChanges:
+  - id: J3-WHISPER-DIALOGUE-EN
+    status: ACTIVE
+    base: 003adcfabd4ea89760f4eb0cf497741e8159772b
+    expires: 2027-01-19
+    reason: Verify dialogue VAD arguments, preserve late replies and their offsets, and keep the published caption comparison independent.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=WhisperSettingsTest,WhisperJsonTest,ElephantsDreamDialogueCorpusComponentTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/whisper/WhisperJsonTest.java
+      - atf-speech/src/test/java/atf/speech/whisper/WhisperSettingsTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/ElephantsDreamDialogueCorpusComponentTest.java
+```

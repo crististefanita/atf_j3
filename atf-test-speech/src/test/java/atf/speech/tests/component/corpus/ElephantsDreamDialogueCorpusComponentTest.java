@@ -1,11 +1,18 @@
 package atf.speech.tests.component.corpus;
 
+import atf.speech.EngineIdentity;
+import atf.speech.Transcript;
+import atf.speech.TranscriptionEvidence;
+import atf.speech.VoiceActivityEvidence;
 import atf.speech.audio.PcmWaveFile;
+import atf.speech.json.SpeechJsonWriter;
+import atf.speech.quality.TranscriptAssessment;
 import atf.speech.tests.support.SpeechComponentTest;
 import atf.speech.tests.support.captions.CaptionTrack;
 import atf.speech.tests.support.captions.FilmDialogueCorpus;
 import atf.testkit.assertions.RecordedAssertions;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +22,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @SpeechComponentTest(source = "CAPTION_FIXTURE / published Wikimedia EN captions, pinned film PCM and unresolved speaker identity")
 public class ElephantsDreamDialogueCorpusComponentTest {
@@ -102,6 +111,43 @@ public class ElephantsDreamDialogueCorpusComponentTest {
                 rejects(() -> dataset.captions().window(267002, 288995, "en")));
         checks.isTrue("A translated subtitle language cannot authorize this EN reference",
                 rejects(() -> dataset.captions().window(267001, 288995, "ro")));
+    }
+
+    @Test void serializesLateRepliesWithoutTurningTheirPreservationIntoQualityAcceptance(RecordedAssertions checks) throws Exception {
+        var dataset = FilmDialogueCorpus.loadElephantsDream(work);
+        JsonNode item = dataset.caseById("ed-eyes-command");
+        var audio = PcmWaveFile.inspect(dataset.audio(item), 1_000_000, Duration.ofSeconds(30));
+        var segments = List.of(
+                new TranscriptionEvidence.Segment(0, 2210, "Emo, close your eyes. Why? Now!"),
+                new TranscriptionEvidence.Segment(10020, 10520, " Okay."),
+                new TranscriptionEvidence.Segment(11920, 12420, " Good."));
+        String fixtureHash = "0".repeat(64);
+        var voiceActivity = new VoiceActivityEvidence("controlled-vad", fixtureHash, 0.30, 80, 4000, 1000);
+        var evidence = new TranscriptionEvidence(audio, fixtureHash, Map.of(), voiceActivity, segments, work, 1,
+                Duration.ZERO, Duration.ZERO, Duration.ZERO, Duration.ZERO, Duration.ZERO);
+        String controlledText = "Emo, close your eyes. Why? Now! Okay. Good.";
+        var observed = new Transcript(controlledText,
+                new EngineIdentity("controlled-dialogue", "1", "fixture", EngineIdentity.Origin.TEST_FIXTURE),
+                Optional.of(evidence));
+
+        String json = SpeechJsonWriter.write(Map.of("transcript", observed.text(), "evidence", observed.evidence().orElseThrow()));
+        var serialized = new ObjectMapper().readTree(json);
+        var serializedEvidence = serialized.path("evidence");
+        var serializedSegments = new ArrayList<TranscriptionEvidence.Segment>();
+        for (JsonNode segment : serializedEvidence.path("segments")) {
+            serializedSegments.add(new TranscriptionEvidence.Segment(segment.path("fromMilliseconds").asLong(-1),
+                    segment.path("toMilliseconds").asLong(-1), segment.path("text").asText()));
+        }
+
+        checks.equals("The complete transcript retains both late replies", controlledText, serialized.path("transcript").asText());
+        checks.equals("All replies keep their original intervals and text", segments, serializedSegments);
+        checks.equals("The serialized evidence identifies the pinned source WAV", item.path("audioSha256").asText(),
+                serializedEvidence.path("audio").path("sha256").asText());
+        var assessment = TranscriptAssessment.evaluate(dataset.window(item).reference(), observed, item.path("maximumWer").asDouble());
+        var edits = assessment.edits();
+        checks.equals("Strict WER still counts the caption spelling and missing dash", List.of(1, 1, 0),
+                List.of(edits.substitutions(), edits.deletions(), edits.insertions()));
+        checks.isFalse("Preserving the late replies does not meet the unchanged strict WER gate", assessment.accepted());
     }
 
     private static List<String> strings(JsonNode array) {

@@ -3,6 +3,7 @@ package atf.speech.whisper;
 import atf.speech.SpeechFailure;
 import atf.testkit.AtfUnitTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,6 +31,18 @@ class WhisperJsonTest {
         var actual = read(valid().toString());
         assertEquals("Hello world.", actual.text());
         assertEquals(1000, actual.segments().getFirst().toMilliseconds());
+    }
+    @Test void lateReplyAfterAQuietGapIsKeptAtItsOriginalOffset() throws Exception {
+        var root = valid();
+        var segments = (ArrayNode) root.path("transcription");
+        segments.addObject().put("text", " Yes.").putObject("offsets").put("from", 1820).put("to", 2000);
+
+        var actual = read(root.toString());
+
+        assertEquals("Hello world. Yes.", actual.text());
+        assertEquals(2, actual.segments().size());
+        assertEquals(1820, actual.segments().getLast().fromMilliseconds());
+        assertEquals(2000, actual.segments().getLast().toMilliseconds());
     }
     @Test void emptyArrayMeansObservedSilenceRatherThanAProgrammedTranscript() throws Exception {
         var root = valid(); root.putArray("transcription");
