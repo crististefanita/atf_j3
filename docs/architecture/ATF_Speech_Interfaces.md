@@ -198,6 +198,7 @@ Oprește serviciul cu Ctrl+C în terminalul lui.
 
 <a id="apk-todo"></a>
 
+<a id="impact-android-install"></a>
 ## Aplicația Android
 
 [Descarcă APK](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk) · [SHA-256](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk.sha256)

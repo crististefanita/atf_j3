@@ -6,14 +6,15 @@ import {selectImpact} from './speech-impact.mjs';
 const MAX_SOURCE_BYTES = 262144;
 const SOURCES = Object.freeze([
     'README.md',
-    'docs/ATF_Speech_Interfaces.md',
-    'docs/ATF_Speech_Caption_Corpus.md',
-    'docs/ATF_Speech_Architecture.md',
+    'docs/architecture/ATF_Speech_Interfaces.md',
+    'docs/audio/ATF_Speech_Caption_Corpus.md',
+    'docs/architecture/ATF_Speech_Architecture.md',
     'docs/assessment/ATF_Speech_Rag_Review.md',
-    'docs/ATF_Speech_Testing.md',
-    'docs/ATF_Speech_Usage.md',
+    'docs/execution/ATF_Speech_Testing.md',
+    'docs/execution/ATF_Speech_Usage.md',
 ]);
 const publishedPaths = Object.freeze({
+    'docs/ATF_Speech_Rag_Review.md': 'docs/assessment/ATF_Speech_Rag_Review.md',
     'docs/ATF_Speech_Interfaces.md': 'docs/architecture/ATF_Speech_Interfaces.md',
     'docs/ATF_Speech_Architecture.md': 'docs/architecture/ATF_Speech_Architecture.md',
     'docs/ATF_Speech_Caption_Corpus.md': 'docs/audio/ATF_Speech_Caption_Corpus.md',
@@ -25,6 +26,32 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const terms = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const sourceLines = text => text.replace(/\r\n?/gu, '\n').replace(/\n$/u, '').split('\n');
 
+function anchoredHeading(lines, anchor, document) {
+    const marker = '<a id="' + anchor + '"></a>';
+    const positions = [];
+    let fence;
+    for (const [index, line] of lines.entries()) {
+        const delimiter = /^ {0,3}(\u0060{3,}|~{3,})(.*)$/u.exec(line);
+        if (fence) {
+            if (delimiter && delimiter[1][0] === fence[0] && delimiter[1].length >= fence.length
+                    && !delimiter[2].trim()) fence = undefined;
+            continue;
+        }
+        if (delimiter) {
+            fence = delimiter[1];
+        } else if (line.trim() === marker) {
+            positions.push(index);
+        }
+    }
+    const heading = positions.length === 1
+        ? lines.findIndex((line, index) => index > positions[0] && line.trim())
+        : -1;
+    if (heading < 0 || !/^ {0,3}#{1,6}\s+\S/u.test(lines[heading])) {
+        throw new Error('REVIEW_ROUTE: Expected one heading after #' + anchor + ' in ' + document);
+    }
+    return heading;
+}
+
 export class SpeechSources {
     static async at(root) {
         return new SpeechSources(await realpath(root));
@@ -35,7 +62,10 @@ export class SpeechSources {
     }
 
     async read(source) {
-        if (!SOURCES.includes(source) && !Object.values(publishedPaths).includes(source)) {
+        const alternate = Object.hasOwn(publishedPaths, source)
+            ? publishedPaths[source]
+            : Object.keys(publishedPaths).find(path => publishedPaths[path] === source);
+        if (!SOURCES.includes(source) && !alternate) {
             throw new Error('REVIEW_SOURCE: Select a declared documentation source.');
         }
         let location = source;
@@ -44,8 +74,8 @@ export class SpeechSources {
         try {
             canonical = await realpath(file);
         } catch (error) {
-            if (error.code !== 'ENOENT' || !publishedPaths[source]) throw error;
-            location = publishedPaths[source];
+            if (error.code !== 'ENOENT' || !alternate) throw error;
+            location = alternate;
             file = resolve(join(this.root, location));
             canonical = await realpath(file);
         }
@@ -92,12 +122,12 @@ export class SpeechSources {
     async selectChanges(paths) {
         const impact = selectImpact(paths);
         const citations = [];
-        for (const {document, heading, check} of impact.routes) {
-            const {location, sha256, lines} = await this.read(document);
-            const indexes = lines.flatMap((line, index) => line === heading ? [index] : []);
-            if (indexes.length !== 1) throw new Error('REVIEW_ROUTE: Expected exactly one heading in ' + document);
-            const [index] = indexes;
-            citations.push({path:location, sha256, firstLine:index + 1, lastLine:index + 1, excerpt:heading, check});
+        const snapshots = new Map();
+        for (const {document, anchor, check} of impact.routes) {
+            if (!snapshots.has(document)) snapshots.set(document, await this.read(document));
+            const {location, sha256, lines} = snapshots.get(document);
+            const index = anchoredHeading(lines, anchor, location);
+            citations.push({path:location, sha256, firstLine:index + 1, lastLine:index + 1, excerpt:lines[index], check});
         }
         return {citations, covered:impact.covered, needsReview:impact.needsReview};
     }

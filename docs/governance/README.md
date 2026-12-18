@@ -33,6 +33,8 @@ java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-
 
 </details>
 
+Rularea din Actions consemnează commitul verificat și păstrează rapoartele JUnit Surefire, raportul Node TAP, citările RAG în JSON și sumele lor SHA-256. La publicare, consemnează și commiturile celor două ramuri, apoi compară căile Markdown urmărite de Git. Aceste rapoarte dovedesc verificarea documentației și a rutelor. Dovezile acustice au recepții proprii.
+
 <a id="shared-documentation-governance"></a>
 ## Reutilizarea guvernanței documentației din J0
 

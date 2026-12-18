@@ -73,6 +73,8 @@ mvn -pl atf-test-speech -am '-Dtest=SpeechReviewComponentTest' `
 
 ## Impactul unei schimbări
 
+Rutele de impact folosesc aceleași ancore explicite în ambele ediții. Citarea consemnează titlul localizat, SHA-256 al sursei și linia exactă.
+
 Inspirat de pilotul Chess, traseul identifică secțiunea exactă din contract
 și proba care trebuie rulată. Primește căi relative la rădăcina J3.
 
@@ -86,6 +88,7 @@ node $cli --root . --changed atf-speech/src/main/resources/speech-web/microphone
 | needsReview | Fișiere fără regulă, care cer verificare manuală. |
 | citations | Titlu, cale, linie și SHA-256 ale secțiunii, plus proba selectată. |
 
+<a id="impact-rag-checks"></a>
 ## Matrice de verificare
 
 | Nivel | Control | Dovadă |

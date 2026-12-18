@@ -52,7 +52,7 @@ class CheckDocumentationEdition {
     private static final Pattern YAML_DESCRIPTION = Pattern.compile("^\\s+reason:\\s+(.+)$");
     private static final Pattern RAG_QUERY = Pattern.compile(
             "--query\\s+(?:'microfon browser captură PCM'|'neutrino astrophysics quasar')");
-    private static final Path RAG_GUIDE = Path.of("docs", "ATF_Speech_Rag_Review.md");
+    private static final Path RAG_GUIDE = Path.of("docs", "assessment", "ATF_Speech_Rag_Review.md");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2 || !Set.of("main", "main_RO").contains(args[1])) {

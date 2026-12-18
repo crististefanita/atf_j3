@@ -107,14 +107,17 @@ alege secțiunea și proba aferentă. Componenta JUnit recalculează hash-ul
 și liniile citării, iar Extent afișează comparațiile. Proba Web sau Android
 produce propriul verdict de platformă.
 
+<a id="impact-caption-corpus"></a>
 ## Dialoguri de film și recepții WASM
 
 Referințele independente și pragurile sunt definite în
 [corpusul de dialoguri](../audio/ATF_Speech_Caption_Corpus.md).
 Testul CaptionReferenceComponentTest verifică legarea la sursa de subtitrări.
 
+<a id="impact-web-interruptions"></a>
 ## Dialog live ritmat și întreruperi Web
 
+<a id="impact-stop-and-clear"></a>
 ### Verificarea pentru Stop și Clear text
 
 | Nivel | Probă | Dovadă |
@@ -144,6 +147,7 @@ mvn -B -pl atf-test-speech -am "-Dtest=FilmDialogueComponentSuite,LibriSpeechCom
 
 Auditurile `FilmDialogueInferenceEvidenceComponentTest`, `LibriSpeechInferenceEvidenceComponentTest` și `WhisperCppDialogueInferenceEvidenceComponentTest` citesc recepții externe explicite. Păstrează manifestul, cadrele confirmate și transcrierea completă înaintea verdictului WER.
 
+<a id="impact-real-inference"></a>
 ## Inferență reală, explicită
 
 [Pregătește profilul](ATF_Speech_Usage.md) extern, apoi selectează motorul:
