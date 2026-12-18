@@ -15,7 +15,9 @@ Aici rămân distribuția, publicarea și operarea dincolo de acel smoke.
 
 ### Restanțe și îmbunătățiri verificate
 
-În J1, observația rămâne disponibilă chiar dacă o verificare ulterioară eșuează. J4 compară informațiile documentate cu implementarea. J7 califică punctele de intrare ale platformelor într-un spațiu de lucru izolat. În J3, verificarea urmărește lansarea izolată și recuperarea ieșirilor deja scrise după un eșec ulterior. [Punctele de control J1](https://github.com/crististefanita/atf_j1/blob/816d18d30d35f67820ec8022676e10acd39babfd/atf-test-practice-shop/docs/journeys/README.md) · [Verificările factuale J4](https://github.com/crististefanita/whist/blob/7729f1a9dea222c62aef12660b67ca668a78ce43/docs/game/README.md) · [Ghidurile de execuție J7](https://github.com/crististefanita/chess/blob/b7e02dc7a32403ca54ce3980194127d761de176c/docs/testing/execution/README.md)
+- **J1** păstrează observația înregistrată când o verificare ulterioară eșuează (`atf_j1` `816d18d`, `atf-test-practice-shop/docs/journeys/README.md`).
+- **J4** compară informațiile documentate cu implementarea (`whist` `7729f1a9`, `docs/game/README.md`).
+- **J7** califică punctele de intrare ale platformelor într-un spațiu de lucru izolat (`chess` `b7e02dc7`, `docs/testing/execution/README.md`).
 
 - [ ] Livrați un launcher Java preconstruit/verificat: bootstrap-ul curent cere JDK 21 și Maven și construiește izolat la fiecare lansare; măsurați pornirea rece și cache-ul validat după hash-ul surselor.
 - [ ] Închideți [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): lungimea clipului nu devine plafon de produs; segmentarea este internă, adaptată resurselor și fără clipping.
