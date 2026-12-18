@@ -17,8 +17,6 @@ jobs:
     timeout-minutes: 12
     env:
       EDITION_BRANCH: ${{ github.base_ref || github.ref_name }}
-      EVIDENCE: ${{ runner.temp }}/j3-documentation
-      ATF_SPEECH_REVIEW_ROOT: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +33,9 @@ jobs:
         id: source
         shell: bash
         run: |
+          EVIDENCE="$RUNNER_TEMP/j3-documentation"
           mkdir -p "$EVIDENCE"
+          printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
           source_commit="$(git rev-parse --verify HEAD)"
           test "$source_commit" = "$GITHUB_SHA"
           {
@@ -87,6 +87,7 @@ jobs:
       - name: Verify the RAG routes against the checked documentation
         shell: bash
         run: |
+          export ATF_SPEECH_REVIEW_ROOT="$GITHUB_WORKSPACE"
           review="$RUNNER_TEMP/speech-review"
           cp -R -- tools/speech/review "$review"
           cd "$review"
@@ -100,7 +101,7 @@ jobs:
             --changed tools/speech/review/speech-sources.mjs > "$EVIDENCE/rag-impact.json"
       - name: Hash the retained evidence
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
-        working-directory: ${{ env.EVIDENCE }}
+        working-directory: ${{ runner.temp }}/j3-documentation
         shell: bash
         run: |
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
@@ -109,5 +110,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: j3-documentation-${{ github.run_attempt }}-${{ github.sha }}
-          path: ${{ env.EVIDENCE }}
+          path: ${{ runner.temp }}/j3-documentation
           if-no-files-found: error
