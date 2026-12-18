@@ -6,7 +6,9 @@ Controlul comun J0 citește aceste înregistrări legate de sursă. [Registrul i
 
 ## Revizuirea unei schimbări
 
-Revizia protejată folosește controlul comun J0 pentru baza Git, căile J3 și recepțiile arhivate. Alege proba nativă care verifică regula afectată. Pornește [fluxul de revizie](../../.github/workflows/test-change-review.yml) cu SHA-ul complet al strămoșului revizuit. Pentru un control verificat, indică rularea originală din Actions cu artefactul `j3-test-change-receipts`. Arhiva conține directoarele identificate prin amprentele recepțiilor. Revizia consemnează sursa, diagnosticele și verdictul.
+[Fluxul de revizie protejată](../../.github/workflows/test-change-review.yml) primește SHA-ul complet al strămoșului revizuit. Pentru calificarea unui control activ, completează **record_control** cu identificatorul său și **owner_feedback** cu calea fișierului Markdown urmărit de Git. Fluxul păstrează raportul Surefire original de trecere și respingerea originală a aceluiași test într-un checkout izolat din care a fost scos controlul responsabilului. J0 le leagă de domeniul pregătit și publică **j3-test-change-receipts**.
+
+Pentru reluarea unui control verificat, folosește aceeași bază de revizie și identificatorul rulării producătoare în **receipt_run_id**. Rulează revizia pe ediția care deține controlul. După calificare, mută controlul în acest registru împreună cu digestul recepției și păstrează baza, căile și selecția de teste. Când primește o arhivă, revizia cere un control verificat pentru acea bază. [Feedbackul responsabilului](../feedback/ATF_Speech_Test_Governance_Feedback.md)
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
