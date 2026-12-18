@@ -5,7 +5,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +36,12 @@ public final class BoundedProcess {
     }
     public Result run(List<String> command, Path directory, Duration timeout, int maxBytes,
                       Path structuredOutput, long maxStructuredBytes) throws IOException {
+        return run(command, directory, timeout, maxBytes, structuredOutput, maxStructuredBytes, null);
+    }
+
+    /** Retains the captured native streams after drain and cancellation when a log prefix is supplied. */
+    public Result run(List<String> command, Path directory, Duration timeout, int maxBytes,
+                      Path structuredOutput, long maxStructuredBytes, Path logPrefix) throws IOException {
         if (maxBytes < 1 || maxStructuredBytes < 1) throw new IllegalArgumentException("Positive process output budgets required");
         if (timeout.isNegative() || timeout.isZero()) throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Speech deadline expired");
         long start = nanoTime.getAsLong();
@@ -78,6 +86,17 @@ public final class BoundedProcess {
             try { process.getErrorStream().close(); } catch (IOException problem) { if (cleanup == null) cleanup = problem; else cleanup.addSuppressed(problem); }
             IOException draining = awaitDrains(out, err);
             if (draining != null) { if (cleanup == null) cleanup = draining; else cleanup.addSuppressed(draining); }
+            if (logPrefix != null) {
+                try {
+                    Files.write(logPrefix.resolveSibling(logPrefix.getFileName() + ".stdout.log"),
+                            stdout.toByteArray(), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                    Files.write(logPrefix.resolveSibling(logPrefix.getFileName() + ".stderr.log"),
+                            stderr.toByteArray(), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                } catch (IOException recording) {
+                    if (cleanup == null) cleanup = recording;
+                    else cleanup.addSuppressed(recording);
+                }
+            }
             if (cleanup != null) { if (primary != null) primary.addSuppressed(cleanup); else throw cleanup; }
         }
     }

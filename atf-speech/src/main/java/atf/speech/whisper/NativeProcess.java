@@ -11,10 +11,16 @@ final class NativeProcess {
     private final BoundedProcess delegate = new BoundedProcess(name -> name.startsWith("WHISPER_ARG_"));
     record Result(int exit, String stdout, String stderr, Duration elapsed) { }
     Result run(List<String> command, Path directory, Duration timeout, int limit) throws IOException {
-        return run(command,directory,timeout,limit,null);
+        return run(command, directory, timeout, limit, null, null);
     }
+
     Result run(List<String> command, Path directory, Duration timeout, int limit, Path output) throws IOException {
-        var value=delegate.run(command,directory,timeout,limit,output);
+        return run(command, directory, timeout, limit, output, null);
+    }
+
+    Result run(List<String> command, Path directory, Duration timeout, int limit, Path output, Path logPrefix)
+            throws IOException {
+        var value = delegate.run(command, directory, timeout, limit, output, limit, logPrefix);
         return new Result(value.exit(),value.stdout(),value.stderr(),value.elapsed());
     }
 }

@@ -199,6 +199,13 @@ Proba operațională folosește un MP4 generat din corpus, nume cu spații,
 diacritice și CJK, TXT implicit lângă sursă și output explicit. Cererea JSON și
 consola UTF-8 sunt verificate separat; un rezultat existent este refuzat.
 
+<a id="operational-corpus-proof"></a>
+### Verificarea publicării pe corpus
+
+Folosește o copie externă a fișierului WAV fixat prin hash și un director de ieșire nou. Rulează launcherul cu `-Metadata -Report` și un runtime pregătit. Compară hashurile intrării și ale PCM-ului canonic, octeții TXT UTF-8 și transcriptul din JSON schema 2. În Extent, verifică textul complet, starea INFO și hashurile logurilor native legate. Pentru un MP4 derivat dintr-un WAV al corpusului, compară separat identitatea media originală și identitatea PCM-ului canonic.
+
+Evaluează WER față de referința existentă folosind normalizarea proiectului. Pentru o referință goală, inspectează inserțiile, deoarece WER nu are numitor. Consemnează în dovada rulării atât publicarea ieșirilor, cât și acuratețea cuvintelor. [Rezultatele observate pe corpus](ATF_Speech_Implementation_Journal.md#native-file-corpus-evidence) · [Comanda pentru fișiere](ATF_Speech_Usage.md)
+
 ## Randare și limite
 
 La J0, regresia permanentă verifică două invocări distincte, escaping,

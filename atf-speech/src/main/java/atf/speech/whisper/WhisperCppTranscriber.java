@@ -35,9 +35,15 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
         capture(original, snapshot);
         Duration validation = elapsed(started);
         Path executable = settings.runtimeDirectory().resolve(settings.executable());
-        var version = runner.run(List.of(executable.toString(), "--version"), settings.runtimeDirectory(), remaining(deadline), settings.maxOutputBytes());
-        logs(run, "version", version);
-        if (version.exit() != 0 || !version.stdout().strip().equals("whisper.cpp version: " + settings.engineVersion())) {
+        boolean compatibility = RuntimeIntegrity.usesPinnedWindowsCompatibilityRelease(settings);
+        var version = runner.run(List.of(executable.toString(), compatibility ? "--help" : "--version"),
+                settings.runtimeDirectory(), remaining(deadline), settings.maxOutputBytes(), null, run.resolve("version"));
+        if (compatibility) {
+            String help = version.stdout() + version.stderr();
+            if (version.exit() != 0 || !help.contains("--vad-model") || !help.contains("--output-json")) {
+                throw new SpeechFailure(SpeechFailure.Kind.PROVENANCE, "Pinned compatibility executable failed its CLI probe");
+            }
+        } else if (version.exit() != 0 || !version.stdout().strip().equals("whisper.cpp version: " + settings.engineVersion())) {
             throw new SpeechFailure(SpeechFailure.Kind.PROVENANCE, "Engine version probe did not match the pin");
         }
         Path prefix = run.resolve("transcript");
@@ -51,9 +57,9 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
                 "-oj", "-of", prefix.toString());
         Files.writeString(run.resolve("request.json"), new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(
                 java.util.Map.of("schemaVersion", 2, "task", "transcribe", "language", "en", "audioSha256", original.sha256(),
-                        "modelSha256", settings.modelSha256(), "runtimeSha256", settings.runtimeSha256(), "vad", settings.vad(), "arguments", command)));
-        var result = runner.run(command, settings.runtimeDirectory(), remaining(deadline), settings.maxOutputBytes(), Path.of(prefix + ".json"));
-        logs(run, "process", result);
+                        "modelSha256", settings.modelSha256(), "runtimeSha256", settings.runtimeSha256(), "vad", settings.vad(),
+                        "runtimeProbe", compatibility ? "PINNED_RELEASE_HELP" : "CLI_VERSION", "arguments", command)));
+        var result = runner.run(command, settings.runtimeDirectory(), remaining(deadline), settings.maxOutputBytes(), Path.of(prefix + ".json"), run.resolve("process"));
         if (result.exit() != 0) throw new SpeechFailure(SpeechFailure.Kind.PROCESS_EXIT, "whisper.cpp exited with code " + result.exit());
         long parseStart = System.nanoTime();
         var parsed = WhisperJson.read(Path.of(prefix + ".json"), settings, original.duration());
@@ -77,10 +83,6 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
         }
         var captured = PcmWaveFile.inspect(snapshot, settings.maxAudioBytes(), Duration.ofSeconds(settings.maxAudioSeconds()));
         if (!captured.sha256().equals(original.sha256())) throw new SpeechFailure(SpeechFailure.Kind.AUDIO, "Audio changed while capturing the input");
-    }
-    private static void logs(Path run, String prefix, NativeProcess.Result result) throws IOException {
-        Files.writeString(run.resolve(prefix + ".stdout.log"), result.stdout());
-        Files.writeString(run.resolve(prefix + ".stderr.log"), result.stderr());
     }
     private static Duration elapsed(long start) { return Duration.ofNanos(System.nanoTime() - start); }
     private static Duration remaining(long deadline) throws SpeechFailure {

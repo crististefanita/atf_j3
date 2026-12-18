@@ -12,6 +12,12 @@ Pregătește un director nou în afara checkout-ului sau refolosește profiluri 
 .\tools\speech\Prepare-SpeechRuntime.ps1 -Destination "$env:LOCALAPPDATA\ATF\speech" -WithMedia
 ~~~
 
+Dacă procesarea nativă se blochează cu pachetul implicit pe Windows, pregătește versiunea de compatibilitate Windows x64 într-un director nou. Aceasta folosește aceleași fișiere pentru base.en și Silero VAD. Transmite explicit noul `runtime.yaml` launcherului.
+
+~~~powershell
+.\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-compat' -WhisperVersion 1.8.6 -WithMedia
+~~~
+
 ## Transcriere
 
 ~~~powershell
@@ -46,6 +52,8 @@ Launcherul verifică destinațiile înainte de build sau inferență. Copiază r
 | `ATF_REPORT_PATH` | Raportul Extent opțional s-a închis cu succes. Descrie rularea la nivel INFO. |
 | `RESULT_TEXT` și `OBSERVED_PROBLEMS` | Textul complet și interpretarea lui, după publicarea tuturor ieșirilor cerute. |
 | **TRANSCRIPTION_FAILED** | O etapă cerută a eșuat. Căile deja afișate indică în continuare ieșirile finalizate. Păstrează directorul de diagnostic și alege destinații noi dacă reîncerci. |
+
+Extent include probele originale ale verificării runtime-ului și fluxurile stdout și stderr ale inferenței, cu hashurile fișierelor. Dacă procesul nativ eșuează sau își depășește termenul, consultă logurile cu dimensiune limitată din directorul de diagnostic indicat de eroare. O rulare reușită fără vorbire scrie un TXT de zero octeți, un transcript gol în JSON și un raport operațional INFO. [Verificarea publicării pe corpus](ATF_Speech_Testing.md#operational-corpus-proof)
 
 Sursa și WAV-ul canonic au hashuri distincte. Cu FFmpeg, conversia selectează prima pistă audio fără s-o scurteze pentru a intra în buget. Timpii segmentelor se raportează la WAV-ul canonic. Timpul de pregătire și recunoaștere include încărcarea modelului și exclude scrierea ieșirilor. Recepția independentă de acceptanță are schema 3 și evaluează transcriptul complet față de o referință. [Dovezile media](../../atf-speech/src/main/java/atf/speech/media/LocalMediaPreparation.java) · [Timpi și WER](../handbook/Quality.md)
 

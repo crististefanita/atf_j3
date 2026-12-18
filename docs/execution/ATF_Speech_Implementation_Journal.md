@@ -6,6 +6,24 @@ Jurnalul păstrează deciziile și probele incrementelor. Contractele stabile
 aparțin README-urilor ownerilor; lacunele active aparțin
 [feedback-ului](../feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
 
+<a id="native-file-corpus-evidence"></a>
+## Dovezi din corpus pentru transcrierea și publicarea fișierelor
+
+Ruta pentru fișiere pe Windows a fost verificată cu pachetul oficial de compatibilitate Whisper 1.8.6 x64, base.en și Silero VAD 6.2.0. Runtime-ul b5454 a ajuns la VAD pe fișierul JFK și nu a terminat în fereastra de observație. Blocajul a fost reprodus direct în executabilul nativ. Profilul de compatibilitate identifică versiunea prin hashurile executabilului și ale DLL-urilor și verifică funcțiile CLI. [Pregătirea runtime-ului](ATF_Speech_Usage.md)
+
+Toate cele șase intrări au produs TXT, JSON schema 2 și HTML Extent. TXT-ul a coincis cu transcriptul din JSON. Auditul a comparat hashurile sursei și ale PCM-ului canonic, a verificat limitele timpilor segmentelor și a confirmat starea INFO, linkurile și hashurile artefactelor, inclusiv fluxurile originale ale probei native și ale inferenței. Launcherul a produs același set de artefacte pentru fișierul WAV JFK cu spații, diacritice și caractere CJK în nume. [Verificările de publicare](ATF_Speech_Testing.md#operational-corpus-proof)
+
+| Intrare din corpus | WER / prag declarat | Rezultat |
+| --- | ---: | --- |
+| WAV JFK | 9,09% / 20% | În prag |
+| LibriSpeech 2277-149896-0000 | 9,09% / 15% | În prag |
+| Elephants Dream **ed-eyes-command** | 44,44% / 20% | Peste prag |
+| MP4 derivat din **synthetic-en** | 10,00% / 15% | În prag |
+| WAV cu tăcere | 0 inserții | TXT și transcript JSON goale |
+| WAV cu zgomot | 0 inserții | TXT și transcript JSON goale |
+
+Transcriptul nativ al fragmentului de film omite cuvinte. WER calculat față de referința independentă consemnează aceste omisiuni, deși publicarea artefactelor a reușit. O probă de regresie pentru procesul cu termen limită a confirmat și păstrarea fluxurilor capturate stdout și stderr, împreună cu eroarea originală.
+
 ## 2026-10-31 — fișier real, proces nativ și colecție component
 
 | Boundary | Schimbare / dovadă | Stare |

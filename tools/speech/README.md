@@ -49,6 +49,8 @@ flowchart LR
 
 Un cache furnizat este doar pentru citire. Pinurile lipsă sau invalide sunt refuzate fără fallback de rețea. Schemele vechi 1/2 păstrează AUTO. Kroko a trecut smoke-ul, iar EdAcc rămâne sub criteriul de acceptare neschimbat.
 
+`-WhisperVersion 1.8.6` selectează arhiva opțională de compatibilitate Windows x64. Versiunea este identificată prin hashurile executabilului și ale tuturor bibliotecilor DLL adiacente. Launcherul verifică în ajutorul CLI prezența opțiunilor VAD și JSON necesare. [Versiunea arhivei de compatibilitate](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.8.6)
+
 [Versiunea Whisper](https://github.com/ggml-org/whisper.cpp/releases/tag/b5454) · [Modelul fixat](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) · [Manifestul runtime Sherpa](sherpa-runtime-manifest.json)
 
 ## Alege traseul

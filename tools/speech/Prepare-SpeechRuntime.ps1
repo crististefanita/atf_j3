@@ -1,4 +1,8 @@
-param([Parameter(Mandatory=$true)][string]$Destination,[switch]$WithMedia)
+param(
+    [Parameter(Mandatory=$true)][string]$Destination,
+    [switch]$WithMedia,
+    [ValidateSet('1.9.5','1.8.6')][string]$WhisperVersion='1.9.5'
+)
 $ErrorActionPreference='Stop'
 $target=[IO.Path]::GetFullPath($Destination)
 $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -10,8 +14,13 @@ function Get-Verified([string]$Url,[string]$Path,[string]$Sha256) {
  if((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Sha256) {throw ('SHA-256 mismatch: ' + [IO.Path]::GetFileName($Path))}
 }
 $archive=Join-Path $target 'whisper-bin-x64.zip'
-$release='https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip'
-Get-Verified $release $archive '6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb'
+$engine = if ($WhisperVersion -eq '1.8.6') {
+    @{ Tag='v1.8.6'; Sha256='b07ea0b1b4115a38e1a7b07debf581f0b77d999925f8acb8f39d322b0ba0a822' }
+} else {
+    @{ Tag='b5454'; Sha256='6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb' }
+}
+$release="https://github.com/ggml-org/whisper.cpp/releases/download/$($engine.Tag)/whisper-bin-x64.zip"
+Get-Verified $release $archive $engine.Sha256
 Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $target 'native')
 $runtime=Join-Path $target 'native/Release'
 $model=Join-Path $target 'ggml-base.en.bin'
@@ -25,10 +34,10 @@ Get-Verified $vadUrl $vad $vadSha
 $vadSettings=[ordered]@{model=$vad;modelName='silero-v6.2.0';modelSha256=$vadSha;threshold=0.5;minimumSpeechMilliseconds=250;minimumSilenceMilliseconds=100;speechPaddingMilliseconds=30}
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $runtime -File | Where-Object {$_.Extension -eq '.dll' -or $_.Name -eq 'whisper-cli.exe'} | Sort-Object Name | ForEach-Object {$hashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
-$settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion='1.9.5';runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=7200;threads=4;maxAudioBytes=512000000;maxAudioSeconds=7200;maxOutputBytes=1048576}
+$settings=[ordered]@{schemaVersion=2;task='transcribe';language='en';engineVersion=$WhisperVersion;runtimeDirectory=$runtime;executable='whisper-cli.exe';runtimeSha256=$hashes;model=$model;modelName='base.en';modelSha256=$modelSha;vad=$vadSettings;workDirectory=(Join-Path $target 'runs');timeoutSeconds=7200;threads=4;maxAudioBytes=512000000;maxAudioSeconds=7200;maxOutputBytes=1048576}
 $json=$settings | ConvertTo-Json -Depth 6
 [IO.File]::WriteAllText((Join-Path $target 'runtime.yaml'),$json,[Text.UTF8Encoding]::new($false))
-$provenance=[ordered]@{release='b5454 / whisper.cpp 1.9.5';archiveUrl=$release;archiveSha256='6ba69e3482d7826214f90a6a9c84ca07782aec1e1d0c6a7c30c994fd5d816ccb';modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
+$provenance=[ordered]@{release="$($engine.Tag) / whisper.cpp $WhisperVersion";archiveUrl=$release;archiveSha256=$engine.Sha256;modelUrl=$modelUrl;modelSha256=$modelSha;vadUrl=$vadUrl;vadSha256=$vadSha;preparedAtUtc=[DateTime]::UtcNow.ToString('o')}
 [IO.File]::WriteAllText((Join-Path $target 'prefetch-provenance.json'),($provenance | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 Write-Output ('SPEECH_CONFIG=' + (Join-Path $target 'runtime.yaml'))
 if($WithMedia) {
