@@ -8,7 +8,7 @@ Controlul comun J0 citește aceste înregistrări legate de sursă. [Registrul i
 
 [Fluxul de revizie protejată](../../.github/workflows/test-change-review.yml) primește SHA-ul complet al strămoșului revizuit. Pentru calificarea unui control activ, completează **record_control** cu identificatorul său și **owner_feedback** cu calea fișierului Markdown urmărit de Git. Fluxul păstrează raportul Surefire original de trecere și respingerea originală a aceluiași test într-un checkout izolat din care a fost scos controlul responsabilului. J0 le leagă de domeniul pregătit și publică **j3-test-change-receipts**.
 
-Pentru reluarea unui control verificat, folosește aceeași bază de revizie și identificatorul rulării producătoare în **receipt_run_id**. Rulează revizia pe ediția care deține controlul. După calificare, mută controlul în acest registru împreună cu digestul recepției și păstrează baza, căile și selecția de teste. Când primește o arhivă, revizia cere un control verificat pentru acea bază. [Feedbackul responsabilului](../feedback/ATF_Speech_Test_Governance_Feedback.md)
+Pentru reluarea unui control verificat, folosește aceeași bază de revizie și identificatorul rulării producătoare în **receipt_run_id**. Rulează revizia pe ediția care deține controlul. După calificare, mută controlul în acest registru împreună cu digestul recepției și păstrează baza, căile și selecția de teste. Când primește o arhivă, revizia cere un control verificat pentru acea bază. [Recepții native verificate](#native-receipt-controls)
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
@@ -510,4 +510,31 @@ testChanges:
       - atf-test-speech/src/test/resources/captions/tears-of-steel-dialogue.json
       - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
       - pom.xml
+```
+
+<a id="native-receipt-controls"></a>
+## Controale cu recepții native
+
+Arhivele originale conțin testul Surefire selectat și respingerea lui pentru aceeași schimbare protejată după scoaterea controlului responsabilului dintr-un checkout izolat. Controalele păstrează digesturile folosite de J0. [Rularea producătoare EN](https://github.com/crististefanita/atf_j3/actions/runs/50327604778) · [Rularea producătoare RO](https://github.com/crististefanita/atf_j3/actions/runs/50327609357)
+
+```yaml
+testChanges:
+  - id: J3-NATIVE-RECEIPT-REVIEW-EN
+    status: VERIFIED
+    evidenceSha256: 61195eefdede608aad72e87fa11863ffff39e9c002951e73559a4cf857fe9c16
+    base: e9391baa403e90f074cdf3671855e933df9661c2
+    expires: 2027-03-19
+    reason: Allow the native J3 admission test to validate receipts through the shared J0 evidence property.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=atf.speech.governance.layout.SpeechProtectedTestChangesTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java
+  - id: J3-NATIVE-RECEIPT-REVIEW-RO
+    status: VERIFIED
+    evidenceSha256: 1d13b80c1b28a50171b7ca47735c97e4b1d6d4acbbe8d04482ce0345c3142b6c
+    base: 38b56389ebdbfa67d94580bf4e170ba86c24c406
+    expires: 2027-03-19
+    reason: Permite testului nativ J3 de admitere să valideze recepții prin proprietatea comună J0.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=atf.speech.governance.layout.SpeechProtectedTestChangesTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java
 ```
