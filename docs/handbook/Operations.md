@@ -25,7 +25,7 @@ For Windows x64, use PowerShell, JDK 21 and Maven. Prepare the native runtime an
 | `-Metadata` | Operational JSON schema 2 with source and PCM identity, engine, timing and segments. |
 | `-Report` | Optional Extent report. `ATF_REPORT_PATH` appears after successful close. |
 
-The command checks requested destinations before inference. If report publication fails after TXT is written, read the reported diagnostics and recover the existing TXT before retrying with fresh destinations. [Output ownership](Architecture.md#file-contract)
+The command checks destinations before the build and prints each output path after publication. If the optional report fails, use the printed TXT and JSON paths to recover any completed outputs. Keep the diagnostics directory and choose fresh destinations before retrying. [Output ownership](Architecture.md#file-contract)
 
 <a id="browser"></a>
 
