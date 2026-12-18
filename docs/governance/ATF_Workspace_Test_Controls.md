@@ -8,7 +8,7 @@ The J0 Test Change Gate reads these source-bound controls. The [historical J3 re
 
 The [protected review workflow](../../.github/workflows/test-change-review.yml) takes the full SHA of the reviewed ancestor. To qualify an active control, supply its ID as **record_control** and its tracked Markdown path as **owner_feedback**. The workflow retains the original passing Surefire report and the original rejection of the same test from an isolated checkout with that owner control removed. J0 binds both to the prepared scope and publishes **j3-test-change-receipts**.
 
-To replay a verified control, use the same review base and the producer run ID as **receipt_run_id**. Run the review on the edition that owns the control. Once qualified, move the control to this register with the receipt digest and preserve its base, paths and proof selection. The review requires a verified control for that base when an archive is supplied. [Owner feedback](../feedback/ATF_Speech_Test_Governance_Feedback.md)
+To replay a verified control, use the same review base and the producer run ID as **receipt_run_id**. Run the review on the edition that owns the control. Once qualified, move the control to this register with the receipt digest and preserve its base, paths and proof selection. The review requires a verified control for that base when an archive is supplied. [Verified native receipts](#native-receipt-controls)
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
@@ -510,4 +510,31 @@ testChanges:
       - atf-test-speech/src/test/resources/captions/tears-of-steel-dialogue.json
       - atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java
       - pom.xml
+```
+
+<a id="native-receipt-controls"></a>
+## Native receipt controls
+
+The original archives contain the selected Surefire test and its rejection for the same protected change after the owner control was removed in an isolated checkout. The controls retain the digests used by J0. [English producer run](https://github.com/crististefanita/atf_j3/actions/runs/50327604778) · [Romanian producer run](https://github.com/crististefanita/atf_j3/actions/runs/50327609357)
+
+```yaml
+testChanges:
+  - id: J3-NATIVE-RECEIPT-REVIEW-EN
+    status: VERIFIED
+    evidenceSha256: 61195eefdede608aad72e87fa11863ffff39e9c002951e73559a4cf857fe9c16
+    base: e9391baa403e90f074cdf3671855e933df9661c2
+    expires: 2027-03-19
+    reason: Allow the native J3 admission test to validate receipts through the shared J0 evidence property.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=atf.speech.governance.layout.SpeechProtectedTestChangesTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java
+  - id: J3-NATIVE-RECEIPT-REVIEW-RO
+    status: VERIFIED
+    evidenceSha256: 1d13b80c1b28a50171b7ca47735c97e4b1d6d4acbbe8d04482ce0345c3142b6c
+    base: 38b56389ebdbfa67d94580bf4e170ba86c24c406
+    expires: 2027-03-19
+    reason: Permite testului nativ J3 de admitere să valideze recepții prin proprietatea comună J0.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=atf.speech.governance.layout.SpeechProtectedTestChangesTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/layout/SpeechProtectedTestChangesTest.java
 ```
