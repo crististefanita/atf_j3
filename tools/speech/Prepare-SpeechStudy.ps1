@@ -47,14 +47,9 @@ $maven=(Get-Command mvn -ErrorAction Stop).Source
 $java=(Get-Command java -ErrorAction Stop).Source
 $run=Join-Path ([IO.Path]::GetTempPath()) ('atf-speech-study-'+[guid]::NewGuid().ToString('N'))
 Write-Output ('BUILD_DIAGNOSTICS='+$run)
-$checkout=Join-Path $run 'atf_j3';[IO.Directory]::CreateDirectory($checkout)|Out-Null
-$modules=([xml](Get-Content -LiteralPath (Join-Path $workspace 'pom.xml') -Raw)).project.modules.module
-if(@($modules).Count -ne 7){throw 'Expected seven Maven modules plus binary Core'}
-foreach($name in @($modules)+@('lib')){
- & robocopy (Join-Path $workspace $name) (Join-Path $checkout $name) /E /XD target artifacts reports .git /NFL /NDL /NJH /NJS /NP|Out-Null
- if($LASTEXITCODE -gt 7){throw ('Snapshot copy failed: '+$name)}
-}
-foreach($name in @('pom.xml','atf.yaml','library-provenance.json')){Copy-Item -LiteralPath (Join-Path $workspace $name) -Destination $checkout}
+$checkout=Join-Path $run 'atf_j3'
+. (Join-Path $PSScriptRoot 'SpeechBuildWorkspace.ps1')
+Copy-SpeechBuildWorkspace -Workspace $workspace -Destination $checkout
 $snapshot=@(Get-ChildItem -LiteralPath $checkout -Recurse -File|ForEach-Object{
  $relative=$_.FullName.Substring($checkout.Length+1);$hash=(Get-FileHash -LiteralPath $_.FullName).Hash
  Assert-Hash (Join-Path $workspace $relative) $hash
@@ -89,7 +84,7 @@ Push-Location $checkout
 try{
  & $maven -B -ntp "-Dmaven.repo.local=$repository" '-DskipTests' install *> $log
  if($LASTEXITCODE -ne 0){throw ('Isolated build failed: '+$log)}
- & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech dependency:copy-dependencies '-DincludeScope=test' "-DoutputDirectory=$run/test-dependencies" *>> $log
+ & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies '-DincludeScope=test' "-DoutputDirectory=$run/test-dependencies" *>> $log
  if($LASTEXITCODE -ne 0){throw ('Fixture classpath failed: '+$log)}
  $classpath=(Join-Path $checkout 'atf-test-speech/target/test-classes')+';'+(Join-Path $checkout 'atf-test-speech/target/classes')+';'+(Join-Path $run 'test-dependencies/*')
  & $java -cp $classpath atf.speech.tests.holdout.study.StudyPreparation $corpus

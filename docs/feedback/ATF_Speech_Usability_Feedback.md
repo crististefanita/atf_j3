@@ -2,10 +2,7 @@
 
 ## Pe scurt
 
-Feedback-ul utilizatorului pentru `tes1.mp4` a separat lipsa unei comenzi
-operaționale de limitele recognizerului. Exemplul din acel test este context
-furnizat de utilizator; proba reproductibilă a acestui increment folosește
-clipuri mici generate din corpusul fixat, fără a pretinde rerularea acelui fișier.
+Comanda pentru fișiere acoperă transcrierea locală și publicarea. Clipurile din corpusul fixat susțin verificări repetabile ale traseului. Măsoară separat calitatea recunoașterii față de o referință independentă.
 
 ## SPEECH-UX-02 — distribuție, publicare și operare reproductibilă
 
@@ -16,14 +13,17 @@ Reporting opțional în `atf-test-speech/src/main`; launcher în `tools/speech`.
 Comanda cerută în SPEECH-UX-01 este livrată în [ghidul operațional](../execution/ATF_Speech_Usage.md).
 Aici rămân distribuția, publicarea și operarea dincolo de acel smoke.
 
-### Restanțe care nu trebuie mascate de un smoke verde
+### Restanțe și îmbunătățiri verificate
+
+În J1, observația rămâne disponibilă chiar dacă o verificare ulterioară eșuează. J4 compară informațiile documentate cu implementarea. J7 califică punctele de intrare ale platformelor într-un spațiu de lucru izolat. În J3, verificarea urmărește lansarea izolată și recuperarea ieșirilor deja scrise după un eșec ulterior. [Punctele de control J1](https://github.com/crististefanita/atf_j1/blob/816d18d30d35f67820ec8022676e10acd39babfd/atf-test-practice-shop/docs/journeys/README.md) · [Verificările factuale J4](https://github.com/crististefanita/whist/blob/7729f1a9dea222c62aef12660b67ca668a78ce43/docs/game/README.md) · [Ghidurile de execuție J7](https://github.com/crististefanita/chess/blob/b7e02dc7a32403ca54ce3980194127d761de176c/docs/testing/execution/README.md)
 
 - [ ] Livrați un launcher Java preconstruit/verificat: bootstrap-ul curent cere JDK 21 și Maven și construiește izolat la fiecare lansare; măsurați pornirea rece și cache-ul validat după hash-ul surselor.
 - [ ] Închideți [SPEECH-LONGFILE-01](#speech-longfile-01--durată-fără-plafon-arbitrar): lungimea clipului nu devine plafon de produs; segmentarea este internă, adaptată resurselor și fără clipping.
 - [ ] Mapați explicit PTS/start delay/edit lists pentru track-urile video; segmentele actuale sunt relative la WAV-ul normalizat, nu la timeline-ul video original.
 - [ ] Adăugați selecția track-ului și explicați filmele cu mai multe limbi/track-uri; profilul actual selectează primul track audio și EN.
 - [ ] Probați fișiere foarte mari, disk-full, antivirus/file locks și schimbarea sursei în timpul capturii; succesul conversiei mici nu certifică aceste ramuri.
-- [ ] Consolidați publicarea unui set TXT/JSON/HTML la eșec parțial. Publicarea curentă este fără overwrite, per fișier; un eșec de raport nu invalidează retroactiv TXT-ul deja publicat.
+- [x] Construiește launcherele izolate pentru fișiere, Web și corpus din reactorul Maven actual și afișează căile ieșirilor finalizate înainte ca o etapă ulterioară să poată eșua.
+- [ ] Stabilește dacă TXT, JSON și HTML au nevoie de un contract comun de publicare. Contractul actual publică fiecare fișier separat.
 - [ ] Definiți retenția și cleanup-ul artifactelor externe; păstrarea diagnosticului nu justifică acumularea nelimitată de audio operațional.
 - [ ] Probați mutarea rezultatului pe alt host și referințele `file:` în browser; o pagină servită prin HTTP poate restricționa deschiderea lor, de aceea calea completă rămâne inspectabilă.
 
@@ -40,8 +40,8 @@ vizibile, fără afirmații de streaming sau acuratețe generală.
 
 - Cerință explicită: nu impuneți o durată maximă arbitrară clipului; limita unei ferestre nu limitează durata totală.
 - Segmentați intern când motorul ori resursele o cer.
-- Profilul generat implicit este 120 s audio / 8.000.000 bytes / timeout 120 s.
-- Guard-urile maxime din constructor (1800 s / 64.000.000 bytes), timeout-ul de proces și acumularea PCM/JSON în memorie sunt datorie tehnică observată în cod, nu comportament acceptat pentru fișiere lungi.
+- Profilul Whisper generat stabilește un buget de 7.200 s pentru recunoaștere, o durată audio maximă de 7.200 s și o intrare de cel mult 512.000.000 de octeți. [Generatorul profilului](../../tools/speech/Prepare-SpeechRuntime.ps1)
+- Motorul aplică limitele declarate fiecărei invocări. Limitele profilului și stocarea PCM/JSON în memorie încă restrâng procesarea fișierelor lungi. [Configurația Whisper](../../atf-speech/src/main/java/atf/speech/whisper/WhisperSettings.java)
 - Nu le eliminați orbește înaintea unui pipeline mărginit pe resurse.
 
 - [ ] Introduceți un plan de procesare typed: probe media, RAM/VRAM și disc utilizabile, headroom, model, threads/concurență și estimare de throughput. Măsurați consumul real și adaptați concurența; nu presupuneți că durata determină singură memoria.

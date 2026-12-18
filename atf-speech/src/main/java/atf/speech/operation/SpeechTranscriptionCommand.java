@@ -4,6 +4,8 @@ import atf.speech.*;
 import atf.speech.media.*;
 import atf.speech.whisper.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
@@ -36,18 +38,29 @@ public final class SpeechTranscriptionCommand {
         receipt.put("transcript",actual.text());receipt.put("evidence",actual.evidence().orElseThrow());
         receipt.put("preparationAndRecognitionWall",execution.toString());
         String json=atf.speech.json.SpeechJsonWriter.write(receipt);
-        // Artifacts are published only after successful conversion and native protocol validation.
-        SpeechOutputPlan.publish(plan.transcript(),actual.text());
-        if(plan.metadata().isPresent())SpeechOutputPlan.publish(plan.metadata().orElseThrow(),json);
-        if(reporting!=null)reporting.publish(plan.report().orElseThrow(),plan.transcript(),plan.metadata(),prepared,actual,json,execution);
-        System.out.println("TRANSCRIPT_PATH="+plan.transcript());
-        plan.metadata().ifPresent(file->System.out.println("METADATA_PATH="+file));
-        plan.report().ifPresent(file->System.out.println("ATF_REPORT_PATH="+file));
+        publishOutputs(plan, result, reporting, json, System.out);
         System.out.println("RESULT_TEXT="+actual.text());
         System.out.println("OBSERVED_PROBLEMS=Quality is not evaluated without an independent reference; an empty result is not proof that all speech was recovered.");
         System.out.println("UX_TECHNICAL=Local English transcription; conversion and recognition provenance are retained in external artifacts.");
         System.out.println("PRIORITY=Review critical words, names and numbers before relying on the transcript.");
     }
+    static void publishOutputs(SpeechOutputPlan plan, LocalSpeechTranscription.Result result,
+                               SpeechReportPublisher reporting, String json, PrintStream output) throws IOException {
+        SpeechOutputPlan.publish(plan.transcript(), result.transcript().text());
+        output.println("TRANSCRIPT_PATH=" + plan.transcript());
+        if (plan.metadata().isPresent()) {
+            Path metadata = plan.metadata().orElseThrow();
+            SpeechOutputPlan.publish(metadata, json);
+            output.println("METADATA_PATH=" + metadata);
+        }
+        if (reporting != null) {
+            Path report = plan.report().orElseThrow();
+            reporting.publish(report, plan.transcript(), plan.metadata(), result.preparation(),
+                    result.transcript(), json, result.wall());
+            output.println("ATF_REPORT_PATH=" + report);
+        }
+    }
+
     private static SpeechReportPublisher reportPublisher() throws java.io.IOException {
         var providers=ServiceLoader.load(SpeechReportPublisher.class).stream().toList();
         if(providers.size()!=1)throw new java.io.IOException("Exactly one optional speech report publisher is required when a report is requested");

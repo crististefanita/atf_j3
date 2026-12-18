@@ -38,23 +38,16 @@ $mediaConfigurationPath=if($MediaConfiguration){[IO.Path]::GetFullPath($MediaCon
 $java=(Get-Command java -ErrorAction Stop).Source
 $maven=(Get-Command mvn -ErrorAction Stop).Source
 $stage=Join-Path ([IO.Path]::GetTempPath()) ('atf-speech-command-'+[guid]::NewGuid().ToString('N'))
-[IO.Directory]::CreateDirectory($stage)|Out-Null
 $checkout=Join-Path $stage 'atf_j3'
-[IO.Directory]::CreateDirectory($checkout)|Out-Null
-# Copy only declared source/deployment inputs; the live checkout is never built.
-$modules=@('atf-test-kit','atf-mock','atf-validation','atf-console','atf-speech','atf-test-speech','atf-tests')
-foreach($name in $modules+@('lib')){
- & robocopy (Join-Path $workspace $name) (Join-Path $checkout $name) /E /XD target artifacts reports .git /NFL /NDL /NJH /NJS /NP | Out-Null
- if($LASTEXITCODE -gt 7){throw ('Isolated source copy failed: '+$name)}
-}
-foreach($name in @('pom.xml','atf.yaml','library-provenance.json')){Copy-Item -LiteralPath (Join-Path $workspace $name) -Destination $checkout}
+. (Join-Path $PSScriptRoot 'SpeechBuildWorkspace.ps1')
+Copy-SpeechBuildWorkspace -Workspace $workspace -Destination $checkout
 $log=Join-Path $stage 'build.log'
 $repository=Join-Path $stage 'maven-repository'
 Push-Location $checkout
 try {
- & $maven '-B' '-ntp' "-Dmaven.repo.local=$repository" '-DskipTests' install *> $log
+ & $maven '-B' '-ntp' "-Dmaven.repo.local=$repository" '-pl' 'atf-test-speech' '-am' '-Dmaven.test.skip=true' install *> $log
  if($LASTEXITCODE -ne 0){throw ('Isolated Java build failed. Log: '+$log)}
- & $maven '-B' '-ntp' "-Dmaven.repo.local=$repository" '-pl' 'atf-test-speech' 'dependency:copy-dependencies' '-DincludeScope=runtime' "-DoutputDirectory=$stage/runtime-classpath" *>> $log
+ & $maven '-B' '-ntp' "-Dmaven.repo.local=$repository" '-pl' 'atf-test-speech' 'org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies' '-DincludeScope=runtime' "-DoutputDirectory=$stage/runtime-classpath" *>> $log
  if($LASTEXITCODE -ne 0){throw ('Runtime classpath preparation failed. Log: '+$log)}
  $classpath=(Join-Path $checkout 'atf-test-speech/target/classes')+';'+(Join-Path $stage 'runtime-classpath/*')
  # UTF-8 data avoids Windows launcher code-page loss in non-ASCII file arguments.

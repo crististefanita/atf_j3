@@ -14,7 +14,6 @@ if($SourceCache -and !$PrepareCorpus){throw '-SourceCache requires -PrepareCorpu
 $workspace=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $run=Join-Path ([IO.Path]::GetTempPath()) ('atf-speech-holdout-'+[guid]::NewGuid().ToString('N'))
 $checkout=Join-Path $run 'atf_j3'
-[IO.Directory]::CreateDirectory($checkout)|Out-Null
 if(!$CorpusDirectory){if(!$PrepareCorpus){throw 'Provide -CorpusDirectory or explicitly -PrepareCorpus'};$CorpusDirectory=Join-Path $run 'corpus'}
 $corpus=[IO.Path]::GetFullPath($CorpusDirectory)
 if($corpus.Equals($workspace,[StringComparison]::OrdinalIgnoreCase) -or $corpus.StartsWith($workspace+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Corpus must remain outside the checkout'}
@@ -31,14 +30,8 @@ if($SherpaConfiguration){$SherpaConfiguration=[IO.Path]::GetFullPath($SherpaConf
 if($SourceCache){$SourceCache=(Resolve-Path -LiteralPath $SourceCache).Path}
 $maven=(Get-Command mvn -ErrorAction Stop).Source
 $java=(Get-Command java -ErrorAction Stop).Source
-$modules=([xml](Get-Content -LiteralPath (Join-Path $workspace 'pom.xml') -Raw)).project.modules.module
-if(@($modules).Count -ne 7){throw 'Expected the approved seven Maven modules plus binary Core'}
-# Isolate source and physical libraries. No build output is written to the calling checkout.
-foreach($name in @($modules)+@('lib')){
- & robocopy (Join-Path $workspace $name) (Join-Path $checkout $name) /E /XD target artifacts reports .git /NFL /NDL /NJH /NJS /NP | Out-Null
- if($LASTEXITCODE -gt 7){throw ('Source copy failed: '+$name)}
-}
-foreach($name in @('pom.xml','atf.yaml','library-provenance.json')){Copy-Item -LiteralPath (Join-Path $workspace $name) -Destination $checkout}
+. (Join-Path $PSScriptRoot 'SpeechBuildWorkspace.ps1')
+Copy-SpeechBuildWorkspace -Workspace $workspace -Destination $checkout
 $log=Join-Path $run 'build.log'
 $repository=Join-Path $run 'maven-repository'
 $specPath=Join-Path $checkout 'atf-test-speech/src/test/resources/holdout/edacc-en-v1.json'
@@ -104,7 +97,7 @@ try {
   }
   $acquisition=Join-Path $run 'acquisition.json'
   [IO.File]::WriteAllText($acquisition,([ordered]@{mediaPin=$pins.mediaSha256;assets=$assets}|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
-  & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech dependency:copy-dependencies -DincludeScope=test "-DoutputDirectory=$run/test-dependencies" *>> $log
+  & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=test "-DoutputDirectory=$run/test-dependencies" *>> $log
   if($LASTEXITCODE -ne 0){throw ('Test fixture classpath failed: '+$log)}
   $classpath=(Join-Path $checkout 'atf-test-speech/target/test-classes')+';'+(Join-Path $checkout 'atf-test-speech/target/classes')+';'+(Join-Path $run 'test-dependencies/*')
   & $java -cp $classpath atf.speech.tests.holdout.HoldoutPreparation $corpus $acquisition
@@ -118,7 +111,7 @@ try {
   foreach($selected in $renderers){
    $reports=Join-Path $run ('reports-'+$selected)
    $testLog=Join-Path $run ('test-'+$selected+'.log')
-   & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech -am -Dtest=SpeechHoldoutSuite -Dsurefire.failIfNoSpecifiedTests=false -Datf.speech.holdout=true -Datf.speech.sherpa=true "-Datf.speech.holdout.directory=$corpus" "-Datf.speech.sherpa.config=$SherpaConfiguration" "-Datf.speech.report.renderer=$selected" "-Datf.speech.report.directory=$reports" test *> $testLog
+   & $maven -B -ntp "-Dmaven.repo.local=$repository" -pl atf-test-speech -am '-Dtest=SpeechHoldoutSuite' '-Dsurefire.failIfNoSpecifiedTests=false' '-Datf.speech.holdout=true' '-Datf.speech.sherpa=true' "-Datf.speech.holdout.directory=$corpus" "-Datf.speech.sherpa.config=$SherpaConfiguration" "-Datf.speech.report.renderer=$selected" "-Datf.speech.report.directory=$reports" test *> $testLog
    $code=$LASTEXITCODE
    if($code -ne 0){$failed=$true}
    Write-Output ('HOLDOUT_'+$selected+'_EXIT='+$code)

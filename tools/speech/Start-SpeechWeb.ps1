@@ -22,14 +22,8 @@ if (($Bind -or $HttpsOrigin -or $KeyStore) -and !($Bind -and $HttpsOrigin -and $
 $keyStorePath = if ($KeyStore) { (Resolve-Path -LiteralPath $KeyStore).Path }
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('speech-lab-web-' + [guid]::NewGuid().ToString('N'))
 $source = Join-Path $stage 'source'
-[IO.Directory]::CreateDirectory($source) | Out-Null
-foreach ($name in '.mvn', 'atf-speech', 'atf-test-speech', 'atf-validation', 'atf-tests', 'lib') {
-    & robocopy (Join-Path $live $name) (Join-Path $source $name) /E /XD target artifacts reports .git /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -gt 7) { throw "Copierea a eșuat pentru $name" }
-}
-foreach ($name in 'pom.xml', 'atf.yaml', 'library-provenance.json') {
-    Copy-Item -LiteralPath (Join-Path $live $name) -Destination $source
-}
+. (Join-Path $PSScriptRoot 'SpeechBuildWorkspace.ps1')
+Copy-SpeechBuildWorkspace -Workspace $live -Destination $source
 
 $repository = Join-Path $stage 'maven-repository'
 $seed = Join-Path $env:USERPROFILE '.m2/repository'
@@ -43,7 +37,7 @@ $mavenArgs = @('-B', '-ntp', "-Dmaven.repo.local=$repository")
 if ($Offline) { $mavenArgs += '-o' }
 Push-Location $source
 try {
-    & mvn @mavenArgs '-pl' 'atf-speech' '-am' '-DskipTests' 'package' *> $log
+    & mvn @mavenArgs '-pl' 'atf-speech' '-am' '-Dmaven.test.skip=true' 'package' *> $log
     if ($LASTEXITCODE -ne 0) { throw "Build Speech Lab eșuat. Detalii în $log" }
     & mvn @mavenArgs '-pl' 'atf-speech' 'org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies' '-DincludeScope=runtime' "-DoutputDirectory=$dependencies" *>> $log
     if ($LASTEXITCODE -ne 0) { throw "Classpath Speech Lab indisponibil. Detalii în $log" }

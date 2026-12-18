@@ -25,7 +25,7 @@ Pe Windows x64 folosește PowerShell, JDK 21 și Maven. Pregătește explicit ru
 | `-Metadata` | JSON operațional cu schema 2, identitatea sursei și a PCM-ului, motorul, timpii și segmentele. |
 | `-Report` | Raport Extent opțional. `ATF_REPORT_PATH` apare după închiderea reușită. |
 
-Comanda verifică destinațiile cerute înaintea inferenței. Dacă publicarea raportului eșuează după scrierea TXT-ului, citește diagnosticul și recuperează TXT-ul existent înainte de a reîncerca în destinații noi. [Responsabilitățile pentru ieșiri](Architecture.md#file-contract)
+Comanda verifică destinațiile înainte de build și afișează fiecare cale după publicare. Dacă raportul opțional eșuează, folosește căile TXT și JSON afișate pentru a recupera ieșirile finalizate. Păstrează directorul de diagnostic și alege destinații noi înainte de a reîncerca. [Responsabilitățile pentru ieșiri](Architecture.md#file-contract)
 
 <a id="browser"></a>
 
