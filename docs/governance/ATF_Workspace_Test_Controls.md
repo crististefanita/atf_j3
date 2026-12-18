@@ -513,7 +513,7 @@ testChanges:
 ```
 
 <a id="native-receipt-controls"></a>
-## Native receipt controls
+## Verified native evidence
 
 The original archives contain the selected Surefire test and its rejection for the same protected change after the owner control was removed in an isolated checkout. The controls retain the digests used by J0. [English producer run](https://github.com/crististefanita/atf_j3/actions/runs/50327604778) · [Romanian producer run](https://github.com/crististefanita/atf_j3/actions/runs/50327609357)
 
