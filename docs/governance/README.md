@@ -7,6 +7,7 @@
 | [Corpus and fixture governance](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) | Verify source inventory, pinned bytes and native opt-in. |
 | [Documented build facts](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Check the module catalog and dependency scope against Maven. |
 | [Shared documentation checks](../../atf-tests/src/test/java/atf/speech/governance/ProjectReferenceGovernanceTest.java) | Verify producer references and the test-level matrix using J0's toolkit. |
+| [Peer comparison](ATF_J3_Peer_Review.md) | Scores, findings, and closure criteria from J1, J8, J4 and ATF AI. |
 
 [Documentation index](../README.md)
 
@@ -33,7 +34,7 @@ java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-
 
 </details>
 
-The Actions run records the checked commit and retains the JUnit Surefire reports, the Node TAP report, the RAG impact citations in JSON and their SHA-256 checksums. On publication, it also records both branch commits and compares their tracked Markdown paths. These reports support documentation and route verification. Acoustic evidence has its own receipts.
+The Actions run records the checked commit and retains the JUnit Surefire reports, the Node TAP report, the RAG impact citations in JSON and their SHA-256 checksums. On publication, it records both branch commits and compares their tracked Markdown paths and executable test witnesses. J0 checks the native suite, verdict and source commit in each Surefire report. These reports support documentation and route verification. Acoustic evidence has its own receipts.
 
 <a id="shared-documentation-governance"></a>
 ## Reuse of J0 documentation governance

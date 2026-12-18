@@ -53,26 +53,43 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
-          en="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
-          ro="$(git rev-parse --verify refs/remotes/origin/main_RO^{commit})"
+          case "$EDITION_BRANCH" in
+            main)
+              en="$GITHUB_SHA"
+              ro="$(git rev-parse --verify refs/remotes/origin/main_RO^{commit})"
+              ;;
+            main_RO)
+              en="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
+              ro="$GITHUB_SHA"
+              ;;
+            *) echo "Unsupported edition: $EDITION_BRANCH" >&2; exit 2 ;;
+          esac
           printf 'main=%s\nmain_RO=%s\n' "$en" "$ro" | tee "$EVIDENCE/pair.txt"
           git diff --no-renames --exit-code --name-status --diff-filter=AD "$en" "$ro" -- \
             ':(icase,glob)**/*.md' | tee "$EVIDENCE/inventory.diff"
-      - name: Run the native documentation governance
+          node tools/governance/check-edition-matrix.mjs "$en" "$ro" | tee "$EVIDENCE/witness-parity.log"
+      - name: Run the native workspace governance
         shell: bash
         run: |
           tests=(
             atf.speech.governance.SpeechWorkspaceGovernanceTest
             atf.speech.governance.ProjectReferenceGovernanceTest
+            atf.speech.governance.SpeechAssertionSourceRulesTest
+            atf.speech.governance.SpeechBuildFactsTest
+            atf.speech.governance.SpeechCorpusGovernanceTest
+            atf.speech.governance.SpeechWorkspaceInventoryTest
+            atf.libraries.PlatformLibraryContractTest
+            atf.libraries.PlatformLibraryIntegrityTest
             atf.speech.governance.documentation.MarkdownAnchorRulesTest
             atf.speech.governance.documentation.MarkdownStructureRulesTest
           )
           selection="$(IFS=,; printf '%s' "${tests[*]}")"
-          printf '%s\n' "mvn -B -ntp -pl atf-tests -am -Dtest=$selection -Dsurefire.failIfNoSpecifiedTests=false test" \
+          printf '%s\n' "mvn -B -ntp -pl atf-tests -am -Dtest=$selection -Datf.j3.governance.commit=$GITHUB_SHA -Dsurefire.failIfNoSpecifiedTests=false test" \
             > "$EVIDENCE/maven-command.txt"
           status=0
-          mvn -B -ntp -pl atf-tests -am "-Dtest=$selection" -Dsurefire.failIfNoSpecifiedTests=false test \
+          mvn -B -ntp -pl atf-tests -am "-Dtest=$selection" "-Datf.j3.governance.commit=$GITHUB_SHA" -Dsurefire.failIfNoSpecifiedTests=false test \
             2>&1 | tee "$EVIDENCE/maven.log" || status=$?
+          printf '%s\n' "$status" > "$EVIDENCE/maven-exit.txt"
           for suite in "${tests[@]}"; do
             report="atf-tests/target/surefire-reports/TEST-$suite.xml"
             if [[ -s "$report" ]]; then
@@ -82,7 +99,12 @@ jobs:
               status=1
             fi
           done
-          printf '%s\n' "$status" > "$EVIDENCE/maven-exit.txt"
+          if [[ "$status" == 0 ]]; then
+            java -cp config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar \
+              tools/governance/CheckNativeGovernanceReports.java "$EVIDENCE" "$GITHUB_SHA" "${tests[@]}" \
+              2>&1 | tee "$EVIDENCE/native-verification.log" || status=$?
+          fi
+          printf '%s\n' "$status" > "$EVIDENCE/native-review-exit.txt"
           exit "$status"
       - name: Verify the RAG routes against the checked documentation
         shell: bash

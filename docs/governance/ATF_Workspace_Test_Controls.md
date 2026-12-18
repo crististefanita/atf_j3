@@ -6,7 +6,7 @@ The J0 Test Change Gate reads these source-bound controls. The [historical J3 re
 
 ## Reviewing a change
 
-JUnit applies the shared J0 gate to the Git base and J3 paths. Run the smallest check that covers the affected rule in an isolated checkout.
+The protected review applies the shared J0 gate to the Git base, J3 paths and archived receipts. Choose the smallest native check that covers the affected rule. Use the [review workflow](../../.github/workflows/test-change-review.yml) with the full SHA of the reviewed ancestor. When a control is verified, provide the original Actions run with the artifact `j3-test-change-receipts`. The archive contains the directories identified by their receipt digests. The review records its source, diagnostics and verdict.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
@@ -21,8 +21,8 @@ flowchart LR
 <details>
 <summary><strong>Legend — scope, proof and register</strong></summary>
 
-- The J3 profile defines protected paths. Set `atf.governance.testChanges.baseRef` to the full reviewed base for the explicit check.
-- The JUnit check reads feedback and the entries in this file. Retain the selection and Surefire result for the reviewed change.
+- The J3 profile defines protected paths. Give the check the full SHA of the reviewed base.
+- An active control admits the selected change for qualification. A verified control requires its original native receipt archive.
 - The archive retains earlier decisions. Device qualification and acoustic checks retain their own evidence.
 
 </details>
@@ -38,10 +38,16 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Run the native check</strong></summary>
+<summary><strong>Run the protected review locally</strong></summary>
+
+Set `$base` to the full reviewed ancestor and `$archive` to the external receipt directory. For admission of active controls, pass `-` as the archive.
 
 ```powershell
-mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl" "-Datf.governance.testChanges.baseRef=$base" "-Dsurefire.failIfNoSpecifiedTests=false" test
+$classpath = Join-Path $env:TEMP ("j3-review-" + [guid]::NewGuid() + ".txt")
+mvn -B -ntp -pl atf-tests -am validate org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath "-Dmdep.outputFile=$classpath" "-Dmdep.includeScope=test"
+if ($LASTEXITCODE -ne 0) { throw "Cannot resolve the review classpath" }
+$resolved = (Get-Content -Raw -LiteralPath $classpath).Trim()
+java '-Dfile.encoding=UTF-8' -cp $resolved tools/governance/CheckProtectedTestChanges.java . $base $archive
 ```
 
 </details>
