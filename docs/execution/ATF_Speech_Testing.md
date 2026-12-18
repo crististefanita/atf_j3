@@ -231,6 +231,13 @@ The nominal cases produced **26 PASS per renderer** across five HTML reports. Th
 
 The operational check uses an MP4 generated from the corpus, filenames with spaces, diacritics and CJK characters, implicit TXT beside the source and an explicit output path. The JSON request and UTF-8 console are verified independently. An existing output is rejected.
 
+<a id="operational-corpus-proof"></a>
+### Corpus publication check
+
+Use an external copy of the pinned WAV and a fresh output directory. Run the file launcher with `-Metadata -Report` and a prepared runtime. Compare the input and canonical PCM hashes, the UTF-8 TXT bytes and the JSON schema 2 transcript. In Extent, check the complete text, the INFO status and the hashes of the linked native logs. For an MP4 derived from a corpus WAV, compare the original media and canonical PCM identities independently.
+
+Evaluate WER against the existing reference with the project normalizer. For an empty reference, inspect insertions because WER has no denominator. Keep output publication and word accuracy in the run record. [Observed corpus results](ATF_Speech_Implementation_Journal.md#native-file-corpus-evidence) · [File command](ATF_Speech_Usage.md)
+
 <a id="randare-și-limite"></a>
 ## Rendering and scope
 

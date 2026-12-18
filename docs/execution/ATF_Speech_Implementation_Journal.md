@@ -7,6 +7,24 @@
 The log keeps decisions and evidence of increments. Stable contracts belong to README owners; active gaps
 belong to [feedbackui](../feedback/README.md). No fixture PASS closes real ASR.
 
+<a id="native-file-corpus-evidence"></a>
+## Native file corpus and publication evidence
+
+The Windows file route was exercised with the official Whisper 1.8.6 x64 compatibility package, base.en and Silero VAD 6.2.0. The b5454 runtime reached VAD on JFK and did not finish in the observation window. The same stall was reproduced directly in the native executable. The compatibility profile identifies the release by its pinned executable and DLLs and checks the CLI capabilities. [Runtime setup](ATF_Speech_Usage.md)
+
+All six inputs produced TXT, JSON schema 2 and Extent HTML. The TXT matched the JSON transcript. The audit matched source and canonical PCM hashes, checked bounded segment timestamps and verified the report's INFO status and artifact links and hashes, including the original native probe and inference streams. The launcher produced the same artifact set for the JFK WAV with spaces, diacritics and CJK characters in its filename. [Publication checks](ATF_Speech_Testing.md#operational-corpus-proof)
+
+| Corpus input | WER / declared limit | Result |
+| --- | ---: | --- |
+| JFK WAV | 9.09% / 20% | Within limit |
+| LibriSpeech 2277-149896-0000 | 9.09% / 15% | Within limit |
+| Elephants Dream **ed-eyes-command** | 44.44% / 20% | Outside limit |
+| MP4 derived from **synthetic-en** | 10.00% / 15% | Within limit |
+| Silence WAV | 0 insertions | Empty TXT and JSON transcript |
+| Noise WAV | 0 insertions | Empty TXT and JSON transcript |
+
+The film sample omits words in the native transcript. The independently scored WER records those omissions even though artifact publication succeeded. A bounded process regression also confirmed that cancellation preserves the captured stdout and stderr together with the original error.
+
 <a id="2026-10-31--fișier-real-proces-nativ-și-colecție-component"></a>
 ## 2026-10-31 — real file, native process and component collection
 

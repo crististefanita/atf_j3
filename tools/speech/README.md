@@ -49,6 +49,8 @@ flowchart LR
 
 A supplied cache is read-only. Missing or invalid pins fail without network fallback. Legacy schemas 1/2 retain AUTO. Kroko passed its smoke while EdAcc remains below the unchanged gate.
 
+`-WhisperVersion 1.8.6` selects the optional Windows x64 compatibility archive. The executable and all adjacent native DLL hashes identify this release. The launcher checks its CLI help for the required VAD and JSON options. [Compatibility archive release](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.8.6)
+
 [Whisper release](https://github.com/ggml-org/whisper.cpp/releases/tag/b5454) · [Pinned model](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) · [Sherpa runtime manifest](sherpa-runtime-manifest.json)
 
 ## Select a route

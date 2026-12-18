@@ -15,6 +15,12 @@ Prepare a fresh directory outside the checkout, or reuse existing profiles. The 
 .\tools\speech\Prepare-SpeechRuntime.ps1 -Destination "$env:LOCALAPPDATA\ATF\speech" -WithMedia
 ~~~
 
+If native processing stalls with the default package on Windows, prepare the verified Windows x64 compatibility release in a fresh directory. It uses the same base.en and Silero VAD model files. Pass the new `runtime.yaml` explicitly to the launcher.
+
+~~~powershell
+.\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-compat' -WhisperVersion 1.8.6 -WithMedia
+~~~
+
 <a id="transcriere"></a>
 ## Transcribe a file
 
@@ -51,6 +57,8 @@ The launcher checks destinations before building or starting inference. It copie
 | `ATF_REPORT_PATH` | The optional Extent report closed successfully. It describes the run as INFO. |
 | `RESULT_TEXT` and `OBSERVED_PROBLEMS` | The complete text and its interpretation after all requested outputs succeed. |
 | **TRANSCRIPTION_FAILED** | A requested stage failed. Paths already printed still identify completed outputs. Keep the diagnostics directory and choose fresh destinations if you retry. |
+
+Extent includes the original runtime probe and inference stdout and stderr with their file hashes. If a native process fails or reaches its deadline, inspect the bounded stream logs in the diagnostic directory from the error. A successful no-speech result writes a zero-byte TXT, an empty transcript in JSON and an operational INFO report. [Corpus publication check](ATF_Speech_Testing.md#operational-corpus-proof)
 
 The source and canonical WAV have separate hashes. With FFmpeg, conversion selects the first audio track without trimming it to fit the budget. Segment timestamps refer to the canonical WAV. Preparation and recognition timing includes model loading and excludes output writing. The independent acceptance receipt has schema 3 and evaluates the full transcript against a reference. [Media evidence](../../atf-speech/src/main/java/atf/speech/media/LocalMediaPreparation.java) · [Timing and WER](../handbook/Quality.md)
 
