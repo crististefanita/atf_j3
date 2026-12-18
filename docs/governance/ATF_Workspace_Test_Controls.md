@@ -513,7 +513,7 @@ testChanges:
 ```
 
 <a id="native-receipt-controls"></a>
-## Controale cu recepții native
+## Dovezi native verificate
 
 Arhivele originale conțin testul Surefire selectat și respingerea lui pentru aceeași schimbare protejată după scoaterea controlului responsabilului dintr-un checkout izolat. Controalele păstrează digesturile folosite de J0. [Rularea producătoare EN](https://github.com/crististefanita/atf_j3/actions/runs/50327604778) · [Rularea producătoare RO](https://github.com/crististefanita/atf_j3/actions/runs/50327609357)
 
