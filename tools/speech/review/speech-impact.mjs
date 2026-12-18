@@ -1,18 +1,18 @@
-const TESTING = 'docs/ATF_Speech_Testing.md';
-const INTERFACES = 'docs/ATF_Speech_Interfaces.md';
+const TESTING = 'docs/execution/ATF_Speech_Testing.md';
+const INTERFACES = 'docs/architecture/ATF_Speech_Interfaces.md';
 const RAG = 'docs/assessment/ATF_Speech_Rag_Review.md';
 
 const routes = Object.freeze([
     {prefix:'atf-speech/src/main/resources/speech-web/microphone.mjs', document:TESTING,
-        heading:'### Verificarea pentru Stop și Clear text', check:'browser-clear-sanity.cjs'},
+        anchor:'impact-stop-and-clear', check:'browser-clear-sanity.cjs'},
     {prefix:'atf-speech/src/main/resources/speech-web/', document:TESTING,
-        heading:'## Dialog live ritmat și întreruperi Web', check:'browser-microphone-sanity.cjs'},
+        anchor:'impact-web-interruptions', check:'browser-microphone-sanity.cjs'},
     {prefix:'atf-speech/src/main/java/atf/speech/quality/', document:TESTING,
-        heading:'## Inferență reală, explicită', check:'WordErrorRateOracleTest'},
+        anchor:'impact-real-inference', check:'WordErrorRateOracleTest'},
     {prefix:'atf-test-speech/src/test/resources/captions/', document:TESTING,
-        heading:'## Dialoguri de film și recepții WASM', check:'CaptionReferenceComponentTest'},
-    {prefix:'android/', document:INTERFACES, heading:'## Aplicația Android', check:'Proba APK pe emulator sau telefon'},
-    {prefix:'tools/speech/review/', document:RAG, heading:'## Matrice de verificare', check:'SpeechReviewComponentTest'},
+        anchor:'impact-caption-corpus', check:'CaptionReferenceComponentTest'},
+    {prefix:'android/', document:INTERFACES, anchor:'impact-android-install', check:'Proba APK pe emulator sau telefon'},
+    {prefix:'tools/speech/review/', document:RAG, anchor:'impact-rag-checks', check:'SpeechReviewComponentTest'},
 ]);
 
 export function selectImpact(paths) {

@@ -106,6 +106,7 @@ For an individual class, select `PcmFileComponentTest`, `SpeechBootstrapComponen
 For a change to an interface, test or contract, start with the [RAG matrix](../assessment/ATF_Speech_Rag_Review.md#matrice-de-verificare). The CLI selects the section and its check. The JUnit component recomputes the citation hash and line range, and Extent displays the comparisons. The Web or Android check produces its own platform verdict.
 
 <a id="dialoguri-de-film-și-recepții-wasm"></a>
+<a id="impact-caption-corpus"></a>
 ## Film dialogue and WASM receipts
 
 `FilmDialogueCorpusComponentTest` checks the SRT reference, five Tears of Steel
@@ -138,9 +139,11 @@ pin the engine, model and executable hashes. The journal preserves the four
 observed FAIL verdicts at 0.20 and the separate WASM evidence.
 
 <a id="dialog-live-ritmat-și-întreruperi-web"></a>
+<a id="impact-web-interruptions"></a>
 ## Paced live dialogue and Web interruptions
 
 <a id="verificarea-pentru-stop-și-clear-text"></a>
+<a id="impact-stop-and-clear"></a>
 ### Stop and Clear text checks
 
 | Level | Check | Evidence |
@@ -188,6 +191,7 @@ Receipt STOP timing is diagnostic. Microphone, dialogue and spontaneous speech
 quality require their own evidence.
 
 <a id="inferență-reală-explicită"></a>
+<a id="impact-real-inference"></a>
 ## Opt in to real inference
 
 [Prepare the external profile](ATF_Speech_Usage.md), then select the engine.

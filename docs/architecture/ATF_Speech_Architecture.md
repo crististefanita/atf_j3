@@ -42,7 +42,7 @@ flowchart TD
 - PCM preparation produces a receipt independently of inference. The operator keeps the original media.
 - Whisper checks the binary and the model, then receives distinct arguments. The parser rejects incomplete or incompatible JSON.
 - The evaluator uses the full transcript and the independent reference. Reporting presents the computed result.
-- In component and E2E tests, Kit evaluates the comparison in TEST BODY. The INFO observedion has a separate contract.
+- In component and E2E tests, Kit evaluates the comparison in TEST BODY. The INFO observation has a separate contract.
 
 </details>
 

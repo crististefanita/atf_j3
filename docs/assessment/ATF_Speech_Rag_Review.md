@@ -91,6 +91,8 @@ mvn -pl atf-test-speech -am '-Dtest=SpeechReviewComponentTest' `
 <a id="impactul-unei-schimbări"></a>
 ## The impact of a change
 
+The impact routes use the same explicit section anchors in both editions. A citation records the localized heading, the source SHA-256 and the exact line.
+
 The workflow follows the Chess pilot. It identifies the exact contract section and the check to run. Paths are relative to the J3 root.
 
 ```powershell
@@ -104,6 +106,7 @@ node $cli --root . --changed atf-speech/src/main/resources/speech-web/microphone
 | citations | Title, path, line and SHA-256 of the section, plus the selected sample. |
 
 <a id="matrice-de-verificare"></a>
+<a id="impact-rag-checks"></a>
 ## Check matrix
 
 | Level | Control | Evidence |

@@ -33,6 +33,8 @@ java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-
 
 </details>
 
+The Actions run records the checked commit and retains the JUnit Surefire reports, the Node TAP report, the RAG impact citations in JSON and their SHA-256 checksums. On publication, it also records both branch commits and compares their tracked Markdown paths. These reports support documentation and route verification. Acoustic evidence has its own receipts.
+
 <a id="shared-documentation-governance"></a>
 ## Reuse of J0 documentation governance
 

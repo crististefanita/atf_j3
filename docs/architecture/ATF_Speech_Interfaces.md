@@ -215,6 +215,7 @@ Stop the service with Ctrl+C in its terminal.
 <a id="apk-todo"></a>
 
 <a id="aplicația-android"></a>
+<a id="impact-android-install"></a>
 ## Application Android
 
 [Download the APK](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk) · [SHA-256](https://github.com/crististefanita/atf_j3/releases/download/android-v0.1.0/SpeechLab-0.1.0.apk.sha256)
