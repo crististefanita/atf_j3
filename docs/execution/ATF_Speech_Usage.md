@@ -18,6 +18,21 @@ Dacă procesarea nativă se blochează cu pachetul implicit pe Windows, pregăte
 .\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-compat' -WhisperVersion 1.8.6 -WithMedia
 ~~~
 
+Folosește profilul opțional `Dialogue` pentru a compara ferestre VAD mai largi
+pe fragmente cu replici scurte despărțite de pauze. Ambele profiluri folosesc
+același model `base.en`, verificat prin hash. Profilul de dialog folosește
+Silero 6.2.0 cu un prag de detecție de 0,30, o durată minimă de vorbire de
+80 ms, o durată minimă de tăcere de 4.000 ms și o margine audio de 1.000 ms.
+Selectează fișierul `runtime.yaml` generat prin `-Configuration`.
+
+~~~powershell
+.\tools\speech\Prepare-SpeechRuntime.ps1 -Destination 'C:\ATF-runtime\speech-dialogue' -WhisperVersion 1.8.6 -Profile Dialogue
+.\tools\speech\Transcribe-Speech.ps1 -Input 'C:\Audio\dialogue.wav' -Configuration 'C:\ATF-runtime\speech-dialogue\runtime.yaml' -Metadata -Report
+~~~
+
+Configurația generată consemnează hashul modelului și setările VAD. Compară
+profilurile pe aceleași fișiere. [Verificarea dialogurilor](ATF_Speech_Testing.md#dialogue-replay)
+
 ## Transcriere
 
 ~~~powershell

@@ -2,10 +2,13 @@ package atf.speech.whisper;
 
 import atf.speech.SpeechFailure;
 import atf.testkit.AtfUnitTest;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 @AtfUnitTest
@@ -29,6 +32,24 @@ class WhisperSettingsTest {
         assertEquals(7200, settings.timeoutSeconds());
         assertEquals(512_000_000L, settings.maxAudioBytes());
         assertEquals(7200, settings.maxAudioSeconds());
+    }
+    @Test void dialogueProfilePassesTheExplicitVadWindowToTheNativeCommand() throws Exception {
+        Path configuration = config("");
+        var profile = (ObjectNode) new ObjectMapper().readTree(configuration.toFile());
+        var vad = (ObjectNode) profile.path("vad");
+        vad.put("threshold", 0.30).put("minimumSpeechMilliseconds", 80)
+                .put("minimumSilenceMilliseconds", 4000).put("speechPaddingMilliseconds", 1000);
+        var settings = WhisperSettings.load(Files.writeString(configuration, profile.toString()));
+        Path executable = temporary.resolve("runtime with spaces").resolve("whisper-cli.exe");
+        Path snapshot = temporary.resolve("input.wav");
+        Path prefix = temporary.resolve("transcript");
+        var command = new WhisperCppTranscriber(settings).inferenceCommand(executable, snapshot, prefix);
+
+        assertEquals(List.of(executable.toString(), "-m", settings.model().toString(), "-f", snapshot.toString(),
+                "-l", "en", "-ng", "-nf", "-t", Integer.toString(settings.threads()), "-bs", "1", "-bo", "1",
+                "-tp", "0", "-tpi", "0", "--vad", "-vm", settings.vad().model().toString(), "-vt", "0.3",
+                "-vspd", "80", "-vsd", "4000", "-vp", "1000", "-oj", "-of", prefix.toString()), command);
+        assertEquals(4000, settings.vad().evidence().minimumSilenceMilliseconds());
     }
     @Test void unknownOptionsAreRejected() throws Exception {
         assertEquals(SpeechFailure.Kind.CONFIGURATION, assertThrows(SpeechFailure.class, () -> WhisperSettings.load(config(",\"cloudFallback\":true"))).kind());

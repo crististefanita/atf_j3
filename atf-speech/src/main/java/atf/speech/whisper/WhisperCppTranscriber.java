@@ -47,14 +47,7 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
             throw new SpeechFailure(SpeechFailure.Kind.PROVENANCE, "Engine version probe did not match the pin");
         }
         Path prefix = run.resolve("transcript");
-        List<String> command = List.of(executable.toString(), "-m", settings.model().toString(), "-f", snapshot.toString(),
-                "-l", "en", "-ng", "-nf", "-t", Integer.toString(settings.threads()), "-bs", "1", "-bo", "1",
-                "-tp", "0", "-tpi", "0", "--vad", "-vm", settings.vad().model().toString(),
-                "-vt", Double.toString(settings.vad().threshold()),
-                "-vspd", Integer.toString(settings.vad().minimumSpeechMilliseconds()),
-                "-vsd", Integer.toString(settings.vad().minimumSilenceMilliseconds()),
-                "-vp", Integer.toString(settings.vad().speechPaddingMilliseconds()),
-                "-oj", "-of", prefix.toString());
+        List<String> command = inferenceCommand(executable, snapshot, prefix);
         Files.writeString(run.resolve("request.json"), new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(
                 java.util.Map.of("schemaVersion", 2, "task", "transcribe", "language", "en", "audioSha256", original.sha256(),
                         "modelSha256", settings.modelSha256(), "runtimeSha256", settings.runtimeSha256(), "vad", settings.vad(),
@@ -70,6 +63,16 @@ public final class WhisperCppTranscriber implements SpeechTranscriber {
                 settings.threads(), validation, version.elapsed(), result.elapsed(), parsing, elapsed(started));
         return new Transcript(parsed.text(), new EngineIdentity("whisper.cpp", settings.engineVersion(), settings.modelName(),
                 EngineIdentity.Origin.LOCAL_INFERENCE), Optional.of(evidence));
+    }
+    List<String> inferenceCommand(Path executable, Path snapshot, Path prefix) {
+        return List.of(executable.toString(), "-m", settings.model().toString(), "-f", snapshot.toString(),
+                "-l", "en", "-ng", "-nf", "-t", Integer.toString(settings.threads()), "-bs", "1", "-bo", "1",
+                "-tp", "0", "-tpi", "0", "--vad", "-vm", settings.vad().model().toString(),
+                "-vt", Double.toString(settings.vad().threshold()),
+                "-vspd", Integer.toString(settings.vad().minimumSpeechMilliseconds()),
+                "-vsd", Integer.toString(settings.vad().minimumSilenceMilliseconds()),
+                "-vp", Integer.toString(settings.vad().speechPaddingMilliseconds()),
+                "-oj", "-of", prefix.toString());
     }
     private void capture(PcmWaveFile.Metadata original, Path snapshot) throws IOException {
         try (var source = Files.newInputStream(original.path()); var target = Files.newOutputStream(snapshot)) {

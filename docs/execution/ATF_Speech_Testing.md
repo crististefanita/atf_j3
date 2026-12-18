@@ -206,6 +206,37 @@ Folosește o copie externă a fișierului WAV fixat prin hash și un director de
 
 Evaluează WER față de referința existentă folosind normalizarea proiectului. Pentru o referință goală, inspectează inserțiile, deoarece WER nu are numitor. Consemnează în dovada rulării atât publicarea ieșirilor, cât și acuratețea cuvintelor. [Rezultatele observate pe corpus](ATF_Speech_Implementation_Journal.md#native-file-corpus-evidence) · [Comanda pentru fișiere](ATF_Speech_Usage.md)
 
+<a id="dialogue-replay"></a>
+### Verificarea dialogurilor și reluarea nativă
+
+Rulează testele de componentă cu depozitul Maven și directorul de rapoarte
+din spațiul de lucru izolat. Testele de configurare și parsare verifică
+argumentele comenzii native și păstrarea unei replici după o pauză. Componenta
+Elephants Dream corelează fiecare WAV fixat prin hash cu subtitrarea publicată.
+Cazul controlat verifică textul complet și pozițiile raportate la începutul
+fișierului în JSON. Verifică și că rezultatul depășește pragul WER strict,
+chiar cu toate replicile târzii păstrate. Testele rulează fără model Whisper
+și fără dispozitiv audio. [Pregătirea spațiului de lucru](#componente-și-lansare-individuală)
+
+```powershell
+mvn -B -ntp -pl atf-test-speech -am "-Dmaven.repo.local=$mavenCache" `
+    '-Dtest=WhisperSettingsTest,WhisperJsonTest,ElephantsDreamDialogueCorpusComponentTest' `
+    '-Dsurefire.failIfNoSpecifiedTests=false' "-Datf.speech.report.directory=$report" test
+```
+
+Pentru reluarea nativă, transmite explicit `-Configuration` și verifică
+publicarea pentru cele patru fișiere WAV Elephants Dream, cele două fragmente
+AMI cu replici fără suprapunere, tăcere și zgomot. Păstrează pentru fiecare caz
+hashurile sursei și profilului, fișierul TXT, JSON-ul operațional, raportul
+Extent, JSON-ul nativ și logurile. Urmărește replicile omise prin intervalele
+VAD din stderr și pozițiile din JSON-ul nativ. Consemnează rezultatul publicării
+și calculează substituțiile, ștergerile și inserțiile față de referințele fixate,
+la pragul WER de 20%. Pentru controalele cu referință goală verifică inserțiile.
+[Pregătirea profilului](ATF_Speech_Usage.md#pregătire-explicită) ·
+[Verificarea publicării](#operational-corpus-proof) ·
+[Manifestul Elephants Dream](../../atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json) ·
+[Manifestul AMI](../../atf-test-speech/src/test/resources/captions/ami/es2002a-development.json)
+
 ## Randare și limite
 
 La J0, regresia permanentă verifică două invocări distincte, escaping,

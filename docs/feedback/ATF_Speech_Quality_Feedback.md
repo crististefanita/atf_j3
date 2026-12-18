@@ -45,3 +45,20 @@ de un exchange deadline și nu este eligibil după rata parțială. Nu măriți
 timeout-ul sau padding-ul pe presupunerea că un rezultat mai lung este mai bun.
 Următorul increment trebuie să testeze un candidat acustic/decoder justificat,
 cu completitudine, erori critice și resurse, conform ENGINE-CHOICE-02.
+
+<a id="whisper-dialogue-review"></a>
+### Profilul de dialog și regresia pentru replica târzie
+
+```yaml
+testChanges:
+  - id: J3-WHISPER-DIALOGUE-RO
+    status: ACTIVE
+    base: 4980710d8b5e3686d42996ce018bbfd965d11552
+    expires: 2027-01-19
+    reason: Verifică argumentele VAD pentru dialog, păstrarea replicilor târzii și a pozițiilor lor, precum și independența comparației cu subtitrarea publicată.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=WhisperSettingsTest,WhisperJsonTest,ElephantsDreamDialogueCorpusComponentTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/whisper/WhisperJsonTest.java
+      - atf-speech/src/test/java/atf/speech/whisper/WhisperSettingsTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/corpus/ElephantsDreamDialogueCorpusComponentTest.java
+```
