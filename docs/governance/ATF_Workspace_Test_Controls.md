@@ -6,7 +6,9 @@ The J0 Test Change Gate reads these source-bound controls. The [historical J3 re
 
 ## Reviewing a change
 
-The protected review applies the shared J0 gate to the Git base, J3 paths and archived receipts. Choose the smallest native check that covers the affected rule. Use the [review workflow](../../.github/workflows/test-change-review.yml) with the full SHA of the reviewed ancestor. When a control is verified, provide the original Actions run with the artifact `j3-test-change-receipts`. The archive contains the directories identified by their receipt digests. The review records its source, diagnostics and verdict.
+The [protected review workflow](../../.github/workflows/test-change-review.yml) takes the full SHA of the reviewed ancestor. To qualify an active control, supply its ID as **record_control** and its tracked Markdown path as **owner_feedback**. The workflow retains the original passing Surefire report and the original rejection of the same test from an isolated checkout with that owner control removed. J0 binds both to the prepared scope and publishes **j3-test-change-receipts**.
+
+To replay a verified control, use the same review base and the producer run ID as **receipt_run_id**. Run the review on the edition that owns the control. Once qualified, move the control to this register with the receipt digest and preserve its base, paths and proof selection. The review requires a verified control for that base when an archive is supplied. [Owner feedback](../feedback/ATF_Speech_Test_Governance_Feedback.md)
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%

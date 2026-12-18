@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/test-change-review.yml'
       - 'tools/governance/CheckProtectedTestChanges.java'
+      - 'tools/governance/record-test-change-receipt.sh'
   workflow_dispatch:
     inputs:
       review_base:
@@ -13,7 +14,15 @@ on:
         type: string
         required: true
       receipt_run_id:
-        description: Earlier Actions run with the j3-test-change-receipts artifact
+        description: Restore the j3-test-change-receipts artifact from this Actions run
+        type: string
+        required: false
+      record_control:
+        description: Record original receipts for this active J0 control
+        type: string
+        required: false
+      owner_feedback:
+        description: Tracked docs/feedback Markdown file containing the active control
         type: string
         required: false
 
@@ -24,10 +33,12 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     env:
       REVIEW_BASE: ${{ inputs.review_base || github.event.before }}
       RECEIPT_RUN_ID: ${{ inputs.receipt_run_id }}
+      RECORD_CONTROL: ${{ inputs.record_control }}
+      OWNER_FEEDBACK: ${{ inputs.owner_feedback }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,8 +51,8 @@ jobs:
         run: |
           evidence="$RUNNER_TEMP/j3-test-change-review"
           mkdir -p "$evidence"
-          printf 'candidate=%s\nreview_base=%q\nreceipt_run_id=%q\n' \
-            "$GITHUB_SHA" "$REVIEW_BASE" "$RECEIPT_RUN_ID" > "$evidence/source.txt"
+          printf 'candidate=%s\nreview_base=%q\nreceipt_run_id=%q\nrecord_control=%q\nowner_feedback=%q\n' \
+            "$GITHUB_SHA" "$REVIEW_BASE" "$RECEIPT_RUN_ID" "$RECORD_CONTROL" "$OWNER_FEEDBACK" > "$evidence/source.txt"
           {
             [[ "$REVIEW_BASE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || {
               echo 'Supply the full lowercase SHA of the reviewed commit.' >&2; exit 2;
@@ -49,11 +60,15 @@ jobs:
             head="$(git rev-parse --verify HEAD)"
             [[ "$head" == "$GITHUB_SHA" && "$REVIEW_BASE" != "$head" ]]
             git merge-base --is-ancestor "$REVIEW_BASE" "$head"
-            [[ -z "$RECEIPT_RUN_ID" || "$RECEIPT_RUN_ID" =~ ^[0-9]+$ ]]
+            if [[ -n "$RECORD_CONTROL" ]]; then
+              [[ -z "$RECEIPT_RUN_ID" && "$OWNER_FEEDBACK" =~ ^docs/feedback/[A-Za-z0-9_-]+\.md$ ]]
+            else
+              [[ -z "$OWNER_FEEDBACK" && ( -z "$RECEIPT_RUN_ID" || "$RECEIPT_RUN_ID" =~ ^[0-9]+$ ) ]]
+            fi
             sha256sum --check config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256
           } 2>&1 | tee "$evidence/scope.log"
       - name: Restore the original native receipts
-        if: github.event_name == 'workflow_dispatch' && inputs.receipt_run_id != ''
+        if: inputs.receipt_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: j3-test-change-receipts
@@ -65,21 +80,47 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Evaluate the J0 protected test controls
+      - name: Record original Surefire receipts with J0
+        if: inputs.record_control != ''
         shell: bash
         run: |
           evidence="$RUNNER_TEMP/j3-test-change-review"
-          classpath="$RUNNER_TEMP/j3-review-classpath.txt"
+          bash tools/governance/record-test-change-receipt.sh "$REVIEW_BASE" "$RECORD_CONTROL" "$OWNER_FEEDBACK" \
+            "$RUNNER_TEMP/j3-test-change-record" "$RUNNER_TEMP/j3-test-change-receipts" \
+            2>&1 | tee "$evidence/record.log"
+          cp -- "$RUNNER_TEMP/j3-test-change-record/receipt-sha256.txt" "$evidence/"
+      - name: Publish the original receipt archive
+        if: inputs.record_control != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: j3-test-change-receipts
+          path: ${{ runner.temp }}/j3-test-change-receipts/
+          if-no-files-found: error
+      - name: Evaluate the J0 protected test controls
+        if: inputs.record_control == ''
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/j3-test-change-review"
+          suite=atf.speech.governance.layout.SpeechProtectedTestChangesTest
           archive=()
-          if [[ -n "$RECEIPT_RUN_ID" ]]; then archive+=("$RUNNER_TEMP/j3-test-change-receipts"); fi
+          if [[ -n "$RECEIPT_RUN_ID" ]]; then
+            receipts="$RUNNER_TEMP/j3-test-change-receipts"
+            archive=("-Datf.governance.testChanges.evidenceDirectory=$receipts")
+            for receipt in "$receipts"/*/receipt.properties; do
+              sha256sum -- "$receipt"
+            done | tee "$evidence/restored-receipts.txt"
+          fi
           status=0
-          {
-            mvn -B -ntp -pl atf-tests -am validate \
-              org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
-              "-Dmdep.outputFile=$classpath" -Dmdep.includeScope=test &&
-            java -Dfile.encoding=UTF-8 -cp "$(cat "$classpath")" \
-              tools/governance/CheckProtectedTestChanges.java . "$REVIEW_BASE" "${archive[@]}"
-          } 2>&1 | tee "$evidence/review.log" || status=$?
+          mvn -B -ntp -pl atf-tests -am "-Dtest=$suite" -Dsurefire.failIfNoSpecifiedTests=false \
+            "-Datf.governance.testChanges.baseRef=$REVIEW_BASE" "${archive[@]}" test \
+            2>&1 | tee "$evidence/review.log" || status=$?
+          report="atf-tests/target/surefire-reports/TEST-$suite.xml"
+          if [[ -s "$report" ]]; then
+            cp -- "$report" "$evidence/"
+          elif [[ "$status" == 0 ]]; then
+            echo 'Missing original Surefire report.' >&2
+            status=1
+          fi
           printf '%s\n' "$status" > "$evidence/exit-code.txt"
           exit "$status"
       - name: Retain the protected review result
