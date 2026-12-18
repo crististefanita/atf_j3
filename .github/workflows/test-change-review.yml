@@ -1,0 +1,91 @@
+name: Protected test change review
+
+on:
+  push:
+    branches: [main, main_RO]
+    paths:
+      - '.github/workflows/test-change-review.yml'
+      - 'tools/governance/CheckProtectedTestChanges.java'
+  workflow_dispatch:
+    inputs:
+      review_base:
+        description: Full commit SHA of the reviewed ancestor
+        type: string
+        required: true
+      receipt_run_id:
+        description: Earlier Actions run with the j3-test-change-receipts artifact
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      REVIEW_BASE: ${{ inputs.review_base || github.event.before }}
+      RECEIPT_RUN_ID: ${{ inputs.receipt_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record and validate the reviewed scope
+        id: scope
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/j3-test-change-review"
+          mkdir -p "$evidence"
+          printf 'candidate=%s\nreview_base=%q\nreceipt_run_id=%q\n' \
+            "$GITHUB_SHA" "$REVIEW_BASE" "$RECEIPT_RUN_ID" > "$evidence/source.txt"
+          {
+            [[ "$REVIEW_BASE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || {
+              echo 'Supply the full lowercase SHA of the reviewed commit.' >&2; exit 2;
+            }
+            head="$(git rev-parse --verify HEAD)"
+            [[ "$head" == "$GITHUB_SHA" && "$REVIEW_BASE" != "$head" ]]
+            git merge-base --is-ancestor "$REVIEW_BASE" "$head"
+            [[ -z "$RECEIPT_RUN_ID" || "$RECEIPT_RUN_ID" =~ ^[0-9]+$ ]]
+            sha256sum --check config/atf-governance-tools/atf-governance-kit-1.0.0-g19.jar.sha256
+          } 2>&1 | tee "$evidence/scope.log"
+      - name: Restore the original native receipts
+        if: github.event_name == 'workflow_dispatch' && inputs.receipt_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: j3-test-change-receipts
+          path: ${{ runner.temp }}/j3-test-change-receipts
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.receipt_run_id }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Evaluate the J0 protected test controls
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/j3-test-change-review"
+          classpath="$RUNNER_TEMP/j3-review-classpath.txt"
+          archive=()
+          if [[ -n "$RECEIPT_RUN_ID" ]]; then archive+=("$RUNNER_TEMP/j3-test-change-receipts"); fi
+          status=0
+          {
+            mvn -B -ntp -pl atf-tests -am validate \
+              org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
+              "-Dmdep.outputFile=$classpath" -Dmdep.includeScope=test &&
+            java -Dfile.encoding=UTF-8 -cp "$(cat "$classpath")" \
+              tools/governance/CheckProtectedTestChanges.java . "$REVIEW_BASE" "${archive[@]}"
+          } 2>&1 | tee "$evidence/review.log" || status=$?
+          printf '%s\n' "$status" > "$evidence/exit-code.txt"
+          exit "$status"
+      - name: Retain the protected review result
+        if: ${{ !cancelled() && steps.scope.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: j3-test-change-review-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/j3-test-change-review/
+          if-no-files-found: error

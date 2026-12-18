@@ -7,6 +7,7 @@
 | [Guvernanța corpusului și fixture-urilor](../../atf-tests/src/test/java/atf/speech/governance/SpeechCorpusGovernanceTest.java) | Verifică inventarul sursei, octeții fixați și opt-in-ul nativ. |
 | [Afirmații documentate despre build](../../atf-tests/src/test/java/atf/speech/governance/SpeechBuildFactsTest.java) | Verifică inventarul de module și scope-ul dependențelor față de Maven. |
 | [Verificări comune de documentație](../../atf-tests/src/test/java/atf/speech/governance/ProjectReferenceGovernanceTest.java) | Verifică referințele la producători și matricea nivelurilor de testare cu instrumentele J0. |
+| [Comparația proiectelor](ATF_J3_Peer_Review.md) | Note, constatări și criterii de închidere din J1, J8, J4 și ATF AI. |
 
 [Indexul documentației](../README.md)
 
@@ -33,7 +34,7 @@ java '-Dfile.encoding=UTF-8' -cp config/atf-governance-tools/atf-governance-kit-
 
 </details>
 
-Rularea din Actions consemnează commitul verificat și păstrează rapoartele JUnit Surefire, raportul Node TAP, citările RAG în JSON și sumele lor SHA-256. La publicare, consemnează și commiturile celor două ramuri, apoi compară căile Markdown urmărite de Git. Aceste rapoarte dovedesc verificarea documentației și a rutelor. Dovezile acustice au recepții proprii.
+Rularea din Actions consemnează commitul verificat și păstrează rapoartele JUnit Surefire, raportul Node TAP, citările RAG în JSON și sumele lor SHA-256. La publicare, consemnează commiturile celor două ramuri și compară căile Markdown urmărite de Git și selecțiile executabile. J0 verifică suita nativă, verdictul și commitul sursă din fiecare raport Surefire. Aceste rapoarte dovedesc verificarea documentației și a rutelor. Dovezile acustice au recepții proprii.
 
 <a id="shared-documentation-governance"></a>
 ## Reutilizarea guvernanței documentației din J0

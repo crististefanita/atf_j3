@@ -6,7 +6,7 @@ Controlul comun J0 citește aceste înregistrări legate de sursă. [Registrul i
 
 ## Revizuirea unei schimbări
 
-JUnit folosește controlul comun J0 pentru baza Git și căile J3. Alege proba care verifică regula afectată în copia de lucru izolată.
+Revizia protejată folosește controlul comun J0 pentru baza Git, căile J3 și recepțiile arhivate. Alege proba nativă care verifică regula afectată. Pornește [fluxul de revizie](../../.github/workflows/test-change-review.yml) cu SHA-ul complet al strămoșului revizuit. Pentru un control verificat, indică rularea originală din Actions cu artefactul `j3-test-change-receipts`. Arhiva conține directoarele identificate prin amprentele recepțiilor. Revizia consemnează sursa, diagnosticele și verdictul.
 
 ```mermaid
 %%{init: {"theme":"neutral","themeVariables":{"fontSize":"15px"},"flowchart":{"curve":"linear","nodeSpacing":24,"rankSpacing":20,"padding":8}}}%%
@@ -21,8 +21,8 @@ flowchart LR
 <details>
 <summary><strong>Legendă — domeniu, probă și registru</strong></summary>
 
-- Profilul J3 stabilește căile protejate. Configurează `atf.governance.testChanges.baseRef` cu amprenta completă a bazei pentru proba explicită.
-- Verificarea JUnit citește feedbackul și intrările din acest fișier. Păstrează selecția și rezultatul Surefire pentru revizia verificată.
+- Profilul J3 stabilește căile protejate. Transmite verificării SHA-ul complet al bazei revizuite.
+- Un control activ admite modificarea selectată în vederea calificării. Un control verificat cere arhiva recepțiilor native originale.
 - Arhiva păstrează deciziile anterioare. Calificarea pe dispozitiv și probele acustice au propriile dovezi.
 
 </details>
@@ -38,10 +38,16 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Rulează verificarea nativă</strong></summary>
+<summary><strong>Rulează local revizia protejată</strong></summary>
+
+Setează `$base` la SHA-ul complet al strămoșului revizuit și `$archive` la directorul extern al recepțiilor. Pentru admiterea controalelor active, transmite `-` ca arhivă.
 
 ```powershell
-mvn -B -ntp -pl atf-tests -am "-Dtest=SpeechProtectedTestChangesTest#protectedChangesHaveAnEligibleControl" "-Datf.governance.testChanges.baseRef=$base" "-Dsurefire.failIfNoSpecifiedTests=false" test
+$classpath = Join-Path $env:TEMP ("j3-review-" + [guid]::NewGuid() + ".txt")
+mvn -B -ntp -pl atf-tests -am validate org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath "-Dmdep.outputFile=$classpath" "-Dmdep.includeScope=test"
+if ($LASTEXITCODE -ne 0) { throw "Cannot resolve the review classpath" }
+$resolved = (Get-Content -Raw -LiteralPath $classpath).Trim()
+java '-Dfile.encoding=UTF-8' -cp $resolved tools/governance/CheckProtectedTestChanges.java . $base $archive
 ```
 
 </details>
