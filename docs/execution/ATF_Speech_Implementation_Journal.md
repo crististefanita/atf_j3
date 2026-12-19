@@ -24,6 +24,44 @@ Toate cele șase intrări au produs TXT, JSON schema 2 și HTML Extent. TXT-ul a
 
 Transcriptul nativ al fragmentului de film omite cuvinte. WER calculat față de referința independentă consemnează aceste omisiuni, deși publicarea artefactelor a reușit. O probă de regresie pentru procesul cu termen limită a confirmat și păstrarea fluxurilor capturate stdout și stderr, împreună cu eroarea originală.
 
+<a id="native-dialogue-replay"></a>
+### 2026-12-19 — Reluarea nativă a dialogurilor
+
+Profilul opțional `Dialogue` a folosit Whisper 1.8.6 pentru Windows x64,
+același model `base.en` verificat prin hash ca profilul de bază și Silero 6.2.0
+cu pragul de detecție de 0,30, durata minimă de vorbire de 80 ms, durata minimă
+de tăcere de 4.000 ms și marginea audio de 1.000 ms. Reluarea a folosit două
+fire de execuție pe CPU și un termen de 300 s pentru fiecare fragment. Scriptul
+de pregătire generează un profil cu patru fire. Referințele publicate și
+pragul WER strict de 20% au rămas fixe. [Verificarea dialogurilor](ATF_Speech_Testing.md#dialogue-replay)
+
+| Dialog fixat | Audit TXT, JSON și Extent | WER strict | S/D/I |
+| --- | --- | ---: | ---: |
+| `ed-clockwork-warning` | Trecut | 50,00% | 17/2/3 |
+| `ed-eyes-command` | Trecut | 33,33% | 2/1/0 |
+| `ed-left-right-dialogue` | Trecut | 44,74% | 11/1/5 |
+| `ed-safety-interruption` | Parserul a respins pozițiile native | — | — |
+| `ami-short-handoff` | Parserul a respins pozițiile native | — | — |
+| `ami-complete-handoff` | Trecut | 16,67% | 0/2/0 |
+
+Transcriptul `ed-eyes-command` a recuperat ambele replici finale. WER strict
+a scăzut de la 44,44% în rularea anterioară cu profilul de bază la 33,33%.
+Parserul a respins un segment de la 6.010 la 7.810 ms în fișierul WAV de
+7.789 ms al cazului `ed-safety-interruption` și un segment de la 1.000 la
+3.740 ms în fișierul WAV de 3.720 ms al cazului `ami-short-handoff`. Cazurile
+au rămas fără rezultat publicat și fără WER. JSON-ul nativ și stderr
+păstrează dovezile originale. Unul dintre cele șase fragmente de dialog s-a
+încadrat în prag. Probele cu tăcere și zgomot au publicat fiecare un transcript
+gol, cu zero inserții.
+
+Directorul temporar `target/feedback-6317a16b` conține scriptul de reluare,
+înregistrările originale pe caz și fișierul `dialogue-replay-index.json` cu
+SHA-256 `cecfcefa29bc0b0d1972447807011c69fb596f097166b505e9a0b7e9bb202a96`.
+Indexul leagă fișierele WAV și referințele fixate de profilele folosite,
+artefactele publicate și jurnalele native. A doua rulare a încheiat cazul AMI
+rămas și probele de control cu aceleași setări și aceleași hashuri ale claselor
+aplicației.
+
 ## 2026-10-31 — fișier real, proces nativ și colecție component
 
 | Boundary | Schimbare / dovadă | Stare |

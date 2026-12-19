@@ -49,6 +49,13 @@ cu completitudine, erori critice și resurse, conform ENGINE-CHOICE-02.
 <a id="whisper-dialogue-review"></a>
 ### Profilul de dialog și regresia pentru replica târzie
 
+Profilul opțional `Dialogue` a recuperat ambele replici finale din
+`ed-eyes-command`. WER strict a scăzut de la 44,44% în rularea anterioară cu
+profilul de bază la 33,33%, peste pragul fix de 20%. Parserul de producție a
+respins pozițiile care depășeau durata fișierelor `ed-safety-interruption` și
+`ami-short-handoff`. Cazul AMI complet s-a încadrat în prag, cu WER de 16,67%.
+Calificarea pe un corpus mai larg de dialog rămâne deschisă. [Reluarea nativă și dovezile pe caz](../execution/ATF_Speech_Implementation_Journal.md#native-dialogue-replay)
+
 ```yaml
 testChanges:
   - id: J3-WHISPER-DIALOGUE-RO
