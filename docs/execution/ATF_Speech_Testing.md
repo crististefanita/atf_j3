@@ -264,7 +264,8 @@ substitutions, deletions and insertions against the fixed references at their
 declared 20% WER limit. Check insertions on the empty-reference controls.
 [Profile setup](ATF_Speech_Usage.md#pregătire-explicită) ·
 [File publication check](#operational-corpus-proof) ·
-[Elephants Dream manifest](../../atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json)
+[Elephants Dream manifest](../../atf-test-speech/src/test/resources/captions/elephants-dream-dialogue.json) ·
+[AMI manifest](../../atf-test-speech/src/test/resources/captions/ami/es2002a-development.json)
 
 <a id="randare-și-limite"></a>
 ## Rendering and scope

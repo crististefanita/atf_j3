@@ -113,7 +113,7 @@ public class ElephantsDreamDialogueCorpusComponentTest {
                 rejects(() -> dataset.captions().window(267001, 288995, "ro")));
     }
 
-    @Test void serializesLateRepliesWithoutTurningTheirPreservationIntoQualityAcceptance(RecordedAssertions checks) throws Exception {
+    @Test void serializesLateRepliesAndKeepsTheStrictWerVerdict(RecordedAssertions checks) throws Exception {
         var dataset = FilmDialogueCorpus.loadElephantsDream(work);
         JsonNode item = dataset.caseById("ed-eyes-command");
         var audio = PcmWaveFile.inspect(dataset.audio(item), 1_000_000, Duration.ofSeconds(30));
@@ -147,7 +147,7 @@ public class ElephantsDreamDialogueCorpusComponentTest {
         var edits = assessment.edits();
         checks.equals("Strict WER still counts the caption spelling and missing dash", List.of(1, 1, 0),
                 List.of(edits.substitutions(), edits.deletions(), edits.insertions()));
-        checks.isFalse("Preserving the late replies does not meet the unchanged strict WER gate", assessment.accepted());
+        checks.isFalse("The strict WER gate rejects the complete transcript", assessment.accepted());
     }
 
     private static List<String> strings(JsonNode array) {

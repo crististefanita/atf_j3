@@ -176,6 +176,13 @@ limits](../audio/ATF_Speech_Caption_Corpus.md#ami-es2002a--dialog-de-ședință-
 <a id="whisper-dialogue-review"></a>
 ### Dialogue profile and late-reply regression
 
+The optional `Dialogue` profile recovered both closing replies on
+`ed-eyes-command`. Strict WER declined from 44.44% in the earlier base-profile
+run to 33.33%, above the fixed 20% threshold. The production parser rejected
+out-of-range timestamps on `ed-safety-interruption` and `ami-short-handoff`.
+The complete AMI handoff met the threshold at 16.67% WER. Broader dialogue
+qualification remains open. [Native replay and per-case evidence](../execution/ATF_Speech_Implementation_Journal.md#native-dialogue-replay)
+
 ```yaml
 testChanges:
   - id: J3-WHISPER-DIALOGUE-EN

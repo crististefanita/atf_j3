@@ -25,6 +25,42 @@ All six inputs produced TXT, JSON schema 2 and Extent HTML. The TXT matched the 
 
 The film sample omits words in the native transcript. The independently scored WER records those omissions even though artifact publication succeeded. A bounded process regression also confirmed that cancellation preserves the captured stdout and stderr together with the original error.
 
+<a id="native-dialogue-replay"></a>
+### 2026-12-19 — Native dialogue replay
+
+The optional `Dialogue` profile used Whisper 1.8.6 for Windows x64, the same
+pinned `base.en` as the base profile, and Silero 6.2.0 with a detection
+threshold of 0.30, minimum speech of 80 ms, minimum silence of 4,000 ms and
+1,000 ms padding. The replay used two CPU threads and a 300 s deadline per
+clip. The preparation script generates a four-thread profile. The published
+references and the strict 20% WER limit were held fixed. [Dialogue replay checks](ATF_Speech_Testing.md#dialogue-replay)
+
+| Fixed dialogue | TXT, JSON and Extent audit | Strict WER | S/D/I |
+| --- | --- | ---: | ---: |
+| `ed-clockwork-warning` | Pass | 50.00% | 17/2/3 |
+| `ed-eyes-command` | Pass | 33.33% | 2/1/0 |
+| `ed-left-right-dialogue` | Pass | 44.74% | 11/1/5 |
+| `ed-safety-interruption` | Parser rejected native offsets | — | — |
+| `ami-short-handoff` | Parser rejected native offsets | — | — |
+| `ami-complete-handoff` | Pass | 16.67% | 0/2/0 |
+
+The `ed-eyes-command` transcript recovered both closing replies. Its strict
+WER moved from 44.44% in the earlier base-profile run to 33.33%. The parser
+rejected a segment from 6,010 to 7,810 ms on the 7,789 ms
+`ed-safety-interruption` WAV and a segment from 1,000 to 3,740 ms on the
+3,720 ms `ami-short-handoff` WAV. Those clips have no published result or
+WER. The native JSON and stderr preserve the original evidence. One of the
+six dialogue windows met the threshold. The silence and noise controls each
+published an empty transcript with zero insertions.
+
+The local evidence under `target/feedback-6317a16b` includes the replay script,
+original case records, and `dialogue-replay-index.json` with SHA-256
+`cecfcefa29bc0b0d1972447807011c69fb596f097166b505e9a0b7e9bb202a96`.
+The index binds the fixed WAVs and references to the effective profiles, the
+published artifacts and the native logs. The second run completed the
+remaining AMI case and the controls with matching settings and application
+class hashes.
+
 <a id="2026-10-31--fișier-real-proces-nativ-și-colecție-component"></a>
 ## 2026-10-31 — real file, native process and component collection
 
