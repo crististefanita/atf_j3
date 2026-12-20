@@ -15,17 +15,29 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Local process boundary with concurrent drains, hard output budgets and bounded cancellation. */
+/** Local process boundary with concurrent drains, output budget checks and bounded cancellation. */
 public final class BoundedProcess {
     private final java.util.function.Predicate<String> removeEnvironmentKey;
     private final java.util.function.LongSupplier nanoTime;
+    private final ProcessStarter startProcess;
+
+    @FunctionalInterface
+    interface ProcessStarter {
+        Process start(ProcessBuilder builder) throws IOException;
+    }
+
     public BoundedProcess() { this(name -> false); }
     public BoundedProcess(java.util.function.Predicate<String> removeEnvironmentKey) {
         this(removeEnvironmentKey, System::nanoTime);
     }
     BoundedProcess(java.util.function.Predicate<String> removeEnvironmentKey, java.util.function.LongSupplier nanoTime) {
+        this(removeEnvironmentKey, nanoTime, ProcessBuilder::start);
+    }
+    BoundedProcess(java.util.function.Predicate<String> removeEnvironmentKey, java.util.function.LongSupplier nanoTime,
+                   ProcessStarter startProcess) {
         this.removeEnvironmentKey = java.util.Objects.requireNonNull(removeEnvironmentKey);
         this.nanoTime = java.util.Objects.requireNonNull(nanoTime);
+        this.startProcess = java.util.Objects.requireNonNull(startProcess);
     }
     public record Result(int exit, String stdout, String stderr, Duration elapsed) { }
     public Result run(List<String> command, Path directory, Duration timeout, int maxBytes) throws IOException {
@@ -48,7 +60,7 @@ public final class BoundedProcess {
         var builder = new ProcessBuilder(command).directory(directory.toFile());
         builder.environment().keySet().removeIf(removeEnvironmentKey);
         Process process;
-        try { process = builder.start(); }
+        try { process = startProcess.start(builder); }
         catch (IOException failure) { throw new SpeechFailure(SpeechFailure.Kind.PROCESS_START, "Cannot start local speech process", failure); }
         var failure = new AtomicReference<IOException>();
         var stdout = new ByteArrayOutputStream();
@@ -62,10 +74,7 @@ public final class BoundedProcess {
             while (true) {
                 process.descendants().forEach(handle -> { if (!descendants.contains(handle)) descendants.add(handle); });
                 if (failure.get() != null) throw failure.get();
-                if (structuredOutput != null && java.nio.file.Files.exists(structuredOutput)
-                        && java.nio.file.Files.size(structuredOutput) > maxStructuredBytes) {
-                    throw new SpeechFailure(SpeechFailure.Kind.OUTPUT_LIMIT, "Native structured output exceeded byte budget");
-                }
+                checkStructuredOutput(structuredOutput, maxStructuredBytes);
                 if (nanoTime.getAsLong() - start >= timeout.toNanos()) throw new SpeechFailure(SpeechFailure.Kind.TIMEOUT, "Speech process deadline exceeded");
                 if (process.waitFor(20, TimeUnit.MILLISECONDS)) {
                     if (out.isDone() && err.isDone()) break;
@@ -73,7 +82,9 @@ public final class BoundedProcess {
                 }
             }
             if (failure.get() != null) throw failure.get();
-            return new Result(process.exitValue(), stdout.toString(StandardCharsets.UTF_8), stderr.toString(StandardCharsets.UTF_8),
+            int exit = process.exitValue();
+            checkStructuredOutput(structuredOutput, maxStructuredBytes);
+            return new Result(exit, stdout.toString(StandardCharsets.UTF_8), stderr.toString(StandardCharsets.UTF_8),
                     Duration.ofNanos(nanoTime.getAsLong() - start));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
@@ -98,6 +109,11 @@ public final class BoundedProcess {
                 }
             }
             if (cleanup != null) { if (primary != null) primary.addSuppressed(cleanup); else throw cleanup; }
+        }
+    }
+    private static void checkStructuredOutput(Path file, long byteBudget) throws IOException {
+        if (file != null && Files.exists(file) && Files.size(file) > byteBudget) {
+            throw new SpeechFailure(SpeechFailure.Kind.OUTPUT_LIMIT, "Native structured output exceeded byte budget");
         }
     }
     private static CompletableFuture<Void> drain(InputStream input, ByteArrayOutputStream output, int maxBytes, AtomicReference<IOException> failure) {

@@ -79,8 +79,9 @@ de operare rămân dependențe ale platformei, nu hash-uri furnizate de J3.
 
 Cleanup-ul termină procesul și descendenții observați. Testele probează un copil
 real, timeout și interrupt; nu demonstrează containment Windows Job Object
-pentru copii detașați foarte rapid. Bugetul JSON este verificat periodic și
-înainte de parsare; nu este o cotă de disc impusă de sistemul de operare.
+pentru copii detașați foarte rapid. Runnerul verifică dimensiunea JSON
+periodic și după închiderea procesului și golirea fluxurilor. Parserul își
+aplică propria limită de dimensiune.
 
 Procesul include încărcarea rece. Durata audio vine din frame-uri, iar
 validarea, version probe, process și parsing au surse distincte.

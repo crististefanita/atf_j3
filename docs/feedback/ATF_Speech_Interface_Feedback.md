@@ -14,6 +14,14 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 | 2 | Califică STOP sub încărcare și recuperarea după timeout. | O probă HTTP concurentă cu build-ul nu a ajuns la starea finală; repetarea izolată a trecut. Corelează starea AudioContext și flush-ul workletului, păstrând bugetele. Un worker închis după timeout cere acum reîncărcarea paginii; rezultatul parțial nu trebuie exportat ca final. |
 | 3 | Califică APK-ul pe telefon. | Adaugă și instalează clientul Android. Verifică certificatul și cheia, selectorul de fișiere, TalkBack și exportul TXT. Captura Android necesită propriile permisiuni și o probă fizică. |
 | 4 | Separă blocajul Whisper din fluxul de fișier. | Reproduce profilul fixat direct și prin HTTP. Închide cu un WAV de referință, un TXT real și limitele profilului curent. |
+| 5 | [iOS — amânat](#ios-deferred) | Reia evaluarea când iOS revine pe lista de lucru activă. |
+
+<a id="ios-deferred"></a>
+## iOS — amânat
+
+**Prioritate 1/100.** iOS are cea mai mică prioritate. Lucrul la interfețe se
+concentrează acum pe Web și Android. Reluarea cere planificarea unei probe pe
+un dispozitiv acceptat și definirea criteriilor de acceptanță.
 
 ## SPEECH-WEB-01 — sesiuni cumulative și controale explicite
 
@@ -104,8 +112,9 @@ audio-ul confirmat de server. Comparația HTTP cu motorul real a procesat
 Varianta statică folosește workerul oficial Sherpa WebAssembly și același
 ecran de microfon. Linkul găzduit nu depinde de serviciul Java al VM-ului.
 Modelul și runtime-ul se încarcă local în browser; permisiunea și comanda
-de captură rămân explicite. APK-ul este încă ToDo pentru acceptanță și
-descărcare publicată; un build debug local nu este un release calificat.
+de captură rămân explicite. APK-ul semnat este publicat, iar instalarea pe
+emulatorul API 35 este consemnată. Pregătirea motorului și acceptanța vorbirii
+pe un dispozitiv fizic rămân deschise. [Starea APK-ului](../architecture/ATF_Speech_Interfaces.md#aplicația-android)
 
 A/B-ul dispozitivului Chromium de test a izolat `NotSupportedError` la
 lipsa opțiunii sale `--use-fake-ui-for-media-stream`. Cu aceeași captură,

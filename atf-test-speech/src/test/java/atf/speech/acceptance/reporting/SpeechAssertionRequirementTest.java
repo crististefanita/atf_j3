@@ -1,5 +1,6 @@
 package atf.speech.acceptance.reporting;
 
+import atf.speech.tests.component.media.CanonicalPreparationComponentTest;
 import atf.speech.tests.support.SpeechComponentTest;
 import atf.testkit.AtfUnitTest;
 import atf.testkit.assertions.RecordedAssertions;
@@ -59,6 +60,27 @@ class SpeechAssertionRequirementTest {
         }
     }
 
+    @Test void canonicalSourceComparisonStaysConciseAndRejectsAnIdenticallyNamedCopy() throws Exception {
+        for (var renderer : SpeechReportRun.Renderer.values()) {
+            var positive = execute(CanonicalPreparationComponentTest.class, renderer);
+            assertEquals(1, positive.summary().getTestsSucceededCount());
+            assertEquals(List.of("true", "true"), canonicalValues(positive.file(), false));
+            assertTrue(Files.readString(positive.file()).contains("Media preparation / complete"));
+
+            var negative = execute(WrongCanonicalTarget.class, renderer);
+            assertEquals(1, negative.summary().getTestsFailedCount());
+            assertEquals(List.of("true", "false"), canonicalValues(negative.file(), true));
+        }
+    }
+
+    private static List<String> canonicalValues(Path report, boolean shouldFail) throws Exception {
+        var row = rows(report).stream()
+                .filter(candidate -> candidate.child(0).text().equals("Canonical WAV uses the original source path"))
+                .findFirst().orElseThrow();
+        assertEquals(shouldFail, failed(row));
+        return List.of(row.child(1).text(), row.child(2).text());
+    }
+
     private record Run(Path file, org.junit.platform.launcher.listeners.TestExecutionSummary summary) { }
 
     private Run execute(Class<?> fixture, SpeechReportRun.Renderer renderer) throws Exception {
@@ -83,6 +105,16 @@ class SpeechAssertionRequirementTest {
                 .filter(row -> row.childrenSize() == 4 && row.child(0).normalName().equals("td")).toList();
     }
     private static boolean failed(Element row) { return row.child(3).text().contains("❌") || row.child(3).text().equalsIgnoreCase("Fail"); }
+
+    @SpeechComponentTest(source = "CONTRACT / canonical path mismatch under a long staging root")
+    static class WrongCanonicalTarget {
+        @Test void rejectsCopyWithTheSameFilename(RecordedAssertions checks) {
+            Path root = Path.of(System.getProperty("atf.speech.report.directory"))
+                    .resolve("temporary-workspace-context/".repeat(12));
+            CanonicalPreparationComponentTest.verifyCanonicalSource(checks,
+                    root.resolve("source/canonical.wav"), root.resolve("copy/canonical.wav"));
+        }
+    }
 
     @SpeechComponentTest(source = "CONTRACT / audit adapter fixture; no ASR, VAD or network executed")
     static class MatrixFixture {

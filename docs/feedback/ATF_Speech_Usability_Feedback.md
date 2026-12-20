@@ -95,20 +95,25 @@ nici nu declară LONGFILE-01 livrat.
 <a id="speech-report-tmp-context-17--stable-reader-context-in-component-comparisons"></a>
 ## SPEECH-REPORT-TMP-CONTEXT-17 — context stabil de citire în compararea componentelor
 
-**Prioritate: P2 — proprietar:** adaptorul pentru raportul de vorbire și dovezile componentei în J3.
+**Rezolvat în componenta J3.** Auditul J17 a găsit căi temporare complete în
+titlul și coloanele aserțiunii. Verificarea pentru WAV-ul canonic afișează
+sub o etichetă stabilă rezultatul comparației căilor complete. Verificarea
+dovezii de pregătire are propriul titlu stabil. Secțiunea *Media preparation /
+complete* și fișierul de dovadă păstrează căile complete.
 
-Auditul de randare J17 al CanonicalPreparationComponentTest arată căi TMP volatile complete în titlurile
-afirmațiilor și ambele coloane de comparație. Ambalarea funcționează, dar directorul de execuție domină
-contractul pe care un cititor trebuie să-l evalueze.
+Regresia consumatorului verifică valorile concise în rapoartele HTML Extent
+și fallback. O copie cu același nume din alt director e respinsă de comparația
+căilor complete. [Dovezi de implementare](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks) · [Navigarea în rapoarte](../governance/libraries/ATF_Large_Report_Navigation.md)
 
-- [ ] Utilizați o etichetă de scop stabilă și o identitate logică source/receipt în comparația primară;
-  explicați relația canonical-source/prepared-copy.
-- [ ] Păstrați oracolul original al egalității full-path și previzualizarea de 240 de caractere. Dacă se
-  păstrează căile tehnice exacte, plasați contextul delimitat sub o dezvăluire denumită clar; nu înlocuiți
-  o aserțiune cu o legătură de cale.
-- [ ] Adăugați o regresie a consumatorului cu o rădăcină lungă și o țintă incorectă: raportul rămâne
-  lizibil și oracolul independent neschimbat eșuează în continuare.
-
-Aceasta se referă la dovezile caller-supplied, nu la lățimea tabelului din JAR Reporting. [contract de
-navigatie](../governance/libraries/ATF_Large_Report_Navigation.md) separă această constatare de acceptarea PCM și
-recunoașterea acustică.
+```yaml
+testChanges:
+  - id: J3-CANONICAL-REPORT-CONTEXT-RO
+    status: ACTIVE
+    base: 11506ee01912672d36b0d24f1472328b970772c4
+    expires: 2027-01-20
+    reason: Verifică aserțiunile concise pentru fișierul canonic și verdictul de egalitate a căilor în ambele rapoarte.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=CanonicalPreparationComponentTest,SpeechAssertionRequirementTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SpeechAssertionRequirementTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/media/CanonicalPreparationComponentTest.java
+```

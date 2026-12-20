@@ -6,6 +6,28 @@ Jurnalul păstrează deciziile și probele incrementelor. Contractele stabile
 aparțin README-urilor ownerilor; lacunele active aparțin
 [feedback-ului](../feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
 
+<a id="process-and-report-checks"></a>
+## 2026-12-20 — Ieșirea procesului și raportul pentru WAV canonic
+
+Cele cinci teste acoperă apariția și creșterea fișierului la ieșire, un
+rezultat de exact 64 de octeți cu codurile de ieșire 0 și 7, precum și o
+eroare de scriere a diagnosticului. Depășirea păstrează `OUTPUT_LIMIT` ca
+eroare principală, iar eroarea de diagnostic rămâne atașată. Dimensiunea
+este verificată periodic și după închiderea procesului și golirea fluxurilor.
+[Feedback pentru motor](../feedback/ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget)
+
+Raportul pentru WAV canonic afișează verdictul comparației căilor complete
+sub o etichetă stabilă. Ambele rapoarte HTML afișează valori booleene concise
+și marchează copia cu același nume din alt director ca nepotrivită. Cazul
+pozitiv păstrează contextul complet în secțiunea despre pregătirea fișierului.
+Au trecut patru verificări ale consumatorului, inclusiv regresia pentru
+previzualizarea de 240 de caractere.
+[Feedback pentru rapoarte](../feedback/ATF_Speech_Usability_Feedback.md#speech-report-tmp-context-17--stable-reader-context-in-component-comparisons)
+
+Rularea locală din `target/feedback-triage-a416b90d` păstrează rezultatele
+Surefire, rapoartele HTML Extent și fallback, și `focused-tests.log` cu SHA-256
+`5c55b5b4866860926eaab8f5d3738baad05a970c7aa0519270d3541745f4de93`.
+
 <a id="native-file-corpus-evidence"></a>
 ## Dovezi din corpus pentru transcrierea și publicarea fișierelor
 

@@ -134,24 +134,25 @@ costul end-to-end, resursele și calitatea; nu există o promisiune arbitrară d
 <a id="speech-process-boundary-03--terminal-structured-output-budget"></a>
 ## SPEECH-PROCESS-BOUNDARY-03 — bugetul terminalului structured-output
 
-**Prioritate: 88/100** = impact 37 + decalaj 25 + acționabil 18 + documentație 8. **Proprietar:**
-BoundedProcess în Speech, cu regresiile sale native/process.
+**Rezolvat.** `BoundedProcess` verifică fișierul structurat periodic și la
+închiderea procesului, după golirea fluxurilor stdout și stderr. Valoarea
+exactă a bugetului este acceptată. Depășirea rămâne eroarea principală chiar
+dacă scrierea diagnosticului eșuează. Parserul își aplică propria limită de
+dimensiune. O creștere temporară între verificări poate trece neobservată.
 
-- BoundedProcess actual verifică dimensiunea structured-file înainte de waitFor, dar se întrerupe după ieșirea din proces și scurgerea completă fără o verificare finală a dimensiunii.
-- Un copil real controlat creează 4.096 de octeți între ultima verificare a dimensiunii și ieșire; bugetul structurat declarat este de 64 de octeți și rulează returnează ieșirea 0.
-- Cusătura ceasului existentă package-local fixează această ordine; nu este o măsurare a performanței.
-- Nu a fost pornit niciun model ASR sau dispozitiv audio.
+Dovada inițială rămâne în `structured-race.log`, în directorul temporar
+`j3-host-run-c79f1aaffbba`. Probele de închidere acoperă apariția și creșterea
+fișierului la ieșire, dimensiunea exactă, codul de ieșire nenul și eroarea la
+scrierea diagnosticului. [Dovezi de implementare](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks)
 
-- Ulterior, WhisperJson respinge independent ieșirea supradimensionată.
-- Prin urmare, această dovadă demonstrează o încălcare a contractului process-boundary, nu un PASS de recunoaștere fals observat.
-- Păstrați protecția din aval.
-
-- [ ] Revalidați rezultatul structurat al terminalului înainte de a reveni cu succes, păstrând în același
-  timp eșecul original stdout/stderr și semantica de curățare deținută.
-- [ ] Adăugați cazuri deterministe creation/growth-at-exit, exact-boundary, nonzero-exit și simultane
-  diagnostic-failure. Nu măriți bugetele și nu încercați din nou.
-- [ ] Indicați cu precizie domeniul de sondare: o verificare finală nu poate garanta o cotă de disc al
-  sistemului de operare sau nu poate preveni orice depășire tranzitorie în timpul execuției copil.
-
-Dovada: structured-race.log sub j3-host-run-c79f1aaffbba în TMP; Sursă de vorbire compilată curentă, copil
-real, cusătură de ceas configurată, fără modificări de sursă.
+```yaml
+testChanges:
+  - id: J3-TERMINAL-STRUCTURED-OUTPUT-RO
+    status: ACTIVE
+    base: 11506ee01912672d36b0d24f1472328b970772c4
+    expires: 2027-01-20
+    reason: Verifică bugetul fișierului structurat la închidere și păstrează eroarea inițială.
+    proof: 'mvn -B -ntp -pl atf-speech -am -Dtest=BoundedProcessStructuredOutputTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/process/BoundedProcessStructuredOutputTest.java
+```
