@@ -7,6 +7,26 @@
 The log keeps decisions and evidence of increments. Stable contracts belong to README owners; active gaps
 belong to [feedbackui](../feedback/README.md). No fixture PASS closes real ASR.
 
+<a id="process-and-report-checks"></a>
+## 2026-12-20 — Process output and canonical report checks
+
+The five structured-output tests cover creation and growth at exit, an
+exact 64-byte result with exit codes 0 and 7, and a diagnostic write failure.
+An overrun preserves `OUTPUT_LIMIT` and the diagnostic error is suppressed.
+The byte checks sample the file during polling and after the child exits and
+its streams are drained. [Engine feedback](../feedback/ATF_Speech_Engine_Feedback.md#speech-process-boundary-03--terminal-structured-output-budget)
+
+The canonical report now displays the full-path equality verdict under a
+stable label. The two HTML renderers show concise boolean values and flag a
+copy with the same filename under a different directory. The positive case
+keeps full context in the preparation disclosure. Four consumer checks passed,
+including the existing 240-character preview regression.
+[Report feedback](../feedback/ATF_Speech_Usability_Feedback.md#speech-report-tmp-context-17--stable-reader-context-in-component-comparisons)
+
+The local run in `target/feedback-triage-a416b90d` retains Surefire results,
+the Extent and fallback HTML, and `focused-tests.log` with SHA-256
+`5c55b5b4866860926eaab8f5d3738baad05a970c7aa0519270d3541745f4de93`.
+
 <a id="native-file-corpus-evidence"></a>
 ## Native file corpus and publication evidence
 

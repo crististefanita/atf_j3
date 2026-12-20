@@ -141,24 +141,25 @@ quality; there is no arbitrary promise of speed.
 
 ## SPEECH-PROCESS-BOUNDARY-03 — terminal structured-output budget
 
-**Priority: 88/100** = impact 37 + gap 25 + actionable 18 + documentation 8.
-**Owner:** BoundedProcess in Speech, with its native/process regressions.
+**Resolved.** `BoundedProcess` verifies the structured file during polling and
+again at exit after draining stdout and stderr. The exact byte budget is
+allowed. An overrun is the primary failure even if diagnostic recording also
+fails. The parser applies its own size limit. Transient growth between samples
+can escape observation.
 
-- The current BoundedProcess checks structured-file size before waitFor, but breaks after process exit and completed drains without a final size check.
-- A controlled real child creates 4,096 bytes between the last size check and exit; the declared structured budget is 64 bytes and run returns exit 0.
-- The existing package-local clock seam fixes that ordering; it is not a performance measurement.
-- No ASR model or audio device was started.
+The original finding remains in `structured-race.log` under
+`j3-host-run-c79f1aaffbba` in TMP. The closure evidence covers creation and
+growth at exit, an exact-size result, a nonzero exit and a diagnostic write
+failure. [Implementation evidence](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks)
 
-- WhisperJson independently rejects oversized output afterwards.
-- This proof therefore demonstrates a process-boundary contract violation, not an observed false recognition PASS.
-- Keep the downstream protection.
-
-- [ ] Revalidate terminal structured output before returning success, while
-  preserving the original stdout/stderr failure and owned cleanup semantics.
-- [ ] Add deterministic creation/growth-at-exit, exact-boundary, nonzero-exit
-  and simultaneous diagnostic-failure cases. Do not increase budgets or retry.
-- [ ] State the polling scope precisely: a final check cannot guarantee an OS
-  disk quota or prevent all transient overshoot during child execution.
-
-Proof: structured-race.log under j3-host-run-c79f1aaffbba in TMP; current
-compiled Speech source, real child, configured clock seam, no source edits.
+```yaml
+testChanges:
+  - id: J3-TERMINAL-STRUCTURED-OUTPUT-EN
+    status: ACTIVE
+    base: 701e6cc601cac908b0ba7607739cbfaea5d7bd3f
+    expires: 2027-01-20
+    reason: Verify the structured file budget at terminal exit without replacing the original failure.
+    proof: 'mvn -B -ntp -pl atf-speech -am -Dtest=BoundedProcessStructuredOutputTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-speech/src/test/java/atf/speech/process/BoundedProcessStructuredOutputTest.java
+```

@@ -97,20 +97,25 @@ permit implicit replay, or declare LONGFILE-01 delivered.
 
 ## SPEECH-REPORT-TMP-CONTEXT-17 — stable reader context in component comparisons
 
-**Priority: P2 — owner:** the speech report adapter and component evidence in J3.
+**Resolved in the J3 component.** The J17 audit found full TMP paths in the
+assertion title and comparison columns. The canonical WAV check now reports
+whether the full source and canonical paths match under a stable label. The
+receipt check has its own stable title. The complete paths remain available
+under *Media preparation / complete* and in the preparation receipt.
 
-The J17 rendering audit of CanonicalPreparationComponentTest shows complete
-volatile TMP paths in assertion titles and both comparison columns. Wrapping
-works, but the execution directory dominates the contract a reader must assess.
+The consumer regression verifies the concise values in Extent and fallback
+HTML. A copy with an identical filename under a different directory still
+fails the full-path comparison. [Implementation evidence](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks) · [Report navigation](../governance/libraries/ATF_Large_Report_Navigation.md)
 
-- [ ] Use a stable purpose label and logical source/receipt identity in the
-      primary comparison; explain the canonical-source/prepared-copy relation.
-- [ ] Keep the original full-path equality oracle and 240-character preview.
-      If exact technical paths are retained, place bounded context under a
-      clearly named disclosure; do not replace an assertion with a path link.
-- [ ] Add a consumer regression with a long staging root and an incorrect target:
-      the report stays readable and the unchanged independent oracle still fails.
-
-This concerns caller-supplied evidence, not table widths in the Reporting JAR.
-The [navigation contract](../governance/libraries/ATF_Large_Report_Navigation.md) separates this finding
-from PCM acceptance and acoustic recognition.
+```yaml
+testChanges:
+  - id: J3-CANONICAL-REPORT-CONTEXT-EN
+    status: ACTIVE
+    base: 701e6cc601cac908b0ba7607739cbfaea5d7bd3f
+    expires: 2027-01-20
+    reason: Verify concise canonical file checks and retain the full path equality verdict in both reports.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=CanonicalPreparationComponentTest,SpeechAssertionRequirementTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SpeechAssertionRequirementTest.java
+      - atf-test-speech/src/test/java/atf/speech/tests/component/media/CanonicalPreparationComponentTest.java
+```

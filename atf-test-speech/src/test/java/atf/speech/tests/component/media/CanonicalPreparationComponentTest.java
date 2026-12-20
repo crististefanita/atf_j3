@@ -20,11 +20,15 @@ public class CanonicalPreparationComponentTest {
         var prepared = CanonicalPreparationFixture.prepare(evidence);
         observation.recordPreparation(prepared);
         checks.equals("Preparation decision", PreparationEvidence.Mode.CANONICAL_WAV, prepared.evidence().mode());
-        checks.equals("Source remains the canonical file", prepared.original(), prepared.canonical());
+        verifyCanonicalSource(checks, prepared.original(), prepared.canonical());
         checks.equals("Reference PCM frames", 71520L, prepared.evidence().canonicalAudio().frames());
         checks.equals("No conversion interval", Duration.ZERO, prepared.evidence().conversionWall());
         checks.equals("No external media tool", null, prepared.evidence().tool());
-        checks.isTrue("Preparation receipt retained / " + prepared.evidence().receipt(), Files.isRegularFile(prepared.evidence().receipt()));
+        checks.isTrue("Canonical preparation receipt retained", Files.isRegularFile(prepared.evidence().receipt()));
         checks.isFalse("Preparation must not invent recognition", observation.hasOutcome());
+    }
+
+    public static void verifyCanonicalSource(RecordedAssertions checks, Path original, Path canonical) {
+        checks.isTrue("Canonical WAV uses the original source path", original.equals(canonical));
     }
 }

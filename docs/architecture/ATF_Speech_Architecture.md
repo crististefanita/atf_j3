@@ -84,7 +84,7 @@ adaptive planning.
 |---|---|
 | Input | Frames determine audio duration. The runtime and model are checked before launch. |
 | Process | Each call uses an external directory and a fresh process, including model loading. |
-| Output | The runner checks the JSON budget periodically and at parse time. The application budget determines result acceptance. |
+| Output | The runner checks the JSON size during polling and after process exit and stream drain. The parser applies its own size limit. |
 | Cleanup | Cleanup stops the process and its observed descendants. Quickly detached children remain outside the demonstrated check. |
 | Report | The JUnit phase, typed observedion and assertion step have distinct meanings. An accuracy verdict requires a reference. |
 

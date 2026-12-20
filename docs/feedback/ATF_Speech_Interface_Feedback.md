@@ -15,6 +15,14 @@ Chess Lab menu.
 | 2 | Qualifies STOP under load and recovery after timeout. | A HTTP sample competed with the built -ul failed to reach its final state; the isolated repetition has passed. It correlates the state AudioContext and flush-ul worklet, keeping the budgets. A closed worker after the timeout now requires the page reloading; the partial result should not be exported as a final. |
 | 3 | Qualifies APK-ul on your phone. | Install APK-ul signed, confirm permission, issue a reference phrase, stop and check TXT and WER. Probe refuzul/reacordarea permission and TalkBack. |
 | 4 | Separate Whisper block from file stream. | Reproduces the profile directly and through HTTP. Close with a reference WAV, an actual TXT and current profile limits. |
+| 5 | [iOS — deferred](#ios-deferred) | Review the scope when iOS returns to the active roadmap. |
+
+<a id="ios-deferred"></a>
+## iOS — deferred
+
+**Priority 1/100.** iOS is the lowest priority. Current interface work focuses
+on Web and Android. Revisit iOS when a supported device route and acceptance
+criteria can be scheduled.
 
 <a id="speech-web-01--sesiuni-cumulative-și-controale-explicite"></a>
 ## SPEECH-WEB-01 — cumulative sessions and explicit controls
@@ -126,8 +134,9 @@ fragment.
 
 The static variant uses the official Sherpa WebAssembly worker and the same microphone screen. The hosted
 link does not depend on the Java service of VM. The model and runtime load locally in the browser; the
-capture permission and command remain explicit. APK is still ToDo for published acceptance and download; a
-local debug build is not a qualified release.
+capture permission and command remain explicit. The signed APK is published
+and installation on the API 35 emulator is recorded. Engine readiness and
+physical-device speech acceptance are still open. [APK status](../architecture/ATF_Speech_Interfaces.md#aplicația-android)
 
 A/B on the Chromium test device isolated `NotSupportedError` to the lack of its
 `--use-fake-ui-for-media-stream` option. With the same catch, enabling this option opens both the original
