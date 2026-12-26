@@ -63,4 +63,6 @@ Core pair and this checkout's speech scope are preserved.
 - Consumer `library-provenance.json` records the coordinate, hashes and build stage. The current delivery points to its verification note. Consumer `lib` retains the latest Core, Reporting, Console, Mock and Test Kit JAR/POM pairs plus its dedicated README; no release notes are stored there.
 - Superseded notes are retired after their durable contracts have been reconciled. Historical build/test facts and original evidence paths remain provenance, explicitly marked as retired; they are not current document targets or fresh acceptance.
 
+`artifacts/` retains its policy README. Generated reports and raw diagnostics belong to the run that produced them, in owned TMP or workflow artifacts. Record the selection, result and digest in the journal. Keep deterministic fixture checks at unit level when they observe the entire contract. Android source builds use the Gradle wrapper and the RAG review route. The Android preview keeps its signed APK and checksum together. [Qualification record](ATF_Speech_Implementation_Journal.md#qualification-and-retention)
+
 Use the [current provenance](../../library-provenance.json) to locate the note. Its coordinate and JAR/POM hashes must match the delivered pair.

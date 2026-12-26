@@ -7,6 +7,70 @@
 The log keeps decisions and evidence of increments. Stable contracts belong to README owners; active gaps
 belong to [feedbackui](../feedback/README.md). No fixture PASS closes real ASR.
 
+<a id="diagnostic-startup-and-wpr"></a>
+## 2026-12-26 — Windows diagnostic qualification
+
+On Windows 10.0.26300 (four logical processors, PowerShell 7.7.0), each sample
+launched a fresh process with the controlled literal argument. The loaded run
+overlapped the selected `mvn -pl atf-tests -am` reactor for every sample.
+Times below summarize completed samples, using a shared monotonic clock.
+
+| Condition | Completed / attempted | Startup median and range (s) | Write median and range (ms) |
+| --- | ---: | --- | --- |
+| Baseline | 7 / 8 | 2.533 (1.179–4.895) | 28.847 (17.373–61.132) |
+| Maven reactor | 8 / 8 | 1.763 (0.969–4.837) | 10.218 (5.666–41.258) |
+
+An earlier series overlapping Maven and an Android build completed four of
+five samples before reaching the 10-second native wait. Startup reached
+9.066 s among completed samples. The later baseline also hit that wait once,
+without a child output file or timestamps. Startup dominated completed samples.
+These runs establish phase costs and retain both timeout observations. The
+condition order and variable background activity limit any load effect claim.
+
+WPR 10.0.26100.9818 returned 0 for `ATFJ3Host.Light` and
+`0xc5600611` for `ATFJ3Host.Light.Memory`. The accepted response identifies
+the XML profile `ATFJ3Host.Light.Memory`. Both calls used
+`-profiledetails`, and the plan rendered the profile without starting ETW.
+The selected reactor passed 92 tests. Its Windows fixture passed 64 checks,
+including the production start selector. Both explicit scripts also parsed
+with Windows PowerShell 5.1. [Reproduction](ATF_Speech_Testing.md#explicit-windows-qualification)
+
+Raw receipts and streams are outside Git under `qualification-retention-83090b0`
+in staging. Receipt SHA-256 values follow.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| `controlled/baseline/startup.json` | `0b73630234e623ab22bc63400b192a8ed656385b3471c1bad370862abc7fc219` |
+| `controlled/loaded/startup.json` | `3f500ca360a5422165f2ff3381c3e23f542b199dcf4c075431229253ac572961` |
+| `controlled/reactor.log` | `23aeb2ac0d8e229564a246f65097942ad9a2bc74cf85666e14ff70fcb274b8a2` |
+| `startup-reactor-live/startup.json` | `1549b0b82f7bc4710520e6072271163e8db60008084c067998b7f82886c54ad3` |
+| `wpr-read-only/wpr-profile.json` | `716c425811bcd54234f618ff0fad3fcaf00f92bb5bc3f6bb9c1cb5c3bf91ecf1` |
+
+<a id="qualification-and-retention"></a>
+### Retention and Android preview
+
+The current tree holds the reports policy and source fixtures. The historical
+Reporting j34 receipt is linked from [library provenance](../../library-provenance.json).
+
+`artifacts/` contains its 289-byte policy README. The two superseded
+Reporting j34 files removed from the current tree totaled 1,891 bytes.
+Published history retains the original receipt.
+
+The RAG review selected the [Android route](../architecture/ATF_Speech_Interfaces.md#impact-android-install)
+for the manifest and activity, with both paths covered. Gradle 9.6.1 and SDK 36
+rebuilt `app-debug.apk` (883,664 bytes). `apksigner` verified both the locally
+signed debug candidate and the published preview. Both declare
+`ro.atf.speech.android`. The [Android preview](https://github.com/crististefanita/atf_j3/releases/tag/android-v0.1.0)
+contains the signed APK and its SHA-256 sidecar. The downloaded 656,701-byte
+APK matched both the sidecar and the CI pin
+`dc66494f0a1790bc2ae26ed7c4042f8e6234656a3e0c9d46fcd9d1b0ecca7bad`.
+This local check covers build, signature and package identity. The
+[Android sanity job](../../.github/workflows/speech-android.yml) owns emulator
+launch and hosted-shell acceptance. The RAG result, debug APK and signature
+logs are under `qualification-retention-83090b0` in staging. The
+`android-preview/qualification.json` SHA-256 is
+`cff258295dac33a66aad6d5711ea307eb3b14e100dd187a099ce8958cb75bf94`.
+
 <a id="diagnostic-failures-and-report-categories"></a>
 ## 2026-12-26 — Diagnostic failures and report categories
 
@@ -18,8 +82,9 @@ that the observed child terminated and that the receipt recorded its PID.
 
 PowerShell records each child phase before calling it and retains the
 completed result before the next assertion. Native exit 7 and native
-timeout retain distinct outcomes. Startup cost under broader reactor load
-and the read-only WPR selector check remain open.
+timeout retain distinct outcomes. The
+[follow-up qualification](#diagnostic-startup-and-wpr) covers startup
+under reactor load and the installed WPR selector.
 [Diagnostic feedback](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
 
 A Windows PowerShell 5.1 rerun found a wrapper log still open during JUnit

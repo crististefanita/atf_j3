@@ -21,8 +21,8 @@ Chess Lab menu.
 ## iOS — deferred
 
 **Priority 1/100.** iOS is the lowest priority. Current interface work focuses
-on Web and Android. Revisit iOS when a supported device route and acceptance
-criteria can be scheduled.
+on Web and Android. When iOS returns to the roadmap, define the supported
+device route and schedule acceptance.
 
 <a id="speech-web-01--sesiuni-cumulative-și-controale-explicite"></a>
 ## SPEECH-WEB-01 — cumulative sessions and explicit controls

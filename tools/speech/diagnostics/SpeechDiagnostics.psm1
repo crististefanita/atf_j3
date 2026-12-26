@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'DiagnosticEvidence.ps1')
 
 function Save-HostReceipt($Receipt, [string]$Directory) { Write-DiagnosticJson (Join-Path $Directory 'host-collection.json') $Receipt }
+function Get-AtfHostProfileSelector([string]$Profile) { $Profile + '!ATFJ3Host.Light' }
 function Invoke-HostWpr($Receipt, [string]$Directory, [string]$Label, [string[]]$ToolArguments) {
     $result=Invoke-DiagnosticNative (Join-Path $env:WINDIR 'System32/wpr.exe') ($ToolArguments + @('-instancename',$Receipt.instanceName)) $Directory $Label
     $Receipt.commands += $result
@@ -81,7 +82,7 @@ function Invoke-AtfHostTrace {
         $receipt.tool=[ordered]@{path=$wpr;sha256=(Get-DiagnosticHash $wpr);fileVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($wpr).FileVersion}
         Copy-HostLogs $receipt $directory 'before'
         $receipt.state='START_ATTEMPTED'; $receipt.startAttempted=$true; $receipt.cleanup='UNCONFIRMED / start attempted'; Save-HostReceipt $receipt $directory; $attempted=$true
-        Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'start' @('-start',($profile+'!ATFJ3Host.Light'),'-recordtempto',$traceTemp))
+        Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'start' @('-start',(Get-AtfHostProfileSelector $profile),'-recordtempto',$traceTemp))
         Assert-DiagnosticNative (Invoke-HostWpr $receipt $directory 'ready-marker' @('-marker',('ATFJ3|'+$id+'|HOST_READY')))
         $receipt.state='RUNNING'; $receipt.ready=Get-DiagnosticClock; Save-HostReceipt $receipt $directory
         Write-Host ('ATF_CORRELATION_ID='+$CorrelationId.ToString())

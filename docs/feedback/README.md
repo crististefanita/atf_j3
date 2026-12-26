@@ -39,14 +39,15 @@ flowchart LR
 | 8 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | Test music, noise and false negatives across distinct speakers. |
 | 9 | [Repeatable performance](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | Measure session, worker and process costs with comparable clocks. |
 | 10 | [Engine hardening](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | Keep startup phase diagnostics, process isolation, containment and concurrency evidence. |
-| 11 | [Evidence diagnosis](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Failure receipts survive JUnit cleanup. Measure startup under reactor load and verify the installed WPR selector in read-only mode. |
-| 12 | [Speaker turns](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Qualify a local English detector, an independent multi-speaker reference, thresholds and measured cost. |
-| 13 | [Failure and timing audit](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Exercise publication, flush and simultaneous errors. |
-| 14 | [Implementation ownership](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Make orchestration injectable before chunking. Receipt and projection already have separate owners. |
-| 15 | [Governance](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | Validate factual fidelity, ONNX and publication branches. Anchor, table and minimum audit controls exist. |
-| 16 | [iOS — deferred](ATF_Speech_Interface_Feedback.md#ios-deferred) | 1 | Review the scope when iOS returns to the active roadmap. |
+| 11 | [Speaker turns](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Qualify a local English detector, an independent multi-speaker reference, thresholds and measured cost. |
+| 12 | [Failure and timing audit](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Exercise publication, flush and simultaneous errors. |
+| 13 | [Implementation ownership](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Make orchestration injectable before chunking. Receipt and projection already have separate owners. |
+| 14 | [Governance](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | Validate factual fidelity, ONNX and publication branches. Anchor, table and minimum audit controls exist. |
+| 15 | [iOS — deferred](ATF_Speech_Interface_Feedback.md#ios-deferred) | 1 | Resume only when iOS returns to the active roadmap. |
 
 ## Reconciliation and ownership
+
+- [Diagnostic script evidence](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) is complete on the observed Windows runtime. The journal records startup under Maven load and read-only WPR validation.
 
 - [Cumulative Web sessions](ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite) are delivered for the UI lifecycle. Hardware and acoustic acceptance remain open.
 - [Terminal output and canonical report checks](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks) are delivered with regressions.

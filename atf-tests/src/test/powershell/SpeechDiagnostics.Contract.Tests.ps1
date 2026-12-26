@@ -57,6 +57,9 @@ Check ($r.acceptance -like 'NOT_ASSESSED*') 'Collection must not certify audio'
 Check ($r.snapshots.Count -eq 8) 'Missing rotations must remain explicit in both phases'
 Check ((Get-FileHash -LiteralPath $f.log).Hash -eq $f.hash) 'Source VBox.log was modified'
 Check ((Get-FileHash -LiteralPath (Join-Path $f.destination 'before/VBox.log')).Hash -eq $f.hash) 'Snapshot bytes changed'
+$start = (Calls $f) | Where-Object label -eq 'start'
+Check ($start.arguments[0] -ceq '-start' -and
+    $start.arguments[1] -ceq ((Join-Path $f.destination 'HostAudio.wprp') + '!ATFJ3Host.Light')) 'The start command must use the rendered Light profile selector'
 foreach ($call in (Calls $f)) {
     Check ($call.arguments[-2] -eq '-instancename' -and $call.arguments[-1] -eq $r.instanceName) 'Unscoped native trace command'
     Check ($call.arguments -notcontains '-filemode') 'Unbounded WPR file mode is forbidden'

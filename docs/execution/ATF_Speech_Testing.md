@@ -62,6 +62,21 @@ records budgets, elapsed time, the process outcome, observed descendants and
 hashes for retained logs. Log copies are limited to 64 KiB each with explicit
 truncation. [Diagnostic feedback](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
 
+<a id="explicit-windows-qualification"></a>
+### Qualifying the installed Windows tools
+
+Use an already permitted 64-bit PowerShell. The selector check queries the installed WPR and retains the two native outcomes and their stream hashes. For the load sample, use the PID of a launcher running the selected Maven reactor, start sampling once Maven is building, and allow all samples to overlap. Record the reactor command and log alongside the receipts. Use fresh external output directories.
+
+```powershell
+$evidenceRoot = Join-Path $env:TEMP ("j3-qualification-" + [guid]::NewGuid().ToString("N"))
+./atf-tests/src/test/powershell/Test-SpeechWprProfile.ps1 -Destination (Join-Path $evidenceRoot 'wpr')
+./atf-tests/src/test/powershell/Measure-SpeechDiagnosticStartup.ps1 -Destination (Join-Path $evidenceRoot 'baseline') -Samples 8
+$reactorProcessId = Read-Host 'PID of the active Maven launcher'
+./atf-tests/src/test/powershell/Measure-SpeechDiagnosticStartup.ps1 -Destination (Join-Path $evidenceRoot 'loaded') -Samples 8 -ReactorProcessId $reactorProcessId
+```
+
+Startup runs use fresh child processes and the native runner from the controlled fixture. The measurements retain same-host monotonic ticks for runner entry, child entry, write completion and runner return. Filesystem caches are shared. The fixture stays at unit level and publishes no component HTML. [Qualification record](ATF_Speech_Implementation_Journal.md#diagnostic-startup-and-wpr)
+
 <a id="detailed-module--test-level-matrix"></a>
 <a id="matrice-detaliată-modul--nivel-de-testare"></a>
 ## Detailed module and test-level matrix

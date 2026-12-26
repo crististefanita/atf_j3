@@ -85,4 +85,6 @@ $export = Join-Path $env:TEMP ('ATF-J3-guest-' + [Guid]::NewGuid())
 - In WPA, inspect marker coverage, event/buffer loss and bounded-ring history before scheduling and audio events. Preserve the guest packet's original flags, positions, QPC and error.
 - Actual elevated collection, clock calibration and causal analysis require evidence from the intended host/guest pair. Controlled fixtures establish preparation and script contracts.
 
+For the installed selector without collecting a trace, run the [explicit Windows qualification](../../../docs/execution/ATF_Speech_Testing.md#explicit-windows-qualification).
+
 [WPR commands](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) · [VirtualBox log location](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Troubleshooting.html)

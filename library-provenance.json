@@ -6829,7 +6829,8 @@
       "producerHead": "19dfb53d01322fa23344f0fa97c561fe3f717125",
       "artifacts": "atf.api:atf-reporting:1.0.0-j34",
       "scope": "Qualified Reporting pair selected by this consumer",
-      "evidence": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j34/README.md"
+      "evidence": "https://github.com/crististefanita/atf_j0/blob/main/release/reporting/1.0.0-j34/README.md",
+      "supersededConsumerReceipt": "https://github.com/crististefanita/atf_j3/blob/317ccadfa843506e96cb2fe1e1a8385a22e5305c/release/reporting-j34/verification.json"
     }
   ],
   "currentLibraryDelivery": {
