@@ -38,6 +38,28 @@ flowchart TD
 
 </details>
 
+<a id="diagnostic-script-evidence"></a>
+## Rularea probelor Windows pentru diagnostic
+
+Rulează selecția dintr-o copie Windows izolată. Proprietatea PowerShell
+activează explicit probele controlate pentru gazdă și invitat, cu date
+sintetice. Parserul Windows PowerShell 5.1 verifică separat sintaxa.
+
+```powershell
+$diagnosticShell = (Get-Process -Id $PID).Path
+mvn -B -ntp -pl atf-tests -am `
+    '-Dtest=DiagnosticScriptInvocationTest,SpeechDiagnosticScriptsTest' `
+    "-Datf.speech.diagnostics.powershell=$diagnosticShell" `
+    '-Dsurefire.failIfNoSpecifiedTests=false' test
+```
+
+La eșec, aserțiunea indică fișierul `failure.json`. Setează
+`atf.speech.diagnostics.evidenceDirectory` la un director extern sau
+folosește implicit `atf-tests/target/speech-diagnostic-evidence`. Dovada
+consemnează bugetele, timpul, rezultatul procesului, descendenții observați
+și hashurile jurnalelor păstrate. Fiecare copie are cel mult 64 KiB, cu
+trunchiere marcată explicit. [Feedback pentru diagnostic](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
+
 <a id="detailed-module--test-level-matrix"></a>
 ## Matrice detaliată modul × nivel de testare
 

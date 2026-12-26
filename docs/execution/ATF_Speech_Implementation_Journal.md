@@ -6,6 +6,37 @@ Jurnalul păstrează deciziile și probele incrementelor. Contractele stabile
 aparțin README-urilor ownerilor; lacunele active aparțin
 [feedback-ului](../feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
 
+<a id="diagnostic-failures-and-report-categories"></a>
+## 2026-12-26 — Dovezile eșecurilor și categoriile din raport
+
+Selecția Windows a trecut patru teste JUnit, inclusiv contractul PowerShell
+activat explicit, cu 63 de verificări controlate. Un proces copil cu eșec
+intenționat a lăsat o dovadă ale cărei copii limitate și hashuri SHA-256 au
+fost verificate după eliminarea directorului său de lucru. O probă separată
+cu timeout la nivelul părintelui a confirmat terminarea copilului observat
+și consemnarea PID-ului său.
+
+PowerShell consemnează faza copilului înainte de apel și rezultatul înainte
+de următoarea aserțiune. Ieșirea nativă cu codul 7 și timeout-ul nativ au
+rezultate distincte. Costul pornirii sub sarcina întregului reactor și
+verificarea selectorului WPR în mod read-only rămân deschise.
+[Feedback pentru diagnostic](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
+
+La o rerulare cu Windows PowerShell 5.1, un jurnal al procesului părinte era
+încă deschis când JUnit a curățat directorul temporar. Procesul părinte
+colectează acum stdout și stderr în buffere limitate și scrie și închide
+el însuși fișierele jurnal.
+
+Au trecut cinci teste pentru raport. În browser, Extent și fallback au
+afișat `Component assertions` și `E2E assertions` pe probele respective.
+Extinderea pasului E2E a afișat aceeași valoare așteptată, aceeași valoare
+observată și același verdict de eșec în ambele rapoarte. Probele verifică
+alcătuirea raportului.
+
+Rularea izolată din `diagnostics-33b4a3b7` păstrează rezultatele JUnit
+și rapoartele HTML. Fișierul `focused-tests.log` are SHA-256
+`6dba6e5f52b9608a06decaf11da423ada9f1d79d0801d093391b431e2132fb38`.
+
 <a id="process-and-report-checks"></a>
 ## 2026-12-20 — Ieșirea procesului și raportul pentru WAV canonic
 

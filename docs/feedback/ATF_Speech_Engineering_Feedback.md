@@ -82,30 +82,47 @@ fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clas
 <a id="speech-diagnostics-03--retain-failed-script-contract-evidence"></a>
 ## SPEECH-DIAGNOSTICS-03 — păstrați dovezile script-contract nereușite
 
-**Prioritate: 87/100** = impact 35 + decalaj 24 + acționabil 20 + documentație 8. **Proprietar:**
-SpeechDiagnosticScriptsTest și corpuri de iluminat PowerShell controlate; implementarea colectării rămâne
-în tools/speech/diagnostics.
+**Prioritate 87/100.** Probele controlate aparțin testului
+`SpeechDiagnosticScriptsTest`. Colectarea rămâne în `tools/speech/diagnostics`.
 
-- Reactorul selectat inițial execută 505 teste: 478 de trecere, 26 de ochiuri explicite opt-in și o defecțiune.
-- Contractul funcțional diagnostic-script depășește bugetul actual de 60 de secunde.
+- Selecția inițială a avut 505 teste. Au trecut 478, 26 au fost omise
+  explicit și unul a eșuat.
+- În acea rulare, testul funcțional a depășit bugetul de 60 de secunde.
 - O selecție izolată separată reține un eșec la Argumentul literal controlat Child failed, utilizând bugetul copil existent de 10 secunde.
 - Aceste rezultate nu dovedesc un defect argument-quoting sau o eroare ETW gazdă; dovezile fazei lipsă împiedică această concluzie.
 
 - Mesajul timeout conține doar o cale de jurnal @TempDir.
-- Directorul respectiv este eliminat după finalizarea JUnit.
-- Verificarea eșuată a dispozitivului omite, de asemenea, rezultatul nativ, referințele stdout/stderr și faza scursă.
-- Trecerile istorice nu certifică selecția reactorului eșuat; trecerea 2/2 izolată ulterioară are propriul său domeniu de aplicare explicit.
+- Timeout-ul inițial indica un jurnal din directorul temporar JUnit.
+  Aserțiunea pentru procesul copil omitea rezultatul și durata fazei.
 
-- [ ] Păstrați un pachet de eșec limitat în afara curățării automate @TempDir, cu etapă, executable/budget
-  efectiv, scurs, stare exit/timeout și hashuri de diagnosticare brute. Păstrați marcajele sintetice
-  HOST_TRACE_READY etichetate dispozitiv.
-- [ ] Evidențiați rezultatul nativ inițial eșuat înainte de aruncările de verificare. Includeți căile
-  controlate non-zero, timeout și wrapper-timeout în testul permanent.
+- [x] Păstrează în afara curățării JUnit o dovadă de eșec cu dimensiune
+  limitată, etapa, executabilul, bugetele, rezultatul și hashurile octeților
+  reținuți.
+- [x] Consemnează faza copilului înainte de apel și rezultatul înainte de
+  aserțiune. Testele acoperă ieșirea nenulă, timeout-ul copilului și
+  timeout-ul procesului care îl lansează.
+- [x] Verifică terminarea descendenților observați de procesul părinte și
+  consemnează identitatea lor și eventualele procese rămase active.
 - [ ] Diagnosticați pornirea parent/child în comparație cu costul de funcționare în timpul de rulare
   declarat. Nu umflați praguri, săriți în tăcere ramura funcțională, schimbați ExecutionPolicy sau
   clasificați o trecere ulterioară ca prim rezultat.
-- [ ] Verificați că descendenții deținuți chiar încetează și raportați curățarea incompletă; nu deduceți
-  încetarea lor numai din ieșirea părintelui.
+
+[Dovezile rulării](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-failures-and-report-categories) · [Selecția Windows](../execution/ATF_Speech_Testing.md#diagnostic-script-evidence)
+
+```yaml
+testChanges:
+  - id: J3-DIAGNOSTIC-EVIDENCE-RO
+    status: ACTIVE
+    base: e5f68e7377afa537ddc0d9c20e6c69027503bcb5
+    expires: 2027-01-26
+    reason: Verifică dovezile de diagnostic, rezultatele proceselor copil și terminarea descendenților observați.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=DiagnosticScriptInvocationTest,SpeechDiagnosticScriptsTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/SpeechDiagnosticScriptsTest.java
+      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocation.java
+      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocationTest.java
+      - atf-tests/src/test/powershell/SpeechDiagnostics.Contract.Tests.ps1
+```
 
 Dovada: preflight-build.log și diagnostics-classpath-fixed.log sub j3-host-run-c79f1aaffbba în TMP. O
 defecțiune anterioară a căii de clasă a lansatorului este un diagnostic al operatorului, nu un rezultat al
@@ -115,7 +132,7 @@ testului de produs. Această recenzie nu a început real ETW/capture.
 ### DIAGNOSTICS-03 — actualizare live a selectorului și retestare limitată
 
 - O schimbare simultană a proprietarului corectează selectorul WPR la .Light. Apelul pentru detaliile profil read-only al acestei recenzii îl acceptă; vechiul selector .Light.Memory este respins. Nicio înregistrare ETW nu este începută.
-- După reconcilierea acelei modificări live în etapa deținută, aceeași selecție izolată JUnit trece 2/2 în 15.266 secunde cu toate cele 60 de verificări controlate. Păstrați atât eșecurile anterioare, cât și această selecție trecătoare; repetabilitatea și reținerea failure-diagnostic rămân deschise.
+- După corectarea selectorului, selecția izolată a trecut 2/2 în 15,266 secunde, cu 60 de verificări controlate. Repetabilitatea sub sarcina întregului reactor rămâne deschisă.
 - Adăugați un contract read-only selector/profile limitat în care instrumentul Windows instalat este disponibil în mod explicit. Bateriile WPR controlate nu validează gramatica reală a selectorului. Nu activați o înregistrare sau ridicați doar pentru a valida un profil.
 - Jurnalul curent al proprietarului înregistrează un timeout de oprire a gazdei, o anulare a domeniului și un ETL parțial recuperat, fără o sondă de invitat potrivită. Păstrați transferul host/guest existent la MICROPHONE-01; un fișier de salvare analizat nu devine COLECTAT sau o dovadă clock/causality.
 

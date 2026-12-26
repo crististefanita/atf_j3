@@ -18,10 +18,10 @@ nu schimbă verdictul. Contractele sunt în [acceptanță](../../atf-test-speech
 - [ ] Completați matricea individual/suită și renderere pentru erori de publicare, disk-full și teardown real. Nu fabricați o fază TEARDOWN goală.
 - [ ] Definiți retenția/redacția operațională și accesul portabil la referințe. Un browser HTTP poate bloca file links; URI-ul complet rămâne inspectabil.
 - [ ] Extindeți probele la metadatele transformărilor temporale; PTS-ul original al unui video nu este mapat din WAV.
-- [ ] În `SpeechReportRun`, alegeți eticheta assertion-step după categoria
-  scenariului: witness-ul E2E afișează încă „Component assertions”. Este
-  compoziție J3, fără defect de verdict sau renderer J0; păstrați numele și
-  structura standard pentru componentă și probați ambele categorii.
+- [x] `SpeechReportRun` folosește etichetele `Component assertions` și
+  `E2E assertions` în funcție de categoria scenariului. Extent și fallback
+  afișează aceleași valori așteptate și observate și același verdict.
+  [Dovada etichetelor](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-failures-and-report-categories)
 
 Completitudinea sumarului și inventarul auditului au acum contracte în
 [atlasul de referințe](../assessment/ATF_Speech_Reference_Study.md#coverage-și-rapoarte).
@@ -50,6 +50,18 @@ Curățarea release-note a expus constatările pre-existing prose-governance din
 - [ ] Verificați documentele afectate cu proza, stilul, linkul și guvernanța ancorați neschimbate în TMP; nu recreați notele per-release Reporting în documente și nu revendicați o nouă execuție de rulare.
 
 ## Selectarea pachetului Reporting
+
+```yaml
+testChanges:
+  - id: J3-REPORT-ASSERTION-CATEGORY-RO
+    status: ACTIVE
+    base: e5f68e7377afa537ddc0d9c20e6c69027503bcb5
+    expires: 2027-01-26
+    reason: Verifică etichetele aserțiunilor pentru componente și E2E în ambele formate Speech.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=SpeechReportRunObservationTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SpeechReportRunObservationTest.java
+```
 
 ```yaml
 testChanges:
