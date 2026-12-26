@@ -39,14 +39,15 @@ flowchart LR
 | 8 | [Prezența vorbirii](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | Probează muzică, zgomote și rezultate fals negative pe vorbitori diferiți. |
 | 9 | [Performanță repetabilă](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | Măsoară costurile sesiunii, workerului și procesului cu ceasuri comparabile. |
 | 10 | [Robustețea motorului](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | Păstrează diagnosticul fazelor de pornire și dovezile pentru izolarea procesului, containment și concurență. |
-| 11 | [Dovezile scripturilor de diagnostic](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Dovezile de eșec se păstrează după curățarea JUnit. Măsoară pornirea sub sarcina reactorului și verifică selectorul WPR instalat în mod read-only. |
-| 12 | [Schimbările de vorbitor](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Califică detectorul local în engleză, referința independentă cu mai mulți vorbitori, pragurile și costul măsurat. |
-| 13 | [Auditul eșecurilor și timpilor](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Probează publicarea, flush-ul și erorile simultane. |
-| 14 | [Responsabilitățile implementării](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Fă orchestrarea injectabilă înainte de segmentare. Dovada și proiecția au deja proprietari separați. |
-| 15 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | Validează fidelitatea factuală, ONNX și ramurile de publicare. Controalele pentru ancore, tabele și audit minim sunt livrate. |
-| 16 | [iOS — amânat](ATF_Speech_Interface_Feedback.md#ios-deferred) | 1 | Reia evaluarea când iOS revine pe lista de lucru activă. |
+| 11 | [Schimbările de vorbitor](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Califică detectorul local în engleză, referința independentă cu mai mulți vorbitori, pragurile și costul măsurat. |
+| 12 | [Auditul eșecurilor și timpilor](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Probează publicarea, flush-ul și erorile simultane. |
+| 13 | [Responsabilitățile implementării](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Fă orchestrarea injectabilă înainte de segmentare. Dovada și proiecția au deja proprietari separați. |
+| 14 | [Guvernanță](ATF_Speech_Engineering_Feedback.md#speech-governance-02--un-guard-verde-trebuie-să-aibă-un-scope-precis) | 78 | Validează fidelitatea factuală, ONNX și ramurile de publicare. Controalele pentru ancore, tabele și audit minim sunt livrate. |
+| 15 | [iOS — amânat](ATF_Speech_Interface_Feedback.md#ios-deferred) | 1 | Reia evaluarea doar când iOS revine pe lista de lucru. |
 
 ## Reconciliere și responsabilități
+
+- [Dovezile scripturilor de diagnostic](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) sunt complete pentru mediul Windows observat. Jurnalul consemnează pornirea sub sarcină Maven și verificarea read-only WPR.
 
 - [Sesiunile Web cumulative](ATF_Speech_Interface_Feedback.md#speech-web-01--sesiuni-cumulative-și-controale-explicite) sunt livrate pentru ciclul de viață al interfeței. Acceptanța fizică și cea acustică rămân deschise.
 - [Verificarea ieșirii la închiderea procesului și verificările raportului canonic](../execution/ATF_Speech_Implementation_Journal.md#process-and-report-checks) sunt livrate cu probe de regresie.

@@ -85,4 +85,6 @@ $export = Join-Path $env:TEMP ('ATF-J3-guest-' + [Guid]::NewGuid())
 - În WPA, inspectează acoperirea prin markeri, pierderile și istoricul bufferului circular înaintea planificării și evenimentelor audio. Păstrează flagurile, pozițiile, QPC și cauza originală a pachetului guest.
 - Colectarea elevată reală, calibrarea ceasurilor și analiza cauzală cer dovezi de la perechea host/guest vizată. Fixture-urile controlate stabilesc pregătirea și contractele scripturilor.
 
+Pentru selectorul instalat, rulează [calificarea explicită pe Windows](../../../docs/execution/ATF_Speech_Testing.md#explicit-windows-qualification) fără a porni o captură.
+
 [Comenzile WPR](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) · [Locația logului VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Troubleshooting.html)

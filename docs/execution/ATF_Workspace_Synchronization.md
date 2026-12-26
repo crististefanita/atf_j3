@@ -63,4 +63,6 @@ sunt păstrate.
 - Consumatorul `library-provenance.json` înregistrează coordonatele curente, hashurile, locația originală `buildStage` și `currentAcceptance.evidence`. Consumerul `lib` păstrează cele mai recente perechi Core, Reporting, Console, Mock și Test Kit JAR/POM plus README dedicat; acolo nu sunt stocate note de lansare.
 - Notele înlocuite sunt retrase după ce contractele lor durabile au fost reconciliate. Faptele istorice build/test și căile dovezilor originale rămân proveniența, marcate în mod explicit ca fiind retrase; nu sunt ținte actuale ale documentelor sau o nouă acceptare.
 
+`artifacts/` păstrează README-ul cu politica de retenție. Rapoartele generate și diagnosticele brute rămân în TMP-ul propriu sau în artefactele execuției CI. Notează în jurnal selecția, rezultatul și hashul. Păstrează probele deterministe la nivel unitar când acesta acoperă întregul contract. Buildul Android folosește Gradle Wrapper și traseul de revizie RAG. Versiunea Android preview păstrează împreună APK-ul semnat și suma de control. [Rezultatul calificării](ATF_Speech_Implementation_Journal.md#qualification-and-retention)
+
 Nota actuală este păstrată cu pachetul J20; coordonatele sale și hashurile JAR/POM trebuie să se potrivească cu perechea distribuită. Numai întreținerea documentației nu reconstruiește o bibliotecă și nici nu repetă testele înregistrate.

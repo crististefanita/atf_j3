@@ -82,63 +82,31 @@ fișiere lungi păstrează rezultatele/proiecțiile separate. Nu extrageți clas
 <a id="speech-diagnostics-03--retain-failed-script-contract-evidence"></a>
 ## SPEECH-DIAGNOSTICS-03 — păstrați dovezile script-contract nereușite
 
-**Prioritate 87/100.** Probele controlate aparțin testului
-`SpeechDiagnosticScriptsTest`. Colectarea rămâne în `tools/speech/diagnostics`.
+**Închis pentru mediul Windows observat.** Probele controlate aparțin testului `SpeechDiagnosticScriptsTest`. Colectorul operațional rămâne în `tools/speech/diagnostics`.
 
-- Selecția inițială a avut 505 teste. Au trecut 478, 26 au fost omise
-  explicit și unul a eșuat.
-- În acea rulare, testul funcțional a depășit bugetul de 60 de secunde.
-- O selecție izolată separată reține un eșec la Argumentul literal controlat Child failed, utilizând bugetul copil existent de 10 secunde.
-- Aceste rezultate nu dovedesc un defect argument-quoting sau o eroare ETW gazdă; dovezile fazei lipsă împiedică această concluzie.
+- Dovezile de eșec păstrează etapa, executabilul, bugetele, rezultatul, hashurile fluxurilor și terminarea observată a proceselor în afara directorului temporar JUnit.
+- Procesele copil noi măsoară separat pornirea și scrierea fișierului, cu suprapunere efectivă peste reactorul Maven selectat. Eșecurile inițiale și bugetele lor rămân în jurnal.
+- WPR instalat acceptă `ATFJ3Host.Light` și respinge `ATFJ3Host.Light.Memory` prin `-profiledetails`. Comanda de pornire simulată folosește același selector ca proba.
 
-- Mesajul timeout conține doar o cale de jurnal @TempDir.
-- Timeout-ul inițial indica un jurnal din directorul temporar JUnit.
-  Aserțiunea pentru procesul copil omitea rezultatul și durata fazei.
+Corelarea fizică host/guest și analiza ETL-ului parțial rămân la [MICROPHONE-01](ATF_Speech_Live_Audio_Feedback.md#speech-microphone-01--captură-și-transcript-final-fără-pierderi-ascunse).
 
-- [x] Păstrează în afara curățării JUnit o dovadă de eșec cu dimensiune
-  limitată, etapa, executabilul, bugetele, rezultatul și hashurile octeților
-  reținuți.
-- [x] Consemnează faza copilului înainte de apel și rezultatul înainte de
-  aserțiune. Testele acoperă ieșirea nenulă, timeout-ul copilului și
-  timeout-ul procesului care îl lansează.
-- [x] Verifică terminarea descendenților observați de procesul părinte și
-  consemnează identitatea lor și eventualele procese rămase active.
-- [ ] Diagnosticați pornirea parent/child în comparație cu costul de funcționare în timpul de rulare
-  declarat. Nu umflați praguri, săriți în tăcere ramura funcțională, schimbați ExecutionPolicy sau
-  clasificați o trecere ulterioară ca prim rezultat.
+[Măsurători și hashuri](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-startup-and-wpr) · [Reproducerea probelor Windows](../execution/ATF_Speech_Testing.md#explicit-windows-qualification)
 
-[Dovezile rulării](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-failures-and-report-categories) · [Selecția Windows](../execution/ATF_Speech_Testing.md#diagnostic-script-evidence)
+<a id="diagnostics-03--live-selector-update-and-bounded-retest"></a>
 
 ```yaml
 testChanges:
-  - id: J3-DIAGNOSTIC-EVIDENCE-RO
+  - id: J3-DIAGNOSTIC-QUALIFICATION-RO
     status: ACTIVE
-    base: e5f68e7377afa537ddc0d9c20e6c69027503bcb5
+    base: 6544b2970f960401757d029904ee17378bb21080
     expires: 2027-01-26
-    reason: Verifică dovezile de diagnostic, rezultatele proceselor copil și terminarea descendenților observați.
+    reason: Protejează selectorul WPR comun și verificările explicite de durată și ale utilitarului instalat.
     proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=DiagnosticScriptInvocationTest,SpeechDiagnosticScriptsTest -Dsurefire.failIfNoSpecifiedTests=false test'
     paths:
-      - atf-tests/src/test/java/atf/speech/governance/SpeechDiagnosticScriptsTest.java
-      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocation.java
-      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocationTest.java
       - atf-tests/src/test/powershell/SpeechDiagnostics.Contract.Tests.ps1
+      - atf-tests/src/test/powershell/Measure-SpeechDiagnosticStartup.ps1
+      - atf-tests/src/test/powershell/Test-SpeechWprProfile.ps1
 ```
-
-Dovada: preflight-build.log și diagnostics-classpath-fixed.log sub j3-host-run-c79f1aaffbba în TMP. O
-defecțiune anterioară a căii de clasă a lansatorului este un diagnostic al operatorului, nu un rezultat al
-testului de produs. Această recenzie nu a început real ETW/capture.
-
-<a id="diagnostics-03--live-selector-update-and-bounded-retest"></a>
-### DIAGNOSTICS-03 — actualizare live a selectorului și retestare limitată
-
-- O schimbare simultană a proprietarului corectează selectorul WPR la .Light. Apelul pentru detaliile profil read-only al acestei recenzii îl acceptă; vechiul selector .Light.Memory este respins. Nicio înregistrare ETW nu este începută.
-- După corectarea selectorului, selecția izolată a trecut 2/2 în 15,266 secunde, cu 60 de verificări controlate. Repetabilitatea sub sarcina întregului reactor rămâne deschisă.
-- Adăugați un contract read-only selector/profile limitat în care instrumentul Windows instalat este disponibil în mod explicit. Bateriile WPR controlate nu validează gramatica reală a selectorului. Nu activați o înregistrare sau ridicați doar pentru a valida un profil.
-- Jurnalul curent al proprietarului înregistrează un timeout de oprire a gazdei, o anulare a domeniului și un ETL parțial recuperat, fără o sondă de invitat potrivită. Păstrați transferul host/guest existent la MICROPHONE-01; un fișier de salvare analizat nu devine COLECTAT sau o dovadă clock/causality.
-
-Cel mai recent modul live, jurnal și feedback Live Audio sunt păstrate neschimbate prin această promovare
-de feedback. Hashurile lor sunt păstrate în j3-concurrent-live-changes.json al recenziei. Nu se propune un
-timeout mai mare sau reluare pentru a închide aceste criterii.
 
 <a id="j0-producer-review--reuse-and-adoption-boundaries"></a>
 ## Revizuirea producătorului J0 – limite de reutilizare și adoptare

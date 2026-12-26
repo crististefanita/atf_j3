@@ -60,6 +60,21 @@ consemnează bugetele, timpul, rezultatul procesului, descendenții observați
 și hashurile jurnalelor păstrate. Fiecare copie are cel mult 64 KiB, cu
 trunchiere marcată explicit. [Feedback pentru diagnostic](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
 
+<a id="explicit-windows-qualification"></a>
+### Calificare explicită pe Windows
+
+Folosește un PowerShell pe 64 de biți deja permis. Proba selectorului interoghează WPR instalat și păstrează cele două rezultate native și hashurile fluxurilor. Pentru măsurarea sub sarcină, folosește PID-ul lansatorului reactorului Maven selectat, începe măsurarea când Maven construiește proiectul și verifică suprapunerea tuturor probelor. Păstrează comanda Maven și jurnalul lângă dovezi. Folosește directoare externe noi.
+
+```powershell
+$evidenceRoot = Join-Path $env:TEMP ("j3-qualification-" + [guid]::NewGuid().ToString("N"))
+./atf-tests/src/test/powershell/Test-SpeechWprProfile.ps1 -Destination (Join-Path $evidenceRoot 'wpr')
+./atf-tests/src/test/powershell/Measure-SpeechDiagnosticStartup.ps1 -Destination (Join-Path $evidenceRoot 'baseline') -Samples 8
+$reactorProcessId = Read-Host 'PID-ul lansatorului Maven activ'
+./atf-tests/src/test/powershell/Measure-SpeechDiagnosticStartup.ps1 -Destination (Join-Path $evidenceRoot 'loaded') -Samples 8 -ReactorProcessId $reactorProcessId
+```
+
+Măsurarea pornește procese copil noi prin același executor ca proba controlată. Recepțiile păstrează timpi monotoni de pe aceeași mașină pentru intrarea în executor, intrarea în copil, finalul scrierii și revenirea executorului. Cache-ul sistemului de fișiere este partajat. Proba controlată rămâne la nivel unitar și nu publică HTML de componentă. [Rezultatul calificării](ATF_Speech_Implementation_Journal.md#diagnostic-startup-and-wpr)
+
 <a id="detailed-module--test-level-matrix"></a>
 ## Matrice detaliată modul × nivel de testare
 

@@ -20,8 +20,8 @@ aceleași repere de navigare și dimensionare ca meniul Chess Lab.
 ## iOS — amânat
 
 **Prioritate 1/100.** iOS are cea mai mică prioritate. Lucrul la interfețe se
-concentrează acum pe Web și Android. Reluarea cere planificarea unei probe pe
-un dispozitiv acceptat și definirea criteriilor de acceptanță.
+concentrează acum pe Web și Android. Când iOS revine pe lista de lucru, stabilește
+traseul pentru dispozitivul acceptat și programează acceptanța.
 
 ## SPEECH-WEB-01 — sesiuni cumulative și controale explicite
 

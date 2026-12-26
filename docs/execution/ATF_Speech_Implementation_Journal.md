@@ -6,6 +6,72 @@ Jurnalul păstrează deciziile și probele incrementelor. Contractele stabile
 aparțin README-urilor ownerilor; lacunele active aparțin
 [feedback-ului](../feedback/README.md). Niciun PASS de fixture nu închide ASR-ul real.
 
+<a id="diagnostic-startup-and-wpr"></a>
+## 2026-12-26 — Calificarea diagnosticelor Windows
+
+Pe Windows 10.0.26300 (patru procesoare logice, PowerShell 7.7.0), fiecare
+probă a lansat un proces nou cu argumentul literal controlat. Toate probele
+sub sarcină s-au suprapus cu reactorul selectat `mvn -pl atf-tests -am`.
+Duratele sintetizează probele finalizate, pe același ceas monoton.
+
+| Condiție | Probe finalizate / încercate | Pornire, mediană și interval (s) | Scriere, mediană și interval (ms) |
+| --- | ---: | --- | --- |
+| Referință | 7 / 8 | 2,533 (1,179–4,895) | 28,847 (17,373–61,132) |
+| Reactor Maven | 8 / 8 | 1,763 (0,969–4,837) | 10,218 (5,666–41,258) |
+
+O serie anterioară, suprapusă cu Maven și un build Android, a finalizat
+patru din cinci probe înainte de atingerea limitei de 10 secunde. Pornirea
+a ajuns la 9,066 s în probele finalizate. Și seria de referință ulterioară
+a atins o dată limita, fără fișierul copilului sau timpii acestuia. În probele
+finalizate a dominat pornirea. Ordinea seriilor și activitatea variabilă de
+fundal limitează concluziile despre efectul sarcinii.
+
+WPR 10.0.26100.9818 a întors 0 pentru `ATFJ3Host.Light` și
+`0xc5600611` pentru `ATFJ3Host.Light.Memory`. Răspunsul acceptat identifică
+profilul XML `ATFJ3Host.Light.Memory`. Ambele apeluri au folosit
+`-profiledetails`, iar planul a generat profilul fără să pornească ETW.
+Reactorul selectat a trecut 92 de teste. Proba Windows a trecut 64 de
+verificări, inclusiv selectorul comenzii de pornire. Windows PowerShell 5.1
+a validat și sintaxa celor două scripturi explicite.
+[Reproducere](ATF_Speech_Testing.md#explicit-windows-qualification)
+
+Dovezile brute și fluxurile sunt în afara Git, în staging
+`qualification-retention-83090b0`. Tabelul păstrează hashurile SHA-256.
+
+| Dovadă | SHA-256 |
+| --- | --- |
+| `controlled/baseline/startup.json` | `0b73630234e623ab22bc63400b192a8ed656385b3471c1bad370862abc7fc219` |
+| `controlled/loaded/startup.json` | `3f500ca360a5422165f2ff3381c3e23f542b199dcf4c075431229253ac572961` |
+| `controlled/reactor.log` | `23aeb2ac0d8e229564a246f65097942ad9a2bc74cf85666e14ff70fcb274b8a2` |
+| `startup-reactor-live/startup.json` | `1549b0b82f7bc4710520e6072271163e8db60008084c067998b7f82886c54ad3` |
+| `wpr-read-only/wpr-profile.json` | `716c425811bcd54234f618ff0fad3fcaf00f92bb5bc3f6bb9c1cb5c3bf91ecf1` |
+
+<a id="qualification-and-retention"></a>
+### Retenție și versiunea Android preview
+
+Arborele curent păstrează politica pentru rapoarte și fixture-urile sursă.
+[Proveniența bibliotecilor](../../library-provenance.json) indică dovada istorică Reporting j34.
+
+`artifacts/` conține README-ul cu politica de retenție, de 291 de octeți.
+Cele două fișiere Reporting j34 retrase din arborele curent însumau 1.931
+de octeți. Istoricul publicat păstrează dovada originală.
+
+Revizia RAG a selectat [traseul Android](../architecture/ATF_Speech_Interfaces.md#impact-android-install)
+pentru manifest și activitate, cu ambele căi acoperite. Gradle 9.6.1 și SDK 36
+au reconstruit `app-debug.apk` (883.664 de octeți). `apksigner` a verificat
+candidatul debug semnat local și versiunea preview publicată. Ambele declară
+`ro.atf.speech.android`. [Versiunea Android preview](https://github.com/crististefanita/atf_j3/releases/tag/android-v0.1.0)
+conține APK-ul semnat și fișierul său SHA-256. APK-ul descărcat, de 656.701
+de octeți, corespunde sumei publicate și valorii fixate în CI
+`dc66494f0a1790bc2ae26ed7c4042f8e6234656a3e0c9d46fcd9d1b0ecca7bad`.
+Proba locală acoperă buildul, semnătura și identitatea pachetului. Pornirea
+în emulator și acceptanța interfeței găzduite aparțin
+[fluxului Android](../../.github/workflows/speech-android.yml). Rezultatul
+RAG, APK-ul debug și jurnalele de semnare sunt în
+`qualification-retention-83090b0`, în staging. Hashul SHA-256 al
+`android-preview/qualification.json` este
+`cff258295dac33a66aad6d5711ea307eb3b14e100dd187a099ce8958cb75bf94`.
+
 <a id="diagnostic-failures-and-report-categories"></a>
 ## 2026-12-26 — Dovezile eșecurilor și categoriile din raport
 
@@ -18,8 +84,8 @@ cu timeout la nivelul părintelui a confirmat terminarea copilului observat
 
 PowerShell consemnează faza copilului înainte de apel și rezultatul înainte
 de următoarea aserțiune. Ieșirea nativă cu codul 7 și timeout-ul nativ au
-rezultate distincte. Costul pornirii sub sarcina întregului reactor și
-verificarea selectorului WPR în mod read-only rămân deschise.
+rezultate distincte. [Calificarea ulterioară](#diagnostic-startup-and-wpr)
+acoperă pornirea sub sarcină Maven și selectorul WPR instalat.
 [Feedback pentru diagnostic](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
 
 La o rerulare cu Windows PowerShell 5.1, un jurnal al procesului părinte era
