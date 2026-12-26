@@ -7,6 +7,33 @@
 The log keeps decisions and evidence of increments. Stable contracts belong to README owners; active gaps
 belong to [feedbackui](../feedback/README.md). No fixture PASS closes real ASR.
 
+<a id="diagnostic-failures-and-report-categories"></a>
+## 2026-12-26 — Diagnostic failures and report categories
+
+The Windows selection passed four JUnit tests, including the opt-in
+PowerShell contract with 63 controlled checks. A deliberately failing child
+left a receipt whose bounded stream copies and SHA-256 values were checked
+after removing its work directory. A separate wrapper-timeout case verified
+that the observed child terminated and that the receipt recorded its PID.
+
+PowerShell records each child phase before calling it and retains the
+completed result before the next assertion. Native exit 7 and native
+timeout retain distinct outcomes. Startup cost under broader reactor load
+and the read-only WPR selector check remain open.
+[Diagnostic feedback](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
+
+A Windows PowerShell 5.1 rerun found a wrapper log still open during JUnit
+cleanup. The wrapper now drains stdout and stderr into bounded buffers and
+owns writing and closing the log files.
+
+Five reporting tests passed. In the browser, Extent and fallback displayed
+`Component assertions` and `E2E assertions` on their respective fixtures.
+Expanding the E2E step exposed the same expected value, actual value and
+failure verdict in both reports. The fixtures exercise report composition.
+
+The isolated run under `diagnostics-33b4a3b7` retains the JUnit results
+and HTML. The SHA-256 of `focused-tests.log` is `6dba6e5f52b9608a06decaf11da423ada9f1d79d0801d093391b431e2132fb38`.
+
 <a id="process-and-report-checks"></a>
 ## 2026-12-20 — Process output and canonical report checks
 

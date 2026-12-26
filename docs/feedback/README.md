@@ -39,7 +39,7 @@ flowchart LR
 | 8 | [Speech presence](ATF_Speech_Engine_Feedback.md#speech-silence-02--robustețe-dincolo-de-smoke) | 91 | Test music, noise and false negatives across distinct speakers. |
 | 9 | [Repeatable performance](ATF_Speech_Engine_Feedback.md#speech-performance-02--cost-repetat-și-măsurători-comparabile) | 90 | Measure session, worker and process costs with comparable clocks. |
 | 10 | [Engine hardening](ATF_Speech_Engine_Feedback.md#speech-engine-01--integrarea-rămasă-după-pcm-canonic) | 88 | Keep startup phase diagnostics, process isolation, containment and concurrency evidence. |
-| 11 | [Evidence diagnosis](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Retain the phase and child outcome after temporary JUnit cleanup. |
+| 11 | [Evidence diagnosis](ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence) | 87 | Failure receipts survive JUnit cleanup. Measure startup under reactor load and verify the installed WPR selector in read-only mode. |
 | 12 | [Speaker turns](ATF_Speech_Live_Audio_Feedback.md#speech-speaker-01--schimbarea-vocii-și-segment-nou) | 86 | Qualify a local English detector, an independent multi-speaker reference, thresholds and measured cost. |
 | 13 | [Failure and timing audit](ATF_Speech_Reporting_Feedback.md#speech-audit-01--robustețe-și-măsurare-dincolo-de-smoke) | 85 | Exercise publication, flush and simultaneous errors. |
 | 14 | [Implementation ownership](ATF_Speech_Engineering_Feedback.md#speech-oop-02--separați-noile-motive-de-schimbare-înainte-de-chunking) | 82 | Make orchestration injectable before chunking. Receipt and projection already have separate owners. |

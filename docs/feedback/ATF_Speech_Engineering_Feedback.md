@@ -87,25 +87,40 @@ classes just to increase their numbers.
 collection implementation remains in tools/speech/diagnostics.
 
 - The initial selected reactor executes 505 tests: 478 pass, 26 explicit opt-in skips and one failure.
-- The functional diagnostic-script contract exceeds its existing 60-second wrapper budget.
+- The functional diagnostic-script contract exceeded its 60-second wrapper budget in that run.
 - A separate isolated selection retains a failure at Controlled literal argument child failed, using the existing 10-second child budget.
 - These outcomes do not prove an argument-quoting defect or a host ETW failure; the missing phase evidence prevents that conclusion.
 
-- The timeout message contains only a @TempDir log path.
-- That directory is removed after JUnit completion.
-- The fixture's failing Check also omits the native result, stdout/stderr references and elapsed phase.
-- Historical passes do not certify the failed reactor selection; the later isolated 2/2 pass has its own explicit scope.
+- The original timeout pointed to a log under JUnit's temporary directory.
+  The failed child assertion also lacked the process outcome and phase timing.
 
-- [ ] Preserve a bounded failure bundle outside automatic @TempDir cleanup,
-  with stage, effective executable/budget, elapsed, exit/timeout state and raw
-  diagnostic hashes. Keep synthetic HOST_TRACE_READY markers labelled fixture.
-- [ ] Surface the original failing native result before Check throws. Include
-  controlled nonzero, timeout and wrapper-timeout paths in the permanent test.
+- [x] Retain a bounded failure receipt outside JUnit cleanup with the stage,
+  executable, budgets, outcome, and hashes of the retained stream bytes.
+- [x] Write the child phase before calling it and retain its result before
+  evaluating the contract. The tests cover nonzero exit, child timeout, and
+  wrapper timeout.
+- [x] Verify termination of the wrapper's observed descendants and retain
+  their process identities and any unfinished cleanup in the receipt.
 - [ ] Diagnose parent/child startup versus operation cost on the declared
   runtime. Do not inflate thresholds, silently skip the functional branch,
   change ExecutionPolicy or classify a subsequent pass as the first result.
-- [ ] Verify owned descendants actually terminate and report incomplete cleanup;
-  do not infer their termination solely from the parent exit.
+
+[Execution and receipt evidence](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-failures-and-report-categories) · [Windows fixture selection](../execution/ATF_Speech_Testing.md#diagnostic-script-evidence)
+
+```yaml
+testChanges:
+  - id: J3-DIAGNOSTIC-EVIDENCE-EN
+    status: ACTIVE
+    base: 9463965793cacf17dfa4a4e8230ae157e18dc8e2
+    expires: 2027-01-26
+    reason: Verify retained diagnostic evidence, child outcomes and observed process cleanup.
+    proof: 'mvn -B -ntp -pl atf-tests -am -Dtest=DiagnosticScriptInvocationTest,SpeechDiagnosticScriptsTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-tests/src/test/java/atf/speech/governance/SpeechDiagnosticScriptsTest.java
+      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocation.java
+      - atf-tests/src/test/java/atf/speech/governance/diagnostics/DiagnosticScriptInvocationTest.java
+      - atf-tests/src/test/powershell/SpeechDiagnostics.Contract.Tests.ps1
+```
 
 Proof: preflight-build.log and diagnostics-classpath-fixed.log under
 j3-host-run-c79f1aaffbba in TMP. An earlier launcher classpath failure is an
@@ -114,7 +129,7 @@ operator diagnostic, not a product test result. This review did not start real E
 ### DIAGNOSTICS-03 — live selector update and bounded retest
 
 - A concurrent owner change corrects the WPR selector to .Light. This review's read-only profiledetails call accepts it; the old .Light.Memory selector is rejected. No ETW recording is started.
-- After reconciling that live change into the owned stage, the same isolated JUnit selection passes 2/2 in 15.266 seconds with all 60 controlled checks. Keep both earlier failures and this passing selection; repeatability and failure-diagnostic retention remain open.
+- After reconciling the selector change, the isolated JUnit selection passed 2/2 in 15.266 seconds with 60 controlled checks. Repeatability under reactor load remains open.
 - Add a bounded read-only selector/profile contract where the installed Windows tool is explicitly available. Controlled WPR mocks do not validate the real selector grammar. Do not enable a recording or elevate merely to validate a profile.
 - The owner's current journal records a host stop timeout, scoped cancel and recovered partial ETL, without a matched guest probe. Keep the existing host/guest handoff at MICROPHONE-01; a parsed salvage file does not become COLLECTED or a clock/causality proof.
 

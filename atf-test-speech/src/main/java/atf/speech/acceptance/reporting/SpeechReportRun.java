@@ -44,6 +44,7 @@ public final class SpeechReportRun implements AutoCloseable {
         PhaseEvidence observationOwner=phases.stream().filter(data -> data.name().equals("TEST BODY")).findFirst()
                 .orElse(phases.isEmpty()?null:phases.getFirst());
         String effectiveSource = observation.recognitionSource(recognitionSource);
+        String assertionStep = "e2e".equals(category) ? "E2E assertions" : "Component assertions";
         try (var scenario = session.startScenario(testClass, testPackage, title, List.of(category, "speech", effectiveSource.split(" / ", 2)[0]))) {
             for (var data : phases) try (var phase = scenario.startPhase(data.name())) {
                 if (data.timing() != null) phase.executionTiming(data.timing());
@@ -54,7 +55,7 @@ public final class SpeechReportRun implements AutoCloseable {
                 if (data.name().equals("TEST BODY")) {
                     AssertionAuditReport.publishStep(phase, "Transcript quality", observation.comparisons(), AtfReportStatus.INFO);
                 }
-                AssertionAuditReport.publishStep(phase, "Component assertions", data.checks(), data.status());
+                AssertionAuditReport.publishStep(phase, assertionStep, data.checks(), data.status());
                 if (!data.diagnostic().isBlank()) {
                     phase.diagnostic(data.status() == AtfReportStatus.SKIP ? ReportPhaseDiagnostic.Kind.EXECUTION_ABORTED
                             : ReportPhaseDiagnostic.Kind.EXECUTION_FAILURE, redactor.redactText(data.diagnostic()));

@@ -20,9 +20,10 @@ consumer main; renderer/regresii generic to J0.
 - [ ] Complete the individual/suite and render matrix for publish errors, disk-full and actual teardown. Do not craft an empty TEARDOWN phase.
 - [ ] Define operational retention/redaction and portable access to references. A HTTP browser may block file links; The complete URI remains inspectable.
 - [ ] Extend samples to temporal transformations metadata; Original PTS of a video is not mapped from WAV.
-- [ ] In `SpeechReportRun`, choose tag assertion-step by scenario category: witness E2E still shows
-  "Component assertions". It's J3 composition, no J0 verdict or renderer defect; keep the standard name
-  and structure for the component and try both categories.
+- [x] `SpeechReportRun` labels the assertion step `Component assertions` or
+  `E2E assertions` according to the scenario category. Extent and fallback
+  retain the same expected value, actual value and verdict.
+  [Category evidence](../execution/ATF_Speech_Implementation_Journal.md#diagnostic-failures-and-report-categories)
 
 Summary completeness and audit inventory now have contracts in [reference
 atlas](../assessment/ATF_Speech_Reference_Study.md#coverage-și-rapoarte). Incomplete summary and
@@ -49,6 +50,18 @@ The release-note cleanup exposed pre-existing prose-governance findings in histo
 - [ ] Verify the affected documents with the unchanged prose, style, link and anchor governance in TMP; do not recreate per-release Reporting notes in docs or claim a fresh runtime execution.
 
 ## Reporting package selection
+
+```yaml
+testChanges:
+  - id: J3-REPORT-ASSERTION-CATEGORY-EN
+    status: ACTIVE
+    base: 9463965793cacf17dfa4a4e8230ae157e18dc8e2
+    expires: 2027-01-26
+    reason: Verify the component and E2E assertion step labels in both Speech report formats.
+    proof: 'mvn -B -ntp -pl atf-test-speech -am -Dtest=SpeechReportRunObservationTest -Dsurefire.failIfNoSpecifiedTests=false test'
+    paths:
+      - atf-test-speech/src/test/java/atf/speech/acceptance/reporting/SpeechReportRunObservationTest.java
+```
 
 ```yaml
 testChanges:

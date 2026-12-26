@@ -124,30 +124,58 @@ $script:checks++
 
 Remove-Module SpeechDiagnostics -Force
 $nativeModule=Import-Module (Join-Path $bundle 'SpeechDiagnostics.psm1') -Force -PassThru
+$nativePowerShell=(Get-Process -Id $PID).Path
+function Invoke-FixtureChild([string]$Label, [string]$File, [string[]]$Arguments, [int]$TimeoutSeconds) {
+    $receipt=Join-Path $WorkDirectory ($Label+'.phase.json')
+    $phase=[ordered]@{
+        scope='CONTROLLED_SCRIPT_FIXTURE'; operation=$Label; executable=$nativePowerShell
+        timeoutSeconds=$TimeoutSeconds; state='STARTED'; startedUtc=[DateTime]::UtcNow.ToString('o')
+        elapsedMilliseconds=$null; result=$null; error=$null
+    }
+    & $nativeModule { param($path,$value) Write-DiagnosticJson $path $value } $receipt $phase
+    $clock=[Diagnostics.Stopwatch]::StartNew()
+    try {
+        $phase.result=& $nativeModule {
+            param($executable,$file,$arguments,$directory,$label,$budget)
+            Invoke-DiagnosticNative $executable (@('-NoProfile','-NonInteractive','-File',$file)+$arguments) $directory $label $budget
+        } $nativePowerShell $File $Arguments $WorkDirectory $Label $TimeoutSeconds
+        $phase.state='RETURNED'
+    } catch {
+        $phase.state='FAILED'; $phase.error=$_.Exception.Message
+        $phase.elapsedMilliseconds=$clock.ElapsedMilliseconds
+        try { & $nativeModule { param($path,$value) Write-DiagnosticJson $path $value } $receipt $phase }
+        catch { Write-Warning ('Could not retain native phase receipt: '+$_.Exception.Message) }
+        throw
+    }
+    $phase.elapsedMilliseconds=$clock.ElapsedMilliseconds
+    & $nativeModule { param($path,$value) Write-DiagnosticJson $path $value } $receipt $phase
+    $phase.result
+}
+function Check-FixturePhase([string]$Label, [int]$Seconds, [bool]$TimedOut, $ExitCode) {
+    $receipt=Get-Content -LiteralPath (Join-Path $WorkDirectory ($Label+'.phase.json')) -Raw | ConvertFrom-Json
+    Check ($receipt.scope -eq 'CONTROLLED_SCRIPT_FIXTURE' -and $receipt.state -eq 'RETURNED' -and
+        $receipt.executable -eq $nativePowerShell -and $receipt.timeoutSeconds -eq $Seconds -and
+        $receipt.elapsedMilliseconds -ge 0 -and $receipt.result.timedOut -eq $TimedOut -and
+        $receipt.result.exitCode -eq $ExitCode) ('Native phase receipt mismatch: '+$Label)
+}
 $echo=Join-Path $WorkDirectory 'argument-echo.ps1'; $echoOutput=Join-Path $WorkDirectory 'literal output $MASK.txt'
 [IO.File]::WriteAllText($echo,'param([string]$Value,[string]$OutputFile); [IO.File]::WriteAllText($OutputFile,$Value)')
-$literal='literal $0 $MASK & trailing\'; $nativePowerShell=(Get-Process -Id $PID).Path
-$result=& $nativeModule {
-    param($executable,$echo,$value,$outputFile,$directory)
-    Invoke-DiagnosticNative $executable @('-NoProfile','-NonInteractive','-File',$echo,'-Value',$value,'-OutputFile',$outputFile) $directory 'literal-arguments' 10
-} $nativePowerShell $echo $literal $echoOutput $WorkDirectory
+$literal='literal $0 $MASK & trailing\'
+$result=Invoke-FixtureChild 'literal-arguments' $echo @('-Value',$literal,'-OutputFile',$echoOutput) 10
 Check ($result.exitCode -eq 0 -and -not $result.timedOut) 'Controlled literal argument child failed'
+Check-FixturePhase 'literal-arguments' 10 $false 0
 Check ([IO.File]::ReadAllText($echoOutput) -ceq $literal) 'Native arguments expanded, lost spaces or changed a trailing backslash'
 $exitScript=Join-Path $WorkDirectory 'native-exit.ps1'
 [IO.File]::WriteAllText($exitScript,"[Console]::Error.WriteLine('fixture terminal stderr'); exit 7")
-$result=& $nativeModule {
-    param($executable,$file,$directory)
-    Invoke-DiagnosticNative $executable @('-NoProfile','-NonInteractive','-File',$file) $directory 'native-exit' 10
-} $nativePowerShell $exitScript $WorkDirectory
+$result=Invoke-FixtureChild 'native-exit' $exitScript @() 10
 Check ($result.exitCode -eq 7 -and -not $result.timedOut) 'Actual native exit code was changed'
+Check-FixturePhase 'native-exit' 10 $false 7
 Check ([IO.File]::ReadAllText((Join-Path $WorkDirectory $result.stderrFile)).Contains('fixture terminal stderr')) 'Native stderr was lost'
 Check ($result.stderrSha256 -eq (Get-FileHash -LiteralPath (Join-Path $WorkDirectory $result.stderrFile)).Hash.ToLowerInvariant()) 'Native output digest mismatch'
 $stall=Join-Path $WorkDirectory 'native-stall.ps1'; [IO.File]::WriteAllText($stall,'Start-Sleep -Seconds 60')
-$result=& $nativeModule {
-    param($executable,$file,$directory)
-    Invoke-DiagnosticNative $executable @('-NoProfile','-NonInteractive','-File',$file) $directory 'native-timeout' 1
-} $nativePowerShell $stall $WorkDirectory
+$result=Invoke-FixtureChild 'native-timeout' $stall @() 1
 Check ($result.timedOut -and $null -eq $result.exitCode) 'Timeout forged a native exit code'
+Check-FixturePhase 'native-timeout' 1 $true $null
 $alive=Get-Process -Id $result.processId -ErrorAction SilentlyContinue
 Check ($null -eq $alive) 'Owned timed-out helper remained alive'
 $script:contractMode='CONTROLLED_FIXTURES / no ETW, VM or devices opened'

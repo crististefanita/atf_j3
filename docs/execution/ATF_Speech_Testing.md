@@ -40,6 +40,28 @@ flowchart TD
 
 </details>
 
+<a id="diagnostic-script-evidence"></a>
+## Running the Windows diagnostic fixtures
+
+Run this selection from an isolated Windows stage. The explicit PowerShell
+property enables the controlled host and guest fixtures, which use synthetic
+inputs. The Windows PowerShell 5.1 parser check validates syntax separately.
+
+```powershell
+$diagnosticShell = (Get-Process -Id $PID).Path
+mvn -B -ntp -pl atf-tests -am `
+    '-Dtest=DiagnosticScriptInvocationTest,SpeechDiagnosticScriptsTest' `
+    "-Datf.speech.diagnostics.powershell=$diagnosticShell" `
+    '-Dsurefire.failIfNoSpecifiedTests=false' test
+```
+
+On failure, the assertion points to `failure.json`. Set
+`atf.speech.diagnostics.evidenceDirectory` to an external output directory or
+use the default `atf-tests/target/speech-diagnostic-evidence`. The receipt
+records budgets, elapsed time, the process outcome, observed descendants and
+hashes for retained logs. Log copies are limited to 64 KiB each with explicit
+truncation. [Diagnostic feedback](../feedback/ATF_Speech_Engineering_Feedback.md#speech-diagnostics-03--retain-failed-script-contract-evidence)
+
 <a id="detailed-module--test-level-matrix"></a>
 <a id="matrice-detaliată-modul--nivel-de-testare"></a>
 ## Detailed module and test-level matrix
